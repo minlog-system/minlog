@@ -1,4 +1,4 @@
-;; 2021-02-24.  term.scm
+;; 2024-01-04.  term.scm
 ;; 6. Terms
 ;; ========
 
@@ -614,8 +614,18 @@
     ((term-in-var-form)
      (let ((var (term-in-var-form-to-var term)))
        (if (member var bound-vars) t-deg-one (var-to-t-deg var))))
-    ((term-in-const-form) (const-to-t-deg
-			   (term-in-const-form-to-const term)))
+    ((term-in-const-form)
+     (if (string=? "Inhab" (const-to-name (term-in-const-form-to-const term)))
+	 (let* ((const (term-in-const-form-to-const term))
+		(type (const-to-type const))
+		(val-type (arrow-form-to-final-val-type type)))
+	   (if (and (= 0 (type-to-level val-type))
+		    (null? (type-to-tvars val-type))
+		    (alg-form? val-type)
+		    (alg-and-excluded-simalg-names-to-inhab-or-f val-type))
+	       t-deg-one
+	       t-deg-zero))
+	 (const-to-t-deg (term-in-const-form-to-const term))))
     ((term-in-abst-form)
      (let ((var (term-in-abst-form-to-var term))
 	   (kernel (term-in-abst-form-to-kernel term)))
