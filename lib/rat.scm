@@ -1,4 +1,4 @@
-;; 2022-03-08.  rat.scm.
+;; 2024-05-01.  rat.scm.
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -158,7 +158,7 @@
 	 (cond
 	  ((member name '("IntZero" "IntPos")) #t)
 	  ((member name '("IntPlus" "RatPlus" "RealPlus"))
-	   (and (synt-nneg? (car args) (synt-nneg? (cadr args)))))
+	   (and (synt-nneg? (car args)) (synt-nneg? (cadr args))))
 	  ((member name '("IntTimes" "RatTimes" "RealTimes"))
 	   (or (and (synt-nneg? (car args)) (synt-nneg? (cadr args)))
 	       (and (synt-neg? (car args)) (synt-neg? (cadr args)))))
@@ -215,8 +215,8 @@
 	((member name '("NatPlus" "IntPlus" "RatPlus" "RealPlus"))
 	 (and (synt-npos? (car args)) (synt-npos? (cadr args))))
 	((member name '("IntTimes" "RatTimes" "RealTimes"))
-	 (or (and (synt-npos? (car args) (synt-nneg? (cadr args))))
-	     (and (synt-nneg? (car args) (synt-npos? (cadr args))))))
+	 (or (and (synt-npos? (car args)) (synt-nneg? (cadr args)))
+	     (and (synt-nneg? (car args)) (synt-npos? (cadr args)))))
 	((member name '("RatConstr"))
 	 (synt-npos? (car args)))
 	((member name '("RealConstr"))
@@ -314,7 +314,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "EqPRatToTotalLeft")
-;; (cdp)
+;; (cp)
 
 ;; EqPRatToTotalRight
 (set-goal "allnc a^,b^(EqPRat a^ b^ -> TotalRat b^)")
@@ -329,7 +329,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "EqPRatToTotalRight")
-;; (cdp)
+;; (cp)
 
 ;; EqPRatToEqD
 (set-goal "allnc a^,b^(EqPRat a^ b^ -> a^ eqd b^)")
@@ -345,7 +345,7 @@
 (use "EqPk1k2")
 ;; Proof finished.
 (save "EqPRatToEqD")
-;; (cdp)
+;; (cp)
 
 ;; EqPRatToEqPRatNc
 (set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRatNc a^ b^)")
@@ -367,7 +367,7 @@
 (use "Tp")
 ;; Proof finished.
 (save "EqPRatRefl")
-;; (cdp)
+;; (cp)
 
 ;; EqPRatSym
 (set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRat b^ a^)")
@@ -381,7 +381,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "EqPRatSym")
-;; (cdp)
+;; (cp)
 
 (add-token
  "#"
@@ -629,7 +629,7 @@
 (use "EqPa1b1")
 ;; Proof finished.
 (save "RatPlusEqP")
-;; (cdp)
+;; (cp)
 
 (set-goal "all a a+0=a")
 (cases)
@@ -749,7 +749,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "RatUMinusEqP")
-;; (cdp)
+;; (cp)
 
 (set-goal "all k,p ~(k#p)=(~k#p)")
 (cases)
@@ -1002,7 +1002,7 @@
 (use "EqPp3p4")
 ;; Proof finished.
 (save "RatUDivEqP")
-;; (cdp)
+;; (cp)
 
 ;; Rules for RatDiv.  They give correct results for a/b (only) if b not 0.
 
@@ -1074,7 +1074,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "RatAbsEqP")
-;; (cdp)
+;; (cp)
 
 (set-goal "all a abs(~a)=abs a")
 (cases)
@@ -1248,7 +1248,7 @@
 (use "EqPa1b1")
 ;; Proof finished.
 (save "RatMaxEqP")
-;; (cdp)
+;; (cp)
 
 ;; Rules for RatMin
 
@@ -1289,7 +1289,7 @@
 (use "EqPa1b1")
 ;; Proof finished.
 (save "RatMinEqP")
-;; (cdp)
+;; (cp)
 
 ;; Rules for RatEqv
 
@@ -1427,7 +1427,7 @@
 (use "EqPa1b1")
 ;; Proof finished.
 (save "RatLeEqP")
-;; (cdp)
+;; (cp)
 
 ;; Rules for RatLt
 
@@ -1467,7 +1467,7 @@
 (ng #t)
 (use "IntLeLtCases")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLeLtCases")
 
 ;; RatLeLeCases
@@ -1482,7 +1482,7 @@
 (use "RatLtToLe")
 (use "b<a")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLeLeCases")
 (save "RatLeLin")
 
@@ -2248,7 +2248,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLeMonTimes")
 
 ;; RatLeMonTimesR
@@ -2527,7 +2527,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatDoubleEqv")
 
 ;; RatUMinusCompat
@@ -2788,7 +2788,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLeUDiv")
 
 ;; RatUDivExpandR
@@ -4378,7 +4378,7 @@
 (use "RatLePlusR")
 (use "UMinusLeHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatUMinusLeToZeroLePlus")
 
 ;; RatZeroLePlusToUMinusLe
@@ -5117,6 +5117,39 @@
 ;; (cp)
 (save "RatExpNatPlus")
 
+;; RatExpPosPlus
+(set-goal "all a,p,q a**(p+q)==a**q*a**p")
+(assume "a" "p" "q")
+(simp "PosPlusIntPlus")
+(use "RatEqvTrans" (pt "a**(IntPos(NatToPos(PosToNat p))+
+                            IntPos(NatToPos(PosToNat q)))"))
+;; 4,5
+(simp "NatToPosToNatId")
+(simp "NatToPosToNatId")
+(use "Truth")
+;; 5
+(simp "IntPNatToPosEqNatToInt")
+(simp "IntPNatToPosEqNatToInt")
+(simp "NatToIntPlus")
+(simprat "RatExpNatPlus")
+;; (((a RatExp (NatToInt (PosToNat q)))
+;;    RatTimes
+;;    (a RatExp (NatToInt (PosToNat p))))
+;;   RatEqv
+;;   ((a RatExp (IntPos q)) RatTimes (a RatExp (IntPos p))))
+(simp "<-" "IntPNatToPosEqNatToInt")
+(simp "<-" "IntPNatToPosEqNatToInt")
+(simp "NatToPosToNatId")
+(simp "NatToPosToNatId")
+(use "Truth")
+(use "NatLtZeroPos")
+(use "NatLtZeroPos")
+(use "NatLtZeroPos")
+(use "NatLtZeroPos")
+;; Proof finished.
+;; (cp)
+(save "RatExpPosPlus")
+
 ;; RatExpNat
 (set-goal "all n,k,q (k#q)**n=(k**n#q**n)")
 (ind)
@@ -5242,6 +5275,68 @@
 ;; Proof finished.
 ;; (cp)
 (save "RatLeMonExpDecr")
+
+;; RatLeMonExpPosDecr
+(set-goal "all a,p,q(0<=a -> a<=1 -> p<=q -> a**q<=a**p)")
+(assume "a" "p" "q" "0<=a" "a<=1" "p<=q")
+(simp "<-" "PosToNatToIntId")
+(simp "<-" "PosToNatToIntId")
+(use "RatLeMonExpDecr")
+(use "0<=a")
+(use "a<=1")
+(simp "PosToNatLe")
+(use "p<=q")
+;; Proof finished.
+;; (cp)
+(save "RatLeMonExpPosDecr")
+
+;; RatExpNatOne
+(set-goal "all q,n (1#q)**n=(1#q**n)")
+(assume "q")
+(ind)
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(simp "RatExpSucc")
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatExpNatOne")
+
+;; RatTimesExp
+(set-goal "all a,b,n a**n*b**n==(a*b)**n")
+(assume "a" "b")
+(ind)
+;; 3,4
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(simprat "<-" "IH")
+(use "RatTimesCompat")
+(simp "<-" "RatTimesAssoc")
+(simp "<-" "RatTimesAssoc")
+(use "RatTimesCompat")
+(use "Truth")
+(simp "RatTimesComm")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatTimesExp")
+
+;; RatTimesInvNat
+(set-goal "all n Succ n*(1#NatToPos(Succ n))==1")
+(assume "n")
+(simp "NatToIntSuccEq")
+(simp "RatTimes0CompRule")
+(simp "<-" "NatPosExFree")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatTimesInvNat")
 
 ;; RatLeMonExpBase
 (set-goal "all a,b,n(0<=a -> a<=b -> a**n<=b**n)")
@@ -5699,7 +5794,7 @@
 (use "RatNegbLeEqLt")
 (use "RatNegbLeEqLt")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLtCompat")
 
 ;; RatAbsMinusId
