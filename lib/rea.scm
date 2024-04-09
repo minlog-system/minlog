@@ -1,4 +1,4 @@
-;; 2023-04-16.  rea.scm
+;; 2024-01-06.  rea.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -74,7 +74,7 @@
 (use "EqPNatRefl")
 (use "Tn")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPTotalNatToRatLeft")
 
 ;; EqPTotalNatToRatRight
@@ -87,7 +87,7 @@
 (use "EqPNatRefl")
 (use "Tn")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPTotalNatToRatRight")
 
 ;; EqPTotalPosToNatLeft
@@ -100,7 +100,7 @@
 (use "EqPPosRefl")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPTotalPosToNatLeft")
 
 ;; EqPTotalPosToNatRight
@@ -113,7 +113,7 @@
 (use "EqPPosRefl")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPTotalPosToNatRight")
 
 ;; EqPReaToTotalLeft
@@ -127,7 +127,7 @@
 (use "EqPTotalPosToNatLeft" (pt "M^2"))
 (use "EqPM1M2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaToTotalLeft")
 
 ;; EqPReaToTotalRight
@@ -141,7 +141,7 @@
 (use "EqPTotalPosToNatRight" (pt "M^1"))
 (use "EqPM1M2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaToTotalRight")
 
 ;; EqPReaRefl
@@ -173,7 +173,7 @@
 (use "EqPPosToEqD")
 (use "EqPp1p2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaRefl")
 
 ;; End of proof of the equivalence of the simple direct definition of
@@ -191,7 +191,7 @@
 (assume "p")
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ReaTotalVar")
 
 ;; To conveniently access the two fields of a real, we provide seq and
@@ -233,7 +233,7 @@
 (assume "n")
 (use "RatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (add-program-constant "RealMod" (py "rea=>pos=>nat") t-deg-zero 'const 1)
@@ -273,7 +273,7 @@
 (assume "p")
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; (pp (pt "x seq n"))
@@ -400,7 +400,7 @@
 (use "EqPas1as2")
 (use "EqPM1M2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaAux")
 
 ;; 2020-07-13.  Changed because of pure unfolding of the premise.
@@ -414,7 +414,7 @@
 (use "EqPas1as2")
 (use "n1=n2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaElimLeft")
 
 ;; 2020-07-13.  Changed because of pure unfolding of the premise.
@@ -428,7 +428,7 @@
 (use "EqPM1M2")
 (use "p1=p2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaElimRight")
 
 ;; EqPReaElimLeftRealConstr
@@ -441,7 +441,7 @@
 	  (pt "(RealConstr as^ M^)") (pt "(RealConstr bs^ N^)")
 	  "EqPxy")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaElimLeftRealConstr")
 
 ;; EqPReaElimRightRealConstr
@@ -454,7 +454,7 @@
 	  (pt "(RealConstr as^ M^)") (pt "(RealConstr bs^ N^)")
 	  "EqPxy")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPReaElimRightRealConstr")
 
 ;; RealPosTotal
@@ -466,7 +466,7 @@
 (assume "p")
 (use "BooleTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; RealLt is a decidable property and hence can be considered as a
@@ -514,7 +514,7 @@
 (assume "as" "M")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealPlus
@@ -533,7 +533,7 @@
 (assume "bs" "N")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; RealLtTotal
@@ -550,7 +550,7 @@
 (ng #t)
 (use "BooleTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealMinus
@@ -567,7 +567,7 @@
 (assume "bs" "N")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealUDiv
@@ -583,7 +583,7 @@
 (assume "p")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealAbs
@@ -598,7 +598,7 @@
 (assume "as" "M")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealTimes are postponed.
@@ -623,7 +623,7 @@
 (assume "as2" "M2")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealMin : rea=>rea=>rea
@@ -642,7 +642,7 @@
 (assume "as2" "M2")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; 4.  Inductive predicates Cauchy, Mon, Real
@@ -674,7 +674,7 @@
 (elim)
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CauchyElim")
 
 ;; MonElim
@@ -683,7 +683,7 @@
 (elim)
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "MonElim")
 
 ;; EfCauchy
@@ -694,7 +694,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfCauchy")
 
 ;; EfMon
@@ -705,7 +705,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfMon")
 
 ;; CauchyChar1
@@ -721,7 +721,7 @@
 (use "nBd")
 (use "mBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CauchyChar1")
 
 ;; CauchyChar2
@@ -744,7 +744,7 @@
 (use "mBd")
 (use "nBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CauchyChar2")
 
 ;; We introduce Real as an inductively defined predicate (which in this
@@ -769,7 +769,7 @@
 (elim)
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealToCauchy")
 
 ;; RealToMon
@@ -778,7 +778,7 @@
 (elim)
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealToMon")
 
 ;; The following variants will be more useful, because their heads will
@@ -789,7 +789,7 @@
 (strip)
 (use-with "RealToCauchy" (pt "RealConstr as M") 1)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealConstrToCauchy")
 
 ;; RealConstrToMon
@@ -797,7 +797,7 @@
 (strip)
 (use-with "RealToMon" (pt "RealConstr as M") 1)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealConstrToMon")
 
 ;; EfReal
@@ -813,7 +813,7 @@
 (use "EfMon")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfReal")
 
 ;; RealRat
@@ -831,7 +831,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealRat")
 
 ;; Computation rules for RealTimes.  
@@ -839,13 +839,13 @@
 ;; We first define an auxiliary function ListNatMax, then RealBd and
 ;; finally the computation rule for RealTimes.
 
-(add-var-name "ns" "ms" (py "list nat"))
+(add-var-name "nl" "ml" (py "list nat"))
 (add-program-constant "ListNatMax" (py "list nat=>nat") t-deg-zero)
 
 (add-computation-rules
  "ListNatMax(Nil nat)" "Zero"
  "ListNatMax(n:)" "n"
- "ListNatMax(n::m::ns)" "n max ListNatMax(m::ns)")
+ "ListNatMax(n::m::nl)" "n max ListNatMax(m::nl)")
 
 ;; (pp (nt (pt "ListNatMax(2::6::1::3::4:)")))
 ;; Succ(Succ(Succ(Succ(Succ(Succ Zero)))))
@@ -862,44 +862,44 @@
 (assume "Useless")
 (use "NatTotalVar")
 ;; 7
-(assume "m" "ns" "IH")
+(assume "m" "nl" "IH")
 (ng #t)
 (use "NatMaxTotal")
 (use "NatTotalVar")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; ListNatMaxEqP
-(set-goal "allnc ns^1,ns^2(EqP ns^1 ns^2 ->
- EqP(ListNatMax ns^1)(ListNatMax ns^2))")
-(assume "ns^1" "ns^2" "EqPns1ns2")
-(elim "EqPns1ns2")
+(set-goal "allnc nl^1,nl^2(EqP nl^1 nl^2 ->
+ EqP(ListNatMax nl^1)(ListNatMax nl^2))")
+(assume "nl^1" "nl^2" "EqPnl1nl2")
+(elim "EqPnl1nl2")
 ;; 3,4
 (ng #t)
 (use "EqPNatZero")
 ;; 4
-(assume "n^1" "n^2" "EqPn1n2" "ns^3" "ns^4" "EqPns3ns4")
-(elim "EqPns3ns4")
+(assume "n^1" "n^2" "EqPn1n2" "nl^3" "nl^4" "EqPnl3nl4")
+(elim "EqPnl3nl4")
 ;; 7,8
 (assume "Useless")
 (ng #t)
 (use "EqPn1n2")
 ;; 8
-(assume "n^3" "n^4" "EqPn3n4" "ns^5" "ns^6" "EqPns5ns6" "Hyp1" "Hyp2")
+(assume "n^3" "n^4" "EqPn3n4" "nl^5" "nl^6" "EqPnl5nl6" "Hyp1" "Hyp2")
 (ng #t)
 (use "NatMaxEqP")
 (use "EqPn1n2")
 (use "Hyp2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ListNatMaxEqP")
 
 ;; (display-pconst "ListNatMax")
 
 ;; ListNatMaxUB
-(set-goal "all ms,n(n<Lh ms -> ListNatProj n ms<=ListNatMax ms)")
+(set-goal "all ml,n(n<Lh ml -> ListNatProj n ml<=ListNatMax ml)")
 (ind)
 ;; 2,3
 (ng)
@@ -922,7 +922,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 9
-(assume "m1" "ms" "IH")
+(assume "m1" "ml" "IH")
 (cases)
 ;; 19,20
 (assume "Useless")
@@ -931,12 +931,12 @@
 ;; 20
 (ng)
 (assume "n1" "n1Prop")
-(use "NatLeTrans" (pt "ListNatMax(m1::ms)"))
+(use "NatLeTrans" (pt "ListNatMax(m1::ml)"))
 (use "IH")
 (use "n1Prop")
 (use "NatMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ListNatMaxUB")
 
 ;; ListNatMaxFBar
@@ -948,7 +948,7 @@
 (use "ListNatMaxUB")
 (use "n<l")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ListNatMaxFBar")
 
 ;; We need some more auxiliary concepts.
@@ -983,7 +983,7 @@
 (use "PosLogTotal")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (deanimate "RatLeBound")
@@ -996,7 +996,7 @@
 (assume "q")
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "cRatLeBoundTotal")
 
 ;; Every real has an upper bound, that is the reals are Archimedian ordered.
@@ -1010,7 +1010,7 @@
 ;; (intro 0 (pt "NatToPos n"))
 ;; (use "Truth")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "NatPos")
 
 ;; (animate "NatPos")
@@ -1020,7 +1020,7 @@
 ;; (assume "n")
 ;; (use "Truth")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "NatPosExFree")
 
 ;; (deanimate "NatPos")
@@ -1030,7 +1030,7 @@
 ;; (assume "n")
 ;; (use "PosTotalVar")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "cNatPosTotal")
 
 ;; 2021-02-05.  
@@ -1053,7 +1053,7 @@
 (ng #t)
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; RBd
@@ -1062,7 +1062,7 @@
 (intro 0 (pt "RealBd as M"))
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RBd")
 
 (animate "RBd")
@@ -1072,7 +1072,7 @@
 (assume "as" "M" "CasM")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RBdExFree")
 
 (deanimate "RBd")
@@ -1084,7 +1084,7 @@
 (assume "M")
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Now we can use cRBd where we had used RealBd before.
@@ -1188,7 +1188,7 @@
 ;; 21
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealBdProp")
 
 ;; RealBdPos
@@ -1196,7 +1196,7 @@
 (assume "as" "M")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealBdPos")
 
 (deanimate "RBd")
@@ -1213,7 +1213,7 @@
 (assume "bs" "N")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for RealExp : rea=>nat=>rea
@@ -1238,7 +1238,7 @@
 (use "IH")
 (use "ReaTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; 5.  Comparisen and equality
@@ -1306,7 +1306,7 @@
 (set-goal "all x,y(x<<=y -> y<<=x -> RealEq x y)")
 (use "RealEqIntro")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAntiSym")
 
 ;; We introduce an inductively defined predicate RealEqS x y
@@ -1344,7 +1344,7 @@
 (elim "x<=y")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeElim0")
 
 ;; RealLeElim1
@@ -1353,7 +1353,7 @@
 (elim "x<=y")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeElim1")
 
 ;; RealLeElim2
@@ -1363,7 +1363,7 @@
 (elim "x<=y")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeElim2")
 
 ;; RealConstrLeElim2
@@ -1374,7 +1374,7 @@
 (use-with "RealLeElim2"
 	  (pt "RealConstr as M") (pt "RealConstr bs N") "LeHyp" (pt "p"))
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealConstrLeElim2")
 
 ;; RealEqElim0
@@ -1400,7 +1400,7 @@
 (use "RealEqElim0")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqToReal0")
 
 ;; RealEqToReal1
@@ -1410,7 +1410,7 @@
 (use "RealEqElim0")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqToReal1")
 
 ;; RealEqSElim
@@ -1419,7 +1419,7 @@
 (elim "x=y")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqSElim")
 
 ;; RealConstrEqSElim
@@ -1429,7 +1429,7 @@
 (use-with "RealEqSElim"
 	  (pt "RealConstr as M") (pt "RealConstr bs N") "EqSHyp" (pt "n"))
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealConstrEqSElim")
 
 ;; TotalReaToEqD
@@ -1440,7 +1440,7 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TotalReaToEqD")
 
 ;; RealNNegElim0
@@ -1614,7 +1614,7 @@
 (simprat "RatPlusHalfExpPosS")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeChar1")
 
 ;; RealLeChar1RealConstrFree
@@ -1626,7 +1626,7 @@
 (assume "bs" "N")
 (use "RealLeChar1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeChar1RealConstrFree")
 
 ;; RealLeChar2
@@ -1711,7 +1711,7 @@
 (simprat "RatPlusHalfExpPosS")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeChar2")
 
 ;; RealLeChar2RealConstrFree
@@ -1723,7 +1723,7 @@
 (assume "bs" "N")
 (use "RealLeChar2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeChar2RealConstrFree")
 
 ;; It will be helpful to have direct characterizations of RealEq
@@ -1761,7 +1761,7 @@
 (use "NatMaxUB2")
 (use "nBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqChar1")
 
 ;; RealEqChar2
@@ -1807,7 +1807,7 @@
 (use "AbsIneq")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqChar2")
 
 ;; RealEqChar2 is useful to relate operations like Plus on lower types
@@ -1857,7 +1857,7 @@
 (use "NatMaxUB2")
 (use "BdHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeTrans")
 
 ;; RealEqRefl
@@ -1869,7 +1869,7 @@
 (use "RealLeRefl")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqRefl")
 
 ;; RealEqSym
@@ -1881,7 +1881,7 @@
 (use "y1<=x1")
 (use "x1<=y1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqSym")
 
 ;; RealEqTrans
@@ -1901,7 +1901,7 @@
 (use "RealEqElim1")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqTrans")
 
 ;; An immediate consequence of RealLeChar2 is that any two reals with
@@ -1926,7 +1926,7 @@
 (use "n1<=n")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealSeqLeToLe")
 
 ;; RealSeqEqToEq
@@ -1949,7 +1949,7 @@
 (use "Truth")
 (use "n1<=n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealSeqEqToEq")
 
 ;; RatLeToRealLe
@@ -1963,7 +1963,7 @@
 (use "a<=b")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLeToRealLe")
 
 ;; RealLeToRatLe
@@ -1977,7 +1977,7 @@
 (use "RatLeAllPlusToLe")
 (use "RealLeElim2Inst")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeToRatLe")
 
 ;; IntLeToRealLe
@@ -1986,7 +1986,7 @@
 (use "RatLeToRealLe")
 (use "k<=j")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeToRealLe")
 
 ;; RealLeToIntLe
@@ -1999,7 +1999,7 @@
 	      "RealLeToRatLeInst")
 (use "RealLeToRatLeInst")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeToIntLe")
 
 ;; RealEqSToEq
@@ -2065,7 +2065,7 @@
 (elim "x<=y")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeSElim")
 
 ;; RealConstrLeSElim
@@ -2075,7 +2075,7 @@
 (use-with "RealLeSElim"
 	  (pt "RealConstr as M") (pt "RealConstr bs N") "LeSHyp" (pt "n"))
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealConstrLeSElim")
 
 ;; RealLeSToLe
@@ -2100,7 +2100,7 @@
 (use "LeSxy")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeSToLe")
 
 ;; RealNNegChar1
@@ -2171,7 +2171,7 @@
 (simprat "RatEqvPlusMinus")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegChar1")
 
 ;; RealNNegChar1RealConstrFree
@@ -2187,7 +2187,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegChar1RealConstrFree")
 
 ;; RealNNegChar2
@@ -2227,7 +2227,7 @@
 (use "EstInstInst")
 (use "NatMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegChar2")
 
 ;; RealNNegChar2RealConstrFree
@@ -2240,7 +2240,7 @@
 (use "Rx")
 (use "Char")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegChar2RealConstrFree")
 
 ;; RealNNegSElim
@@ -2249,7 +2249,7 @@
 (elim "NNegSx")
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegSElim")
 
 ;; RealNNegSToNNeg
@@ -2268,7 +2268,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegSToNNeg")
 
 ;; RealNNegToZeroLe
@@ -2287,7 +2287,7 @@
 (use "n1Prop")
 (use "nBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegToZeroLe")
 
 ;; RealZeroLeToNNeg
@@ -2312,7 +2312,7 @@
 (assume "Hyp")
 (use "Hyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealZeroLeToNNeg")
 
 ;; Properties of RealPos
@@ -2371,7 +2371,7 @@
 (simprat "RatEqvPlusMinus")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosChar1")
 
 ;; RealPosChar1RealConstrFree
@@ -2442,7 +2442,7 @@
 (simprat "RatEqvPlusMinus")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosChar2")
 
 ;; Added 2021-01-11 (from Jan Belle's exp.scm)
@@ -2455,7 +2455,7 @@
 (assume "as" "M" "p" "x>0")
 (use "x>0")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosIntro")
 
 ;; RealPosElim
@@ -2464,7 +2464,7 @@
 (assume "as" "M" "p" "x>0")
 (use "x>0")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosElim")
 
 ;; RealPosPosS
@@ -2499,7 +2499,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosPosS")
 
 ;; RealPosLe
@@ -2552,7 +2552,7 @@
 (simp "RatPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosLe")
 
 ;; An easy consequence is
@@ -2564,7 +2564,7 @@
 (use "RealEqElim0")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosSemiCompat")
 
 ;; RealPosToPosAbs
@@ -2577,7 +2577,7 @@
 (use "PosHyp")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosToPosAbs")
 
 ;; RealPosAbsToPos
@@ -2627,7 +2627,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosAbsToPos")
 
 ;; RealLeToPos
@@ -2648,7 +2648,7 @@
 (simprat "RatPlusHalfExpPosS")
 (use "Inst")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeToPos")
 
 ;; RealPosToLe
@@ -2668,7 +2668,7 @@
 (use "Mp+1<=n")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosToLe")
 
 ;; RealPosToZeroLe
@@ -2683,7 +2683,7 @@
 (use "Rx")
 (use "0<x")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosToZeroLe")
 
 ;; 6.  Closure properties
@@ -2778,7 +2778,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToRealPlus")
 
 ;; RealPosMonPlus
@@ -2839,7 +2839,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosMonPlus")
 
 ;; RealUMinusReal
@@ -3086,7 +3086,7 @@
 (ng #t)
 (use "p1<=q1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUDivReal")
 
 ;; RealUDivReal can be strengthened by weakening its RealPos premise.
@@ -3225,7 +3225,7 @@
 (ng)
 (use "p1<=p2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUDivRealPosFree")
 
 ;; RealPosToZeroLeUDiv
@@ -3280,7 +3280,7 @@
 (use "asnBd")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosToZeroLeUDiv")
 
 ;; RealUDivPosS
@@ -3479,7 +3479,7 @@
 (use "p<=q")
 (use "NatMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesReal")
 
 ;; RealExpReal
@@ -3496,7 +3496,7 @@
 (use "IH")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealExpReal")
 
 ;; We now aim at RealMaxReal.  To reduce the number of necessary case
@@ -3576,7 +3576,7 @@
 (use "Truth")
 (use "asn<=bsn")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxRealAux")
 
 ;; RealMaxReal
@@ -3666,7 +3666,7 @@
 (use "MonM2")
 (use "p<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxReal")
 
 ;; We now aim at RealMinReal.  To reduce the number of necessary case
@@ -3750,7 +3750,7 @@
 (use "Truth")
 (use "asn<=bsn")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinRealAux")
 
 ;; RealMinReal
@@ -3840,7 +3840,7 @@
 (use "MonM2")
 (use "p<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinReal")
 
 ;; 7.  Inclusion properties
@@ -3864,7 +3864,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatUMinusRealUMinus")
 
 ;; RatTimesRealTimes
@@ -3875,7 +3875,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatTimesRealTimes")
 
 ;; RatUDivRealUDiv
@@ -3893,7 +3893,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatUDivRealUDiv")
 
 ;; RatAbsRealAbs
@@ -3904,7 +3904,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatAbsRealAbs")
 
 ;; RatExpRealExp
@@ -3944,7 +3944,7 @@
 (assume "m" "Useless")
 (use "RatExpRealExpNat")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatExpRealExp")
 
 ;; RatMaxRealMax
@@ -3955,7 +3955,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatMaxRealMax")
 
 ;; RatMinRealMin
@@ -3966,7 +3966,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatMinRealMin")
 
 ;; 8.  Equality properties for real functions
@@ -3996,7 +3996,7 @@
 (autoreal)
 (use "RealPlusCommEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusComm")
 
 ;; RealPlusAssoc
@@ -4037,7 +4037,7 @@
 (realproof)
 (use "RealPlusZeroEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusZero")
 
 ;; RealZeroPlus
@@ -4056,7 +4056,7 @@
 (realproof)
 (use "RealZeroPlusEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealZeroPlus")
 
 ;; RealUMinusUMinus
@@ -4198,7 +4198,7 @@
 (realproof)
 (use "RealTimesPlusDistrLeftEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesPlusDistrLeft")
 
 ;; RealTimesOne
@@ -4341,7 +4341,7 @@
 (use "nBd")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesUDivR")
 
 ;; RealTimesUDivRPosFree
@@ -4381,7 +4381,7 @@
 (use "nBd")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesUDivRPosFree")
 
 ;; We will need a modified version of RealTimesUDivR, with |x|>0 for x>0
@@ -4417,7 +4417,7 @@
 (use "Truth")
 (use "(1#2**PosS p)<=|as n|")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesUDivR2")
 
 ;; RealTimesUMinusId
@@ -4438,7 +4438,7 @@
 (realproof)
 (use "RealTimesUMinusIdEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesUMinusId")
 
 ;; RealPlusMinusZero
@@ -4457,7 +4457,7 @@
 (realproof)
 (use "RealPlusMinusZeroEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusMinusZero")
 
 ;; RealAbsAbs
@@ -4467,7 +4467,7 @@
 (ng)
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "abs abs x" "abs x")
 
 ;; RealAbsUMinus
@@ -4485,7 +4485,7 @@
 (realproof)
 (use "RealAbsUMinusEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsUMinus")
 
 ;; RealAbsUDiv
@@ -4517,7 +4517,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsUDiv")
 
 ;; Code discarded 2023-03-11
@@ -4553,7 +4553,7 @@
 ;; (use "Truth")
 ;; (use "Truth")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "RealAbsUDiv")
 
 ;; RealAbsUDivPosFree
@@ -4605,7 +4605,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsUDivPosFree")
 
 ;; RealUDivUDivReal
@@ -4653,7 +4653,7 @@
 (use "Truth")
 (use "p1<=q1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUDivUDivReal")
 
 ;; RealUDivUDiv
@@ -4674,7 +4674,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUDivUDiv")
 
 ;; RealTimesPlusIntNOneDistrLeft
@@ -4696,7 +4696,7 @@
 (autoreal)
 (use "RealTimesPlusIntNOneDistrLeftEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesPlusIntNOneDistrLeft")
 
 ;; RealTimesPlusOneDistrLeft
@@ -4719,7 +4719,7 @@
 (autoreal)
 (use "RealTimesPlusOneDistrLeftEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesPlusOneDistrLeft")
 
 ;; 9.  Monotonicity and compatibility
@@ -4739,7 +4739,7 @@
 (use "RealEqElim0")
 (use "z=z1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeCompat")
 
 ;; RealLeMonPlusR
@@ -4779,7 +4779,7 @@
 (use "nProp")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonPlusR")
 
 ;; RealLeMonPlus
@@ -4793,7 +4793,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonPlus")
 
 ;; RealLeMonPlusTwo
@@ -4807,7 +4807,7 @@
 (autoreal)
 (use "z<=z0")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonPlusTwo")
 
 ;; RealEqCompat
@@ -4839,7 +4839,7 @@
 (use "RealEqElim1")
 (use "z=z0")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusCompat")
 
 ;; We now aim at RealUMinusCompat .  This needs sompe preparations
@@ -4859,7 +4859,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusL")
 
 ;; RealLePlusLInv
@@ -4879,7 +4879,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusLInv")
 
 ;; RealLePlusR
@@ -4897,7 +4897,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusR")
 
 ;; RealLePlusRInv
@@ -4917,7 +4917,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusRInv")
 
 ;; RealLePlusUMinus
@@ -4937,7 +4937,7 @@
 (use "-y+x<=z")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusUMinus")
 
 ;; RealLeUMinus
@@ -4976,7 +4976,7 @@
 (use "nProp")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeUMinus")
 
 ;; RealLeUMinusInv
@@ -5001,7 +5001,7 @@
 (use "RealUMinusUMinus")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeUMinusInv")
 
 ;; RealUMinusCompat
@@ -5017,7 +5017,7 @@
 (use "RealEqElim0")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUMinusCompat")
 
 ;; RealUMinusInj
@@ -5038,7 +5038,7 @@
 (use "RealUMinusRealInv")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUMinusInj")
 
 ;; We now aim at RealLeMonTimesTwo
@@ -5396,7 +5396,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealZeroLeToZeroLeTimes")
 
 ;; RealLeMonTimesR
@@ -5419,7 +5419,7 @@
 (use "RealPlusZero")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonTimesR")
 
 ;; RealLeMonTimes
@@ -5435,7 +5435,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonTimes")
 
 ;; RealLeMonTimesTwo
@@ -5452,7 +5452,7 @@
 (use "z<=z0")
 (use "x<=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonTimesTwo")
 
 ;; RealTimesCompat
@@ -5537,7 +5537,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (save "RealTimesCompat")
 
 ;; RealUDivCompat below is formulated with two occurrences of q.  This
@@ -5667,7 +5667,7 @@
 (use "NatMaxUB2")
 (use "nBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealUDivCompat")
 
 (set-goal  "all x,y(x===y -> abs x===abs y)")
@@ -5691,7 +5691,7 @@
 (use "nProp")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsCompat")
 
 ;; Properties of RealExp
@@ -5740,7 +5740,7 @@
 (use "IH")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonExp")
 
 ;; RealLeMonExpDecr
@@ -5780,7 +5780,7 @@
 (use "IH")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonExpDecr")
 
 ;; RealExpZeroLe
@@ -5795,7 +5795,7 @@
 (use "IH")
 (use "0<=x")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealExpZeroLe")
 
 ;; RealExpLeOne
@@ -5821,7 +5821,7 @@
 (use "RatLeToRealLe")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealExpLeOne")
 
 ;; RealLeMonExpBase
@@ -5840,7 +5840,7 @@
 (use "IH")
 (use "x<=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonExpBase")
 
 ;; RealExpPlus
@@ -5861,7 +5861,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealExpPlus")
 
 ;; RatEqvToRealEq
@@ -5876,7 +5876,7 @@
 (use "RatEqvSym")
 (use "a==b")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatEqvToRealEq")
 
 ;; RealEqToRatEqv
@@ -5892,7 +5892,7 @@
 (use "RealEqElim1")
 (use "a===b")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqToRatEqv")
 
 ;; RealExpCompat
@@ -5910,7 +5910,7 @@
 (use "IH")
 (use "x=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealExpCompat")
 
 ;; RealExpCompatTwo
@@ -5956,7 +5956,7 @@
 (ng #t)
 (use "RatMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxUB1")
 
 ;; RealMaxUB2
@@ -5973,7 +5973,7 @@
 (ng #t)
 (use "RatMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxUB2")
 
 ;; RealMaxLUB
@@ -6012,7 +6012,7 @@
 (ng #t)
 (use "RatMaxLUB")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxLUB")
 
 ;; RealMaxEq1
@@ -6027,7 +6027,7 @@
 (use "RealMaxUB1")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxEq1")
 
 ;; RealMaxEq2
@@ -6042,7 +6042,7 @@
 (use "RealMaxUB2")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxEq2")
 
 ;; RealLeMonMax
@@ -6058,7 +6058,7 @@
 (use "RealMaxUB2")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonMax")
 
 ;; RealMaxAssoc
@@ -6098,7 +6098,7 @@
 (use "RealMaxUB2")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxAssoc")
 
 ;; RealMaxCompat
@@ -6122,7 +6122,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMaxCompat")
 
 ;; Properties of RealMin
@@ -6141,7 +6141,7 @@
 (ng #t)
 (use "RatMinLB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinLB1")
 ;; RealMinLB2
 (set-goal "all x1,x2(Real x1 -> Real x2 -> x1 min x2<<=x2)")
@@ -6157,7 +6157,7 @@
 (ng #t)
 (use "RatMinLB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinLB2")
 
 ;; RealMinGLB
@@ -6206,7 +6206,7 @@
 (ng #t)
 (use "RatMinGLB")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinGLB")
 
 ;; RealMinEq1
@@ -6220,7 +6220,7 @@
 (autoreal)
 (use "x<=y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinEq1")
 
 ;; RealMinEq2
@@ -6234,7 +6234,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinEq2")
 
 ;; RealLeMonMin
@@ -6250,7 +6250,7 @@
 (autoreal)
 (use "x3<=x4")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMonMin")
 
 ;; RealMinAssoc
@@ -6286,7 +6286,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinAssoc")
 
 ;; RealMinComm
@@ -6304,7 +6304,7 @@
 (use "RealMinLB1")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinComm")
 
 ;; RealMinCompat
@@ -6328,7 +6328,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealMinCompat")
 
 ;; 10.  Further properties
@@ -6344,7 +6344,7 @@
 (use "x<=y")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeToNNeg")
 
 ;; RealNNegToLe
@@ -6359,7 +6359,7 @@
 (use "RealPlusZero")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNNegToLe")
 
 ;; RealLeAbs
@@ -6396,7 +6396,7 @@
 (use "NatMaxUB2")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbs")
 
 ;; RealLeIdAbs
@@ -6409,7 +6409,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeIdAbs")
 
 ;; RealLeAbsInv
@@ -6427,7 +6427,7 @@
 (use "Rx")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsInv")
 
 ;; RealLeAbsPlus
@@ -6449,7 +6449,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsPlus")
 
 ;; RealAbsTimes
@@ -6473,7 +6473,7 @@
 (use "Rx")
 (use "Ry")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsTimes")
 
 ;; RealLeAbsId
@@ -6517,7 +6517,7 @@
 (use "Truth")
 (use "RatPlusHalfExpPosS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsId")
 
 ;; RealEqAbsId
@@ -6529,7 +6529,7 @@
 (use "RealLeIdAbs")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqAbsId")
 
 ;; ;; RealAbsAbs
@@ -6539,7 +6539,7 @@
 ;; (ng)
 ;; (use "InitEqD")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (add-rewrite-rule "abs abs x" "abs x")
 
 ;; RealAbsZero
@@ -6563,7 +6563,7 @@
 (use "Truth")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsZero")
 
 ;; RealLeZeroAbs
@@ -6575,7 +6575,7 @@
 (assume "n" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeZeroAbs")
 
 ;; RealAbsExp
@@ -6595,7 +6595,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsExp")
 
 ;; RealAbsMax
@@ -6616,7 +6616,7 @@
 (use "RealLeIdAbs")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsMax")
 
 ;; Properties of RealUDiv
@@ -6843,7 +6843,7 @@
 (use "asPos")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeUDivUDiv")
 
 ;; RealLeUDivUDivInv
@@ -6869,7 +6869,7 @@
 (use "RealUDivUDiv")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeUDivUDivInv")
 
 ;; RealLeUDiv
@@ -7022,7 +7022,7 @@
 (use "PosLeTrans" (pt "PosS q"))
 (use "Truth")
 (use "Truth")
-;; (cdp)
+;; (cp)
 ;; Proof finished.
 (save "RealApprox")
 
@@ -7055,7 +7055,7 @@
 (realproof)
 (use "RealTimesZeroEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealTimesZero")
 
 ;; RealZeroTimes
@@ -7074,7 +7074,7 @@
 (realproof)
 (use "RealZeroTimesEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealZeroTimes")
 
 ;; RealLeZeroSquare
@@ -7088,7 +7088,7 @@
 (assume "as" "M" "RasM")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeZeroSquare")
 
 ;; RealEqPlusMinus
@@ -7107,7 +7107,7 @@
 (realproof)
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqPlusMinus")
 (save "RealEqvPlusMinus")
 
@@ -7127,7 +7127,7 @@
 (use "RealPlusMinusZero")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusInsert")
 
 ;; ApproxSplitPos
@@ -7424,7 +7424,7 @@
 (use "m<=l")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ApproxSplitPos")
 
 (define eterm (proof-to-extracted-term))
@@ -7525,7 +7525,7 @@
 (simprat "RatPlusHalfExpPosS")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNotPosToLe")
 
 ;; RealNotLtToLe
@@ -7547,7 +7547,7 @@
 (use "RealPlusZero")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealNotLtToLe")
 
 ;; RealLtAbs
@@ -7594,7 +7594,7 @@
 (use "RealLtElim")
 (use "x<y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ApproxSplit")
 
 ;; (add-sound "ApproxSplit")
@@ -7647,7 +7647,7 @@
 (use "Tp")
 (use "Tx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAllncTotalIntro")
 
 (define eterm (proof-to-extracted-term))
@@ -7671,7 +7671,7 @@
 (use "Tas")
 (use "TM")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAllncTotalElim")
 
 (define eterm (proof-to-extracted-term))
@@ -7710,7 +7710,7 @@
 (use "RatLePlusCancelL" (pt "as m"))
 (use "mProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusCancelL")
 
 ;; RealLePlusCancelR
@@ -7726,7 +7726,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLePlusCancelR")
 
 ;; RealLePlusUMinusR
@@ -7795,7 +7795,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqPlusCancelL")
 (save "RealEqvPlusCancelL")
 
@@ -7812,7 +7812,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqPlusCancelR")
 (save "RealEqvPlusCancelR")
 
@@ -7855,7 +7855,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeTimesCancelL")
 
 ;; RealLeTimesCancelR
@@ -7873,7 +7873,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeTimesCancelR")
 
 ;; RealEqTimesCancelL
@@ -7894,7 +7894,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqTimesCancelL")
 
 ;; RealEqTimesCancelR
@@ -7912,7 +7912,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealEqTimesCancelR")
 
 ;; RealLeAllPlusToLe
@@ -7969,7 +7969,7 @@
 (use "RealPlusZero")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAllPlusToLe")
 
 ;; RealLeAllAbsToEq ;was RealEqIntro1
@@ -8006,7 +8006,7 @@
 (use "AllAbsLe")
 (autoreal)
 ;; Proof finishewd.
-;; (cdp)
+;; (cp)
 (save "RealLeAllAbsToEq")
 
 ;; RealPlusHalfExpPosS
@@ -8016,7 +8016,7 @@
 (use "RatEqvToRealEq")
 (use "RatPlusHalfExpPosS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPlusHalfExpPosS")
 
 ;; RealPosPlus
@@ -8085,7 +8085,7 @@
 (use "Truth")
 (use "NatMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealPosPlus")
 
 ;; Inserted 2021-02-04
@@ -8102,7 +8102,7 @@
 (use "LeHyp")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsMinus1")
 
 ;; RealAbsPlusUMinus
@@ -8115,7 +8115,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAbsPlusUMinus")
 
 ;; RealLeAbsMinus2
@@ -8131,7 +8131,7 @@
 (use "LeHyp")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsMinus2")
 
 ;; RealLeAbsMinus
@@ -8154,7 +8154,7 @@
 (use "RealPlusAssoc")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsMinus")
 
 ;; RealLeMinusAbs
@@ -8212,7 +8212,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeMinusAbs")
 
 ;; RealLeAbsMinusAbs
@@ -8244,7 +8244,7 @@
 (use "RealLeMinusAbs")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeAbsMinusAbs")
 
 ;; RealLeTransRat
@@ -8255,7 +8255,7 @@
 (use "a<=x")
 (use "x<=b")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeTransRat")
 
 ;; RealLeBound
@@ -8277,7 +8277,7 @@
 (use "RealConstrToCauchy")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeBound")
 
 ;; From semws18/completeness.scm (by Max Zeuner)
@@ -8304,7 +8304,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatCauchyConvMod")
 
 ;; RatCauchyConvModRealConstrFree
@@ -8316,7 +8316,7 @@
 (use "Rx")
 (use "nBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatCauchyConvModRealConstrFree")
 
 ;; From Jan Belle's exp.scm:
@@ -8409,7 +8409,7 @@
 (use "RealTimesComm")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeExpBernoulli")
 
 ;; Added 2020-08-28
@@ -8427,7 +8427,7 @@
 (use "RealLtElim")
 (use "x<x")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLtIrrefl")
 
 ;; RealLtLeTrans
@@ -8458,7 +8458,7 @@
 (use "RealLtElim")
 (use "x<y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLtLeTrans")
 
 ;; RealLeLtTrans
@@ -8490,7 +8490,7 @@
 (use "RealLtElim")
 (use "y<z")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeLtTrans")
 
 ;; RealLeToNotLt
@@ -8503,7 +8503,7 @@
 (use "x<=y")
 (use "Ltyxp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealLeToNotLt")
 
 ;; RatLtToRealLt
@@ -8520,146 +8520,13 @@
 (use "RatEqvSym")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatLtToRealLt")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 ;; [a,a0]cRatLeLowerBound(a0+ ~a)
-
-;; Code discarded 2022-10-07.
-;; ;; 11.  Convergence
-;; ;; ================
-
-;; ;; We study convergence of a sequence xs of real numbers to a real
-;; ;; number x with modulus M.  It will be convenient to introduce the
-;; ;; notation RealConv xs x M to express this fact.
-
-;; (add-var-name "xs" "ys" (py "nat=>rea"))
-
-;; (add-ids
-;;  (list (list "RealConv"
-;; 	     (make-arity (py "nat=>rea") (py "rea") (py "pos=>nat"))))
-;;  '("all xs,x,M(all n Real(xs n) -> Real x -> Mon M ->
-;;                all p,n(M p<=n -> abs(xs n+ ~x)<<=(1#2**p)) ->
-;;                RealConv xs x M)" "RealConvIntro"))
-
-;; ;; RealConvElim1
-;; (set-goal "all xs,x,M(RealConv xs x M -> all n Real(xs n))")
-;; (assume "xs" "x" "M")
-;; (elim)
-;; (search)
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvElim1")
-
-;; ;; RealConvElim2
-;; (set-goal "all xs,x,M(RealConv xs x M -> Real x)")
-;; (assume "xs" "x" "M")
-;; (elim)
-;; (search)
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvElim2")
-
-;; ;; RealConvElim3
-;; (set-goal "all xs,x,M(RealConv xs x M -> Mon M)")
-;; (assume "xs" "x" "M")
-;; (elim)
-;; (search)
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvElim3")
-
-;; ;; RealConvElim4
-;; (set-goal "all xs,x,M(RealConv xs x M -> all p,n(M p<=n ->
-;;  abs(xs n+ ~x)<<=(1#2**p)))")
-;; (assume "xs" "x" "M")
-;; (elim)
-;; (search)
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvElim4")
-
-;; ;; We prove further properties of RealConv.
-
-;; ;; RealConvLe
-;; (set-goal "all x,y,xs,ys,M,N(
-;;  all n xs n<<=ys n -> RealConv xs x M -> RealConv ys y N -> x<<=y)")
-;; (assume "x" "y" "xs" "ys" "M" "N" "LeHyp" "xsConv" "ysConv")
-;; (use "RealLeAllPlusToLe")
-;; (autoreal)
-;; ;; ?^5:all p x<<=y+(1#2**p)
-;; (assume "p")
-;; ;; Idea: for n := M(PosS p)max N(PosS p) we have x<<=
-;; ;; xs n+(1#2**PosS p)<<=
-;; ;; ys n+(1#2**PosS p)<<=
-;; ;; y+(1#2**PosS p)+(1#2**PosS p)<<=
-;; ;; y+(1#2**p)
-
-;; (defnc "n" "M(PosS p)max N(PosS p)")
-;; (use "RealLeTrans" (pt "xs n+(1#2**PosS p)"))
-;; ;; ?^14:x<<=xs n+(1#2**PosS p)
-;; (use "RealLeAbsMinus2")
-;; (autoreal)
-;; (use "RealConvElim4" (pt "M"))
-;; (use "xsConv")
-;; (simp "nDef")
-;; (use "NatMaxUB1")
-;; ;; ?^15:xs n+(1#2**PosS p)<<=y+(1#2**p)
-;; (use "RealLeTrans" (pt "ys n+(1#2**PosS p)"))
-;; (use "RealLeMonPlus")
-;; (autoreal)
-;; (use "LeHyp")
-;; ;; ?^23:ys n+(1#2**PosS p)<<=y+(1#2**p)
-;; (use "RealLeTrans" (pt "y+(1#2**PosS p)+(1#2**PosS p)"))
-;; (use "RealLeMonPlus")
-;; (autoreal)
-;; ;; ?^29:ys n<<=y+(1#2**PosS p)
-;; (use "RealLeAbsMinus1")
-;; (autoreal)
-;; (use "RealConvElim4" (pt "N"))
-;; (use "ysConv")
-;; (simp "nDef")
-;; (use "NatMaxUB2")
-;; ;; ?^27:y+(1#2**PosS p)+(1#2**PosS p)<<=y+(1#2**p)
-;; (simpreal "<-" "RealPlusAssoc")
-;; (use "RealLeMonPlusR")
-;; (autoreal)
-;; (use "RatLeToRealLe")
-;; (simprat
-;;  (pf "(2**PosS p+2**PosS p#2**PosS p*2**PosS p)==(1#2**PosS p)+(1#2**PosS p)"))
-;; (simprat "RatPlusHalfExpPosS")
-;; (use "Truth")
-;; (use "Truth")
-;; (autoreal)
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvLe")
-
-;; ;; RealConvEq
-;; (set-goal "all x,y,xs,ys,M,N(
-;;  all n xs n===ys n -> RealConv xs x M -> RealConv ys y N -> x===y)")
-;; (assume "x" "y" "xs" "ys" "M" "N" "EqHyp" "xsConv" "ysConv")
-;; (use "RealLeAntiSym")
-;; ;; 3,4
-;; (use "RealConvLe" (pt "xs") (pt "ys") (pt "M") (pt "N"))
-;; (assume "n")
-;; (use "RealEqElim0")
-;; (use "EqHyp")
-;; (use "xsConv")
-;; (use "ysConv")
-;; ;; 4
-;; (use "RealConvLe" (pt "ys") (pt "xs") (pt "N") (pt "M"))
-;; (assume "n")
-;; (use "RealEqElim1")
-;; (use "EqHyp")
-;; (use "ysConv")
-;; (use "xsConv")
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "RealConvEq")
 
 ;; RealHalfPlus
 (set-goal "allnc x(Real x -> x===(1#2)*(x+x))")
@@ -8738,4 +8605,266 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealAbsAvBd")
+
+;; Added 2024-01-05
+
+;; RealLeZeroTimes
+(set-goal "all x,y(0<<=x -> 0<<=y -> 0<<=x*y)")
+(use "RealZeroLeToZeroLeTimes")
+;; Proof finished.
+;; (cp)
+(save "RealLeZeroTimes")
+
+;; RealLeTimesZero
+(set-goal "all x,y(x<<=0 -> 0<<=y -> x*y<<=0)")
+(assume "x" "y" "x<=0" "0<=y")
+(use "RealLeUMinusInv")
+(ng #t)
+;; ?^4:0<<= ~(x*y)
+(simpreal "<-" "RealTimesUMinusId")
+;; ?^5:0<<= ~x*y
+(use "RealLeZeroTimes")
+;; 8,9
+;; ?^8:0<<= ~x
+(use "RealLeUMinusInv")
+(ng #t)
+(simpreal "RealUMinusUMinus")
+(use "x<=0")
+(autoreal)
+(use "0<=y")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealLeTimesZero")
+
+;; RealZeroNotPos
+(set-goal "all p RealPos(RealConstr([n](0#1))([p]Zero))p=False")
+(assume "p")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(add-rewrite-rule "RealPos(RealConstr([n](0#1))([p]Zero))p" "False")
+(save "RealZeroNotPos")
+
+;; RealNotLeToExca
+(set-goal "all x,y(
+ Real x -> Real y -> (x<<=y -> F) -> exca p RealPos(x+ ~y)p)")
+(assume "x" "y" "Rx" "Ry" "xyHyp")
+(assume "AllHyp")
+(use "xyHyp")
+(use "RealNotLtToLe")
+(use "Rx")
+(use "Ry")
+(assume "p")
+(assume "RealLtHyp")
+(use "AllHyp" (pt "p"))
+(use "RealLtElim")
+(use "RealLtHyp")
+;; Proof finished.
+;; (cp)
+(save "RealNotLeToExca")
+
+;; RealLeCasesStab
+(set-goal "(((Pvar^ -> F) -> F) -> Pvar^) -> all x,y(Real x -> Real y ->
+ (x<<=y -> Pvar^) -> (y<<=x -> Pvar^) -> Pvar^)")
+(assume "StabPvar" "x" "y" "Rx" "Ry" "xyHyp" "yxHyp")
+(use "StabPvar")
+(assume "NotPvar")
+
+(assert "x<<=y -> F")
+(assume "x<=y")
+(use "NotPvar")
+(use "xyHyp")
+(use "x<=y")
+(assume "x<|=y")
+
+(assert "y<<=x -> F")
+(assume "y<=x")
+(use "NotPvar")
+(use "yxHyp")
+(use "y<=x")
+(assume "y<|=x")
+
+(inst-with-to "RealNotLeToExca" (pt "x") (pt "y") "Rx" "Ry" "x<|=y" "xyProp")
+(inst-with-to "RealNotLeToExca" (pt "y") (pt "x") "Ry" "Rx" "y<|=x" "yxProp")
+(by-assume "xyProp" "p" "pProp")
+(by-assume "yxProp" "q" "qProp")
+(assert "RealPos((x+ ~y)+(y+ ~x))(PosS(PosS(p min q)))")
+(use "RealPosMonPlus")
+;; 29-32
+(autoreal)
+;; 31
+(use "pProp")
+(use "qProp")
+(assume "PosHyp")
+(assert "RealPos 0(PosS(PosS(PosS(PosS(p min q)))))")
+(use "RealPosSemiCompat" (pt "(x+ ~y+(y+ ~x))"))
+(simpreal "RealPlusAssoc")
+(simpreal "RealEqvPlusMinus")
+(use "RealPlusMinusZero")
+(autoreal)
+(use "PosHyp")
+(ng #t)
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "RealLeCasesStab")
+
+;; As a special case we obtain
+
+;; RealLeCases
+(set-goal "all x,y(Real x -> Real y -> (x<<=y -> F) -> (y<<=x -> F) -> F)")
+(use "RealLeCasesStab")
+(assume "u")
+(use "u")
+(assume "v")
+(use "v")
+;; Proof finished.
+;; (cp)
+(save "RealLeCases")
+
+;; Added 2024-01-06
+
+;; RealBound : rea=>nat instead of RealBd : (nat=>rat)=>(pos=>nat)=>nat
+
+(add-program-constant "RealBound" (py "rea=>nat"))
+
+(add-computation-rules
+ "RealBound x"
+ "Succ(ListNatMax(cRatLeAbsBound map x seq fbar Succ(x mod 1)))")
+
+(set-totality-goal "RealBound")
+(fold-alltotal)
+(assume "x")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RBound
+(set-goal "all x(Real x -> exl n n=RealBound x)")
+(assume "x" "Rx")
+(intro 0 (pt "RealBound x"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RBound")
+
+(animate "RBound")
+
+;; BoundExFree
+(set-goal "all x(Real x -> cRBound x=RealBound x)")
+(assume "x" "Rx")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RBoundExFree")
+
+(deanimate "RBound")
+
+(set-totality-goal "cRBound")
+(fold-alltotal)
+(assume "x")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; Now we can use the deanimated cRBound instead of RealBound.
+
+(animate "RBound")
+(animate "RBd")
+
+;; EqRBdRBound
+(set-goal "all x cRBd x seq x mod=cRBound x")
+(cases)
+(assume "as" "M")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "EqRBdRBound")
+
+(deanimate "RBound")
+(deanimate "RBd")
+
+;; RealBoundProp
+(set-goal "all x(Real x -> all n abs(x seq n)<=2**cRBound x)")
+(assume "x" "Rx" "n")
+(use "RatLeTrans" (pt "(2**cRBd x seq x mod#1)"))
+;; 3,4
+(use "RealBdProp")
+(use "RealToCauchy")
+(use "Rx")
+;; 4
+(simp "EqRBdRBound")
+(use "RatLeRefl")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealBoundProp")
+
+;; RealBoundProp1
+(set-goal "all x(Real x -> abs x<<=2**cRBound x)")
+(cases)
+(assume "as" "M" "Rx")
+(inst-with-to "RealBoundProp" (pt "RealConstr as M") "Rx" "Inst")
+(ng "Inst")
+(use "RealLeChar2RealConstrFree")
+(get 9)
+(ng #t)
+(assume "p")
+(intro 0 (pt "Zero"))
+(assume "n" "Useless")
+(use "RatLeTrans" (pt "(2**cRBound(RealConstr as M)#1)"))
+(use "Inst")
+(ng #t)
+(use "Truth")
+;; 7
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealBoundProp1")
+
+;; RealBoundProp2
+(set-goal "all x(Real x -> abs x<<=RealTimes(1#2)(2**Succ(cRBound x)))")
+(assume "x" "Rx")
+(use "RealLeTrans" (pt "RealConstr([n]2**cRBound x)([p]Zero)"))
+(use "RealBoundProp1")
+(use "Rx")
+(ng #t)
+(use "RatLeToRealLe")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealBoundProp2")
+
+;; RealTimesExp
+(set-goal "all x,y(Real x -> Real y -> all n x**n*y**n===(x*y)**n)")
+(assume "x" "y" "Rx" "Ry")
+(ind)
+;; 3,4
+(ng #t)
+(use "RatEqvToRealEq")
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(simpreal "<-" "IH")
+(simpreal "<-" "RealTimesAssoc")
+(simpreal "<-" "RealTimesAssoc")
+(use "RealTimesCompat")
+(use "RealEqRefl")
+(autoreal)
+(simpreal "RealTimesAssoc")
+(simpreal "RealTimesAssoc")
+(use "RealTimesCompat")
+(use "RealTimesComm")
+(autoreal)
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealTimesExp")
 
