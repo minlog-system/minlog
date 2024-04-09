@@ -1,4 +1,4 @@
-;; 2022-03-08.  proof.scm
+;; 2022-03-29.  proof.scm
 ;; 10. Proofs
 ;; ==========
 
@@ -11926,6 +11926,9 @@
 
 (define (idpc-proof-and-falsity-avar-to-ef-idpc-proof idpc-proof u)
   (let ((formula (proof-to-formula idpc-proof)))
+    (if (not (formula-of-nulltype? formula))
+	(myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+		 "n.c. goal expected" formula))
     (case (tag formula)
       ((predicate) idpc-proof)
       ((imp) ;A -> B -> ... -> I ts
@@ -11944,7 +11947,11 @@
 	      (ef-prem-proof ;of A from u:F
 	       (formula-and-falsity-avar-to-ef-proof prem u))
 	      (prev-idpc-proof ;of B -> ... -> I ts from u:F
-	       (make-proof-in-imp-elim-form idpc-proof ef-prem-proof)))
+               (if (not (formula-of-nulltype? prem))
+		   (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+			    "initial clause of" idpc-name
+                            "has a c.r. premise" prem)
+		   (make-proof-in-imp-elim-form idpc-proof ef-prem-proof))))
 					;return proof of I ts from u:F
 	 (idpc-proof-and-falsity-avar-to-ef-idpc-proof prev-idpc-proof u)))
       ((allnc all) ;allnc x^(... -> I ts)
