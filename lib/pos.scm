@@ -1,4 +1,4 @@
-;; 2023-04-16.  pos.scm
+;; 2024-01-06.  pos.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -52,7 +52,7 @@
 (assume "p^" "Tp")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTotalVar")
 
 ;; Alternative proof:
@@ -119,7 +119,7 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosEqToEqD")
 
 ;; PosIfTotal
@@ -142,7 +142,7 @@
 (use "Tf2")
 (use "Tp1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosIfTotal")
 
 ;; To prove extensionality of pconsts of level >=2 we will need
@@ -158,7 +158,7 @@
 (assume "p^1" "Tp1")
 (use "EqPPosSOne")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPPosRefl")
 
 ;; EqPPosToTotalLeft
@@ -176,7 +176,7 @@
 (use "TotalPosSOne")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPPosToTotalLeft")
 
 ;; EqPPosToTotalRight
@@ -194,7 +194,7 @@
 (use "TotalPosSOne")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPPosToTotalRight")
 
 ;; EqPPosToEqD
@@ -212,7 +212,7 @@
 (simp "IH")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPPosToEqD")
 
 ;; EqPPosSym
@@ -227,7 +227,7 @@
 (use "EqPPosSOne")
 (use "EqPq1p1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPPosSym")
 
 (add-var-name "f" (py "pos=>alpha=>alpha"))
@@ -252,7 +252,7 @@
 (use "Tp1")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosRecTotal")
 
 (remove-var-name "f")
@@ -501,7 +501,7 @@
 (use "IHp1")
 (use "Tq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosEqTotal")
 
 ;; Rules for PosS
@@ -532,7 +532,7 @@
 (use "TotalPosSZero")
 (use "TSq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosSEqP
@@ -547,7 +547,7 @@
 (use "EqPPosToEqD")
 (use "EqPpq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosSEqP")
 
 ;; Rules for PosPred
@@ -594,7 +594,7 @@
 (use "TotalPosSZero")
 (use "Tq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosPredEqP
@@ -609,7 +609,7 @@
 (use "EqPPosToEqD")
 (use "EqPpq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPredEqP")
 
 ;; Rules for PosHalf
@@ -639,7 +639,7 @@
 (ng #t)
 (use "Tq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Rules for PosToNat
@@ -667,7 +667,7 @@
 (use "NatDoubleTotal")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (replace-item-in-algebra-edge-to-embed-term-alist
@@ -713,7 +713,7 @@
 ;; (use "TotalVar")
 ;; (use "TotalVar")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save-totality)
 
 ;; ;; NatToPosStepTotal
@@ -738,7 +738,7 @@
 ;; (use "NatHalfTotal")
 ;; (use "Tnat")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save-totality)
 
 (add-program-constant "NatToPos" (py "nat=>pos"))
@@ -768,7 +768,7 @@
 (use "TotalVar")
 (use "TotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; Use cNatPos instead of the pconst NatToPos to block unwanted unfoldings
@@ -779,7 +779,7 @@
 (intro 0 (pt "NatToPos n"))
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatPos")
 
 (animate "NatPos")
@@ -789,7 +789,7 @@
 (assume "n")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatPosExFree")
 
 (deanimate "NatPos")
@@ -799,7 +799,7 @@
 (assume "n")
 (use "PosTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "cNatPosTotal")
 
 ;; Rules for PosPlus
@@ -880,7 +880,7 @@
 (use "IHq")
 (use "Tq2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosPlusEqP
@@ -902,7 +902,7 @@
 (use "EqPPosToEqD")
 (use "EqPp1q1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusEqP")
 
 ;; NatLtZeroPos
@@ -917,7 +917,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLtZeroPos")
 (save "NatLt0Pos")
 
@@ -934,7 +934,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SZeroPosPlus")
 
 ;; We derive some rewrite rules.  To ensure termination, we (1) decrease
@@ -961,7 +961,7 @@
 (assume "p" "Hyp")
 (use "Hyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosPred(PosS p)" "p")
 
 (set-goal "all p PosPred(SZero(PosS p))=SOne p")
@@ -974,7 +974,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosPred(SZero(PosS p))" "SOne p")
 
 (set-goal "all p PosS(PosPred(SZero p))=SZero p")
@@ -987,14 +987,14 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS(PosPred(SZero p))" "SZero p")
 
 (set-goal "all p One+p=PosS p")
 (cases)
 (auto)
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "One+p" "PosS p")
 
 (set-goal "all p,q PosS p+q=PosS(p+q)")
@@ -1008,7 +1008,7 @@
 (ind)
 (auto)
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p+q" "PosS(p+q)")
 
 (set-goal "all p,q p+PosS q=PosS(p+q)")
@@ -1022,7 +1022,7 @@
 (cases)
 (auto)
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+PosS q" "PosS(p+q)")
 
 ;; To prove "all p,q,r p+(q+r)=p+q+r" by
@@ -1041,7 +1041,7 @@
 (assume "(nat=>nat)" "nat" "(nat=>(nat=>pos)=>pos)")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "GRecDef")
 
 ;; NatToPosEqSZeroNatToPosHalf
@@ -1072,7 +1072,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosEqSZeroNatToPosHalf")
 
 ;; NatToPosEqSOneNatToPosHalf
@@ -1103,7 +1103,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosEqSOneNatToPosHalf")
 
 ;; ;; NatToPosEqSOneNatToPosHalf
@@ -1138,7 +1138,7 @@
 ;; (ng #t)
 ;; (use "Truth")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "NatToPosEqSOneNatToPosHalf")
 
 ;; NatHalfSuccEven
@@ -1172,7 +1172,7 @@
 (simphyp-with-to "EnSimp" "n1=Sn2" "EnSimpSimp")
 (use "EnSimpSimp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatHalfSuccEven")
 
 ;; PosToNatToPosId
@@ -1267,7 +1267,7 @@
 (use "NatHalfLtSucc")
 (use "En1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatToPosId")
 
 ;; PosEqTrans
@@ -1277,7 +1277,7 @@
 (assume "p=r")
 (use "p=r")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosEqTrans")
 
 ;; NatToPosToNatId
@@ -1353,7 +1353,7 @@
 ;; ?^36:NatEven(NatDouble(PosToNat p))
 (use "NatEvenDouble")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosToNatId")
 
 ;; PosToNatInj
@@ -1367,7 +1367,7 @@
 (assume "p=q")
 (use "p=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatInj")
 
 ;; NatLtSuccZeroEven
@@ -1385,7 +1385,7 @@
 (assume "n" "Useless1" "Useless2")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLtSuccZeroEven")
 
 ;; NatLtSuccZeroOdd
@@ -1405,7 +1405,7 @@
 (assume "n" "Useless1" "Useless2")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLtSuccZeroOdd")
 
 ;; SuccPosS
@@ -1473,7 +1473,7 @@
 (use "Truth")
 (use "0<n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SuccPosS")
 
 ;; PosSSucc
@@ -1490,7 +1490,7 @@
 (use "Truth")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosSSucc")
 
 ;; We prove that PosToNat is an isomorphism w.r.t. +
@@ -1541,7 +1541,7 @@
 (simp "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatPlus")
 
 ;; NatToPosPlus
@@ -1559,7 +1559,7 @@
 (simp "NatToPosToNatId")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosPlus")
 
 ;; Commutativity of + for pos
@@ -1589,7 +1589,7 @@
 (simp "EqHyp4")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusComm")
 
 ;; Associativity of + for pos
@@ -1619,7 +1619,7 @@
 (simp "<-" "PosToNatPlus")
 (use "NatToPosToNatId")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusAssoc")
 (add-rewrite-rule "p+(q+r)" "p+q+r")
 
@@ -1636,7 +1636,7 @@
 (simp "EqHyp")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusCancelL")
 
 ;; PosPlusCancelR
@@ -1649,7 +1649,7 @@
 (simp "EqHyp")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusCancelR")
 
 ;; We postpone the treatment (as rewrite rules) of PosLePlusCancelL
@@ -1698,7 +1698,7 @@
 (use "IHq1")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosTimesEqP
@@ -1720,14 +1720,14 @@
 (use "EqPPosToEqD")
 (use "EqPp1q1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesEqP")
 
 (set-goal "all p One*p=p")
 (ind)
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "One*p" "p")
 
 (set-goal "all p,q SZero p*q=SZero(p*q)")
@@ -1739,7 +1739,7 @@
 (simp "IHone")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "SZero p*q" "SZero(p*q)")
 
 ;; We prove that NatToPos is an isomorphism w.r.t. *
@@ -1765,7 +1765,7 @@
 (simp "NatDoubleTimes2")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatTimes")
 
 ;; NatToPosTimes
@@ -1783,7 +1783,7 @@
 (simp "NatToPosToNatId")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosTimes")
 
 ;; PosTimesPlusDistr
@@ -1807,7 +1807,7 @@
 (simp "NatTimesPlusDistr")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesPlusDistr")
 (add-rewrite-rule "p*(q+r)" "p*q+p*r")
 
@@ -1838,7 +1838,7 @@
 (simp "EqHyp4")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesComm")
 
 ;; PosTimesPlusDistrLeft
@@ -1850,7 +1850,7 @@
 (simp-with "PosTimesComm" (pt "q") (pt "r"))
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesPlusDistrLeft")
 (add-rewrite-rule "(p+q)*r" "p*r+q*r")
 
@@ -1881,7 +1881,7 @@
 (simp "<-" "PosToNatTimes")
 (use "NatToPosToNatId")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesAssoc")
 (add-rewrite-rule "p*(q*r)" "p*q*r")
 
@@ -1912,7 +1912,7 @@
 (simp "p+q=q+p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesSOne")
 (add-rewrite-rule "SOne p*q" "SZero(p*q)+q")
 
@@ -1936,7 +1936,7 @@
 (use "IHn1")
 (use "Tp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosExpOne
@@ -1947,7 +1947,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosExpOne")
 (add-rewrite-rules "1**n" "1")
 
@@ -2064,7 +2064,7 @@
 (use "IHp1")
 (use "Tq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtPosLeTotalLemma")
 
 ;; PosLtTotal
@@ -2079,7 +2079,7 @@
 (assume "Hyp1" "Hyp2")
 (use "Hyp1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosLeTotal
@@ -2094,7 +2094,7 @@
 (assume "Hyp1" "Hyp2")
 (use "Hyp2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeTotal")
 
 ;; PosLtToLe
@@ -2129,7 +2129,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtToLe")
 
 ;; PosLTrans
@@ -2374,7 +2374,7 @@
 (use "IH1")
 (use "IH1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLTrans")
 
 ;; Using this and PosLtToLe we can easily derive PosLeLtTrans
@@ -2385,7 +2385,7 @@
 (assume "p" "q" "r")
 (use "PosLTrans")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtLeTrans")
 
 ;; PosLeLtTrans
@@ -2393,7 +2393,7 @@
 (assume "p" "q" "r")
 (use "PosLTrans")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeLtTrans")
 
 ;; PosLeTrans
@@ -2401,7 +2401,7 @@
 (assume "p" "q" "r")
 (use "PosLTrans")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeTrans")
 
 ;; PosLtTrans
@@ -2411,7 +2411,7 @@
 (use "PosLtToLe")
 (use "p1<p2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtTrans")
 
 ;; We add some useful rewrite rules.
@@ -2425,7 +2425,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeToEq")
 (add-rewrite-rule "p<=1" "p=1")
 
@@ -2437,7 +2437,7 @@
 (assume "p" "IH")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<p" "False")
 
 (set-goal "all p p<=p")
@@ -2448,7 +2448,7 @@
 (assume "p" "IH")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<=p" "True")
 
 (set-goal "all p p<PosS p")
@@ -2462,7 +2462,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<PosS p" "True")
 
 (set-goal "all p p<=PosS p")
@@ -2476,7 +2476,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<=PosS p" "True")
 
 (set-goal "all p (PosS p<=p)=False")
@@ -2489,7 +2489,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p<=p" "False")
 
 (set-goal "all p (PosS p<p)=False")
@@ -2502,7 +2502,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p<p" "False")
 
 (set-goal "all p,q p<=p+q")
@@ -2540,7 +2540,7 @@
 (use "IH1")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<=p+q" "True")
 
 (set-goal "all p,q p<p+q")
@@ -2578,7 +2578,7 @@
 (use "IH1")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<p+q" "True")
 
 (set-goal "all p,q p<=q+p")
@@ -2586,7 +2586,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<=q+p" "True")
 
 (set-goal "all p,q p<q+p")
@@ -2594,7 +2594,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<q+p" "True")
 
 (set-goal "all p (PosS p<=1)=False")
@@ -2605,7 +2605,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p<=1" "False")
 
 (set-goal "all p,q (p+q<=p)=False")
@@ -2655,7 +2655,7 @@
 (use "AtomFalse")
 (use "Assertion")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<=p" "False")
 
 (set-goal "all p,q (p+q<=q)=False")
@@ -2663,7 +2663,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<=q" "False")
 
 (set-goal "all p,q (p+q<p)=False")
@@ -2707,7 +2707,7 @@
 (use "AtomFalse")
 (use "Assertion")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<p" "False")
 
 (set-goal "all p,q (p+q<q)=False")
@@ -2715,7 +2715,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<q" "False")
 
 (set-goal "all p One<PosS p")
@@ -2728,7 +2728,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "One<PosS p" "True")
 
 ;; PosLtPosS
@@ -2766,7 +2766,7 @@
 (ng #t)
 (use "IH1")
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (save "PosLtPosS")
 
 ;; PosLePosS
@@ -2804,7 +2804,7 @@
 (ng #t)
 (use "IH1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLePosS")
 
 (set-goal "all p,q (PosS p<PosS q)=(p<q)")
@@ -2841,7 +2841,7 @@
 (ng #t)
 (use "IH1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p<PosS q" "p<q")
 
 (set-goal "all p,q (PosS p<=PosS q)=(p<=q)")
@@ -2880,7 +2880,7 @@
 (ng #t)
 (use "IH1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p<=PosS q" "p<=q")
 
 ;; PosSPosPredId
@@ -2898,7 +2898,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosSPosPredId")
 
 ;; PosLtMonPred
@@ -2916,7 +2916,7 @@
 (use "1<q")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtMonPred")
 
 ;; PosNotLeToLt and PosNotLtToLe are proved using the isomorphic
@@ -3031,7 +3031,7 @@
 (simp "NatLtSuccDoubleSuccDouble")
 (use "IH1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatLeLt")
 
 ;; Easy consequences
@@ -3053,7 +3053,7 @@
 (use "0<m")
 (use "0<n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosLe")
 
 ;; PosToNatLt
@@ -3061,7 +3061,7 @@
 (assume "p" "q")
 (use "PosToNatLeLt")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatLt")
 
 ;; NatToPosLt
@@ -3074,7 +3074,7 @@
 (use "0<m")
 (use "0<n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosLt")
 
 ;; PosNotLeToLt
@@ -3095,7 +3095,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosNotLeToLt")
 
 ;; PosNotLtToLe
@@ -3116,7 +3116,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosNotLtToLe")
 
 ;; PosLeAntiSym
@@ -3131,7 +3131,7 @@
 (use "NatLeHyp2")
 (use "PosToNatInj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeAntiSym")
 
 ;; PosLeMonPlus
@@ -3179,7 +3179,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonPlus")
 
 ;; PosLeMonTimes
@@ -3228,7 +3228,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonTimes")
 
 ;; Since many properties involving PosMinus depend on <-hypotheses
@@ -3252,7 +3252,7 @@
 (use "Truth")
 (use "(p+1)r<=qr")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtLeMonTimes")
 
 ;; PosLeLtMonTimes
@@ -3273,7 +3273,7 @@
 (use "Truth")
 (use "p*(r+1)<=qr0")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeLtMonTimes")
 
 ;; PosLePlusCancelL
@@ -3298,7 +3298,7 @@
 (use "NatToPosToNatId")
 (use "NatToPosToNatId")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<=p+r" "q<=r")
 
 ;; PosLePlusCancelR
@@ -3310,7 +3310,7 @@
 (use "Truth")
 (use "PosPlusComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<=r+q" "p<=r")
 
 ;; PosLtPlusCancelL
@@ -3335,7 +3335,7 @@
 (use "NatToPosToNatId")
 (use "NatToPosToNatId")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<p+r" "q<r")
 
 ;; PosLtPlusCancelR
@@ -3347,7 +3347,7 @@
 (use "Truth")
 (use "PosPlusComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q<r+q" "p<r")
 
 ;; PosTimesCancelL
@@ -3375,7 +3375,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesCancelL")
 
 ;; PosTimesCancelR
@@ -3386,7 +3386,7 @@
 (simp "pr=qr")
 (use "PosTimesComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesCancelR")
 
 ;; PosLeTimesCancelR 
@@ -3414,7 +3414,7 @@
 (use "p<=q")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p*r<=q*r" "p<=q")
 
 ;; PosLeTimesCancelL
@@ -3425,17 +3425,7 @@
 (use "Truth")
 (use "PosTimesComm")
 ;; Proof finished.
-;; (cdp)
-(add-rewrite-rule "p*q<=p*r" "q<=r")
-
-;; PosLeTimesCancelL
-(set-goal  "all p,q,r(p*q<=p*r)=(q<=r)") ;as rewrite rule
-(assume "p" "q" "r")
-(simp "PosTimesComm")
-(simp (pf "p*r=r*p"))
-(use "Truth")
-(use "PosTimesComm")
-;; Proof finished.
+;; (cp)
 (add-rewrite-rule "p*q<=p*r" "q<=r")
 
 ;; PosLtTimesCancelL
@@ -3461,7 +3451,7 @@
 (use "PosLeLtMonTimes")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p*q<p*r" "q<r")
 
 ;; PosLtTimesCancelR
@@ -3486,7 +3476,7 @@
 (use "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<SZero p" "True")
 
 ;; PosLeLtCases
@@ -3504,7 +3494,7 @@
 (simp "<-" "PosToNatLt")
 (use "NatLtHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeLtCases")
 
 ;; PosLeCases
@@ -3524,7 +3514,7 @@
 (simp "EqPosToNatHyp")
 (use "NatToPosToNatId")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeCases")
 
 ;; PosLeMonPred
@@ -3559,7 +3549,7 @@
 (simp "<-" "1=p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonPred")
 
 ;; Rules for PosMinus:  They give correct results for p--q (only) if q<p.
@@ -3647,7 +3637,7 @@
 (use "IHq")
 (use "Tq2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (set-goal "all p PosS p--1=p")
@@ -3662,7 +3652,7 @@
 ;; ?_8:PosPred(SZero(PosS p))=SOne p
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosS p--1" "p")
 
 ;; We consider the rules for NatMinus.  Do they hold for PosMinus?
@@ -3679,7 +3669,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusOneEqPosPred")
 
 ;; The remaining rewrite rules for NatMinus are
@@ -3733,7 +3723,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SuccPosPred")
 
 ;; PredPosPred
@@ -3743,7 +3733,7 @@
 (use "Truth")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PredPosPred")
 
 (set-goal "all p PosPred p<=p")
@@ -3760,7 +3750,7 @@
 (simp "<-" "1=p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "PosPred p<=p" "True")
 
 ;; NatDoubleSZero
@@ -3775,7 +3765,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatDoubleSZero")
 
 ;; Now we can prove that PosToNat is an isomorphism w.r.t. -
@@ -3862,7 +3852,7 @@
 (use "Truth")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatMinus")
 
 ;; Code discarded 2021-02-15
@@ -3948,7 +3938,7 @@
 ;; (use "Truth")
 ;; (use "q<p")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "PosToNatMinus")
 
 ;; NatToPosMinus
@@ -3975,7 +3965,7 @@
 (use "0<n")
 (use "0<m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosMinus")
 
 ;; Now we can continue proving the nat rewrite rules for pos
@@ -4006,7 +3996,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p+q--q" "p")
 
 (set-goal "all p,q q+p--q=p")
@@ -4014,7 +4004,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "q+p--q" "p")
 
 ;; PosLtMonMinusLeft
@@ -4042,7 +4032,7 @@
 (use "NatLtZeroPos")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtMonMinusLeft")
 
 ;; From NatPlusMinus we obtain PosPlusMinus using the isomorphisms
@@ -4071,7 +4061,7 @@
 (assume "Assertion")
 (use "Assertion")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosPlusMinus")
 
 ;; Code discarded 2021-02-15
@@ -4098,7 +4088,7 @@
 ;; (assume "Assertion")
 ;; (use "Assertion")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "PosPlusMinus")
 
 ;; PosMinusPlus
@@ -4111,7 +4101,7 @@
 (simp "PosPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusPlus")
 
 ;; PosMinusPlusEq
@@ -4121,7 +4111,7 @@
 (use "Truth")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusPlusEq")
 
 ;; From NatMinusMinus we obtain PosMinusMinus using the isomorphisms
@@ -4162,7 +4152,7 @@
 (assume "Hyp")
 (use "Hyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusMinus")
 
 ;; Similarly to NatMinus5RewRule we have
@@ -4207,7 +4197,7 @@
 (use "q+r<p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusMinusLeft")
 
 ;; PosTimesMinusDistr
@@ -4231,7 +4221,7 @@
 (use "r<q")
 (use "r<q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesMinusDistr")
 
 ;; PosTimesMinusDistrLeft
@@ -4255,7 +4245,7 @@
 (use "Truth")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesMinusDistrLeft")
 
 ;; Rules for PosMax
@@ -4319,7 +4309,7 @@
 (use "IHp1")
 (use "Tq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (set-goal "all p p max One=p")
@@ -4332,7 +4322,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p max One" "p")
 
 (set-goal "all p p max p=p")
@@ -4345,7 +4335,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p max p" "p")
 
 (set-goal "all p p max Succ Zero=p")
@@ -4360,7 +4350,7 @@
 (use "Truth")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatMaxPosOne")
 
 (set-goal "all p Succ Zero max p=p")
@@ -4375,7 +4365,7 @@
 (use "Truth")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatMaxOnePos")
 
 ;; PosMaxComm
@@ -4407,7 +4397,7 @@
 ;; 15
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxComm")
 
 ;; PosMaxEq1
@@ -4454,7 +4444,7 @@
 ;; 28
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxEq1")
 
 ;; PosMaxEq2
@@ -4463,7 +4453,7 @@
 (simp "PosMaxComm")
 (use "PosMaxEq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxEq2")
 
 ;; We prove that PosToNat is an isomorphism w.r.t. max
@@ -4553,7 +4543,7 @@
 (simp "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatMax")
 
 ;; PosMaxUB1
@@ -4571,7 +4561,7 @@
 (assume "p<=p max q")
 (use "p<=p max q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxUB1")
 
 ;; PosMaxUB2
@@ -4580,7 +4570,7 @@
 (simp "PosMaxComm")
 (use "PosMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxUB2")
 
 ;; PosMaxLUB
@@ -4608,7 +4598,7 @@
 (assume "p<=r -> q<=r -> p max q<=r")
 (use "p<=r -> q<=r -> p max q<=r")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMaxLUB")
 
 ;; PosTimesMaxDistr
@@ -4648,7 +4638,7 @@
 (use "PosMaxEq1")
 (use "r<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesMaxDistr")
 
 ;; Rules for PosMin
@@ -4710,7 +4700,7 @@
 (use "IHp1")
 (use "Tq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (set-goal "all p p min One=One")
@@ -4723,7 +4713,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p min One" "One")
 
 (set-goal "all p p min p=p")
@@ -4736,7 +4726,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p min p" "p")
 
 ;; NatMinOnePos
@@ -4752,7 +4742,7 @@
 (use "Truth")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatMinOnePos")
 
 ;; NatMinPosOne
@@ -4768,7 +4758,7 @@
 (use "Truth")
 (use "1<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatMinPosOne")
 
 ;; PosMinComm
@@ -4800,7 +4790,7 @@
 ;; 15
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinComm")
 
 ;; PosMinEq1
@@ -4848,7 +4838,7 @@
 ;; 29
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinEq1")
 
 ;; PosMinEq2
@@ -4857,7 +4847,7 @@
 (simp "PosMinComm")
 (use "PosMinEq1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinEq2")
 
 ;; We prove that PosToNat is an isomorphism w.r.t. min
@@ -4947,7 +4937,7 @@
 (simp "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToNatMin")
 
 ;; PosMinLB1
@@ -4965,7 +4955,7 @@
 (assume "p min q<=p")
 (use "p min q<=p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinLB1")
 
 ;; PosMinLB2
@@ -4974,7 +4964,7 @@
 (simp "PosMinComm")
 (use "PosMinLB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinLB2")
 
 ;; PosMinGLB
@@ -5002,7 +4992,7 @@
 (assume "r<=p -> r<=q -> r<=p min q")
 (use "r<=p -> r<=q -> r<=p min q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinGLB")
 
 ;; Rules for NatExp : nat=>nat=>nat
@@ -5025,7 +5015,7 @@
 (use "IHm1")
 (use "Tn")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; NatLeOneTwoExp
@@ -5040,7 +5030,7 @@
 (use "Truth")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLeOneTwoExp")
 
 ;; NatLeMonTwoExp
@@ -5061,7 +5051,7 @@
 (use "IH")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLeMonTwoExp")
 
 (set-goal "all pos,nat (PosToNat pos**nat)=PosToNat(pos**nat)")
@@ -5075,7 +5065,7 @@
 (simp "PosToNatTimes")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rules
  "(PosToNat pos)**nat" "PosToNat(pos**nat)")
 
@@ -5099,7 +5089,7 @@
 (use "TotalNatSucc")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; (pp (nt (pt "PosLog 8")))
@@ -5123,7 +5113,7 @@
 (use "EqPNatSucc")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogEqP")
 
 ;; PosLogZero
@@ -5136,7 +5126,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogZero")
 
 ;; PosLogZeroLt
@@ -5151,7 +5141,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogZeroLt")
 
 ;; PosLtZeroLog
@@ -5168,7 +5158,7 @@
 (assume "p" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtZeroLog")
 
 ;; PosLeExpTwoLog
@@ -5182,7 +5172,7 @@
 (ng #t)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeExpTwoLog")
 
 ;; PosLtExpTwoSuccLog
@@ -5198,7 +5188,7 @@
 (assume "IH")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtExpTwoSuccLog")
 
 ;; PosLeMonLog
@@ -5234,8 +5224,23 @@
 ;; 15
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonLog")
+
+;; PosExpNatPlus
+(set-goal "all p,n,m p**(n+m)=p**n*p**m")
+(assume "p" "n")
+(ind)
+(ng #t)
+(use "Truth")
+;; Step
+(assume "n0" "IH")
+(ng #t)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosExpNatPlus")
 
 ;; PosExpTwoNatPlus
 (set-goal "2**n*2**m=2**(n+m)")
@@ -5248,8 +5253,17 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosExpTwoNatPlus")
+
+;; PosExpPlus
+(set-goal "all p,q,r p**(q+r)=p**q*p**r")
+(assume "p" "q" "r")
+(simp "PosToNatPlus")
+(use "PosExpNatPlus")
+;; Proof finished.
+;; (cp)
+(save "PosExpPlus")
 
 ;; PosExpTwoPosPlus
 (set-goal "all p,q 2**p*2**q=2**(p+q)")
@@ -5257,8 +5271,39 @@
 (simp "PosToNatPlus")
 (use "PosExpTwoNatPlus")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosExpTwoPosPlus")
+
+;; PosExpTimes
+(set-goal "all p,q,r p**(q*r)=p**q**r")
+(assume "p" "q")
+(ind)
+;; 3-5
+(use "Truth")
+;; 4
+(assume "r" "IH")
+(ng #t)
+(simp "<-" "NatDoublePlusEq")
+(simp "<-" "NatDoublePlusEq")
+(simp "PosExpNatPlus")
+(simp "PosExpNatPlus")
+(simp "IH")
+(use "Truth")
+;; 5
+(assume "r" "IH")
+(ng #t)
+(simp "PosToNatPlus")
+(ng #t)
+(simp "PosExpNatPlus")
+(simp "<-" "NatDoublePlusEq")
+(simp "<-" "NatDoublePlusEq")
+(simp "PosExpNatPlus")
+(simp "PosExpNatPlus")
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosExpTimes")
 
 (set-goal "all p,q p--q<=p")
 (assert "all p,q(p<=q -> p--q<=p)")
@@ -5312,7 +5357,7 @@
 (use "Truth")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p--q<=p" "True")
 
 (set-goal "all p p<=SZero p")
@@ -5327,8 +5372,73 @@
 (use "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<=SZero p" "True")
+
+;; Added 2023-10-09
+
+;; PosExpSZero
+(set-goal "all p p**SZero q=p**q*p**q")
+(assume "p" "q")
+(ng #t)
+(simp "<-" "NatDoublePlusEq")
+(use "PosExpNatPlus")
+;; Proof finished.
+;; (cp)
+(save "PosExpSZero")
+
+;; PosTimesCompat
+(set-goal "all p,q,r,r0(p=q -> r=r0 -> p*r=q*r0)")
+(assume "p" "q" "r" "r0" "p=q" "r=r0")
+(simp "p=q")
+(simp "r=r0")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosTimesCompat")
+
+;; PosExpNatTimes
+(set-goal "all p,q,n p**n*q**n=(p*q)**n")
+(assume "p" "q")
+(ind)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(simp "<-" "IH")
+(use "PosTimesCompat")
+(simp "<-" "PosTimesAssoc")
+(simp "<-" "PosTimesAssoc")
+(use "PosTimesCompat")
+(use "Truth")
+(use "PosTimesComm")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosExpNatTimes")
+
+;; Parentheses for * and **: if both appear, then ** binds stronger.
+;; Else association to the left.
+
+;; (ppn (pt "p*q**r"))
+;; (p PosTimes (q PosExp (PosToNat r)))
+;; (ppn (pt "p*(q**r)"))
+;; (p PosTimes (q PosExp (PosToNat r)))
+;; (ppn (pt "(p*q)**r"))
+;; ((p PosTimes q) PosExp (PosToNat r))
+
+;; (ppn (pt "p**q*r"))
+;; ((p PosExp (PosToNat q)) PosTimes r)
+;; (ppn (pt "(p**q)*r"))
+;; ((p PosExp (PosToNat q)) PosTimes r)
+;; (ppn (pt "p**(q*r)"))
+;; (p PosExp (PosToNat (q PosTimes r)))
+
+;; (ppn (pt "p**q**r"))
+;; ((p PosExp (PosToNat q)) PosExp (PosToNat r))
+;; (ppn (pt "(p**q)**r"))
+;; ((p PosExp (PosToNat q)) PosExp (PosToNat r))
+;; (ppn (pt "p**(q**r)"))
+;; (p PosExp (PosToNat (q PosExp (PosToNat r))))
 
 ;; Added 2023-04-16
 
@@ -5392,24 +5502,54 @@
 ;; Proof finished.
 (save "PosLeMonPosExp")
 
-(set-goal "all p 2<=2**p")
+(set-goal "all p,q p<=p**q")
+(assume "p")
 (ind)
+;; 3,4
 (use "Truth")
-(assume "p" "IH")
-(ng)
+;; 4
+(assume "q" "IH")
+(ng #t)
 (simp "<-" "NatDoublePlusEq")
-(simp "<-" "PosExpTwoNatPlus")
-(use "PosLeTrans" (pt "2*2"))
+(simp "<-" "PosToNatPlus")
+(simp "PosExpPlus")
+(use "PosLeTrans" (pt "p**q*1"))
+(use "IH")
+(use "PosLeMonTimes")
+(use "Truth")
+(use "Truth")
+;; 5
+(assume "q" "IH")
+(ng #t)
+(simp "<-" "NatDoublePlusEq")
+(simp "<-" "PosToNatPlus")
+(use "PosLeTrans" (pt "1*p"))
 (use "Truth")
 (use "PosLeMonTimes")
-(use "IH")
-(use "IH")
-;; 4
-(assume "p" "IH")
+(use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
-(add-rewrite-rule "2<=2**p" "True")
+;; (cp)
+(add-rewrite-rule "p<=p**q" "True")
+
+;; (set-goal "all p 2<=2**p")
+;; (ind)
+;; (use "Truth")
+;; (assume "p" "IH")
+;; (ng)
+;; (simp "<-" "NatDoublePlusEq")
+;; (simp "<-" "PosExpTwoNatPlus")
+;; (use "PosLeTrans" (pt "2*2"))
+;; (use "Truth")
+;; (use "PosLeMonTimes")
+;; (use "IH")
+;; (use "IH")
+;; ;; 4
+;; (assume "p" "IH")
+;; (use "Truth")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (add-rewrite-rule "2<=2**p" "True")
 
 (set-goal "all p p<2**p")
 (ind)
@@ -5441,7 +5581,7 @@
 (use "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "p<2**p" "True")
 
 (set-goal "all p 1<2**p")
@@ -5450,7 +5590,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "1<2**p" "True")
 
 ;; TwoExpNatLe
@@ -5474,7 +5614,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoExpNatLe")
 
 ;; TwoExpNatLt
@@ -5498,7 +5638,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoExpNatLt")
 
 ;; TwoExpPosLe
@@ -5508,7 +5648,7 @@
 (simp "Inst")
 (use "PosToNatLe")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoExpPosLe")
 
 ;; NatToPosNatPlusSucc
@@ -5522,7 +5662,7 @@
 (simp "NatLt3RewRule")
 (use "NatLtZeroPos")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosNatPlusSucc")
 
 ;; NatLePlusTimes
@@ -5564,7 +5704,7 @@
 (use "Assertion")
 (use "2<=n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLePlusTimes")
 
 ;; PosLePlusTimes
@@ -5579,7 +5719,7 @@
 (simp "PosToNatLe")
 (use "2<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLePlusTimes")
 
 ;; PosLeMonPosExpPos
@@ -5590,8 +5730,39 @@
 (use "p<=q")
 (use "PosLeMonPosExp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonPosExpPos")
+
+;; Parallel to PosLeMonTimes we prove PosLeMonExp:
+
+;; PosLeMonExpBase
+(set-goal "all p,q(p<=q -> all n p**n<=q**n)")
+(assume "p" "q" "p<=q")
+(ind)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(use "PosLeMonTimes")
+(use "IH")
+(use "p<=q")
+;; Proof finished.
+;; (cp)
+(save "PosLeMonExpBase")
+
+;; PosLeMonExp
+(set-goal "all p,q,r,r0(p<=q -> r<=r0 -> p**r<=q**r0)")
+(assume "p" "q" "r" "r0" "p<=q" "r<=r0")
+(use "PosLeTrans" (pt "q**r"))
+;; 3,4
+;; ?^3:p**r<=q**r
+(use "PosLeMonExpBase")
+(use "p<=q")
+;; ?^4:q**r<=q**r0
+(use "PosLeMonPosExpPos")
+(use "r<=r0")
+;; Proof finished.
+;; (cp)
+(save "PosLeMonExp")
 
 ;; PosLeTimesTwoExp
 (set-goal "all p 2*p<=2**p")
@@ -5658,7 +5829,7 @@
 (use "PosLeMonPosExpPos")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeTimesTwoExp")
 
 (set-goal "all p (2**p<=1)=False")
@@ -5673,7 +5844,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "2**p<=1" "False")
 
 ;; PosTwoExpEqOneFalse
@@ -5684,11 +5855,11 @@
 (assert "2**p<=1")
 (simp "2**p=1")
 (use "Truth")
-(simp "PosLe19RewRule")
+(simp "PosLe18RewRule")
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTwoExpEqOneFalse")
 
 ;; SZeroPosTimes
@@ -5700,7 +5871,7 @@
 (assume "p" "IH")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SZeroPosTimes")
 
 ;; PosMinusOnePred
@@ -5717,7 +5888,7 @@
 (assume "p" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosMinusOnePred")
 
 ;; PosLtMonPosExpTwo
@@ -5740,7 +5911,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtMonPosExpTwo")
 
 ;; PosLtMonPosExpTwoPos
@@ -5751,8 +5922,110 @@
 (use "p<q")
 (use "PosLtMonPosExpTwo")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLtMonPosExpTwoPos")
+
+;; Added 2024-01-05
+
+;; PosLeTimesExpAux
+(set-goal "all q(all p(2<=p -> p*q<=p**q) ->
+ all p(2<=p -> p*SZero q<=p**SZero q))")
+(assume "q" "qH" "p" "2<=p")
+;; ?^2:p*SZero q<=p**SZero q
+
+(assert "SZero(p*q)<=p**NatDouble(PosToNat q)")
+(simp "SZeroPosPlus")
+(simp "<-" "NatDoublePlusEq")
+(simp "PosExpNatPlus")
+(use "PosLeTrans" (pt "p**q+p**q"))
+(use "PosLeMonPlus")
+(use "qH")
+(use "2<=p")
+(use "qH")
+(use "2<=p")
+(use "PosLePlusTimes")
+(use "PosLeTrans" (pt "p"))
+(use "2<=p")
+;; ?^17:p<=p**q
+;; Add this as a rewrite rule, replacing 2<=2**p -> True.  Done here.
+(use "Truth")
+(use "PosLeTrans" (pt "p"))
+(use "2<=p")
+(use "Truth")
+;; Assertion proved.
+(assume "Assertion1")
+
+(cases (pt "p"))
+;; 21-23
+(assume "p=1")
+(simphyp-with-to "2<=p" "p=1" "Absurd")
+(ng "Absurd")
+(efproof)
+;; 22
+(assume "r" "p=SZero r")
+(simp "<-" "p=SZero r")
+(ng #t)
+(use "Assertion1")
+;; 23
+(assume "r" "p=SOne r")
+(simp "<-" "p=SOne r")
+;; ?^32:p*SZero q<=p**SZero q
+;; This is done as before.
+(ng #t)
+(use "Assertion1")
+;; Proof finished.
+;; (cp)
+(save "PosLeTimesExpAux")
+
+;; We use PosLeTimesExpAux to simplify PosLeTimesExp
+
+;;  PosLeTimesExp
+(set-goal "all q,p(2<=p -> p*q<=p**q)")
+(ind)
+;; 2,3
+(assume "p" "Useless")
+(use "Truth")
+;; 3
+(assume "q" "IH" "p" "2<=p")
+;; ?^6:p*SZero q<=p**SZero q
+(use "PosLeTimesExpAux")
+(use "IH")
+(use "2<=p")
+;; 4
+(assume "q" "IH" "p" "2<=p")
+;; ?^9: p*SOne q<=p**SOne q
+(simp (pf "p*SOne q=p*SZero q+p"))
+(use "PosLeTrans" (pt "p**SZero q+p"))
+;; ?^12:p*SZero p+p<=p**SZero q+p
+(use "PosLeMonPlus")
+(use "PosLeTimesExpAux")
+(use "IH")
+(use "2<=p")
+(use "Truth")
+;; ?^13:p**SZero q+p<=p**SOne q
+(simp (pf "SOne q=SZero q+1"))
+(get 19)
+(use "Truth")
+;; ?^18:p**SZero q+p<=p**(SZero q+1)
+(simp "PosExpPlus")
+(use "PosLePlusTimes")
+;; ?^21:2<=p**NatDouble(PosToNat q)
+(use "PosLeTrans" (pt "p**Succ Zero"))
+(use "2<=p")
+(use "PosLeMonPosExp")
+(use "NatLtToSuccLe")
+(use "NatLeLtTrans" (pt "PosToNat q"))
+(use "Truth")
+(use "NatLtDouble")
+;; ?^29:Zero<q
+;; This should rewrite to True
+(use "NatLtZeroPosToNat")
+(use "2<=p")
+;; ?^11:p*SOne q=p*SZero q+p
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosLeTimesExp")
 
 ;; Added 2021-08-22
 
@@ -5776,7 +6049,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMonNatToPos")
 
 ;; PosLeMoncNatPos
@@ -5787,7 +6060,7 @@
 (use "PosLeMonNatToPos")
 (use "n<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeMoncNatPos")
 
 ;; NatEvenTwoExp
@@ -5800,7 +6073,7 @@
 (ng #t)
 (use "NatEvenDouble")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatEvenTwoExp")
 
 ;; Added 2021-10-15
@@ -5816,7 +6089,7 @@
 (use "IH")
 (use "NatLeDouble")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLePosExpTwo")
 
 ;; ZeroLtTwoExp
@@ -5828,7 +6101,7 @@
 (use "NatLt0Double")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ZeroLtTwoExp")
 
 (add-program-constant "PosEven" (py "pos=>boole"))
@@ -5849,7 +6122,7 @@
 (assume "p")
 (use "TotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 (add-program-constant "PosOdd" (py "pos=>boole"))
@@ -5870,7 +6143,7 @@
 (assume "p")
 (use "BooleTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; In 2**n*p with p odd both n and p are uniquely determined.  They can
@@ -5898,7 +6171,7 @@
 (assume "p" "Useless")
 (use "NatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosToOdd returns the odd part of a positive number,
@@ -5920,7 +6193,7 @@
 (assume "p" "Useless")
 (use "PosTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; PosTimesExpOddId
@@ -5935,7 +6208,7 @@
 (assume "p" "Useless")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosTimesExpOddId")
 
 ;; PosToExpEq
@@ -5947,7 +6220,7 @@
 (assume "n" "IH")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToExpEq")
 
 ;; PosToOddEq
@@ -5959,7 +6232,7 @@
 (assume "n" "IH")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToOddEq")
 
 ;; PosToExpTimesSOneEq
@@ -5995,7 +6268,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToExpTimesSOneEq")
 
 ;; PosToExpTimesEq
@@ -6013,7 +6286,7 @@
 (assume "p" "Useless")
 (use "PosToExpTimesSOneEq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToExpTimesEq")
 
 ;; PosToOddTimesSOneEq
@@ -6045,7 +6318,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToOddTimesOneEq")
 
 ;; PosToOddTimesEq
@@ -6063,7 +6336,7 @@
 (assume "p" "IH" "n" "Useless")
 (use "PosToOddTimesOneEq")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosToOddTimesEq")
 
 ;; NatToPosDouble
@@ -6075,7 +6348,7 @@
 (use "0<n")
 (use "0<n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosDouble")
 
 ;; PosLogTwoExp
@@ -6086,7 +6359,7 @@
 (ng)
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogTwoExp")
 ;; (add-rewrite-rule "PosLog(2**n)" "n")
 
@@ -6117,7 +6390,7 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogTimes")
 
 ;; PosLogTimes cannot be generalized to arbitrary arguments.  Counterexample:
@@ -6135,7 +6408,7 @@
 (simp "<-" "TwoExpNatLe")
 (use "LeH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLeTwoExpToEqTwoExpTimes")
 
 ;; PosLogMax
@@ -6179,7 +6452,7 @@
 (use "PosNotLeToLt")
 (use "Notp<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosLogMax")
 
 ;; NatToPosMax
@@ -6223,7 +6496,7 @@
 (use "NatNotLeToLt")
 (use "Notn<=m")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToPosMax")
 
 ;; NatPosMax
@@ -6234,7 +6507,7 @@
 (simp "NatPosExFree")
 (use "NatToPosMax")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatPosMax")
 
 ;; PosLeBoundSharp
@@ -6403,4 +6676,98 @@
 ;; Proof finished.
 ;; (cp)
 (save "PosTimesChoosePosF")
+
+;; Added 2024-01-05
+
+;; NatLeMonExpR
+(set-goal "all l(Zero<l -> all n,m(n<=m -> l**n<=l**m))")
+(assume "l" "0<l" "n")
+(ind)
+(assume "n=0")
+(simp "n=0")
+(use "Truth")
+;; 4
+(assume "m" "IH" "n<=m+1")
+(ng #t)
+(use "NatLeCases" (pt "n") (pt "Succ m"))
+(use "n<=m+1")
+(assume "n<m+1")
+(use "NatLeTrans" (pt "l**m*(Succ Zero)"))
+(use "IH")
+(use "NatLtSuccToLe")
+(use "n<m+1")
+;; ?^14:l**m*Succ Zero<=l**m*l
+(use "NatLeMonTimes")
+(use "Truth")
+(use "NatLtToSuccLe")
+(use "0<l")
+;; ?^11:n=Succ m -> l**n<=l**m*l
+(assume "n=m+1")
+(simp "n=m+1")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatLeMonExpR")
+
+;; NatLtZeroExp
+(set-goal "all m(Zero<m -> all n Zero<m**n)")
+(cases)
+;; 2,3
+(assume "Absurd")
+(ng "Absurd")
+(efproof)
+;; 3
+(assume "m" "Useless")
+(ind)
+;; 7,8
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(use "NatLtLeTrans" (pt "Succ m**n"))
+(use "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatLtZeroExp")
+
+;; We prove that NatToPos is an isomorphism w.r.t. **
+
+;; PosToNatExp
+(set-goal "all p,n PosToNat(p**n)=PosToNat p**n")
+(assume "p")
+(ind)
+;; 3,4
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(simp "IH")
+(simp "PosToNatTimes")
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosToNatExp")
+
+;; NatToPosExp
+(set-goal "all m(Zero<m -> all n NatToPos(m**n)=NatToPos m**n)")
+(assume "m" "0<m")
+(ind)
+;; 3,4
+(use "Truth")
+;; 4
+(assume "n" "IH")
+(simp "NatExp1CompRule")
+(simp "PosExp1CompRule")
+(simp "<-" "IH")
+(simp "NatToPosTimes")
+(use "Truth")
+(use "0<m")
+(use "NatLtZeroExp")
+(use "0<m")
+;; Proof finished.
+;; (cp)
+(save "NatToPosExp")
 
