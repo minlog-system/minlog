@@ -1,5 +1,6 @@
-%% 2022-02-28
-%% was: ea.tex,v 1.68 2001/08/13 12:55:02 schwicht Exp
+%% ref.tex
+%% 2024-04-08
+
 \documentclass[11pt,a4paper]{amsart}
 \RequirePackage[latin1]{inputenc}
 \RequirePackage{bussproofs}
@@ -536,13 +537,17 @@
     proof transformation),
   \item Laura Crosilla\index{Crosilla} (tutorial),
   \item Matthias Eberl\index{Eberl} (normalization by evaluation),
-  \item Fredrik Nordvall Forsberg\index{Forsberg} (Haskell translation)
+  \item Fredrik Nordvall Forsberg\index{Forsberg} (Haskell translation),
+  \item Valentin Herrmann\index{Herrmann} (Minlogpad),
   \item Simon Huber\index{Huber} (many contributions, in particular
     guarded recursion, general induction),
   \item Dan Hernest\index{Hernest} (functional interpretation),
   \item Felix Joachimski\index{Joachimski} (many contributions, in
     particular translation of classical proofs into intuitionistic
     ones, producing Tex output, documentation),
+  \item Nils Köpp\index{Köpp} (many contributions, in particular
+    corecursion, coinduction, lookahead for stream-represented real
+    numbers),
   \item Ralph Matthes\index{Matthes} (documentation),
   \item Kenji Miyamoto\index{Miyamoto} (corecursion, coinduction),
   \item Karl-Heinz Niggl\index{Niggl} (program development by proof
@@ -561,6 +566,8 @@
   \item Trifon Trifonov\index{Trifonov} (functional interpretation),
   \item Klaus Weich\index{Weich} (proof search, the Fibonacci
     numbers example),
+  \item Franziskus Wiesnet\index{Wiesnet} (constructive analysis with
+    exact real numbers, documentation),
   \item Wolfgang Zuber\index{Zuber} (documentation).
   \end{itemize}
 \end{acknowledgement*}
@@ -9112,6 +9119,20 @@ assumptions to the context).  If it does not succeed again, it does
 the same for classical propositional logic (by adding stability
 assumptions to the context).
 
+\subsection{efproof}
+\texttt{efproof}\index{efproof@\texttt{efproof}} constructs a proof of
+the present goal from falsity \texttt{F}, which must be part of the
+context.
+
+\subsection{def, defnc}
+\texttt{def}\index{def@\texttt{def}} is used to introduce an
+abbreviation of a term $t$ by a variable $x$ of the same type.  The
+syntax is that def is called with two strings, the first for the
+variable and the second for the term.  This adds a context item
+\texttt{x=t} with name \texttt{xDef}.
+\texttt{defnc}\index{defnc@\texttt{defnc}} does the same, with $x$ a
+non-computational variable.
+
 \section{Unification and proof search}
 \label{S:UnifSearch}
 We describe a proof search method suitable for minimal logic with
@@ -11071,6 +11092,15 @@ Clearly $\mu_0^n g = \mu_n g$.  Generally we have
 \end{alignat*}
 
 \nocite{AczelSimmonsWainer92}
+\nocite{KoeppSchwichtenberg23}
+\nocite{SchwichtenbergSeisenbergerWiesnet16}
+\nocite{SchwichtenbergWainer17}
+\nocite{Schwichtenberg19}
+\nocite{SchwichtenbergWiesnet21}
+\nocite{Schwichtenberg23}
+\nocite{Schwichtenberg23a}
+\nocite{Wiesnet18}
+
 \frenchspacing
 \bibliographystyle{amsplain}
 \bibliography{minlog}
