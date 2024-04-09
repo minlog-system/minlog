@@ -1,4 +1,4 @@
-;; 2023-04-16.  ets.scm
+;; 2024-01-04.  ets.scm
 ;; 16. Extracted terms
 ;; ===================
 
@@ -1612,7 +1612,7 @@
   (alpha1^2 pair alpha2^2)))")
 (use "REqPYprodNcPairConstr")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PairConstrExtNc")
 
 ;; YprodRecExtNc
@@ -1665,7 +1665,7 @@
 (use "EqPf1f2")
 (use "EqPxy1xy2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "YprodRecExtNc")
 
 (add-totality "yprod")
@@ -1686,7 +1686,7 @@
  ((InL alpha1 alpha2)alpha1^0))")
 (use "REqPYsumNcInL")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "InLExtNc")
 
 ;; InRExtNc
@@ -1702,7 +1702,7 @@
  (make-cterm (pv "alpha2^") (pv "alpha2^0") (pf "(EqPNc alpha2^ alpha2^0)"))
  (make-cterm (pv "alpha1^") (pv "alpha1^0") (pf "(EqPNc alpha1^ alpha1^0)")))
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "InRExtNc")
 
 ;; YsumRecExtNc
@@ -1764,7 +1764,7 @@
 (use "EqPg1g2")
 (use "EqPxy1xy2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "YsumRecExtNc")
 
 (add-totality "ysum")
@@ -2439,7 +2439,7 @@
 (prop)
 (prop)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AtomEquivToEq")
 
 ;; EqDSym
@@ -3147,7 +3147,7 @@
 (assume "alpha^1" "alpha^2" "EqPx1x2" "alpha^3" "alpha^4" "EqPx3x4")
 (use "EqPx3x4")
 ; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleIfEqPNc")
 
 ;; Note that from an EqPBooleNc assumption we can infer that both of
@@ -3163,7 +3163,7 @@
 (elim "EqPb1b2")
 (auto)
 ; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleIfEqP")
 
 ;; Note that from an EqPBoole assumption we can infer that both of
@@ -3177,7 +3177,7 @@
 (use "TotalBooleTrue")
 (use "TotalBooleFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleToTotalLeft")
 
 ;; EqPBooleToTotalRight
@@ -3188,7 +3188,7 @@
 (use "TotalBooleTrue")
 (use "TotalBooleFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleToTotalRight")
 
 ;; EqPBooleRefl
@@ -3198,7 +3198,7 @@
 (use "EqPBooleTrue")
 (use "EqPBooleFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleRefl")
 
 ;; EqPBooleNcRefl
@@ -3208,7 +3208,7 @@
 (use "EqPBooleNcTrue")
 (use "EqPBooleNcFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleNcRefl")
 
 ;; EqPBooleSym
@@ -3219,7 +3219,7 @@
 (use "EqPBooleTrue")
 (use "EqPBooleFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleSym")
 
 ;; EqPBooleTrans
@@ -3233,7 +3233,7 @@
 (assume "boole^3" "Hyp")
 (use "Hyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleTrans")
 
 ;; EqPBooleNcToTotalNcLeft
@@ -3244,7 +3244,7 @@
 (use "TotalBooleNcTrue")
 (use "TotalBooleNcFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save"EqPBooleNcToTotalNcLeft")
 
 ;; EqPBooleNcToTotalNcRight
@@ -3255,7 +3255,7 @@
 (use "TotalBooleNcTrue")
 (use "TotalBooleNcFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save"EqPBooleNcToTotalNcRight")
 
 ;; We show that on TotalBoole the relations EqPBooleNc, EqD and =
@@ -3269,7 +3269,7 @@
 (use "InitEqD")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleToEqD")
 
 ;; EqPBooleNcToEqD
@@ -3280,7 +3280,7 @@
 (use "InitEqD")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPBooleNcToEqD")
 
 ;; BooleEqToEqPNc
@@ -3316,7 +3316,7 @@
 (strip)
 (use "EqPBooleNcFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleEqToEqPNc")
 
 ;; EqDCompatApp
@@ -3327,7 +3327,7 @@
 (assume "alpha^")
 (use "InitEqD")
 ; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqDCompatApp")
 
 ;; FalseEqDTrueToEqD
@@ -3337,7 +3337,7 @@
 (use "EqDTrueToAtom")
 (use "EqDF")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "FalseEqDTrueToEqD")
 
 ;; PairConstrOneTwo
@@ -3347,7 +3347,7 @@
 (assume "alpha" "beta")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PairConstrOneTwo")
 
 ;; Code revived 2018-08-19
@@ -3363,7 +3363,7 @@
 (assume "alpha2^" "Ty")
 (use "Tx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PairOneTotal")
 
 ;; PairTwoTotal
@@ -3378,7 +3378,7 @@
 (assume "alpha2^" "Ty")
 (use "Ty")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PairTwoTotal")
 
 ;; EqPYprodPairOne
@@ -3390,7 +3390,7 @@
 (ng #t)
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPYprodPairOne")
 
 ;; EqPYprodPairTwo
@@ -3402,7 +3402,7 @@
 (ng #t)
 (search)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPYprodPairTwo")
 
 ;; YprodIfTotal
@@ -3419,7 +3419,7 @@
 (use "Tx")
 (use "Ty")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "YprodIfTotal")
 
 ;; We will also need
@@ -3446,7 +3446,7 @@
 ;; 4
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TotalBooleMRToEqD")
 
 ;; TotalBooleMRToTotalBooleNc
@@ -3459,7 +3459,7 @@
 ;; 4
 (use "TotalBooleNcFalse")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TotalBooleMRToTotalBooleNc")
 
 ;; TotalBooleToTotalBooleMR
@@ -3471,7 +3471,7 @@
 ;; 4
 (use "TotalBooleFalseMR")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TotalBooleToTotalBooleMR")
 
 ;; TotalBooleToTotalBooleNc
@@ -3479,7 +3479,7 @@
 (assume "boole^" "Tb")
 (use "Tb")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TotalBooleToTotalBooleNc")
 
 ;; EqPToEqPNc
@@ -3487,7 +3487,7 @@
 (assume "alpha^1" "alpha^2" "EqPx1x2")
 (use "EqPx1x2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EqPToEqPNc")
 
 ;; ;; TotalToTotalNc
@@ -3495,7 +3495,7 @@
 ;; (assume "alpha^" "Talpha")
 ;; (use "Talpha")
 ;; ;; Proof finished.
-;; ;; (cdp)
+;; ;; (cp)
 ;; (save "TotalToTotalNc")
 
 ;; (add-theorem "TotalMRToTotalNc"
@@ -7299,7 +7299,7 @@
 (assume "alpha^" "Tx")
 (use "Tx")
 ;; Proof finished
-;; (cdp)
+;; (cp)
 (save "TotalVar")
 
 ;; ExDTotalElim
@@ -7312,7 +7312,7 @@
 (use "TotalVar")
 (use "alphaProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExDTotalElim")
 
 ;; (pp (rename-variables (nt (proof-to-extracted-term))))
@@ -7328,7 +7328,7 @@
 (use "TotalVar")
 (use "alphaProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExLTotalElim")
 
 ;; (pp (rename-variables (nt (proof-to-extracted-term))))
@@ -7344,7 +7344,7 @@
 (use "TotalVar")
 (use "alphaProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExRTotalElim")
 
 ;; ExNcTotalElim
@@ -7357,7 +7357,7 @@
 (use "TotalVar")
 (use "alphaProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExNcTotalElim")
 
 ;; ExRMRIntro is exactly InitExRMR.  The converse is proved via elim:
@@ -7373,7 +7373,7 @@
 (intro 0 (pt "alpha^1"))
 (use "PHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExRMRElim")
 
 ;; Same for ExDT ExLT ExRT
@@ -7391,7 +7391,7 @@
 (assume "alpha" "gamma^" "Hyp")
 (use "Hyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExDTMRElim")
 
 ;; ExLTMRElim
@@ -7402,7 +7402,7 @@
 (assume "alpha_1" "Palpha1")
 (use "Palpha1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExLTMRElim")
 
 ;; ExRTMRElim
@@ -7417,7 +7417,7 @@
 (intro 0 (pt "alpha_1"))
 (use "PHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ExRTMRElim")
 
 ;; Same for conjunction
@@ -7443,7 +7443,7 @@
 (use "Hyp1")
 (use "Hyp2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndDMRElim")
 
 ;; AndLMRElim
@@ -7457,7 +7457,7 @@
 (use "Hyp1")
 (use "Hyp2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndLMRElim")
 
 ;; AndRMRElim
@@ -7471,7 +7471,7 @@
 (use "Hyp1")
 (use "Hyp2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndRMRElim")
 
 ;; OrDMRElim
@@ -7500,7 +7500,7 @@
 (use "Pbeta2")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrDMRElim")
 
 ;; OrLMRElim
@@ -7525,7 +7525,7 @@
 (use "P")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrLMRElim")
 
 ;; OrRMRElim
@@ -7549,7 +7549,7 @@
 (use "Pbeta2")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrRMRElim")
 
 ;; OrUMRElim
@@ -7570,7 +7570,7 @@
 (use "P2")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrUMRElim")
 
 ;; Added 2021-10-15
@@ -7592,7 +7592,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndbIntro")
 
 ;; AndbElim0
@@ -7605,7 +7605,7 @@
 (assume "boole" "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndbElim0")
 
 ;; AndbElim1
@@ -7619,7 +7619,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AndbElim1")
 
 (set-goal "all boole negb negb boole=boole")
@@ -7627,7 +7627,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "negb negb boole" "boole")
 
 ;; (display-pconst "NegConst")
@@ -7725,7 +7725,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrIntroLeft")
 
 ;; OrIntroRight
@@ -7739,7 +7739,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrIntroRight")
 
 ;; OrElim
@@ -7755,7 +7755,7 @@
 (assume "Absurd" "Hyp1" "Hyp2")
 (use-with "Hyp1" "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "OrElim")
 
 ;; IfAndb
@@ -7766,7 +7766,7 @@
 (assume "boole1")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IfAndb")
 
 ;; IfOrb
@@ -7777,7 +7777,7 @@
 (assume "boole1")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IfOrb")
 
 ;; End of addition 2023-04-16
@@ -7799,7 +7799,7 @@
 (use "Imp")
 (use "H2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IfBooleMonImp")
 
 ;; BooleEqToEqD
@@ -7818,7 +7818,7 @@
 (assume "Useless")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleEqToEqD")
 
 ;; BooleAeqToEq
@@ -7836,7 +7836,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleAeqToEq")
 
 ;; BooleEqToAeqLeft
@@ -7853,7 +7853,7 @@
 (assume "Useless" "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleEqToAeqLeft")
 
 ;; BooleEqToAeqRight
@@ -7867,8 +7867,103 @@
 (assume "Useless" "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleEqToAeqRight")
+
+;; NotExToAllNot
+(set-goal "(exnc alpha (Pvar alpha)^ alpha -> F) -> 
+allnc alpha((Pvar alpha)^ alpha -> F)")
+(assume "NotEx" "alpha" "Px")
+(use "NotEx")
+(intro 0 (pt "alpha"))
+(use "Px")
+;; Proof finished.
+;; (cp)
+(save "NotExToAllNot")
+
+;; AllNotToNotEx
+(set-goal "allnc alpha((Pvar alpha)^ alpha -> F) ->
+ exnc alpha (Pvar alpha)^ alpha -> F")
+(assume "AllNot" "Ex")
+(elim "Ex")
+(use "AllNot")
+;; Proof finished.
+;; (cp)
+(save "AllNotToNotEx")
+
+;; OrcaElim
+(set-goal "(((Pvar^0 -> F) -> F) -> Pvar^0)  ->
+ ((Pvar^1 -> F) -> (Pvar^2 -> F) -> F) ->
+ (Pvar^1 -> Pvar^0) -> (Pvar^2 -> Pvar^0) -> Pvar^0")
+(assume "Stab0" "OrcaHyp" "Imp1" "Imp2")
+(use "Stab0")
+(assume "u1")
+(use "OrcaHyp")
+;; 5,6
+(assume "u2")
+(use "u1")
+(use "Imp1")
+(use "u2")
+;; 6
+(assume "u3")
+(use "u1")
+(use "Imp2")
+(use "u3")
+;; Proof finished.
+;; (cp)
+(save "OrcaElim")
+
+;; NegAnd and NegOr might be used as rewrite rules
+
+;; NegAnd
+(set-goal
+ "all boole1,boole2 negb(boole1 andb boole2)=(negb boole1 orb negb boole2)")
+(cases)
+(strip)
+(use "Truth")
+(strip)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(add-rewrite-rule "negb(boole1 andb boole2)" "negb boole1 orb negb boole2")
+(save "NegAnd")
+
+;; NegOr
+(set-goal
+ "all boole1,boole2 negb(boole1 orb boole2)=(negb boole1 andb negb boole2)")
+(cases)
+(strip)
+(use "Truth")
+(strip)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NegOr")
+
+;; Two general lemmata on indirect proofs for atoms
+
+;; ImpAtomIndirect
+(set-goal
+ "all boole1,boole2((boole2=False -> boole1=False) -> boole1 -> boole2)")
+(cases)
+(cases)
+(auto)
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "ImpAtomIndirect")
+
+;; Not used:
+;; ImpAtomIndirectInv
+(set-goal
+ "all boole1,boole2((boole1 -> boole2) -> boole2=False -> boole1=False)")
+(cases)
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "ImpAtomIndirectInv")
 
 (set! COMMENT-FLAG #t)
 
