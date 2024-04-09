@@ -1,4 +1,4 @@
-;; 2023-04-16.  pproof.scm
+;; 2024-03-29  pproof.scm
 ;; 11. Partial proofs
 ;; ==================
 
@@ -6444,7 +6444,8 @@
 		(member name '("RealPlus" "RealUMinus" "RealMinus" "RealTimes"
 			       "RealUDiv" "RealDiv" "RealAbs" "RealExp"
 			       "In" "Out" "Av" "Va"
-			       "RealMax" "RealMin" "RealSum" "RealCSum"))))))
+			       "RealMax" "RealMin"
+			       "RealSum" "cRSum" "RealCSum"))))))
       (let* ((op (term-in-app-form-to-final-op term))
 	     (args (term-in-app-form-to-args term))
 	     (name (const-to-name (term-in-const-form-to-const op))))
@@ -6484,7 +6485,7 @@
 	      (make-proof-in-aconst-form
 	       (theorem-name-to-aconst (string-append name "Real")))
 	      (car args) (cadr args) prev prevpos))))
-	 ((member name '("RealSum"))
+	 ((member name '("RealSum" "cRSum"))
 	  (let* ((natvar (type-to-new-var (py "nat")))
 		 (natvarterm (make-term-in-var-form natvar))
 		 (appterm (make-term-in-app-form (caddr args) natvarterm)) ;xs l
@@ -6646,388 +6647,6 @@
        (if res res
 	   (myerror "context-and-term-and-bd-to-abspos-proof"
 		    "no abspos proof found for" term bd)))))
-
-;; Code discarded 2021-01-16
-;; (define (context-and-term-and-bd-to-abspos-proof context term bd)
-;;   (let* ((avars (context-to-avars context))
-;; 	 (pos-avars
-;; 	  (list-transform-positive avars
-;; 	    (lambda (avar)
-;; 	      (let* ((fla (avar-to-formula avar))
-;; 		     (vars (all-allnc-form-to-vars fla))
-;; 		     (kernel (all-allnc-form-to-final-kernel fla)))
-;; 		(and
-;; 		 (atom-form? kernel)
-;; 		 (let* ((boolean-kernel (atom-form-to-kernel kernel))
-;; 			(op (term-in-app-form-to-final-op boolean-kernel))
-;; 			(args (term-in-app-form-to-args boolean-kernel)))
-;; 		   (and
-;; 		    (term-in-const-form? op)
-;; 		    (string=?
-;; 		     (const-to-name (term-in-const-form-to-const op))
-;; 		     "RealPos")
-;; 		    (let ((matching-substs-or-f
-;; 			   (map (lambda (arg)
-;; 				  (let* ((arg-vars (term-to-free arg))
-;; 					 (sig-vars (set-minus arg-vars vars)))
-;; 				    (apply match arg term sig-vars)))
-;; 				args)))
-;; 		      (apply or-op matching-substs-or-f)))))))))
-;; 	 (abspos-avars
-;; 	  (list-transform-positive pos-avars
-;; 	    (lambda (avar)
-;; 	      (let* ((fla (avar-to-formula avar))
-;; 		     (vars (all-allnc-form-to-vars fla))
-;; 		     (kernel (all-allnc-form-to-final-kernel fla))
-;; 		     (args (predicate-form-to-args kernel)))
-;; 		(and (term-in-app-form? (car args))
-;; 		     (term-in-const-form?
-;; 		      (term-in-app-form-to-final-op (car args)))
-;; 		     (string=?
-;; 		      "RealAbs"
-;; 		      (const-to-name
-;; 		       (term-in-const-form-to-const
-;; 			(term-in-app-form-to-final-op (car args)))))))))))
-;;     (cond
-;;      ((pair? abspos-avars) ;ex avar RealPos(abs term)bd.  Take 1st
-;;       (let* ((avar (car abspos-avars))
-;; 	     (fla (avar-to-formula avar))
-;; 	     (vars (all-allnc-form-to-vars fla))
-;; 	     (kernel (all-allnc-form-to-final-kernel fla)) ;RealPos(abs term)bd
-;; 	     (args (predicate-form-to-args kernel)) ;(abs term) bd
-;; 	     (arg1 (car args))
-;; 	     (arg2 (cadr args))
-;; 	     (arg1-vars (term-to-free arg1))
-;; 	     (arg2-vars (term-to-free arg2))
-;; 	     (sig-vars (set-minus (append arg1-vars arg2-vars) vars))
-;; 	     (pred-fla (make-predicate-formula
-;; 			(predicate-form-to-predicate kernel) term bd))
-;; 	     (subst (apply match kernel pred-fla sig-vars))
-;; 	     (terms (map (lambda (var)
-;; 			   (let ((info (assoc var subst)))
-;; 			     (if info
-;; 				 (cadr info)
-;; 				 (make-term-in-var-form var))))
-;; 			 vars)))
-;; 	(apply mk-proof-in-elim-form (make-proof-in-avar-form avar) terms)))
-;;      ((pair? pos-avars) ;ex avar RealPos term bd.  Apply RealPosToPosAbs to 1st
-;;       (let* ((avar (car abspos-avars))
-;; 	     (fla (avar-to-formula avar))
-;; 	     (vars (all-allnc-form-to-vars fla))
-;; 	     (kernel (all-allnc-form-to-final-kernel fla)) ;RealPos term bd
-;; 	     (args (predicate-form-to-args kernel)) ;term bd
-;; 	     (arg1 (car args))
-;; 	     (arg2 (cadr args))
-;; 	     (arg1-vars (term-to-free arg1))
-;; 	     (arg2-vars (term-to-free arg2))
-;; 	     (sig-vars (set-minus (append arg1-vars arg2-vars) vars))
-;; 	     (pred-fla (make-predicate-formula
-;; 			(predicate-form-to-predicate kernel) term bd))
-;; 	     (subst (apply match kernel pred-fla sig-vars))
-;; 	     (terms (map (lambda (var)
-;; 			   (let ((info (assoc var subst)))
-;; 			     (if info
-;; 				 (cadr info)
-;; 				 (make-term-in-var-form var))))
-;; 			 vars))
-;; 	     (proof1 (apply mk-proof-in-elim-form
-;; 			    (make-proof-in-avar-form avar) terms)))
-;; 	(apply mk-proof-in-elim-form
-;; 	       (make-proof-in-aconst-form
-;; 		(theorem-name-to-aconst "RealPosToPosAbs"))
-;; 	       bd term proof1)))
-;;      (else (myerror "context-and-term-and-bd-to-abspos-proof"
-;; 		    "no abspos proof found for" term bd)))))
-
-;; Code discarded 2021-01-11
-;; (define (realeq-term-compat term var term1 term2 eq-proof context)
-;;   (cond
-;;    ((not (member var (term-to-free term))) ;we prove r===r
-;;     (let ((realproof (context-and-term-to-realproof context term)))
-;;       (mk-proof-in-elim-form
-;;        (make-proof-in-aconst-form (theorem-name-to-aconst "RealEqRefl"))
-;;        term realproof)))
-;;    ((term-in-var-form? term) eq-proof) ;of term1===term2, i.e., lhs===rhs
-;;    ((term-in-app-form? term)
-;;     (let* ((op (term-in-app-form-to-final-op term))
-;; 	   (args (term-in-app-form-to-args term))
-;; 	   (name (if (not (term-in-const-form? op))
-;; 		     (myerror "realeq-term-compat"
-;; 			      "term in constant form expected" op)
-;; 		     (string-append
-;; 		      (const-to-name (term-in-const-form-to-const op))
-;; 		      "Compat")))
-;; 	   (unary-compat-names
-;; 	    (list "RealNNegCompat" "RealUMinusCompat" "RealAbsCompat"))
-;; 	   (binary-compat-names
-;; 	    (list "RealPlusCompat" "RealTimesCompat")))
-;;       (cond
-;;        ((member name unary-compat-names)
-;; 	(mk-proof-in-elim-form ;of ~t(lhs)=== ~t(rhs)
-;; 	 (make-proof-in-aconst-form ;of all x,y(x===y -> ~x=== ~y))
-;; 	  (theorem-name-to-aconst name))
-;; 	 (term-subst (car args) var term1) ;t(lhs)
-;; 	 (term-subst (car args) var term2) ;t(rhs)
-;; 	 (realeq-term-compat (car args) var term1 term2 eq-proof context)))
-;;        ((member name binary-compat-names)
-;; 	(mk-proof-in-elim-form ;of t(lhs)+s(lhs)===t(rhs)+s(rhs)
-;; 	 (make-proof-in-aconst-form ;of all x,y,z,z1(x===y -> z===z1 ->
-;; 					; x+z===y+z1))
-;; 	  (theorem-name-to-aconst name))
-;; 	 (term-subst (car args) var term1) ;t(lhs)
-;; 	 (term-subst (car args) var term2) ;t(rhs)
-;; 	 (term-subst (cadr args) var term1) ;s(lhs)
-;; 	 (term-subst (cadr args) var term2) ;s(rhs)
-;; 	 (realeq-term-compat ;proves t(lhs)===t(rhs) from lhs===rhs by IH
-;; 	  (car args) var term1 term2 eq-proof context)
-;; 	 (realeq-term-compat ;proves s(lhs)===s(rhs) from lhs===rhs by IH
-;; 	  (cadr args) var term1 term2 eq-proof context)))
-;;        (else (apply myerror "realeq-term-compat" name
-;; 		    "expected to be among" (append unary-compat-names
-;; 						   binary-compat-names))))))
-;;    (else (myerror "realeq-term-compat" "unexpected term" term))))
-
-;; ;; context-and-term-to-realproof returns either a proof of Real(term) or #f
-
-;; (define (context-and-term-to-realproof context term)
-;;   (let* ((avars (context-to-avars context))
-;; 	 (relevant-avars ;relevant idpcs I with term instance of an argument
-;; 	  (list-transform-positive avars
-;; 	    (lambda (avar)
-;; 	      (let* ((fla (avar-to-formula avar))
-;; 		     (vars (all-allnc-form-to-vars fla))
-;; 		     (kernel (all-allnc-form-to-final-kernel fla)))
-;; 		(and
-;; 		 (predicate-form? kernel)
-;; 		 (let ((pred (predicate-form-to-predicate kernel))
-;; 		       (args (predicate-form-to-args kernel)))
-;; 		   (and
-;; 		    (idpredconst-form? pred)
-;; 		    (let* ((name (idpredconst-to-name pred))
-;; 			   (extended-name (string-append name "ToReal"))
-;; 			   (matching-substs-or-f
-;; 			    (map (lambda (arg)
-;; 				   (let* ((arg-vars (term-to-free arg))
-;; 					  (sig-vars (set-minus arg-vars vars)))
-;; 				     (apply match arg term sig-vars)))
-;; 				 args)))
-;; 		      (and
-;; 		       (apply or-op matching-substs-or-f)
-;; 		       (or (member
-;; 			    name (list "Real" "RealEq" "RealNNeg" "RealLe"))
-;; 			   (assoc
-;; 			    extended-name
-;; 			    (append THEOREMS GLOBAL-ASSUMPTIONS))))))))))))
-;; 	 (name-avar-alist
-;; 	  (map (lambda (avar)
-;; 		 (let* ((fla (avar-to-formula avar))
-;; 			(kernel (all-allnc-form-to-final-kernel fla))
-;; 			(pred (predicate-form-to-predicate kernel))
-;; 			(name (idpredconst-to-name pred)))
-;; 		   (list name avar)))
-;; 	       relevant-avars)))
-;;     (cond
-;;      ((and ;term given as constant Cauchy sequence
-;;        (term-in-app-form? term)
-;;        (let ((op (term-in-app-form-to-final-op term))
-;; 	     (args (term-in-app-form-to-args term)))
-;; 	 (and (term-in-const-form? op)
-;; 	      (string=? (const-to-name (term-in-const-form-to-const op))
-;; 			"RealConstr")
-;; 	      (term-in-abst-form? (car args))
-;; 	      (not (member (term-in-abst-form-to-var (car args))
-;; 			   (term-to-free
-;; 			    (term-in-abst-form-to-kernel (car args))))))))
-;;       (mk-proof-in-elim-form
-;;        (make-proof-in-aconst-form (theorem-name-to-aconst "RealRat"))
-;;        (term-in-abst-form-to-kernel (car (term-in-app-form-to-args term)))))
-;;      ((pair? name-avar-alist) ;ex idpc-avars of the from I(..,term,..)
-;;       (cond ;proof from the first such avar
-;;        ((assoc "Real" name-avar-alist)
-;; 	(let* ((info (assoc "Real" name-avar-alist))
-;; 	       (avar (cadr info))
-;; 	       (fla (avar-to-formula avar))
-;; 	       (vars (all-allnc-form-to-vars fla))
-;; 	       (kernel (all-allnc-form-to-final-kernel fla))
-;; 	       (arg (car (predicate-form-to-args kernel)))
-;; 	       (arg-vars (term-to-free arg))
-;; 	       (sig-vars (set-minus arg-vars vars))
-;; 	       (subst (apply match arg term sig-vars))
-;; 	       (terms (map (lambda (var)
-;; 			     (let ((info (assoc var subst)))
-;; 			       (if info
-;; 				   (cadr info)
-;; 				   (make-term-in-var-form var))))
-;; 			   vars)))
-;; 	  (apply mk-proof-in-elim-form (make-proof-in-avar-form avar) terms)))
-;;        ((assoc "RealEq" name-avar-alist)
-;; 	(let* ((info (assoc "RealEq" name-avar-alist))
-;; 	       (avar (cadr info))
-;; 	       (fla (avar-to-formula avar))
-;; 	       (vars (all-allnc-form-to-vars fla))
-;; 	       (kernel (all-allnc-form-to-final-kernel fla))
-;; 	       (args (predicate-form-to-args kernel))
-;; 	       (arg1 (car args))
-;; 	       (arg2 (cadr args))
-;; 	       (arg1-vars (term-to-free arg1))
-;; 	       (sig1-vars (set-minus arg1-vars vars))
-;; 	       (subst1 (apply match arg1 term sig1-vars)))
-;; 	  (if subst1
-;; 	      (let* ((terms (map (lambda (var)
-;; 				   (let ((info (assoc var subst1)))
-;; 				     (if info
-;; 					 (cadr info)
-;; 					 (make-term-in-var-form var))))
-;; 				 vars))
-;; 		     (eq-proof
-;; 		      (apply
-;; 		       mk-proof-in-elim-form
-;; 		       (make-proof-in-avar-form avar) terms)))
-;; 		(mk-proof-in-elim-form
-;; 		 (make-proof-in-aconst-form
-;; 		  (theorem-name-to-aconst "RealEqElim0"))
-;; 		 term (term-substitute arg2 subst1) eq-proof))
-;; 	      (let* ((arg2-vars (term-to-free arg2))
-;; 		     (sig2-vars (set-minus arg2-vars vars))
-;; 		     (subst2 (apply match arg2 term sig2-vars))
-;; 		     (terms (map (lambda (var)
-;; 				   (let ((info (assoc var subst2)))
-;; 				     (if info
-;; 					 (cadr info)
-;; 					 (make-term-in-var-form var))))
-;; 				 vars))
-;; 		     (eq-proof
-;; 		      (apply
-;; 		       mk-proof-in-elim-form
-;; 		       (make-proof-in-avar-form avar) terms)))
-;; 		(mk-proof-in-elim-form
-;; 		 (make-proof-in-aconst-form
-;; 		  (theorem-name-to-aconst "RealEqElim1"))
-;; 		 (term-substitute arg1 subst2) term eq-proof)))))
-;;        ((assoc "RealNNeg" name-avar-alist)
-;; 	(let* ((info (assoc "RealNNeg" name-avar-alist))
-;; 	       (avar (cadr info))
-;; 	       (fla (avar-to-formula avar))
-;; 	       (vars (all-allnc-form-to-vars fla))
-;; 	       (kernel (all-allnc-form-to-final-kernel fla))
-;; 	       (args (predicate-form-to-args kernel))
-;; 	       (arg (car args))
-;; 	       (arg-vars (term-to-free arg))
-;; 	       (sig-vars (set-minus arg-vars vars))
-;; 	       (subst (apply match arg term sig-vars))
-;; 	       (terms (map (lambda (var)
-;; 			     (let ((info (assoc var subst)))
-;; 			       (if info
-;; 				   (cadr info)
-;; 				   (make-term-in-var-form var))))
-;; 			   vars))
-;; 	       (nneg-proof (apply mk-proof-in-elim-form
-;; 				  (make-proof-in-avar-form avar) terms)))
-;; 	  (mk-proof-in-elim-form
-;; 	   (make-proof-in-aconst-form
-;; 	    (theorem-name-to-aconst "RealNNegElim0"))
-;; 	   (term-substitute arg subst) nneg-proof)))
-;;        ((assoc "RealLe" name-avar-alist)
-;; 	(let* ((info (assoc "RealLe" name-avar-alist))
-;; 	       (avar (cadr info))
-;; 	       (fla (avar-to-formula avar))
-;; 	       (vars (all-allnc-form-to-vars fla))
-;; 	       (kernel (all-allnc-form-to-final-kernel fla))
-;; 	       (args (predicate-form-to-args kernel))
-;; 	       (arg1 (car args))
-;; 	       (arg2 (cadr args))
-;; 	       (arg1-vars (term-to-free arg1))
-;; 	       (sig1-vars (set-minus arg1-vars vars))
-;; 	       (subst1 (apply match arg1 term sig1-vars)))
-;; 	  (if subst1
-;; 	      (let* ((terms (map (lambda (var)
-;; 				   (let ((info (assoc var subst1)))
-;; 				     (if info
-;; 					 (cadr info)
-;; 					 (make-term-in-var-form var))))
-;; 				 vars))
-;; 		     (le-proof
-;; 		      (apply
-;; 		       mk-proof-in-elim-form
-;; 		       (make-proof-in-avar-form avar) terms)))
-;; 		(mk-proof-in-elim-form
-;; 		 (make-proof-in-aconst-form
-;; 		  (theorem-name-to-aconst "RealLeElim0"))
-;; 		 term (term-substitute arg2 subst1) le-proof))
-;; 	      (let* ((arg2-vars (term-to-free arg2))
-;; 		     (sig2-vars (set-minus arg2-vars vars))
-;; 		     (subst2 (apply match arg2 term sig2-vars))
-;; 		     (terms (map (lambda (var)
-;; 				   (let ((info (assoc var subst2)))
-;; 				     (if info
-;; 					 (cadr info)
-;; 					 (make-term-in-var-form var))))
-;; 				 vars))
-;; 		     (le-proof
-;; 		      (apply
-;; 		       mk-proof-in-elim-form
-;; 		       (make-proof-in-avar-form avar) terms)))
-;; 		(mk-proof-in-elim-form
-;; 		 (make-proof-in-aconst-form
-;; 		  (theorem-name-to-aconst "RealLeElim1"))
-;; 		 (term-substitute arg1 subst2) term le-proof)))))
-;;        (else
-;; 	(let ((shortened-name-avar-alist ;only those with ToReal aconst
-;; 	       (list-transform-positive name-avar-alist
-;; 		 (lambda (item)
-;; 		   (let* ((name (car item))
-;; 			  (extended-name (string-append name "ToReal")))
-;; 		     (assoc extended-name
-;; 			    (append THEOREMS GLOBAL-ASSUMPTIONS)))))))
-;; 	  (and
-;; 	   (pair? shortened-name-avar-alist) ;build proof, else rec call
-;; 	   (let* ((item (car shortened-name-avar-alist))
-;; 		  (name (car item))
-;; 		  (extended-name (string-append name "ToReal"))
-;; 		  (avar (cadr item)))
-;; 	     (mk-proof-in-elim-form
-;; 	      (make-proof-in-aconst-form
-;; 	       (if (assoc extended-name THEOREMS)
-;; 		   (theorem-name-to-aconst extended-name)
-;; 		   (global-assumption-name-to-aconst extended-name)))
-;; 	      term (make-proof-in-avar-form avar))))))))
-;;      ((and ;RealUMinusReal etc with rec call
-;;        (term-in-app-form? term)
-;;        (let ((op (term-in-app-form-to-final-op term))
-;; 	     (args (term-in-app-form-to-args term)))
-;; 	 (and (term-in-const-form? op)
-;; 	      (let ((name (const-to-name (term-in-const-form-to-const op))))
-;; 		(member name '("RealUMinus" "RealAbs" "RealPlus" "RealMinus"
-;; 			       "RealTimes" "RealDiv" "RealMax" "RealMin"))))))
-;;       (let* ((op (term-in-app-form-to-final-op term))
-;; 	     (args (term-in-app-form-to-args term))
-;; 	     (name (const-to-name (term-in-const-form-to-const op))))
-;; 	(cond
-;; 	 ((member name '("RealUMinus" "RealAbs"))
-;; 	  (let ((prev (context-and-term-to-realproof
-;; 		       context (car args))))
-;; 	    (and
-;; 	     prev
-;; 	     (mk-proof-in-elim-form
-;; 	      (make-proof-in-aconst-form
-;; 	       (theorem-name-to-aconst (string-append name "Real")))
-;; 	      (car args) prev))))
-;; 	 ((member name '("RealPlus" "RealMinus" "RealTimes"
-;; 			 "RealDiv" "RealMax" "RealMin"))
-;; 	  (let ((prev1 (context-and-term-to-realproof
-;; 			context (car args)))
-;; 		(prev2 (context-and-term-to-realproof
-;; 			context (cadr args))))
-;; 	    (and
-;; 	     prev1 prev2
-;; 	     (mk-proof-in-elim-form
-;; 	      (make-proof-in-aconst-form
-;; 	       (theorem-name-to-aconst (string-append name "Real")))
-;; 	      (car args) (cadr args) prev1 prev2))))
-;; 	 (else (myerror "context-and-term-to-realproof"
-;; 			"not implemented for" name)))))
-;;      (else (myerror "context-and-term-to-realproof"
-;; 		    "No realproof found for" term)))))
 
 (define (realproof)
   (let* ((num-goals (pproof-state-to-num-goals))
@@ -8727,6 +8346,68 @@
 	   (maxhyp (length avars)))
       (apply name-hyp-intern
 	     (append pproof-state1 (list maxhyp name))))))
+
+;; (efproof) constructs a proof of the present goal from falsity, which should
+;; be present in the  context.
+
+(define (efproof)
+  (let* ((num-goals (pproof-state-to-num-goals))
+	 (proof (pproof-state-to-proof))
+	 (maxgoal (pproof-state-to-maxgoal))
+	 (number
+	  (num-goal-to-number
+	   (if (pair? num-goals) (car num-goals) (myerror "goal missing"))))
+	 (search-result (efproof-intern num-goals proof maxgoal)))
+    (if (not search-result)
+	(begin (display-comment "no proof found")
+	       (if COMMENT-FLAG (newline)))
+	(begin
+	  (set! PPROOF-STATE search-result)
+	  (pproof-state-history-push PPROOF-STATE)
+	  (if
+	   COMMENT-FLAG
+	   (begin
+	     (display-comment "ok, " DEFAULT-GOAL-NAME "_"
+			      (number-to-string number)
+			      " is proved.")
+	     (if (null? (pproof-state-to-num-goals))
+		 (begin (display "  Proof finished.") (newline))
+		 (begin (display "  The active goal now is") (newline)
+			(display-num-goal
+			 (car (pproof-state-to-num-goals)))))))))))  
+
+(define (efproof-intern num-goals proof maxgoal)
+  (let* ((num-goal
+	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+	 (goal (num-goal-to-goal num-goal))
+	 (context (goal-to-context goal))
+	 (formula (goal-to-formula goal))
+ 	 (proof1 (context-and-formula-to-efproof context formula)))
+    (if (not proof1)
+	#f
+	(make-pproof-state (cdr num-goals)
+			   (goal-subst proof goal proof1)
+			   maxgoal))))
+
+(define (context-and-formula-to-efproof context formula)
+  (if (not (formula-of-nulltype? formula))
+	(myerror "context-and-formula-to-efproof"
+		 "n.c. goal expected" formula))
+  (let* ((avars (context-to-avars context))
+	 (falsity-avars
+	  (list-transform-positive avars
+	    (lambda (avar)
+	      (formula=? (pf "F") (avar-to-formula avar))))))
+    (if (pair? falsity-avars)
+	(formula-and-falsity-avar-to-ef-proof formula (car falsity-avars))
+	(myerror "context-and-formula-to-ef-proof"
+		 "no falsity avar found in context"))))
+
+;; Test
+;; (set-goal "all n(F -> n=n)")
+;; (assume "n" "Absurd")
+;; (efproof)
+;; (cp)
 
 ;; (efq) constructs a proof of the present goal from falsity, which should
 ;; be inferable from the context.
