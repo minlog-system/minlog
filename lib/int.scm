@@ -1,4 +1,4 @@
-;; 2022-03-08.  int.scm
+;; 2024-01-05.  int.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -88,7 +88,7 @@
 	 (cond
 	  ((member name '("IntZero" "IntPos")) #t)
 	  ((member name '("IntPlus"))
-	   (and (synt-nneg? (car args) (synt-nneg? (cadr args)))))
+	   (and (synt-nneg? (car args)) (synt-nneg? (cadr args))))
 	  ((member name '("IntTimes"))
 	   (or (and (synt-nneg? (car args)) (synt-nneg? (cadr args)))
 	       (and (synt-neg? (car args)) (synt-neg? (cadr args)))))
@@ -221,7 +221,7 @@
 (simp "p=q")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntEqToEqD")
 
 ;; IntIfTotal
@@ -307,7 +307,7 @@
 (use "EqPp1p2")
 ;; Proof finished.
 (save "EqPIntToEqD")
-;; (cdp)
+;; (cp)
 
 ;; EqPIntRefl
 (set-goal "allnc k^(TotalInt k^ -> EqPInt k^ k^)")
@@ -327,7 +327,7 @@
 (use "Tp")
 ;; Proof finished.
 (save "EqPIntRefl")
-;; (cdp)
+;; (cp)
 
 ;; EqPIntSym
 (set-goal "allnc k^,j^(EqPInt k^ j^ -> EqPInt j^ k^)")
@@ -344,7 +344,7 @@
 (use "EqPpq")
 ;; Proof finished.
 (save "EqPIntSym")
-;; (cdp)
+;; (cp)
 
 ;; make-numeric-term-wrt-pos produces an int object for n<=0, and a pos
 ;; object for a positive integer.
@@ -1237,7 +1237,7 @@
 (simp "i=i0")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntPlusCompat")
 
 (add-program-constant "IntToPos" (py "int=>pos"))
@@ -1254,7 +1254,7 @@
 (use "TotalVar")
 (use "TotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; The following is not used any more:
@@ -3213,7 +3213,7 @@
 (use "r<q")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLtTrans")
 
 ;; The following theorems can be proved similarly from the
@@ -3289,7 +3289,7 @@
 (use "r<=q")
 (use "q<=p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeTrans")
 
 ;; IntLeLtTrans
@@ -3362,7 +3362,7 @@
 (use "r<q")
 (use "q<=p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeLtTrans")
 
 ;; IntLtLeTrans
@@ -3436,7 +3436,7 @@
 (use "r<=q")
 (use "q<p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLtLeTrans")
 
 ;; IntNotLeToLt
@@ -4101,7 +4101,7 @@
 (assume "Assertion" "k" "j" "i")
 (use "Assertion")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeTimesCancelL")
 
 ;; IntLeTimesCancelR
@@ -4303,7 +4303,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeMonTimes")
 
 ;; (search-about "IntS" "Mon")
@@ -5336,7 +5336,7 @@
 (simp "<-" "IntLe18RewRule" (pt "~k"))
 (use "j<= ~k+i")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLePlusL")
 
 ;; IntLePlusLInv
@@ -5345,7 +5345,7 @@
 (simp "<-" "IntLe18RewRule" (pt "k"))
 (use "k+j<=i")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLePlusLInv")
 
 ;; IntLePlusR
@@ -5354,7 +5354,7 @@
 (simp "<-" "IntLe18RewRule" (pt "~j"))
 (use "~j+k<=i")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLePlusR")
 
 ;; IntLePlusRInv
@@ -5363,7 +5363,7 @@
 (simp "<-" "IntLe18RewRule" (pt "j"))
 (use "k<=j+i")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLePlusRInv")
 
 ;; IntLeAbsMinus1
@@ -5375,7 +5375,7 @@
 (use "Truth")
 (use "LeHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeAbsMinus1")
 
 ;; IntAbsPlusUMinus
@@ -5386,7 +5386,7 @@
 (simp "IntPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntAbsPlusUMinus")
 
 ;; IntLeAbsMinus2
@@ -5399,7 +5399,7 @@
 (simp "IntAbsPlusUMinus")
 (use "LeHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeAbsMinus2")
 
 ;; End of insertion 2021-02-24
@@ -5450,7 +5450,7 @@
 (simp "<-" "0=m")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatLeToIntLe")
 
 ;; Added 2021-10-19
@@ -5468,7 +5468,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "k max k" "k")
 
 ;; IntMaxUB1
@@ -5507,7 +5507,7 @@
 (assume "q")
 (use "PosMinLB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxUB1")
 
 ;; IntMaxUB2
@@ -5546,7 +5546,7 @@
 (assume "q")
 (use "PosMinLB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxUB2")
 
 ;; IntMaxLUB
@@ -5606,7 +5606,7 @@
 ;; 34
 (use "PosMinGLB")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxLUB")
 
 ;; IntLeMonMax
@@ -5635,7 +5635,7 @@
 (use "Assertion2")
 (use "i<=i1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeMonMax")
 
 ;; IntMaxComm
@@ -5649,7 +5649,7 @@
 (use "IntMaxUB2")
 (use "IntMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxComm")
 
 ;; IntMaxAssoc
@@ -5673,7 +5673,7 @@
 (use "IntMaxUB2")
 (use "IntMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxAssoc")
 (add-rewrite-rule "k max(j max i)" "k max j max i")
 
@@ -5686,7 +5686,7 @@
 (use "j<=k")
 (use "IntMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxEq1")
 
 ;; IntMaxEq2
@@ -5698,7 +5698,7 @@
 (use "Truth")
 (use "IntMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxEq2")
 
 ;; IntMaxEq1Rev
@@ -5707,7 +5707,7 @@
 (simp "<-" "EqH")
 (use "IntMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxEq1Rev")
 
 ;; IntMaxEq2Rev
@@ -5716,7 +5716,7 @@
 (simp "<-" "EqH")
 (use "IntMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMaxEq2Rev")
 
 ;; Properties of IntMin
@@ -5732,7 +5732,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "k min k" "k")
 
 ;; IntMinLB1
@@ -5771,7 +5771,7 @@
 (assume "q")
 (use "PosMaxUB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinLB1")
 
 ;; IntMinLB2
@@ -5810,7 +5810,7 @@
 (assume "q")
 (use "PosMaxUB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinLB2")
 
 ;; IntMinGLB
@@ -5883,7 +5883,7 @@
 (ng)
 (use "PosMaxLUB")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinGLB")
 
 ;; IntLeMonMin
@@ -5912,7 +5912,7 @@
 (use "Assertion2")
 (use "i<=i1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntLeMonMin")
 
 ;; IntMinComm
@@ -5926,7 +5926,7 @@
 (use "IntMinLB2")
 (use "IntMinLB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinComm")
 
 (set-goal "all k k min k=k")
@@ -5937,7 +5937,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (add-rewrite-rule "k min k" "k")
 
 ;; IntMinAssoc
@@ -5961,7 +5961,7 @@
 (use "IntMinLB2")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinAssoc")
 (add-rewrite-rule "k min(j min i)" "k min j min i")
 
@@ -5974,7 +5974,7 @@
 (use "Truth")
 (use "k<=j")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinEq1")
 
 ;; IntMinEq2
@@ -5986,7 +5986,7 @@
 (use "j<=k")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinEq2")
 
 ;; IntMinEq1Rev
@@ -5995,7 +5995,7 @@
 (simp "<-" "EqH")
 (use "IntMinLB2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinEq1Rev")
 
 ;; IntMinEq2Rev
@@ -6004,7 +6004,7 @@
 (simp "<-" "EqH")
 (use "IntMinLB1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntMinEq2Rev")
 
 ;; IntTimesMaxDistr
@@ -6071,7 +6071,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntTimesMaxDistr")
 
 (add-program-constant "PosQR" (py "pos=>pos=>int yprod int"))
@@ -6578,7 +6578,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosQRCorrAux")
 
 ;; PosQRCorr
@@ -6590,7 +6590,7 @@
 (simp "PairConstrOneTwo")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PosQRCorr")
 
 ;; Added 2020-08-28
@@ -6667,7 +6667,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntSNat")
 
 ;; NatToIntLe
@@ -6681,7 +6681,7 @@
 (assume "m")
 (use "IH")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "NatToIntLe")
 
 ;; IntPosTimes
@@ -6709,7 +6709,7 @@
 (assume "q" "Useless" "Absurd")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntPosTimes")
 
 (set-goal "all k 0<=k*k")
@@ -6744,7 +6744,7 @@
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntExpTimes")
 
 ;; IntExpTimesPos
@@ -6765,7 +6765,7 @@
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntExpTimesPos")
 
 ;; IntAbsMinusId
@@ -6780,4 +6780,33 @@
 ;; Proof finished.
 ;; (cp)
 (save "IntAbsMinusId")
+
+;; Added 2024-01-05.
+
+;; IntLtZeroIntS
+(set-goal "all n 0<IntS n")
+(ind)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(use "IntLtTrans" (pt "IntS n"))
+(use "IH")
+(use "IntLtMonIntS")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntLtZeroIntS")
+;; (add-rewrite-rule "0<IntS n" "True")
+
+;; (display-pconst "IntLt")
+
+;; IntLeZeroIntS
+(set-goal "all n 0<=IntS n")
+(assume "n")
+(use "IntLtToLe")
+(use "IntLtZeroIntS")
+;; Proof finished.
+;; (cp)
+(save "IntLeZeroIntS")
+;; (add-rewrite-rule "0<=IntS n" "True")
 
