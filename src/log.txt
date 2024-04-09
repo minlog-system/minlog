@@ -1,8 +1,117 @@
+Done locally in dev branch 2024-04-09
+
+In doc/ref.tex
+
+def defnc efproof inserted.  List of contributors, references and
+index updated.
+
+In doc/minlog.bib
+
+Extended.
+
+;; In todo.scm
+
+Replace use of NatLeAntiSym by simp with NatPlusCancelEqL or
+NatPlusCancelEqR.
+
+In lib/int.scm
+
+Definition of synt-npos? corrected.  Argument count incorrect.
+Theorem NatToIntSuccEq added.
+
+In lib/rat.scm
+
+Definition of synt-nneg? corrected.  Argument count incorrect.
+Theorems RatExpPosPlus RatLeMonExpPosDecr RatExpNatOne RatTimesExp
+RatTimesInvNat added.
+
+In lib/numbers.scm
+
+Definition of synt-nneg? corrected.  Argument count incorrect.
+
+In term.scm
+
+In term-to-t-deg-aux in case term-in-const-form special treatment
+for (Inhab tau).  If the final value type of tau is a closed
+algebra with a nullary constructor take t-deg-one, else t-deg-zero.
+Then InhabTotal as an axiom is obsolete.
+
+In proof.sm
+
+In idpc-proof-and-falsity-avar-to-ef-idpc-proof an error message
+inserted if the goal is c.r.
+
+In pproof.scm
+
+(efproof) constructs a proof of the present goal from falsity F, which
+must be part of the context.  In context-and-term-to-realproof cRSum added.
+In context-and-formula-to-efproof an error message is given if the
+formula is c.r.
+
+In ets.scm
+
+NotExToAllNot AllNotToNotEx OrcaElim added.  NegAnd added as rewrite
+rule.  NegOr added.  ImpAtomIndirect and ImpAtomIndirectInv added.
+
+In lib/nat.scm
+
+Variable names nf pf replaced by ns ps (suffix s for sequence).
+NatLub added, for the (proper) least upper bound of the function
+values on an interval.  Similar to RealSum.  NatLeMonIf added.
+(AllLtNat n ps) inductively defined, as an alternative to the boolean
+constant (AllBNat n ps).  Theorems NatLeMinusZero NatLtMinusZero
+added.  Theorems NatDoubleEq NatOddToEvenSucc added.  NatEvenSucc
+renamed into NatEvenToOddSucc.  Theorems NatEvenPlus NatEvenTimes
+NatEvenTimesSucc NatHalfPlus added.
+
+Theorems NatPlusCancelEqL NatPlusCancelEqR NatPlusCancelLeL
+NatPlusCancelLeR NatPlusCancelLtL NatPlusCancelLtR added.
+Theorems NatLubLUB NatLubSplit NatLtPred added.  Inductive predicate
+AllLtNat added.  Theorems AllLtNatIntro AllLtNatElim added.
+
+NatSum introduced.  Theorems NatSumCompat, NatSumAssoc, NatSumMonBd,
+NatLeMonSum, NatSumComm, NatSumSplit, NatSumPlus, NatTimesSum,
+NatTimesDoubleSum added.
+
+NatProd introduced.  Theorems NatProdCompat, NatProdAssoc,
+NatLeMonProd, NatProdComm, NatTimesProd, NatFProd added
+
+In lib/list.scm
+
+Variable names
+xs xf ns ps nf ys zs yf pstop xss nss
+replaced by
+xl xs nl pl ns yl zl ys pltop xll nll (suffix l for list)
+Theorem ListProjRest
+
+In lib/pos.scm
+
+Theorem PosExpNatPlus added.  Supersedes PosExpTwoNatPlus.  Theorem
+PosExpPlus added.  Supersedes PosExpTwoPosPlus.  Theorem PosExpTimes
+added.  RewRule (p<=p**q)=True added.  Supersedes PosLe18RewRule.
+Theorems PosLeTimesExpAux PosLeTimesExp PosLeMonExpBase PosLeMonExp
+PosExpSZero PosTimesCompat PosExpNatTimes NatLeMonExpR NatLtZeroExp
+added.  Theorems PosToNatExp NatToPosExp added.
+
+In lib/rea.scm
+
+Theorems RealLeZeroTimes RealLeTimesZero RealZeroNotPos
+RealNotLeToExca RealLeCasesStab RealLeCases added.  Constant RealBound
+added.  Theorems RBound RBoundExFree added.  Constant cRBound added.
+Theorems EqRBdRBound RealBoundProp RealBoundProp1 RealBoundProp2
+RealTimesExp added.
+
+In lib/rseq.scm
+
+Preliminary update based on librseq16.scm.  It leaves out theorems for
+reordering finite sums, and NatSum NatProd Gauss trick (now in nat.scm).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2023-04-17
 
 In pproof scm
 
-realeq-term-compat added (was missing)
+realeq-term-compat added (was missing).  In context and ter
 
 In lib/nat.scm
 
@@ -38,7 +147,7 @@ IfOrb moved to ets.scm.  Theorems EqFalseToNeg NegToEqFalse renamed
 into EqFalseToNot NotToEqFalse and moved to ets.scm.  NatPlusMinus
 removed: it is the same as NatPlusMinusAssoc.
 
-;; In lib/pos.scm
+In lib/pos.scm
 
 Theorems NatLtZeroPosToNat PosToNatNotZero added.  Faculty PosF added.
 Theorems PosFToNatF NatFToPosF NatLeOneNatF PosTimesChoosePosF added.
@@ -70,6 +179,8 @@ notation for the left component.  RealAbsUDiv strengthened: premise
 RealPos x p weakened by RealPos(abs x)p.  Theorems RealLtToLe
 RealLtAbs RealLeUDivTwoExp RealLeUDivTwoExpPosS RealLtAbsRealPosUMinus
 RealLePlusUMinusR RealExpCompatTwo RealUDivPosS added
+
+In rseq.scm
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2022-10-01
