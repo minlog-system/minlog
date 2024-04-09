@@ -1,3 +1,4 @@
+;; 2023-04-23.  numbers.scm (obsolete file)
 ; $Id: numbers.scm 2679 2014-01-08 10:05:44Z schwicht $
 
 '(
@@ -157,7 +158,7 @@
 	 (cond
 	  ((member name '("IntZero" "IntPos")) #t)
 	  ((member name '("IntPlus" "RatPlus" "RealPlus"))
-	   (and (synt-nneg? (car args) (synt-nneg? (cadr args)))))
+	   (and (synt-nneg? (car args)) (synt-nneg? (cadr args))))
 	  ((member name '("IntTimes" "RatTimes" "RealTimes"))
 	   (or (and (synt-nneg? (car args)) (synt-nneg? (cadr args)))
 	       (and (synt-neg? (car args)) (synt-neg? (cadr args)))))
@@ -214,8 +215,8 @@
 	((member name '("NatPlus" "IntPlus" "RatPlus" "RealPlus"))
 	 (and (synt-npos? (car args)) (synt-npos? (cadr args))))
 	((member name '("IntTimes" "RatTimes" "RealTimes"))
-	 (or (and (synt-npos? (car args) (synt-nneg? (cadr args))))
-	     (and (synt-nneg? (car args) (synt-npos? (cadr args))))))
+	 (or (and (synt-npos? (car args)) (synt-nneg? (cadr args)))
+	     (and (synt-nneg? (car args)) (synt-npos? (cadr args)))))
 	((member name '("RatConstr"))
 	 (synt-npos? (car args)))
 	((member name '("RealConstr"))
