@@ -1,4 +1,4 @@
-;; 2024-01-04.  ets.scm
+;; 2024-10-04.  ets.scm
 ;; 16. Extracted terms
 ;; ===================
 
@@ -7964,6 +7964,36 @@ allnc alpha((Pvar alpha)^ alpha -> F)")
 ;; Proof finished.
 ;; (cp)
 (save "ImpAtomIndirectInv")
+
+;; 2024-10-04
+
+;; IfTrue
+(set-goal "all alpha_1,alpha_2 [if True alpha_1 alpha_2]eqd alpha_1")
+(ng #t)
+(strip)
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "IfTrue")
+
+;; IfFalse
+(set-goal "all alpha_1,alpha_2 [if False alpha_1 alpha_2]eqd alpha_2")
+(ng #t)
+(strip)
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "IfFalse")
+
+;; TotalApp
+(set-goal "all (alpha=>beta)^,alpha^(
+ Total(alpha=>beta)^ -> Total alpha^ -> Total((alpha=>beta)^ alpha^))")
+(search)
+;; Proof finished.
+;; (cp)
+(save "TotalApp")
+
+;; End of additions 2024-10-04
 
 (set! COMMENT-FLAG #t)
 
