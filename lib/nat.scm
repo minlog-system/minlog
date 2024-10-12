@@ -1,4 +1,4 @@
-;; 2024-10-04.  nat.scm
+;; 2024-10-12.  nat.scm
 
 ;; (load "~/git/minlog/init.scm")
  
