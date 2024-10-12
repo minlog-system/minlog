@@ -1,4 +1,4 @@
-;; 2024-03-29  pproof.scm
+;; 2024-10-06  pproof.scm
 ;; 11. Partial proofs
 ;; ==================
 
@@ -6445,12 +6445,12 @@
 			       "RealUDiv" "RealDiv" "RealAbs" "RealExp"
 			       "In" "Out" "Av" "Va"
 			       "RealMax" "RealMin"
-			       "RealSum" "cRSum" "RealCSum"))))))
+			       "RealSum" "cRSum" "RealE" "cRE"))))))
       (let* ((op (term-in-app-form-to-final-op term))
 	     (args (term-in-app-form-to-args term))
 	     (name (const-to-name (term-in-const-form-to-const op))))
 	(cond
-	 ((member name '("RealUMinus" "RealAbs"))
+	 ((member name '("RealUMinus" "RealAbs" "RealE" "cRE"))
 	  (let ((prev (context-and-term-to-realproof
 		       context (car args))))
 	    (and
@@ -6497,34 +6497,6 @@
 		  (make-proof-in-aconst-form
 		   (theorem-name-to-aconst (string-append name "Real")))
 		  (caddr args) 
-		  (make-proof-in-all-intro-form natvar prev)
-		  (car args) (cadr args)))))
-	 ;; ((member name '("RealSum"))
-	 ;;  (let* ((natvar (type-to-new-var (py "nat")))
-	 ;; 	 (natvarterm (make-term-in-var-form natvar))
-	 ;; 	 (appterm (make-term-in-app-form (caddr args) natvarterm)) ;xs l
-	 ;; 	 (extended-context (append context (list natvar)))
-	 ;; 	 (prev (context-and-term-to-realproof
-	 ;; 		extended-context appterm)))
-	 ;;    (and prev
-	 ;; 	 (mk-proof-in-elim-form
-	 ;; 	  (make-proof-in-aconst-form
-	 ;; 	   (theorem-name-to-aconst (string-append name "Real")))
-	 ;; 	  (car args) (cadr args) (caddr args)
-	 ;; 	  (make-proof-in-all-intro-form natvar prev)))))
-	 ((member name '("RealCSum"))
-	  (let* ((natvar (type-to-new-var (py "nat")))
-		 (natvarterm (make-term-in-var-form natvar))
-		 (appterm (make-term-in-app-form (cadddr args) natvarterm));xs l
-		 (extended-context (append context (list natvar)))
-		 (prev (context-and-term-to-realproof
-			extended-context appterm)))
-	    (and prev
-		 (mk-proof-in-elim-form
-		  (make-proof-in-aconst-form
-		   (theorem-name-to-aconst (string-append name "Real")))
-		  (caddr args) ;ps
-		  (cadddr args) ;xs
 		  (make-proof-in-all-intro-form natvar prev)
 		  (car args) (cadr args)))))
 	 ((member name '("RealPlus" "RealMinus" "RealTimes"
