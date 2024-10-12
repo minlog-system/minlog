@@ -1,4 +1,4 @@
-;; 2024-04-09.  nat.scm
+;; 2024-10-04.  nat.scm
 
 ;; (load "~/git/minlog/init.scm")
  
@@ -3030,6 +3030,21 @@
 ;; (cp)
 (add-rewrite-rule "Succ n--n" "1")
 
+;; Added 2024-10-04:
+;; NatPredMinus
+(set-goal "all n,m Pred(n--m)=Pred n--m")
+(assume "n")
+(ind)
+(use "Truth")
+(assume "m" "IH")
+(ng)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatPredMinus")
+;; End of addition 2024-10-04.
+
 ;; NatPlusMinusAssoc
 (set-goal "all n,m,l(l<=m -> n+(m--l)=n+m--l)")
 (assume "n")
@@ -4765,6 +4780,122 @@
 ;; (cp)
 (save "NatLeMonMinusLeft")
 
+;; Added 2024-10-04
+
+;; NatLtMonPlus1
+(set-goal "all n,m,l,l0(n<m -> l<=l0 -> n+l<m+l0)")
+(ind)
+(cases)
+(assume "l" "l0")
+(ng #t)
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+(assume "m" "l" "l0" "Useless" "l<=l0")
+(ng #t)
+(use "NatLeToLtSucc")
+(use "NatLeTrans" (pt "l0"))
+(use "l<=l0")
+(ng #t)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(cases)
+(assume "l" "l0")
+(ng #t)
+(use "Efq")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatLtMonPlus1")
+
+;; NatLtMonPlus2
+(set-goal "all n,m,l,l0(n<=m -> l<l0 -> n+l<m+l0)")
+(assume "n" "m")
+(ind)
+(cases)
+(ng #t)
+(assume "Useless" "Absurd")
+(use "EfAtom")
+(use "Absurd")
+(assume "l" "n<=m" "Useless")
+(ng #t)
+(use "NatLeToLtSucc")
+(use "NatLeTrans" (pt "m"))
+(use "n<=m")
+(ng #t)
+(use "Truth")
+(assume "l" "IH")
+(ng #t)
+(cases)
+(assume "n<=m")
+(ng #t)
+(use "Efq")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatLtMonPlus2")
+
+;; NatLePlusToLeMax
+(set-goal "all n,m,l,l0(l0+l0<=l -> l<=n+m -> l0<=n max m)")
+(assume "n" "m" "l" "l0" "2l0<=n" "lBd")
+(assert "l0+l0<=n+m")
+(use "NatLeTrans" (pt "l"))
+(use "2l0<=n")
+(use "lBd")
+;; Assertion proved.
+(assume "A1")
+(use "NatNotLtToLe")
+(assume "nmaxm<l0")
+(assert "n+m<n+m")
+(use "NatLtLeTrans" (pt "l0+l0"))
+(use "NatLeLtTrans" (pt "(n max m)+(n max m)"))
+(use "NatLeMonPlus")
+(use "NatMaxUB1")
+(use "NatMaxUB2")
+(use "NatLtMonPlus1")
+(use "nmaxm<l0")
+(use "NatLtToLe")
+(use "nmaxm<l0")
+(use "A1")
+;; Assertion proved.
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "NatLePlusToLeMax")
+
+;; NatLtPlusToLtMax
+(set-goal "all n,m,l,l0(l0+l0<=l -> l<n+m -> l0<n max m)")
+(assume "n" "m" "l" "l0" "2l0<=l" "lBd")
+
+(assert "l0*2<n+m")
+(use "NatLeLtTrans" (pt "l"))
+(use "2l0<=l")
+(use "lBd")
+;; Assertion proved.
+(assume "A1")
+
+(assert "n+m<=(n max m)*2")
+(use "NatLeMonPlus")
+(use "NatMaxUB1")
+(use "NatMaxUB2")
+;; Assertion proved.
+(assume "A2")
+
+(use "NatLtTimesCancelR" (pt "Succ(Succ Zero)"))
+(use "Truth")
+(use "NatLtLeTrans" (pt "n+m"))
+(use "A1")
+(use "A2")
+;; Proof finished.
+;; (cp)
+(save "NatLtPlusToLtMax")
+
+;; End of additions 2024-10-04
+
 ;; NatLeMonMax
 (set-goal "all n,m,l,l0(n<=m -> l<=l0 -> n max l<=m max l0)")
 (ind)
@@ -4977,62 +5108,6 @@
 ;; (cp)
 (save "NatMinusMinus")
 
-;; NatLtMonPlus1
-(set-goal "all n,m,l,l0(n<m -> l<=l0 -> n+l<m+l0)")
-(ind)
-(cases)
-(assume "l" "l0")
-(ng #t)
-(assume "Absurd" "Useless")
-(use "EfAtom")
-(use "Absurd")
-(assume "m" "l" "l0" "Useless" "l<=l0")
-(ng #t)
-(use "NatLeToLtSucc")
-(use "NatLeTrans" (pt "l0"))
-(use "l<=l0")
-(ng #t)
-(use "Truth")
-(assume "n" "IH")
-(ng #t)
-(cases)
-(assume "l" "l0")
-(ng #t)
-(use "Efq")
-(ng #t)
-(use "IH")
-;; Proof finished.
-;; (cp)
-(save "NatLtMonPlus1")
-
-;; NatLtMonPlus2
-(set-goal "all n,m,l,l0(n<=m -> l<l0 -> n+l<m+l0)")
-(assume "n" "m")
-(ind)
-(cases)
-(ng #t)
-(assume "Useless" "Absurd")
-(use "EfAtom")
-(use "Absurd")
-(assume "l" "n<=m" "Useless")
-(ng #t)
-(use "NatLeToLtSucc")
-(use "NatLeTrans" (pt "m"))
-(use "n<=m")
-(ng #t)
-(use "Truth")
-(assume "l" "IH")
-(ng #t)
-(cases)
-(assume "n<=m")
-(ng #t)
-(use "Efq")
-(ng #t)
-(use "IH")
-;; Proof finished.
-;; (cp)
-(save "NatLtMonPlus2")
-
 ;; NatLtMonMinusLeft
 (set-goal "all n,m,l(m<l -> n<=m -> m--n<l--n)")
 (ind)
@@ -5057,15 +5132,51 @@
 ;; (cp)
 (save "NatLtMonMinusLeft")
 
+;; NatLtMonMinusRight
+(set-goal "all n,m,l(l<m -> m<=n -> n--m<n--l)")
+(ind)
+;; 2,3
+(assume "m" "l" "l<m" "m<=0")
+(assert "l<Zero")
+(use "NatLtLeTrans" (pt "m"))
+(use "l<m")
+(use "m<=0")
+;; Assertion proved.
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(assume "n" "IH")
+(cases)
+;; 12,13
+(assume "l" "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 13
+(assume "m")
+(cases)
+;; 17,18
+(assume "Useless1" "Useless2")
+(ng #t)
+(use "NatLeLtTrans" (pt "n"))
+(use "Truth")
+(use "Truth")
+;; 18
+(assume "l")
+;; ?^23:Succ l<Succ m -> Succ m<=Succ n -> Succ n--Succ m<Succ n--Succ l
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatLtMonMinusRight")
+
 ;; NatLtMonMinus
-(set-goal "all n,m,l,l0(n<m -> l<=l0 -> l0<n -> n--l0<m--l)")
-(assume "n" "m" "l" "l0" "n<m" "l<=l0" "l0<n")
+(set-goal "all n,m,l,l0(n<m -> l<=l0 -> l0<=n -> n--l0<m--l)")
+(assume "n" "m" "l" "l0" "n<m" "l<=l0" "l0<=n")
 (use "NatLtLeTrans" (pt "m--l0"))
 ;; n--l0<m--l0
 (use "NatLtMonMinusLeft")
 (use "n<m")
-(use "NatLtToLe")
-(use "l0<n")
+(use "l0<=n")
 ;; m--l0<=m--l
 (assert "all nat5,nat6,nat7(nat5<=nat6 -> nat7--nat6<=nat7--nat5)")
  (ind)
@@ -5089,6 +5200,39 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatLtMonMinus")
+
+;; ;; NatLtMonMinus
+;; (set-goal "all n,m,l,l0(n<m -> l<=l0 -> l0<n -> n--l0<m--l)")
+;; (assume "n" "m" "l" "l0" "n<m" "l<=l0" "l0<n")
+;; (use "NatLtLeTrans" (pt "m--l0"))
+;; ;; n--l0<m--l0
+;; (use "NatLtMonMinusLeft")
+;; (use "n<m")
+;; (use "NatLtToLe")
+;; (use "l0<n")
+;; ;; m--l0<=m--l
+;; (assert "all nat5,nat6,nat7(nat5<=nat6 -> nat7--nat6<=nat7--nat5)")
+;;  (ind)
+;;  (assume "nat5" "nat6" "Useless")
+;;  (use "Truth")
+;;  (assume "nat5" "IH5")
+;;  (cases)
+;;  (assume "nat6" "Absurd")
+;;  (use "EfAtom")
+;;  (use "Absurd")
+;;  (assume "nat6")
+;;  (cases)
+;;  (assume "Useless")
+;;  (use "Truth")
+;;  (assume "nat7")
+;;  (ng)
+;;  (use "IH5")
+;; (assume "NatLeMonMinusRight")
+;; (use "NatLeMonMinusRight")
+;; (use "l<=l0")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatLtMonMinus")
 
 ;; NatMinusZero
 (set-goal "all n,m(n<=m -> n--m=0)")
@@ -5163,6 +5307,109 @@
 ;; (cp)
 (save "NatMinusPlusLe")
 
+;; Added 2024-10-04
+
+;; NatLtPlusMinus1
+(set-goal "all n,m,l(n<=l -> l<m+n -> l--n<m)")
+(assume "n" "m" "l" "n<=l" "l<n+m")
+(simp "<-" "NatPlusCancelLtR" (pt "n"))
+(simp "NatMinusPlusEq")
+(use "l<n+m")
+(use "n<=l")
+;; Proof finished.
+;; (cp)
+(save "NatLtPlusMinus1")
+
+;; NatLtPlusMinus2
+(set-goal "all n,m,l(n<=l -> l--n<m -> l<m+n)")
+(assume "n" "m" "l" "A1" "A2")
+(simp (pf "l=l--n+n"))
+(ng #t)
+(use "A2")
+(use "NatEqSym")
+(use "NatMinusPlusEq")
+(use "A1")
+;; Proof finished.
+;; (cp)
+(save "NatLtPlusMinus2")
+
+;; NatLtPlusMinus
+(set-goal "all n,m,l(n<=l -> (l<m+n)=(l--n<m))")
+(assume "n" "m" "l" "A1")
+(use "BooleAeqToEq")
+;; 3,4
+(use "NatLtPlusMinus1")
+(use "A1")
+;; 4
+(use "NatLtPlusMinus2")
+(use "A1")
+;; Proof finished.
+;; (cp)
+(save "NatLtPlusMinus")
+
+;; NatLtMinusPlus1 (was NatLtMinusPlusEq1 NatLtMinusRToLtPlusL)
+(set-goal "all n,m,l(l<n--m -> m+l<n)")
+(assume "n" "m" "l" "LtH")
+(use "NatLeLtCases" (pt "n") (pt "m"))
+;; 3,4
+(assume "n<=m")
+
+(assert "n--m<=m--m")
+(use "NatLeMonMinusLeft")
+(use "n<=m")
+;; Assertion proved.
+(assume "LeH")
+
+(assert "l<Zero")
+(use "NatLtLeTrans" (pt "n--m"))
+(use "LtH")
+(use "LeH")
+;; Assertion proved.
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 4
+(assume "m<n")
+(use "NatLtLeTrans" (pt "m+(n--m)"))
+(use "NatLtMonPlus2")
+(use "Truth")
+(use "LtH")
+(simp "NatPlusComm")
+(simp "NatMinusPlus")
+(use "Truth")
+(use "NatLtToLe")
+(use "m<n")
+;; Proof finished.
+;; (cp)
+(save "NatLtMinusPlus1")
+
+;; NatLtMinusPlus2 (was NatLtPlusLToLtMinusR)
+(set-goal "all n,m,l(m+l<n -> l<n--m)")
+(assume "n" "m" "l" "LtH")
+(simp (pf "l=l+m--m"))
+(use "NatLtMonMinusLeft")
+(simp "NatPlusComm")
+(use "LtH")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatLtMinusPlus2")
+
+;; NatLtMinusPlus (was NatLtMinusPlusEq)
+(set-goal "all n,m,l (l<n--m)=(m+l<n)")
+(assume "n" "m" "l")
+(use "BooleAeqToEq")
+;; 3,4
+(use "NatLtMinusPlus1")
+;; 4
+(use "NatLtMinusPlus2")
+;; Proof finished.
+;; (cp)
+(save "NatLtMinusPlus")
+
+;; End of additions 2024-10-04
+
 ;; NatMinusMax
 (set-goal "all n,m n max m--n=m--n")
 (assume "n" "m")
@@ -5209,7 +5456,7 @@
 (use "NatLeMonPlus")
 (use "NatLeastBound")
 (use "Truth")
-(simp "NatMinusPlusEq")
+(simp "NatMinusPlus")
 (use "Truth")
 (use "n0<=n")
 (strip)
@@ -5240,7 +5487,7 @@
 (assert "NatLeast(n--n0)([nat]ps(nat+n0))<=m--n0")
  (use "NatLeastLeIntro")
  (ng #t)
- (simp "NatMinusPlusEq")
+ (simp "NatMinusPlus")
  (use "ps m")
  (use "n0<=m")
 (assume "Assertion")
@@ -5249,7 +5496,7 @@
  (use "NatLeMonPlus")
  (use "Assertion")
  (use "Truth")
- (simp "NatMinusPlusEq")
+ (simp "NatMinusPlus")
 (assume "Hyp")
 (use "Hyp")
 (use "n0<=m")
@@ -7288,14 +7535,11 @@
 ;; (cp)
 (save "NatSumCompat")
 
-;; NatSumAssoc
-(set-goal "all ns,m ns Zero+NatSum Zero m([n]ns(n+1))=NatSum Zero(Succ m)ns")
-(assume "ns")
+;; NatSumAssoc (new, with n for 0)
+(set-goal "all ns,n,m ns n+NatSum n m([l]ns(Succ l))=NatSum n(Succ m)ns")
+(assume "ns" "n")
 (ind)
-;; 3,4
-(ng #t)
 (use "Truth")
-;; 4
 (assume "m" "IH")
 (ng #t)
 (simp "<-" "IH")
@@ -7303,6 +7547,42 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatSumAssoc")
+
+;; NatSumShiftOne
+(set-goal "all ns,n,m NatSum(Succ n)m ns=NatSum n m([n0]ns(Succ n0))")
+(assume "ns" "n")
+(ind)
+(use "Truth")
+(assume "m" "IH")
+(simp "NatSum1CompRule")
+(simp "NatSum1CompRule")
+(bpe-ng #t)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatSumShiftOne")
+
+;; NatSumShift
+(set-goal "all ns,n,n1,m NatSum(n+n1)m ns=NatSum n m([n0]ns(n0+n1))")
+(assume "ns" "n" "n1")
+(ind)
+(use "Truth")
+(assume "m" "IH")
+(simp "NatSum1CompRule")
+(simp "NatSum1CompRule")
+(bpe-ng #t)
+(simp "IH")
+(simp (pf "n+n1+m=(n+m)+n1"))
+(use "Truth")
+(simp "<-" "NatPlusAssoc")
+(simp "<-" "NatPlusAssoc")
+(simp (pf "m+n1=n1+m"))
+(use "Truth")
+(use "NatPlusComm")
+;; Proof finished.
+(cp)
+(save "NatSumShift")
 
 ;; NatSumMonBd
 (set-goal "all n,m,l,ns(m<=l -> NatSum n m ns<=NatSum n l ns)")
@@ -7322,7 +7602,7 @@
 
 (assert "l=m+(l--m)")
 (simp "NatPlusComm")
-(simp "NatMinusPlusEq")
+(simp "NatMinusPlus")
 (use "Truth")
 (use "m<=l")
 ;; Assertion proved.
@@ -7453,7 +7733,7 @@
 (simp "NatSuccPred")
 (ng #t)
 (simp "NatPlusComm")
-(simp "NatMinusPlusEq")
+(simp "NatMinusPlus")
 (use "Truth")
 (use "NatLtToLe")
 (use "n<m")
@@ -7641,6 +7921,137 @@
 ;; (cp)
 (save "NatFProd")
 
+;; Added 2024-10-04
+  
+;; We now deal with sequences of objects of an arbitrary type.
+
+(add-var-name "alphas" (py "nat=>alpha"))
+
+;; SeqShiftBdElim
+(set-goal "all alphas,n,m(all l(l<m -> (Pvar alpha)^(alphas(n+l))) ->
+ all l(n<=l -> l<n+m -> (Pvar alpha)^ (alphas l)))")
+(assume "alphas" "n" "m" "H1" "l" "LBd" "UBd")
+(simp (pf "l=n+(l--n)"))
+(use "H1")
+;; ?^5:l--n<m
+(simp (pf "m=n+m--n"))
+(use "NatLtMonMinusLeft")
+(use "UBd")
+(use "LBd")
+(simp "NatPlusComm")
+(use "Truth")
+;; ?^4:l=n+(l--n)
+(simp "NatPlusMinusAssoc")
+(use "Truth")
+(use "LBd")
+;; Proof finished.
+;; (cp)
+(save "SeqShiftBdElim")
+
+;; SeqShiftBdIntro
+(set-goal "all alphas,n,m(
+ all l(n<=l -> l<n+m -> (Pvar alpha)^ (alphas l)) ->
+ all l(l<m -> (Pvar alpha)^(alphas(n+l))))")
+(assume "alphas" "n" "m" "H1" "l" "UBd")
+(use "H1")
+(use "Truth")
+(use "UBd")
+;; Proof finished.
+;; (cp)
+(save "SeqShiftBdIntro")
+
+;; SeqShiftElim
+(set-goal "all alphas,n(all l((Pvar alpha)^(alphas(n+l))) ->
+ all l(n<=l -> (Pvar alpha)^(alphas l)))")
+(assume "alphas" "n" "H1" "l" "n<=l")
+(simp (pf "l=n+(l--n)"))
+(use "H1")
+;; ?^4:l=n+(l--n)
+(simp "NatPlusComm")
+;; ?^5:l=l--n+n
+(simp "<-" "NatPlusMinusAssoc")
+(simp "NatMinusPlusEq")
+(use "Truth")
+(use "n<=l")
+;; Proof finished.
+;; (cp)
+(save "SeqShiftElim")
+
+;; SeqShiftIntro
+(set-goal "all alphas,n(
+ all l(n<=l -> (Pvar alpha)^(alphas l)) ->
+ all l (Pvar alpha)^(alphas(n+l)))")
+(assume "alphas" "n" "H1" "l")
+(use "H1")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "SeqShiftIntro")
+
+(add-var-name "k" "j" "i" (py "nat"))
+(add-var-name "ml" "ij" (py "nat yprod nat"))
+
+;; YprodNatNatEqToEqD
+(set-goal "all ml,ml0(ml=ml0 -> ml eqd ml0)")
+(cases)
+(assume "m" "l")
+(cases)
+(assume "m0" "l0")
+(ng #t)
+(assume "andbH")
+
+(assert "m=m0")
+(use "AndbElim0" (pt "l=l0"))
+(use "andbH")
+(assume "m=m0")
+
+(assert "l=l0")
+(use "AndbElim1" (pt "m=m0"))
+(use "andbH")
+(assume "l=l0")
+
+(simp "m=m0")
+(simp "l=l0")
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "YprodNatNatEqToEqD")
+
+;; NatPairEqD
+(set-goal "all ml ml eqd(lft ml pair rht ml)")
+(assume "ml")
+(ng #t)
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "NatPairEqD")
+
+;; NatPairEq
+(set-goal "all ml ml=(lft ml pair rht ml)")
+(assume "ml")
+(simp "<-" "NatPairEqD")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatPairEq")
+
+;; NatPairEqToConj
+(set-goal "all m,l,ml((m pair l)=ml -> m=lft ml andnc l=rht ml)")
+(assume "m" "l")
+(cases)
+(assume "m0" "l0" "EqH")
+(ng)
+(split)
+(use "AndbElim0" (pt "l=l0"))
+(use "EqH")
+(use "AndbElim1" (pt "m=m0"))
+(use "EqH")
+;; Proof finished.
+;; (cp)
+(save "NatPairEqToConj")
+
+;; End of additions 2024-10-04
+  
 ;; (display-default-varnames)
 
 ;; nw: 	nat ysum gamma
@@ -7661,6 +8072,12 @@
 (remove-var-name "x")
 ;; (remove-var-name "ns")
 ;; (remove-var-name "ps")
+
+(remove-var-name "k")
+(remove-var-name "j")
+(remove-var-name "i")
+(remove-var-name "ml")
+(remove-var-name "ij")
 
 ;; We keep the var names
 ;; n m l of type nat
