@@ -1,4 +1,4 @@
-;; 2024-01-06.  pos.scm
+;; 2024-10-04.  pos.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -1329,7 +1329,7 @@
 (assume "Assertion")
 (simp "Assertion")
 (ng #t)
-(simp "NatEvenSucc")
+(simp "NatEvenToOddSucc")
 (ng #t)
 (simp "NatHalfSuccDouble")
 (assert "p<Succ(NatDouble(PosToNat p))")
