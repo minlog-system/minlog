@@ -1,4 +1,4 @@
-;; 2024-10-04.  pos.scm
+;; 2024-10-12.  pos.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
