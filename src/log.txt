@@ -1,4 +1,4 @@
-Done locally in dev branch 2024-04-09
+Done in dev branch 2024-04-09 and 2024-10-09, 2024-10-29
 
 In doc/ref.tex
 
@@ -46,12 +46,14 @@ In pproof.scm
 (efproof) constructs a proof of the present goal from falsity F, which
 must be part of the context.  In context-and-term-to-realproof cRSum added.
 In context-and-formula-to-efproof an error message is given if the
-formula is c.r.
+formula is c.r.  In context-and-formula-to-efproof RealE cRE added and
+RealCSum removed.
 
 In ets.scm
 
 NotExToAllNot AllNotToNotEx OrcaElim added.  NegAnd added as rewrite
 rule.  NegOr added.  ImpAtomIndirect and ImpAtomIndirectInv added.
+Theorems IfTrue IfFalse TotalApp added.
 
 In lib/nat.scm
 
@@ -76,6 +78,21 @@ NatTimesDoubleSum added.
 NatProd introduced.  Theorems NatProdCompat, NatProdAssoc,
 NatLeMonProd, NatProdComm, NatTimesProd, NatFProd added
 
+Theorems NatPredMinus NatLtMonMinusRight NatLePlusToLeMax
+NatLtPlusToLtMax NatLtPlusMinus1 NatLtPlusMinus2 NatLtPlusMinus
+NatLtMinusPlus1 NatLtMinusPlus2 NatLtMinusPlus added.
+
+For sequences of objects of an arbitrary type theorems SeqShiftBdElim
+SeqShiftBdIntro SeqShiftElim SeqShiftIntro added.
+
+Theorems YprodNatNatEqToEqD NatPairEqD NatPairEq NatPairEqToConj
+added.
+
+NatSumAssoc generalized: n for 0.  Theorem NatSumShift NatSumShiftOne added.
+
+;; In lib/natpair.scm
+Initial commit
+
 In lib/list.scm
 
 Variable names
@@ -92,6 +109,7 @@ added.  RewRule (p<=p**q)=True added.  Supersedes PosLe18RewRule.
 Theorems PosLeTimesExpAux PosLeTimesExp PosLeMonExpBase PosLeMonExp
 PosExpSZero PosTimesCompat PosExpNatTimes NatLeMonExpR NatLtZeroExp
 added.  Theorems PosToNatExp NatToPosExp added.
+NatEvenSucc replaced by NatEvenToOddSucc
 
 In lib/rea.scm
 
@@ -103,8 +121,16 @@ RealTimesExp added.
 
 In lib/rseq.scm
 
-Preliminary update based on librseq16.scm.  It leaves out theorems for
+Major udate based on librseq17.scm.  It leaves out theorems for
 reordering finite sums, and NatSum NatProd Gauss trick (now in nat.scm).
+Previons sections:
+1.  Completeness and convergence
+2.  Sum (now in lib/rsum.scm)
+3.  Series
+4.  Binomial coefficients and theorem (now in lib/rsum.scm)
+5.  Comparison and ratio test
+6.  Exponential series (now in examples/analysis/eser.scm)
+We keep 1,3,5 and add a section on the Cauchy product.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2023-04-17
