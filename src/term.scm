@@ -1,4 +1,4 @@
-;; 2024-01-04.  term.scm
+;; 2025-04-01.  term.scm
 ;; 6. Terms
 ;; ========
 
@@ -399,15 +399,6 @@
 		   (pt "(PairConstr alpha1 alpha2)"))
 		  tsubst #t)))
     (mk-term-in-app-form (make-term-in-const-form constr) term1 term2)))
-
-;; Code discarded 2021-02-13
-;; (define (make-term-in-pair-form-wrt-yprod term1 term2)
-;;   (let* ((type1 (term-to-type term1))
-;; 	 (type2 (term-to-type term2))
-;; 	 (tsubst (make-substitution (list (py "alpha1") (py "alpha2"))
-;; 				    (list type1 type2)))
-;; 	 (constr (constr-name-to-constr "PairConstr" tsubst)))
-;;     (mk-term-in-app-form (make-term-in-const-form constr) term1 term2)))
 
 (define (make-term-in-lcomp-form-wrt-yprod term)
   (let* ((type (term-to-type term))
@@ -1224,6 +1215,8 @@
 	"cId"
 	"NegConst" "AndConst" "OrConst" "ImpConst"
 	"PosToNat"
+        "NatToPos"
+        "cNatPos"
         "S" "IntS" "PosS"
         "IntPred"
         "PairOne" "PairTwo"
@@ -1416,10 +1409,10 @@
 	 ((string=? name "Destr")
           (let* ((alg (destr-const-to-alg const)))
             (cons (list kind name alg '()) prevs)))
-         ((string=? name "GRecGuard")
+         ((or (string=? name "GRecGuard") (string=? name "GRec"))
           (let* ((algs (arrow-form-to-arg-types
                         (arrow-form-to-arg-type type))))
-            (cons (list kind name algs '()) prevs)))
+            (cons (list kind "GRecGuard" algs '()) prevs)))
          (else
           (cons (list kind name type '()) prevs)))))
      ((term-in-app-form? term)
@@ -1934,6 +1927,15 @@
 	      (case lang
 		((scheme) (string->symbol name))
 		((haskell) "id"))))
+         ((and (equal? lang 'haskell) (or (string=? name "cNatPos")
+                                          (string=? name "NatToPos")))
+           (if (= l 1)
+               (string-append "(if ("
+                              (car prevs)
+                              ") <= 1 then 1 else ("
+                              (car prevs)
+                              "))")
+               "(\\ x -> if x <= 1 then 1 else x)"))
          ;; "Zero" "IntZero" "One"
          ;; are taken care of by the is-numeric-term-wrt-... check.
          ;; Note that this is not the case for constructors of arity > 0,
@@ -2178,6 +2180,9 @@
 					   term)))
 		    ((haskell) (string-downcase-first corec-name)))))
 	    (non-null-list-to-app-expr lang (cons corec-symbol prevs))))
+         ((string=? name "GRec")
+          ;; Translate the corresponding GRecGuard instead, by normalising term
+          (apply term-to-external-expr (nt term) lang module-name opt-name-arity-alist))
 	 ((string=? name "GRecGuard")
 	  (let* ((type (const-to-type const))
 	  	 (measure-type (arrow-form-to-arg-type type))
@@ -2289,167 +2294,231 @@
      ((term-in-if-form? term)
       (let* ((test (term-in-if-form-to-test term))
 	     (alts (term-in-if-form-to-alts term))
-	     (type (term-to-type test))
-	     (test-expr (apply term-to-external-expr
+	     (type (term-to-type test)))
+	(cond
+	 ((and (alg-form? type) (string=? (alg-form-to-name type) "boole"))
+          (let* ((test-expr (apply term-to-external-expr
 			       (term-to-beta-eta-nf test) lang module-name
 			       opt-name-arity-alist))
-	     (alt-exprs (map (lambda (term)
+	         (alt-exprs (map (lambda (term)
 			       (apply
 				term-to-external-expr
 				(term-to-beta-eta-nf term) lang module-name
 				opt-name-arity-alist))
 			     alts)))
-	(cond
-	 ((and (alg-form? type) (string=? (alg-form-to-name type) "boole"))
-	  (case lang
-	    ((scheme) (append (list 'if test-expr) alt-exprs))
-	    ((haskell) (string-append "(if " test-expr
-				      " then " (car alt-exprs)
-				      " else " (cadr alt-exprs) ")"))))
+            (case lang
+	      ((scheme) (append (list 'if test-expr) alt-exprs))
+	      ((haskell) (string-append "(if " test-expr
+				        " then " (car alt-exprs)
+				        " else " (cadr alt-exprs) ")")))))
 	 ((and (alg-form? type) (string=? (alg-form-to-name type) "pos"))
-	  (case lang
-	    ((scheme)
-	     (list 'cond
-		   (list (list '= '1 test-expr) (car alt-exprs))
-		   (list (list 'even? test-expr)
-			 (remove-vacuous-beta-redex
-			  (list (cadr alt-exprs)
-				(list 'quotient test-expr 2))))
-		   (list (list 'odd? test-expr)
-			 (remove-vacuous-beta-redex
-			  (list (caddr alt-exprs)
-				(list 'quotient test-expr 2))))))
-	    ((haskell)
-	     (string-append
-	      "(if (1 == " test-expr ") then " (car alt-exprs) ;wrong!
-	      " else if (even " test-expr ") then ("
-	      (cadr alt-exprs)
-	      "`quot` 2) else if (odd " test-expr ") then ("
-	      (caddr alt-exprs) "`quot` 2)"))))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+	    (case lang
+	      ((scheme)
+	       (list 'cond
+		     (list (list '= '1 test-expr) (car alt-exprs))
+		     (list (list 'even? test-expr)
+			   (remove-vacuous-beta-redex
+			    (list (cadr alt-exprs)
+				  (list 'quotient test-expr 2))))
+		     (list (list 'odd? test-expr)
+			   (remove-vacuous-beta-redex
+			    (list (caddr alt-exprs)
+				  (list 'quotient test-expr 2))))))
+	      ((haskell)
+               (let ((test-expr-halved (string-append "(" test-expr " `quot` 2)")))
+	         (string-append
+	          "(if (1 == " test-expr ") then " (car alt-exprs)
+	          " else (if (even " test-expr ") then (" (cadr alt-exprs) test-expr-halved ") else (" (caddr alt-exprs) test-expr-halved ")))"))))))
 	 ((and (alg-form? type) (string=? (alg-form-to-name type) "rat"))
-	  (case lang
-	    ((scheme)
-	     (myerror "term-to-external-expr" "unknown if (rat)" term))
-	    ((haskell)
-             (apply term-to-haskell-expr
-                    (term-to-beta-eta-nf
-                     (mk-term-in-app-form
-		      (car alts)
-		      (make-term-in-app-form
-		       (make-term-in-const-form
-			(pconst-name-to-pconst
-			 "TranslationNumerator"))
-		       test)
-		      (make-term-in-app-form
-		       (make-term-in-const-form
-			(pconst-name-to-pconst
-			 "TranslationDenominator"))
-		       test)))
-                    (list module-name)))))
-	 ((and (alg-form? type) (string=? (alg-form-to-name type) "int"))
-	  (case lang
-	    ((scheme)
-	     (list 'cond
-		   (list (list 'positive? test-expr)
-			 (remove-vacuous-beta-redex
-			  (list (car alt-exprs) test-expr)))
-		   (list (list 'zero? test-expr)
-			 (remove-vacuous-beta-redex
-			  (cadr alt-exprs)))
-		   (list (list 'negative? test-expr)
-			 (remove-vacuous-beta-redex
-			  (list (caddr alt-exprs) (list '- test-expr))))))
-	    ((haskell)
-	     (string-append "(if (" test-expr " > 0) then "
-                            (non-null-list-to-app-expr
-			     'haskell
-			     (list (car alt-exprs) test-expr))
-			    " else if (" test-expr " == 0) then ("
-			    (cadr alt-exprs)
-			    ") else ("
-                            (non-null-list-to-app-expr
-			     'haskell
-			     (list (caddr alt-exprs)
-				   (string-append "(-" test-expr "))")))
-                            ")"))))
-	 ((and (alg-form? type) (string=? (alg-form-to-name type) "nat"))
-	  (case lang
-	    ((scheme)
-	     (list 'cond
-		   (list (list 'zero? test-expr)
-			 (remove-vacuous-beta-redex
-			  (car alt-exprs)))
-		   (list (list 'positive? test-expr)
-			 (remove-vacuous-beta-redex
-			  (list (cadr alt-exprs) (list '- test-expr 1))))))
-	    ((haskell)
-	     (string-append
-	      "(if (" test-expr " == 0) then " (car alt-exprs)
-	      " else (" ;test-expr > 0
-	      (apply term-to-haskell-expr
-		     (term-to-beta-eta-nf
-		      (mk-term-in-app-form
-                       (cadr alts)
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+            (case lang
+	      ((scheme)
+	       (myerror "term-to-external-expr" "unknown if (rat)" term))
+	      ((haskell)
+               (apply term-to-haskell-expr
+                      (term-to-beta-eta-nf
                        (mk-term-in-app-form
-                        (make-term-in-const-form
-                         (pconst-name-to-pconst
-                          "TranslationNatMinusPosDiff"))
-                        test
-                        (pt "Succ Zero"))))
-		     (list module-name))
-	      "))"))))
-	 ((and (alg-form? type) (string=? (alg-form-to-name type) "list"))
-	  (case lang
-	    ((scheme)
-	     (let* ((car-of-test-expr (if (pair? test-expr)
-					  (car test-expr)
-					  (list 'car test-expr)))
-		    (cdr-of-test-expr (if (pair? test-expr)
-					  (cdr test-expr)
-					  (list 'cdr test-expr))))
-	       (list 'if (list 'null? test-expr) (car alt-exprs)
-		     (remove-vacuous-beta-redex
-		      (list (remove-vacuous-beta-redex
-			     (list (cadr alt-exprs) car-of-test-expr))
-			    cdr-of-test-expr)))))
-	    ((haskell)
-	     (let* ((head-test-expr (if (pair? test-expr)
-					(car test-expr)
-					(string-append "(head " test-expr ")")))
-		    (tail-test-expr (if
-				     (pair? test-expr)
-				     (cdr test-expr)
-				     (string-append "(tail " test-expr ")"))))
-	       (string-append "(if (null " test-expr ") then "
-			      (car alt-exprs)
-			      " else "
-			      (non-null-list-to-app-expr
+		        (car alts)
+		        (make-term-in-app-form
+		         (make-term-in-const-form
+			  (pconst-name-to-pconst
+			   "TranslationNumerator"))
+		         test)
+		        (make-term-in-app-form
+		         (make-term-in-const-form
+			  (pconst-name-to-pconst
+			   "TranslationDenominator"))
+		         test)))
+                      (list module-name))))))
+	 ((and (alg-form? type) (string=? (alg-form-to-name type) "int"))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+	    (case lang
+	      ((scheme)
+	       (list 'cond
+		     (list (list 'positive? test-expr)
+			   (remove-vacuous-beta-redex
+			    (list (car alt-exprs) test-expr)))
+		     (list (list 'zero? test-expr)
+			   (remove-vacuous-beta-redex
+			    (cadr alt-exprs)))
+		     (list (list 'negative? test-expr)
+			   (remove-vacuous-beta-redex
+			    (list (caddr alt-exprs) (list '- test-expr))))))
+	      ((haskell)
+	       (string-append "(if (" test-expr " > 0) then "
+                              (non-null-list-to-app-expr
 			       'haskell
-			       (list (cadr alt-exprs)
-				     head-test-expr
-				     tail-test-expr))
-			      ")")))))
+			       (list (car alt-exprs) test-expr))
+			      " else if (" test-expr " == 0) then ("
+			      (cadr alt-exprs)
+			      ") else ("
+                              (non-null-list-to-app-expr
+			       'haskell
+			       (list (caddr alt-exprs)
+				     (string-append "(-" test-expr "))")))
+                              ")")))))
+	 ((and (alg-form? type) (string=? (alg-form-to-name type) "nat"))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+	    (case lang
+	      ((scheme)
+	       (list 'cond
+		     (list (list 'zero? test-expr)
+			   (remove-vacuous-beta-redex
+			    (car alt-exprs)))
+		     (list (list 'positive? test-expr)
+			   (remove-vacuous-beta-redex
+			    (list (cadr alt-exprs) (list '- test-expr 1))))))
+	      ((haskell)
+	       (string-append
+	        "(if (" test-expr " == 0) then " (car alt-exprs)
+	        " else (" ;test-expr > 0
+	        (apply term-to-haskell-expr
+		       (term-to-beta-eta-nf
+		        (mk-term-in-app-form
+                         (cadr alts)
+                         (mk-term-in-app-form
+                          (make-term-in-const-form
+                           (pconst-name-to-pconst
+                            "TranslationNatMinusPosDiff"))
+                          test
+                          (pt "Succ Zero"))))
+		       (list module-name))
+	        "))")))))
+	 ((and (alg-form? type) (string=? (alg-form-to-name type) "list"))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+            (case lang
+	      ((scheme)
+	       (let* ((car-of-test-expr (if (pair? test-expr)
+					    (car test-expr)
+					    (list 'car test-expr)))
+		      (cdr-of-test-expr (if (pair? test-expr)
+					    (cdr test-expr)
+					    (list 'cdr test-expr))))
+	         (list 'if (list 'null? test-expr) (car alt-exprs)
+		       (remove-vacuous-beta-redex
+		        (list (remove-vacuous-beta-redex
+			       (list (cadr alt-exprs) car-of-test-expr))
+			      cdr-of-test-expr)))))
+	      ((haskell)
+	       (let* ((head-test-expr (if (pair? test-expr)
+					  (car test-expr)
+					  (string-append "(head " test-expr ")")))
+		      (tail-test-expr (if
+				       (pair? test-expr)
+				       (cdr test-expr)
+				       (string-append "(tail " test-expr ")"))))
+	         (string-append "(if (null " test-expr ") then "
+			        (car alt-exprs)
+			        " else "
+			        (non-null-list-to-app-expr
+			         'haskell
+			         (list (cadr alt-exprs)
+				       head-test-expr
+				       tail-test-expr))
+			        ")"))))))
 	 ((and (alg-form? type) (string=? (alg-form-to-name type) "ysum")
 	       (eq? lang 'scheme))
-	  (list 'let (list (list 'testsum (list 'quote test-expr)))
-		(list 'if (list 'eq? (list 'quote 'InL) (list 'car 'testsum))
-		      (list (car alt-exprs) (list 'cadr 'testsum))
-		      (list (cadr alt-exprs) (list 'cadr 'testsum)))))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+            (list 'let (list (list 'testsum (list 'quote test-expr)))
+		  (list 'if (list 'eq? (list 'quote 'InL) (list 'car 'testsum))
+		        (list (car alt-exprs) (list 'cadr 'testsum))
+		        (list (cadr alt-exprs) (list 'cadr 'testsum))))))
 	 ((and (alg-form? type) (string=? (alg-form-to-name type) "yprod")
 	       (eq? lang 'scheme))
-	  (if (term-in-var-form? test)
-	      (list (list (car alt-exprs) (list 'car test-expr))
-		    (list 'cdr test-expr))
-	      (list 'let (list (list 'testprod test-expr))
-		    (list (list (car alt-exprs) (list 'car 'testprod))
-			  (list 'cdr 'testprod)))))
+          (let* ((test-expr (apply term-to-external-expr
+			           (term-to-beta-eta-nf test) lang module-name
+			           opt-name-arity-alist))
+	         (alt-exprs (map (lambda (term)
+			           (apply
+				    term-to-external-expr
+				    (term-to-beta-eta-nf term) lang module-name
+				    opt-name-arity-alist))
+			         alts)))
+	    (if (term-in-var-form? test)
+	        (list (list (car alt-exprs) (list 'car test-expr))
+		      (list 'cdr test-expr))
+	        (list 'let (list (list 'testprod test-expr))
+		      (list (list (car alt-exprs) (list 'car 'testprod))
+			    (list 'cdr 'testprod))))))
 	 ((alg-form? type)
 	  (case lang
 	    ((scheme) (myerror "term-to-external-expr" "unknown if (alg)" term))
 	    ((haskell)
-	     (let* ((constr (alg-name-to-typed-constr-names
+             (let* ((test-expr (apply term-to-external-expr
+			              (term-to-beta-eta-nf test) lang module-name
+			              opt-name-arity-alist))
+	            (constr (alg-name-to-typed-constr-names
 			     (alg-form-to-name type)))
-		    (foreach-constr
+	            (foreach-constr
 		     (lambda (constr alt)
 		       (let* ((constr-name
 			       (typed-constr-name-to-name constr))
@@ -2458,30 +2527,42 @@
 				      (make-term-in-const-form
 				       (constr-name-to-constr constr-name))
 				      (list module-name)))
-			      (patargs-types (list-head
-                                              (arrow-form-to-arg-types
-                                               (term-to-type alt))
-                                              (length
-                                               (arrow-form-to-arg-types
-						(term-to-type constr)))))
-			      (patargs
-			       (map (compose make-term-in-var-form
-					     type-to-new-var) patargs-types))
-			      (lhs (string-remove-outer-parens
-                                    (non-null-list-to-app-expr
+                              (alt-expanded
+                               (cond
+                                ((term-in-abst-form? alt) alt)
+                                ((term-in-const-form? alt)
+                                 (let* ((arg-types (list-head
+                                                    (arrow-form-to-arg-types
+                                                     (term-to-type alt))
+                                                    (length
+                                                     (arrow-form-to-arg-types
+                                                      (term-to-type constr)))))
+                                        (args
+                                         (map type-to-new-var arg-types)))
+                                   (apply mk-term-in-abst-form
+                                          (append
+                                            args
+                                            (list
+                                              (apply mk-term-in-app-form
+                                                     alt
+                                                     (map
+                                                       make-term-in-var-form
+                                                       args)))))))))
+                              (patargs
+			       (map make-term-in-var-form
+                                    (term-in-abst-form-to-vars alt-expanded)))
+			      (lhs (non-null-list-to-app-expr
 				     'haskell
 				     (cons constr-name-expr
-					   (map (lambda (x)
-						  (apply term-to-haskell-expr x
-							 (list module-name)))
-						patargs)))))
-			      (rhs-term (term-to-beta-eta-nf
-                                         (apply mk-term-in-app-form
-						alt patargs)))
+				           (map (lambda (x)
+					          (apply term-to-haskell-expr x
+						         (list module-name)))
+					        patargs))))
+                              (rhs-term (term-in-abst-form-to-final-kernel alt-expanded))
 			      (rhs (apply term-to-haskell-expr rhs-term
                                           (list module-name))))
-			 (string-append lhs " -> " rhs ))))
-		    (clauses (map foreach-constr constr alts)))
+		         (string-append lhs " -> " rhs ))))
+	            (clauses (map foreach-constr constr alts)))
 
 	       (string-append "(case " test-expr " of\n      { "
 			      (apply string-append-with-sep " ;\n " clauses)
@@ -3108,6 +3189,10 @@ intDestr n | n > 0  = Left n
 
 (define (type-to-haskell-inhab type module-name)
   (cond
+   ;; Since we translate nat and pos to Integer even if int.scm was
+   ;; not loaded, we need to deal with int as a special case here
+   ((and (alg-form? type) (string=? (alg-form-to-name type) "int"))
+    "instance Inhabited Integer\n  where inhab = 1")
    ((alg-form? type)
     (let* ((inhab (type-to-canonical-inhabitant type))
 	   (inhab-expr (apply term-to-haskell-expr inhab
@@ -3142,7 +3227,7 @@ intDestr n | n > 0  = Left n
    ((alg-form? type)
     (let* ((name (alg-form-to-name type)))
       (cond ((or (string=? name "nat") (string=? name "pos"))
-             (adjoin (py "int") inhab-info))
+             (adjoin (make-alg "int") inhab-info))
             ((string=? name "ysumu")
              (adjoin (make-uysum (car (alg-form-to-types type))) inhab-info))
             (else (adjoin type inhab-info)))))
@@ -3305,8 +3390,8 @@ intDestr n | n > 0  = Left n
 				(compose not tvar-form?))))
 	      (list constraints
 		    (union instances prev-instances)))))
-       ((string=? name "GRecGuard")
-	(if HASKELL-GREC-MEASURE-FLAG
+       ((or (string=? name "GRecGuard") (string=? name "GRec"))
+        (if HASKELL-GREC-MEASURE-FLAG
 	    (type-at-inhab-to-constraints-and-instances
 	     (arrow-form-to-final-val-type type))
 	    (list '() '())))
