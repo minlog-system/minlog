@@ -1,4 +1,4 @@
-;; 2024-10-12.  rseq.scm.  Based on librseq17.scm leaving out theorems
+;; 2025-04-01.  rseq.scm.  Based on librseq17.scm leaving out theorems
 ;; for reordering finite sums, and NatSum NatProd Gauss tricks
 
 ;; (load "~/git/minlog/init.scm")
@@ -4763,3 +4763,533 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealCauchyProdLimAbs")
+
+;; 5.  Bounds and convergent series
+;; ================================
+
+(add-program-constant "RealSeqBd" (py "(nat=>rea)=>(pos=>nat)=>nat"))
+(add-computation-rules
+ "RealSeqBd xs M"
+ "Succ(ListNatMax(cRBound map xs fbar Succ(M 1)))")
+
+(set-totality-goal "RealSeqBd")
+(fold-alltotal)
+(assume "xs")
+(fold-alltotal)
+(assume "M")
+(ng #t)
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RSeqBd
+(set-goal "all xs,M(RealCauchy xs M -> exl n n=RealSeqBd xs M)")
+(assume "xs" "M" "RCasM")
+(intro 0 (pt "RealSeqBd xs M"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RSeqBd")
+
+(animate "RSeqBd")
+
+;; RSeqBdExFree
+(set-goal "all xs,M(RealCauchy xs M -> cRSeqBd xs M=RealSeqBd xs M)")
+(assume "xs" "M" "RCasM")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RSeqBdExFree")
+
+(deanimate "RSeqBd")
+
+(set-totality-goal "cRSeqBd")
+(fold-alltotal)
+(assume "xs")
+(fold-alltotal)
+(assume "M")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; Adapted from RealBdProp
+;; RealSeqBdPos
+(set-goal "all xs,M(RealCauchy xs M -> all n(abs(xs n)<<=2**(cRSeqBd xs M)))")
+(assume "xs" "M" "RCas xs M" "n")
+
+(assert "all n Real(xs n)")
+(use "RealCauchyToReals" (pt "M"))
+(use "RCas xs M")
+(assume "Rxs")
+
+;; Lemma1
+(assert
+ "all n(n<=M 1 -> abs(xs n)<<=2**(ListNatMax(cRBound map xs fbar Succ(M 1))))")
+(assume "n0" "n0<=M 1")
+(use "RealLeTrans" (pt "2**cRBound(xs n0)"))
+;; Here the new x-and-x-list-to-proof-and-new-num-goals-and-maxgoal is needed
+
+;;; RealLeTrans 1
+(use "RealBoundProp1")
+(use "Rxs")
+;;; RealLeTrans 2
+(use "RatLeToRealLe")
+(use "NatLeMonTwoExp")
+(use-with "ListNatMaxFBar"
+ (pt "[k]cRBound(xs k)") (pt "n0") (pt "Succ(M 1)") "?")
+(use "NatLeToLtSucc")
+(use "n0<=M 1")
+;; Assertion provedx2
+(assume "Lemma1")
+
+(simp "RSeqBdExFree")
+;; RSeqBdExFree 1
+(simp "RealSeqBd0CompRule")
+(cases (pt "n<=M 1"))
+;; Cases 1
+(assume "n<=M 1")
+(use "RealLeTrans" (pt "2**ListNatMax(cRBound map xs fbar Succ(M 1))"))
+;; RealLeTrans 1
+(use "Lemma1")
+(use "n<=M 1")
+;; RealLeTrans 2
+(use "RatLeToRealLe")
+(use "Truth")
+;; Cases 2
+(assume "n>M 1")
+(use "RealLeTrans" (pt "abs(xs(M 1))+(abs(xs n)+ ~(abs(xs(M 1))))"))
+;; RealLeTrans 1
+(assert "all x,y(Real x -> Real y -> x === y+(x+ ~y))")
+;; Assert 1
+(assume "x" "y" "Rx" "Ry")
+(simpreal "RealPlusComm")
+;; RealPlusComm 1
+(use "RealEqSym")
+(use "RealEqPlusMinus")
+;; RealEqPlusMinus 1 2
+(realproof)
+(realproof)
+;; RealPlusComm 2 3
+(realproof)
+(realproof)
+;; Assert 2
+(assume "Assertion")
+(use "RealEqElim0")
+(use "Assertion")
+;; Assertion 1 2
+(realproof)
+(realproof)
+;; RealLeTrans 2
+(assert "all n(2**Succ n === 2**n+2**n)")
+;; Assert 1
+(assume "n0")
+(ng #t)
+(simp "SZeroPosPlus")
+(use "RealEqRefl")
+(realproof)
+;; Assert 2
+(assume "Assertion")
+(simpreal "Assertion")
+(use-with "RealLeMonPlusTwo"
+          (pt "abs(xs(M 1))")
+          (pt "2**ListNatMax(cRBound map xs fbar Succ(M 1))")
+          (pt "(abs(xs n)+ ~abs(xs(M 1)))")
+          (pt "2**ListNatMax(cRBound map xs fbar Succ(M 1))")
+          "?" "?")
+;; RealLeMonPlus 1
+(use "Lemma1")
+(use "Truth")
+;; RealLeMonPlus 2
+(use "RealLeTrans" (pt "abs(abs(xs n)+ ~abs(xs(M 1)))"))
+;; RealLeTrans 1
+(use "RealLeIdAbs")
+(realproof)
+;; RealLeTrans 2
+(use "RealLeTrans" (pt "abs(xs n+ ~(xs(M 1)))"))
+;; RealLeTrans 1
+(use "RealLeAbsMinusAbs")
+;; RealLeAbsMinusAbs 1 2
+(realproof) (realproof)
+;; RealLeTrans 2
+(use "RealLeTrans" (pt "1#2**1"))
+;; RealLeTrans 1
+(use "RCauchyElim" (pt "M"))
+;; RCauchyElim 1
+(use "RealCauchyToRCauchy")
+(use "RCas xs M")
+;; RCauchyElim 2
+(use "NatNotLtToLe")
+(assume "n<M 1")
+(use "n>M 1")
+(use "NatLtToLe")
+(use "n<M 1")
+;; RCauchyElim 3
+(use "Truth")
+;; RealLeTrans 2
+(use "RatLeToRealLe")
+(use "Truth")
+;; RSeqBdExFree 2
+(use "RCas xs M")
+;; Proof finished.
+;; (cp)
+(save "RealSeqBdPos")
+
+;; Adapted from archive/herrmann/utils.scm
+
+;; RealConvLimShiftDown
+(set-goal "all xs,x,M,n(all n Real(xs n) ->
+ RealConvLim([k]xs(k+n))x M -> RealConvLim xs x ([p]M p+n))")
+(assume "xs" "x" "M" "n" "Rxs" "LimShift")
+
+(assert "Real x")
+(use "RealConvLimElim2" (pt "[k]xs(k+n)") (pt "M"))
+(use "LimShift")
+;; Assertion proved.
+(assume "Rx")
+
+;; ?^6:RealConvLim xs x([p]M p+n)
+(intro 0)
+(use "Rxs")
+(use "Rx")
+;; ?^9:Mon([p]M p+n)
+(intro 0)
+(assume "p" "q" "p<=q")
+(ng #t)
+(use "MonElim")
+(use "RealConvLimToMon" (pt "[k]xs(k+n)") (pt "x"))
+(use "LimShift")
+(use "p<=q")
+;; ?^10:RConvLim xs x([p]M p+n)
+(intro 0)
+(ng #t)
+(assume "p" "n0" "n0Bd")
+;; ?^19:abs(xs n0+ ~x)<<=(1#2**p)
+
+(assert "n<=n0")
+(use "NatLeTrans" (pt "M p+n"))
+(use "Truth")
+(use "n0Bd")
+;; Assertion proved.
+(assume "n<=n0")
+
+(simp (pf "xs n0 eqd(([k]xs(k+n))(n0--n))"))
+;; 25,26
+;; ?^25:abs(([k]xs(k+n))(n0--n)+ ~x)<<=(1#2**p)
+(use "RConvLimElim" (pt "M"))
+(use "RealConvLimToRConvLim")
+(use "LimShift")
+;; ?^28:M p<=n0--n
+(use "NatLeTrans" (pt "M p+n--n"))
+(use "Truth")
+(use "NatLeMonMinusLeft")
+(use "n0Bd")
+;; ?^26:xs n0 eqd([k]xs(k+n))(n0--n)
+(ng #t)
+(simp "NatMinusPlusEq")
+(use "InitEqD")
+(use "n<=n0")
+;; Proof finished.
+;; (cp)
+(save "RealConvLimShiftDown")
+
+;; RealCauchyShiftUpWithoutMod
+(set-goal "all xs,M,l(RealCauchy xs M -> RealCauchy([n]xs(l+n))M)")
+(assume "xs" "M" "l" "RCxsM")
+(use "RealCauchyMon" (pt "[p]M p--l"))
+;; RealCauchyMon 1
+(assume "p")
+(use "Truth")
+;; RealCauchyMon 2
+(use "RealCauchyToMon" (pt "xs"))
+(use "RCxsM")
+;; RealCauchyMon 3
+(use "RealCauchyShiftUp")
+(use "RCxsM")
+;; Proof finished.
+;; (cp)
+(save "RealCauchyShiftUpWithoutMod")
+
+;; RealSerConvToCauchy
+(set-goal "all xs,M(RealSerConv xs M -> RealCauchy([n]cRSum Zero n xs)M)")
+(assume "xs" "M" "RealSerConv xs M")
+
+(assert "all n Real(xs n)")
+(use "RealSerConvToReals" (pt "M"))
+(use "RealSerConv xs M")
+;; Assertion proved.
+(assume "Rxs")
+
+(assert "Mon M")
+(use "RealSerConvToMon" (pt "xs"))
+(use "RealSerConv xs M")
+;; Assertion proved.
+(assume "Mon M")
+
+(assert "RSerConv xs M")
+(use "RealSerConvToRSerConv")
+(use "RealSerConv xs M")
+;; Assertion proved.
+(assume "RSerConv xs M")
+
+;; ?^10:RealCauchy([n]cRSum Zero n xs)M
+(intro 0)
+;; RealCauchyIntro 1
+(ng #t)
+(assume "n")
+(simp "RSumExFree")
+(realproof)
+;; RealCauchyIntro 2
+(use "Mon M")
+;; RealCauchyIntro 3
+(intro 0)
+(assume "p" "n" "m" "nBd" "mBd")
+(ng #t)
+(simp "RSumExFree")
+(simp "RSumExFree")
+
+(assert "all p0,n0,m0(M p0<=n0 -> abs(RealSum n0 m0 xs)<<=(1#2**p0))")
+(use "RSerConvElim")
+(use "RSerConv xs M")
+;; Assertion proved.
+(assume "est: RSerConv xs M")
+
+;; Lemma
+(assert "all m,n(m<=n -> M p<=m ->
+ abs(RealSum Zero n xs+ ~(RealSum Zero m xs))<<=(1#2**p))")
+(assume "m0" "n0" "m0<=n0" "M p<=m0")
+(simpreal-with "RealSumZeroMinusMod"
+	       (pt "xs") "Rxs" (pt "m0") (pt "n0") "m0<=n0")
+(use "est: RSerConv xs M")
+(use "M p<=m0")
+;; Assertion proved.
+(assume "Lemma")
+
+(use "NatLeLeCases" (pt "n") (pt "m"))
+
+;; NatLeLeCases 1
+(assume "n<=m")
+(simpreal "<-" "RealAbsUMinus")
+;; RealAbsUMinus 1
+(simpreal "RealUMinusPlus")
+;; RealUMinusPlus 1
+(simpreal "RealUMinusUMinus")
+;; RealUMinusUMinus 1
+(simpreal "RealPlusComm")
+;; RealPlusComm 1
+(use "Lemma")
+;; Lemma 1
+(use "n<=m")
+;; Lemma 2
+(use "nBd")
+;; RealPlusComm 2
+(realproof)
+;; RealPlusComm 3
+(realproof)
+;; RealUMinusUMinus 2
+(realproof)
+;; RealUMinusPlus 2
+(realproof)
+;; RealUMinusPlus 3
+(realproof)
+;; RealAbsUMinus 2
+(realproof)
+;; NatLeLeCases 2
+(assume "m<=n")
+(use "Lemma")
+;; Lemma 1
+(use "m<=n")
+;; Lemma 2
+(use "mBd")
+;; Proof finished.
+;; (cp)
+(save "RealSerConvToCauchy")
+
+;; RSerConvCompat
+(set-goal "all xs,M,ys,N(all n(xs n===ys n) ->  all p(M p=N p) ->
+ RSerConv xs M -> RSerConv ys N)")
+(assume "xs" "M" "ys" "N" "xs=ys" "M=N" "CxsM")
+(intro 0)
+(assume "p" "n" "m" "nBd")
+(simpreal "<-" "RealSumCompat" (pt "xs"))
+(use "RSerConvElim" (pt "M"))
+(use "CxsM")
+(simp "M=N")
+(use "nBd")
+;; 6
+(assume "l" "Useless1" "Useless2")
+(use "xs=ys")
+;; Proof finished.
+;; (cp)
+(save "RSerConvCompat")
+
+;; RealSerConvCompat
+(set-goal "all xs,M,ys,N(
+ all n xs n===ys n -> 
+ all p M p=N p ->
+ RealSerConv xs M -> RealSerConv ys N)")
+(assume "xs" "M" "ys" "N" "xs=ys" "M=N" "CxsM")
+(intro 0)
+;; 3-5
+(assume "n")
+(autoreal)
+;; ?^4:Mon N
+(intro 0)
+(assume "p" "q" "p<=q")
+(simp "<-" "M=N")
+(simp "<-" "M=N")
+(use "MonElim")
+(use "RealSerConvToMon" (pt "xs"))
+(use "CxsM")
+(use "p<=q")
+;; ?^5:RSerConv ys N
+(use "RSerConvCompat" (pt "xs") (pt "M"))
+(use "xs=ys")
+(use "M=N")
+(use "RealSerConvToRSerConv")
+(use "CxsM")
+;; Proof finished.
+;; (cp)
+(save "RealSerConvCompat")
+
+;; 2024-12-12
+
+;; RCauchyChar1
+(set-goal "all xs,M(all n Real(xs n) ->
+ all p,n,m(M p<=n -> abs(xs(n+m)+ ~(xs n))<<=(1#2**p)) -> 
+ RCauchy xs M)")
+(assume "xs" "M" "Rxs" "Crit")
+
+(assert "all p,n,m(n<=m -> M p<=n -> abs(xs m+ ~(xs n))<<=(1#2**p))")
+(assume "p" "n" "m" "n<=m" "nBd")
+(simp (pf "m=n+(m--n)"))
+(use "Crit")
+(use "nBd")
+(simp "NatPlusComm")
+(use "NatEqSym")
+(use "NatMinusPlusEq")
+(use "n<=m")
+;; Assertion proved.
+(assume "A")
+
+(intro 0)
+(assume "p" "n" "m" "nBd" "mBd")
+(use "NatLeLeCases" (pt "n") (pt "m"))
+;; 15,16
+(assume "n<=m")
+(simpreal "RealAbsPlusUMinus")
+(use "A")
+(use "n<=m")
+(use "nBd")
+(autoreal)
+;; 16
+(assume "m<=n")
+(use "A")
+(use "m<=n")
+(use "mBd")
+;; Proof finished.
+;; (cp)
+(save "RCauchyChar1")
+
+;; The other direction holds as well
+
+;; RCauchyChar2
+(set-goal "all xs,M(all n Real(xs n) ->
+ RCauchy xs M ->
+ all p,n,m(M p<=n -> abs(xs(n+m)+ ~(xs n))<<=(1#2**p)))")
+(assume "xs" "M" "Rxs" "CauchyH")
+(assume "p" "n" "m" "nBd")
+(use "RCauchyElim" (pt "M"))
+(use "CauchyH")
+(use "NatLeTrans" (pt "n"))
+(use "nBd")
+(use "Truth")
+(use "nBd")
+;; Proof finished.
+;; (cp)
+(save "RCauchyChar2")
+
+;; RSerConvToCauchySum
+(set-goal "all xs,M(all n Real(xs n) ->
+ RSerConv xs M ->
+ RCauchy([n]RealSum Zero n xs)M)")
+(assume "xs" "M" "Rxs" "ConvH")
+(use "RCauchyChar1")
+;; 3,4
+(assume "n")
+(autoreal)
+;; 4
+(assume "p" "n" "m" "nBd")
+(bpe-ng #t)
+(simpreal "RealSumZeroMinus")
+(use "RSerConvElim" (pt "M"))
+(use "ConvH")
+(use "nBd")
+(use "Rxs")
+;; Proof finished.
+;; (cp)
+(save "RSerConvToCauchySum")
+
+;; Convergence of a series implies Cauchyness of the partial sums.
+
+;; RealSerConvToCauchySum
+(set-goal "all xs,M(all n Real(xs n) ->
+ RealSerConv xs M ->
+ RealCauchy([n]RealSum Zero n xs)M)")
+(assume "xs" "M" "Rxs" "ConvH")
+(intro 0)
+;; 3-5
+(assume "n")
+(realproof)
+;; ?^4:Mon M
+(use "RealSerConvToMon" (pt "xs"))
+(use "ConvH")
+;; ?^5:RCauchy([n]RealSum Zero n xs)M
+(use "RSerConvToCauchySum")
+(use "Rxs")
+(use "RealSerConvToRSerConv")
+(use "ConvH")
+;; Proof finished.
+;; (cp)
+(save "RealSerConvToCauchySum")
+
+;; The other direction holds as well:
+
+;; RCauchySumToSerConv
+(set-goal "all xs,M(all n Real(xs n) ->
+ RCauchy([n]RealSum Zero n xs)M ->
+ RSerConv xs M)")
+(assume "xs" "M" "Rxs" "CauchyH")
+(intro 0)
+(assume "p" "n" "m" "nBd")
+;; 5,6
+(simpreal "<-" "RealSumZeroMinus")
+(use-with "RCauchyChar2" (pt "([n]RealSum Zero n xs)") (pt "M") "?" "CauchyH"
+	  (pt "p") (pt "n") (pt "m") "nBd")
+(assume "n0")
+(autoreal)
+(use "Rxs")
+;; Proof finished.
+;; (cp)
+(save "RCauchySumToSerConv")
+
+;; RealCauchySumToSerConv
+(set-goal "all xs,M(all n Real(xs n) ->
+ RealCauchy([n]RealSum Zero n xs)M ->
+ RealSerConv xs M)")
+(assume "xs" "M" "Rxs" "CauchyH")
+(intro 0)
+;; 3-5
+(use "Rxs")
+(use "RealCauchyToMon" (pt "([n]RealSum Zero n xs)"))
+(use "CauchyH")
+;; ?^5:RSerConv xs M
+(use "RCauchySumToSerConv")
+(use "Rxs")
+(use "RealCauchyToRCauchy")
+(use "CauchyH")
+;; Proof finished.
+;; (cp)
+(save "RealCauchySumToSerConv")
+
