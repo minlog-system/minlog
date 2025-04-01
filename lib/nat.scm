@@ -1,6 +1,22 @@
-;; 2024-10-12.  nat.scm
+;; 2025-04-01.  nat.scm
+
+;; NatProdSplit NatProdShift NatNotEqSucc added.  Franziskus Wiesnet's
+;; nat_add.scm included: Theorems NatThirdBinom NatLtPosToLtTimes
+;; NatLtTimesPos NatLeTimesPos NatLtMonTimesLeft NatLtMonTimesRight
+;; NatTimesEqualOneToOne NatPosTimes NatLeNotEqToLt NatLtSuccNotEqToLt
+;; NatTimesProd NatProdShiftZeroDown NatProdOne NatEvenMinus
+;; NatOddTimesToOdd0 NatOddTimesToOdd1 NatHalfLtMonEven NatHalfTimes
+;; NatHalfMinus NatMinusPred NatMinusMinus NatEvenOrOdd EvenNotEqOdd
+;; NatLeToNotLt NatLtMonTimes NatLeMonSquare NatLeMonSquareInv
+;; NatLeSquarePred NatSuccPlusLtTimes NatLeMonHalf NatDoubleToTwoTimes
+;; NatLtZeroNatF NatLtSqrtToSquareLt NatSqrtLeToLeSquare
+;; NatSquareSqrtId NatSqrtBound NatSqrtBoundPred NatSqr NatSqrExFree
+;; added.
+
+;; New variable names are w:boole, ws:nat=>boole
 
 ;; (load "~/git/minlog/init.scm")
+;; (set! COMMENT-FLAG #f)
  
 (display "loading nat.scm ...") (newline)
 
@@ -72,10 +88,6 @@
 
 (add-mr-ids "EqPNat")
 (add-co "EqPNatMR")
-
-;; Code discarded 2019-05-14
-;; (add-ext "nat")
-;; (add-extnc "nat")
 
 ;; NatTotalVar
 (set-goal "all n TotalNat n")
@@ -1586,7 +1598,8 @@
 
 ;; This concludes the correction of properties of TotalNat and EqPNat.
 
-;; Program constants.
+;; Program constants
+;; =================
 
 (add-program-constant "NatPlus" (py "nat=>nat=>nat"))
 (add-program-constant "NatTimes" (py "nat=>nat=>nat"))
@@ -1600,6 +1613,7 @@
 (add-program-constant "ExBNat" (py "nat=>(nat=>boole)=>boole"))
 (add-program-constant "NatLeast" (py "nat=>(nat=>boole)=>nat"))
 (add-program-constant "NatLeastUp" (py "nat=>nat=>(nat=>boole)=>nat"))
+(add-program-constant "NatSqrt" (py "nat=>nat"))
 
 ;; Tokens used by the parser.
 
@@ -1907,13 +1921,15 @@
 ;; (cp)
 (save-totality)
 
-(add-var-name "ps" (py "nat=>boole"))
+(add-var-name "w" (py "boole"))
+(add-var-name "ws" (py "nat=>boole"))
+;; (add-var-name "ps" (py "nat=>boole"))
 ;; (add-var-name "pf" (py "nat=>boole"))
 
 ;; For AllBNat
 (add-computation-rules
- "AllBNat 0 ps" "True"
- "AllBNat(Succ n)ps" "[if (AllBNat n ps) (ps n) False]")
+ "AllBNat 0 ws" "True"
+ "AllBNat(Succ n)ws" "[if (AllBNat n ws) (ws n) False]")
 
 (set-totality-goal "AllBNat")
 (fold-alltotal)
@@ -1922,12 +1938,12 @@
 (strip)
 (use "TotalVar")
 ;; 4
-(assume "n" "IH" "ps^" "Tps")
+(assume "n" "IH" "ws^" "Tws")
 (ng #t)
 (use "BooleIfTotal")
 (use "IH")
-(use "Tps")
-(use "Tps")
+(use "Tws")
+(use "Tws")
 (use "TotalVar")
 (use "TotalVar")
 ;; Proof finished.
@@ -1936,9 +1952,9 @@
 
 ;; For NatLeast
 (add-computation-rules
- "NatLeast 0 ps" "0"
- "NatLeast(Succ n)ps"
- "[if (ps 0) 0 (Succ(NatLeast n([m]ps (Succ m))))]")
+ "NatLeast 0 ws" "0"
+ "NatLeast(Succ n)ws"
+ "[if (ws 0) 0 (Succ(NatLeast n([m]ws (Succ m))))]")
 
 (set-totality-goal "NatLeast")
 (fold-alltotal)
@@ -1947,17 +1963,17 @@
 (strip)
 (use "TotalVar")
 ;; 4
-(assume "n" "IH" "ps^" "Tps")
+(assume "n" "IH" "ws^" "Tws")
 (ng #t)
 (use "BooleIfTotal")
-(use "Tps")
+(use "Tws")
 (use "TotalVar")
 (use "TotalVar")
 (use "TotalNatSucc")
 (use "IH")
 (assume "n^" "Tn")
 (ng #t)
-(use "Tps")
+(use "Tws")
 (use "TotalNatSucc")
 (use "Tn")
 ;; Proof finished.
@@ -1973,14 +1989,14 @@
 ;; (pp neterm)
 
 ;; [n]
-;;  (Rec nat=>(nat=>boole)=>nat)n([ps]0)
-;;  ([n0,((nat=>boole)=>nat),ps]
-;;    [if (ps 0) 0 (Succ(((nat=>boole)=>nat)([n1]ps(Succ n1))))])
+;;  (Rec nat=>(nat=>boole)=>nat)n([ws]0)
+;;  ([n0,((nat=>boole)=>nat),ws]
+;;    [if (ws 0) 0 (Succ(((nat=>boole)=>nat)([n1]ws(Succ n1))))])
 
 ;; For NatLeastUp
 (add-computation-rules
- "NatLeastUp n0 n ps"
- "[if (n0<=n) (NatLeast(n--n0)([m]ps (m+n0))+n0) 0]")
+ "NatLeastUp n0 n ws"
+ "[if (n0<=n) (NatLeast(n--n0)([m]ws (m+n0))+n0) 0]")
 
 (set-totality-goal "NatLeastUp")
 (fold-alltotal)
@@ -1988,7 +2004,7 @@
 (fold-alltotal)
 (assume "m")
 (fold-alltotal)
-(assume "ps")
+(assume "ws")
 (ng #t)
 (use "TotalVar")
 ;; Proof finished.
@@ -2126,21 +2142,21 @@
 (add-rewrite-rule "0*n" "0")
 
 ;; NatCompat
-(set-goal "all n,m(n=m -> all ps^(ps^ n -> ps^ m))")
+(set-goal "all n,m(n=m -> all ws^(ws^ n -> ws^ m))")
 (ind)
   (cases)
-    (assume "0=0" "ps^" "H1")
+    (assume "0=0" "ws^" "H1")
     (use "H1")
-  (assume "nat" "Absurd" "ps^" "H1")
+  (assume "nat" "Absurd" "ws^" "H1")
   (use "EfAtom")
   (use "Absurd")
 (assume "n" "IH")
 (cases)
-  (assume "Absurd" "ps^" "H1")
+  (assume "Absurd" "ws^" "H1")
   (use "EfAtom")
   (use "Absurd")
-(assume "m" "n=m" "ps^")
-(use-with "IH" (pt "m") "n=m" (pt "[n]ps^(Succ n)"))
+(assume "m" "n=m" "ws^")
+(use-with "IH" (pt "m") "n=m" (pt "[n]ws^(Succ n)"))
 ;; Proof finished.
 ;; (cp)
 (save "NatCompat")
@@ -2354,6 +2370,14 @@
 ;; (cp)
 (save "NatLtTrans")
 
+;; NatNotEqSucc
+(set-goal "all n(n=Succ n -> F)")
+(ind)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "NatNotEqSucc")
+
 ;; NatNotLeToLt
 (set-goal "all n,m((n<=m -> F) -> m<n)")
 (ind)
@@ -2384,6 +2408,17 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatNotLtToLe")
+
+;; NatLeToNotLt
+(set-goal "all n,m(n<=m -> m<n -> F)")
+(ind)
+(search)
+(assume "n" 1)
+(cases)
+(search)
+(use 1)
+;; (cp)
+(save "NatLeToNotLt")
 
 ;; NatLtToLe
 (set-goal "all n,m(n<m -> n<=m)")
@@ -3391,7 +3426,7 @@
 ;; Renamed into EqFalseToNeg NegToEqFalse and moved to ets.scm
 
 ;; ;; EqFalseToNeg
-;; (set-goal "all boole(boole=False -> boole -> F)")
+;; (set-goal "all w(w=False -> w -> F)")
 ;; (cases)
 ;; (assume "Absurd" "Useless")
 ;; (use "Absurd")
@@ -3402,7 +3437,7 @@
 ;; (save "EqFalseToNeg")
 
 ;; ;; NegToEqFalse
-;; (set-goal "all boole((boole -> F) -> boole=False)")
+;; (set-goal "all w((w -> F) -> w=False)")
 ;; (cases)
 ;; (assume "Absurd")
 ;; (use-with "Absurd" "Truth")
@@ -3416,7 +3451,7 @@
 ;; from nat.scm
 
 ;; ;; OrIntroLeft
-;; (set-goal "all boole1,boole2(boole1 -> boole1 orb boole2)")
+;; (set-goal "all w1,w2(w1 -> w1 orb w2)")
 ;; (cases)
 ;; (strip)
 ;; (use "Truth")
@@ -3430,7 +3465,7 @@
 ;; (save "OrIntroLeft")
 
 ;; ;; OrIntroRight
-;; (set-goal "all boole1,boole2(boole2 -> boole1 orb boole2)")
+;; (set-goal "all w1,w2(w2 -> w1 orb w2)")
 ;; (cases)
 ;; (strip)
 ;; (use "Truth")
@@ -3444,10 +3479,10 @@
 ;; (save "OrIntroRight")
 
 ;; ;; OrElim
-;; (set-goal "all boole1,boole2(
-;;  boole1 orb boole2 -> (boole1 -> Pvar) -> (boole2 -> Pvar) -> Pvar)")
+;; (set-goal "all w1,w2(
+;;  w1 orb w2 -> (w1 -> Pvar) -> (w2 -> Pvar) -> Pvar)")
 ;; (cases)
-;; (assume "boole1" "Useless1" "Hyp" "Useless2")
+;; (assume "w1" "Useless1" "Hyp" "Useless2")
 ;; (use-with "Hyp" "Truth")
 ;; (cases)
 ;; (assume "Useless1" "Useless2" "Hyp")
@@ -3460,22 +3495,22 @@
 ;; (save "OrElim")
 
 ;; ;; IfAndb
-;; (set-goal "all boole1,boole2 [if boole1 boole2 False]=(boole1 andb boole2)")
+;; (set-goal "all w1,w2 [if w1 w2 False]=(w1 andb w2)")
 ;; (cases)
-;; (assume "boole1")
+;; (assume "w1")
 ;; (use "Truth")
-;; (assume "boole1")
+;; (assume "w1")
 ;; (use "Truth")
 ;; ;; Proof finished.
 ;; ;; (cp)
 ;; (save "IfAndb")
 
 ;; ;; IfOrb
-;; (set-goal "all boole1,boole2 [if boole1 True boole2]=(boole1 orb boole2)")
+;; (set-goal "all w1,w2 [if w1 True w2]=(w1 orb w2)")
 ;; (cases)
-;; (assume "boole1")
+;; (assume "w1")
 ;; (use "Truth")
-;; (assume "boole1")
+;; (assume "w1")
 ;; (use "Truth")
 ;; ;; Proof finished.
 ;; ;; (cp)
@@ -3527,11 +3562,11 @@
 
 ;; allnc n^,n^0(
 ;;      EqPNat n^ n^0 -> 
-;;      allnc ps^,ps^0(
-;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ps^ n^1)(ps^0 n^2)) -> 
-;;       EqPBoole(AllBNat n^ ps^)(AllBNat n^0 ps^0)))
+;;      allnc ws^,ws^0(
+;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
+;;       EqPBoole(AllBNat n^ ws^)(AllBNat n^0 ws^0)))
 
-(assume "n^1" "n^2" "n1=n2" "ps^1" "ps^2" "ExtHyp")
+(assume "n^1" "n^2" "n1=n2" "ws^1" "ws^2" "ExtHyp")
 (elim "n1=n2")
 ;; 3,4
 (ng #t)
@@ -3539,22 +3574,22 @@
 ;; 4
 (assume "n^3" "n^4" "n3=n4" "IH")
 (ng #t)
-(assert "AllBNat n^3 ps^1 eqd AllBNat n^4 ps^2")
+(assert "AllBNat n^3 ws^1 eqd AllBNat n^4 ws^2")
  (use "EqPBooleToEqD")
  (use "IH")
 (assume "EqDAllBNatHyp")
 (simp "EqDAllBNatHyp")
-(assert "ps^1 n^3 eqd ps^2 n^4")
+(assert "ws^1 n^3 eqd ws^2 n^4")
  (use "EqPBooleToEqD")
  (use "ExtHyp")
  (use "n3=n4")
-(assume "EqDpsHyp")
-(simp "EqDpsHyp")
+(assume "EqDwsHyp")
+(simp "EqDwsHyp")
 (use "EqPBooleRefl")
 (use "BooleIfTotal")
-(use "EqPBooleToTotalRight" (pt "AllBNat n^3 ps^1"))
+(use "EqPBooleToTotalRight" (pt "AllBNat n^3 ws^1"))
 (use "IH")
-(use "EqPBooleToTotalRight" (pt "ps^1 n^3"))
+(use "EqPBooleToTotalRight" (pt "ws^1 n^3"))
 (use "ExtHyp")
 (use "n3=n4")
 (use "TotalBooleFalse")
@@ -3563,22 +3598,22 @@
 (save "AllBNatExt")
 
 (animate "EqPBooleRefl")
-;; ok, computation rule cEqPBooleRefl -> [boole0]boole0 added
+;; ok, computation rule cEqPBooleRefl -> [w0]w0 added
 (animate "EqPBooleToTotalRight")
-;; ok, computation rule cEqPBooleToTotalRight -> [boole0]boole0 added
+;; ok, computation rule cEqPBooleToTotalRight -> [w0]w0 added
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [n,ps](Rec nat=>boole)n True([n0,boole][if boole (ps n0) False])
+;; [n,ws](Rec nat=>boole)n True([n0,w][if w (ws n0) False])
 
 ;; AllBNatExtEqD
 (set-goal "allnc n^(TotalNatNc n^ -> 
- allnc ps^,ps^0(
-  allnc n^0(TotalNatNc n^0 -> ps^ n^0 eqd ps^0 n^0) ->
-  AllBNat n^ ps^ eqd AllBNat n^ ps^0))")
-(assume "n^" "Tn" "ps^1" "ps^2" "ExtHyp")
+ allnc ws^,ws^0(
+  allnc n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
+  AllBNat n^ ws^ eqd AllBNat n^ ws^0))")
+(assume "n^" "Tn" "ws^1" "ws^2" "ExtHyp")
 (elim "Tn")
 ;; 3,4
 (ng #t)
@@ -3601,11 +3636,11 @@
 
 ;; allnc n^(
 ;;      TotalNatNc n^ -> 
-;;      allnc ps^(
-;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ps^ n^0)) -> 
-;;       TotalBooleNc(AllBNat n^ ps^)))
+;;      allnc ws^(
+;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
+;;       TotalBooleNc(AllBNat n^ ws^)))
 
-(assume "n^" "Tn" "ps^" "Tps")
+(assume "n^" "Tn" "ws^" "Tws")
 (elim "Tn")
 ;; 3,4
 (ng #t)
@@ -3615,7 +3650,7 @@
 (ng #t)
 (elim "IH")
 (ng #t)
-(use "Tps")
+(use "Tws")
 (use "Tn1")
 (ng #t)
 (use "TotalBooleNcFalse")
@@ -3628,11 +3663,11 @@
 
 ;; allnc n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc ps^,ps^0(
-;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ps^ n^1)(ps^0 n^2)) -> 
-;;       EqPBooleNc(AllBNat n^ ps^)(AllBNat n^0 ps^0)))
+;;      allnc ws^,ws^0(
+;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
+;;       EqPBooleNc(AllBNat n^ ws^)(AllBNat n^0 ws^0)))
 
-(assume "n^1" "n^2" "n1=n2" "ps^1" "ps^2" "ExtHyp")
+(assume "n^1" "n^2" "n1=n2" "ws^1" "ws^2" "ExtHyp")
 (elim "n1=n2")
 ;; 3,4
 (ng #t)
@@ -3640,22 +3675,22 @@
 ;; 4
 (assume "n^3" "n^4" "n3=n4" "IH")
 (ng #t)
-(assert "AllBNat n^3 ps^1 eqd AllBNat n^4 ps^2")
+(assert "AllBNat n^3 ws^1 eqd AllBNat n^4 ws^2")
  (use "EqPBooleNcToEqD")
  (use "IH")
 (assume "EqDAllBNatHyp")
 (simp "EqDAllBNatHyp")
-(assert "ps^1 n^3 eqd ps^2 n^4")
+(assert "ws^1 n^3 eqd ws^2 n^4")
  (use "EqPBooleNcToEqD")
  (use "ExtHyp")
  (use "n3=n4")
-(assume "EqDpsHyp")
-(simp "EqDpsHyp")
+(assume "EqDwsHyp")
+(simp "EqDwsHyp")
 (use "EqPBooleNcRefl")
 (use "BooleIfTotal")
-(use "EqPBooleNcToTotalNcRight" (pt "AllBNat n^3 ps^1"))
+(use "EqPBooleNcToTotalNcRight" (pt "AllBNat n^3 ws^1"))
 (use "IH")
-(use "EqPBooleToTotalRight" (pt "ps^1 n^3"))
+(use "EqPBooleToTotalRight" (pt "ws^1 n^3"))
 (use "ExtHyp")
 (use "n3=n4")
 (use "TotalBooleFalse")
@@ -3664,8 +3699,8 @@
 (save "AllBNatExtNc")
 
 ;; AllBNatIntro
-(set-goal "allnc ps,n(all n1(n1<n -> ps n1) -> AllBNat n ps)")
-(assume  "ps")
+(set-goal "allnc ws,n(all n1(n1<n -> ws n1) -> AllBNat n ws)")
+(assume  "ws")
 (ind)
 (strip)
 (use "Truth")
@@ -3687,24 +3722,24 @@
 (save "AllBNatIntro")
 
 ;; AllBNatElim
-(set-goal "allnc ps,n(AllBNat n ps -> all n1(n1<n -> ps n1))")
-(assume  "ps")
+(set-goal "allnc ws,n(AllBNat n ws -> all n1(n1<n -> ws n1))")
+(assume  "ws")
 (ind)
 (assume "Useless" "n1" "Absurd")
 (use "EfAtom")
 (use "Absurd")
 (ng)
 (assume "n" "IH")
-(cases (pt "AllBNat n ps"))
+(cases (pt "AllBNat n ws"))
 (ng)
-(assume "AllBNatHyp" "psn" "n1" "n1<Sn")
+(assume "AllBNatHyp" "wsn" "n1" "n1<Sn")
 (use "NatLtSuccCases" (pt "n1") (pt "n"))
 (use "n1<Sn")
 (use "IH")
 (use "AllBNatHyp")
 (assume "n1=n")
 (simp "n1=n")
-(use "psn")
+(use "wsn")
 ;; 10
 (ng)
 (assume "Useless1" "Absurd" "n1" "Useless2")
@@ -3717,7 +3752,7 @@
 ;; For ExBNat
 (add-computation-rules
  "ExBNat 0 nat=>boole" "False"
- "ExBNat(Succ n)ps" "[if (ps n) True (ExBNat n ps)]")
+ "ExBNat(Succ n)ws" "[if (ws n) True (ExBNat n ws)]")
 
 (set-totality-goal "ExBNat")
 (fold-alltotal)
@@ -3726,37 +3761,37 @@
 (strip)
 (use "TotalVar")
 ;; 4
-(assume "n" "IH" "ps^" "Tps")
+(assume "n" "IH" "ws^" "Tws")
 (ng #t)
 (use "BooleIfTotal")
-(use "Tps")
+(use "Tws")
 (use "TotalVar")
 (use "TotalVar")
 (use "IH")
-(use "Tps")
+(use "Tws")
 ;; Proof finished.
 ;; (cp)
 (save-totality)
 
 ;; For efficiency reasons if is preferred over orb (i.e., over the
-;; term (ExBNat n nat=>boole orb ps n), since it computes
+;; term (ExBNat n nat=>boole orb ws n), since it computes
 ;; its arguments only when necessary.
 
 ;; ExBNatIntro
-(set-goal "all ps,m,n(m<n -> ps m -> ExBNat n ps)")
-(assume "ps" "m")
+(set-goal "all ws,m,n(m<n -> ws m -> ExBNat n ws)")
+(assume "ws" "m")
 (ind)
 ;; 3,4
 (assume "Absurd" "Useless")
 (ng #t)
 (use "Absurd")
 ;; 4
-(assume "n" "IH" "m<n+1" "ps m")
+(assume "n" "IH" "m<n+1" "ws m")
 (ng #t)
-(cases (pt "ps n"))
+(cases (pt "ws n"))
 (assume "Useless")
 (use "Truth")
-(assume "ps n -> F")
+(assume "ws n -> F")
 (ng #t)
 (use "IH" (pt "m"))
 (use "NatLtSuccCases" (pt "m") (pt "n"))
@@ -3765,28 +3800,28 @@
 (use "m<n")
 (assume "m=n")
 (use "EfAtom")
-(use "ps n -> F")
+(use "ws n -> F")
 (simp "<-" "m=n")
-(use "ps m")
-(use "ps m")
+(use "ws m")
+(use "ws m")
 ;; Proof finished.
 ;; (cp)
 (save "ExBNatIntro")
 
 ;; IfOrbEq
-(set-goal "all boole1,boole2 [if boole1 True boole2]=(boole2 orb boole1)")
+(set-goal "all w1,w2 [if w1 True w2]=(w2 orb w1)")
 (cases)
-(assume "boole")
+(assume "w")
 (use "Truth")
-(assume "boole")
+(assume "w")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
 (save "IfOrbEq")
 
 ;; ExBNatElim
-(set-goal "all ps,n(ExBNat n ps -> allnc m(m<n -> ps m -> Pvar) -> Pvar)")
-(assume "ps")
+(set-goal "all ws,n(ExBNat n ws -> allnc m(m<n -> ws m -> Pvar) -> Pvar)")
+(assume "ws")
 (ind)
 ;; 3,4
 (ng #t)
@@ -3800,7 +3835,7 @@
 (ng #t)
 (simp "IfOrbEq")
 (assume "OrHyp" "AllHyp")
-(use "OrElim" (pt "ExBNat n ps") (pt "ps n"))
+(use "OrElim" (pt "ExBNat n ws") (pt "ws n"))
 (use "OrHyp")
 (assume "ExbHyp")
 (use "IH")
@@ -3811,31 +3846,31 @@
 (use "m<n")
 (use "Truth")
 ;; 16
-(assume "ps n")
+(assume "ws n")
 (use "AllHyp" (pt "n"))
 (use "Truth")
-(use "ps n")
+(use "ws n")
 ;; Proof finished.
 ;; (cp)
 (save "ExBNatElim")
 
 ;; ExBNatToExNc
-(set-goal "all ps,n(ExBNat n ps -> exnc m(m<n andnc ps m))")
-(assume "ps" "n" "ExBNatHyp")
-(use "ExBNatElim" (pt "ps") (pt "n"))
+(set-goal "all ws,n(ExBNat n ws -> exnc m(m<n andnc ws m))")
+(assume "ws" "n" "ExBNatHyp")
+(use "ExBNatElim" (pt "ws") (pt "n"))
 (use "ExBNatHyp")
-(assume "m" "m<n" "ps m")
+(assume "m" "m<n" "ws m")
 (intro 0 (pt "m"))
 (split)
 (use "m<n")
-(use "ps m")
+(use "ws m")
 ;; Proof finished.
 ;; (cp)
 (save "ExBNatToExNc")
 
 ;; ExNcToExBNat
-(set-goal "all ps,n(exnc m(m<n andnc ps m) -> ExBNat n ps)")
-(assume "ps" "n" "ExNcHyp")
+(set-goal "all ws,n(exnc m(m<n andnc ws m) -> ExBNat n ws)")
+(assume "ws" "n" "ExNcHyp")
 (by-assume "ExNcHyp" "m" "mProp")
 (use "ExBNatIntro" (pt "m"))
 (use "mProp")
@@ -3851,9 +3886,9 @@
 
 ;; allnc n^,n^0(
 ;;      EqPNat n^ n^0 -> 
-;;      allnc ps^,ps^0(
-;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ps^ n^1)(ps^0 n^2)) -> 
-;;       EqPNat(NatLeast n^ ps^)(NatLeast n^0 ps^0)))
+;;      allnc ws^,ws^0(
+;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
+;;       EqPNat(NatLeast n^ ws^)(NatLeast n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2")
 (elim "n1=n2")
@@ -3862,7 +3897,7 @@
 (strip)
 (intro 0)
 ;; 4
-(assume "n^3" "n^4" "n3=n4" "IH" "ps^1" "ps^2" "EqPHyp")
+(assume "n^3" "n^4" "n3=n4" "IH" "ws^1" "ws^2" "EqPHyp")
 (ng #t)
 (use "BooleIfEqP")
 (use "EqPHyp")
@@ -3884,24 +3919,24 @@
 ;; (pp neterm)
 
 ;; [n]
-;;  (Rec nat=>(nat=>boole)=>nat)n([ps]0)
-;;  ([n0,((nat=>boole)=>nat),ps]
-;;    (cBooleIfEqP nat)(ps 0)0(Succ(((nat=>boole)=>nat)([n1]ps(Succ n1)))))
+;;  (Rec nat=>(nat=>boole)=>nat)n([ws]0)
+;;  ([n0,((nat=>boole)=>nat),ws]
+;;    (cBooleIfEqP nat)(ws 0)0(Succ(((nat=>boole)=>nat)([n1]ws(Succ n1)))))
 
 (animate "BooleIfEqP")
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
 ;; [n]
-;;  (Rec nat=>(nat=>boole)=>nat)n([ps]0)
-;;  ([n0,((nat=>boole)=>nat),ps]
-;;    [if (ps 0) 0 (Succ(((nat=>boole)=>nat)([n1]ps(Succ n1))))])
+;;  (Rec nat=>(nat=>boole)=>nat)n([ws]0)
+;;  ([n0,((nat=>boole)=>nat),ws]
+;;    [if (ws 0) 0 (Succ(((nat=>boole)=>nat)([n1]ws(Succ n1))))])
 
 ;; NatLeastExtEqD
 (set-goal "allnc n^(TotalNatNc n^ -> 
- allnc ps^,ps^0(
-  allnc n^0(TotalNatNc n^0 -> ps^ n^0 eqd ps^0 n^0) ->
-  NatLeast n^ ps^ eqd NatLeast n^ ps^0))")
+ allnc ws^,ws^0(
+  allnc n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
+  NatLeast n^ ws^ eqd NatLeast n^ ws^0))")
 (assume "n^" "Tn")
 (elim "Tn")
 ;; 3,4
@@ -3909,10 +3944,10 @@
 (strip)
 (use "InitEqD")
 ;; 4
-(assume "n^1" "Tn1" "IH" "ps^1" "ps^2" "EqDHyp")
+(assume "n^1" "Tn1" "IH" "ws^1" "ws^2" "EqDHyp")
 (ng #t)
 (simp "EqDHyp")
-(inst-with-to "IH" (pt "[n]ps^1(Succ n)") (pt "[n]ps^2(Succ n)") "Inst")
+(inst-with-to "IH" (pt "[n]ws^1(Succ n)") (pt "[n]ws^2(Succ n)") "Inst")
 (simp "Inst")
 (use "InitEqD")
 (assume "n^2" "Tn2")
@@ -3929,11 +3964,11 @@
 ;; Need BooleIfTotalNc (to be added to ets.scm)
 
 ;; BooleIfTotalNc
-(set-goal "allnc boole^(
- TotalBooleNc boole^ -> 
+(set-goal "allnc w^(
+ TotalBooleNc w^ -> 
  allnc alpha^0,alpha^1(
-  TotalNc alpha^0 -> TotalNc alpha^1 -> TotalNc[if boole^ alpha^0 alpha^1]))")
-(assume "boole^" "Tb" "alpha^1" "alpha^2" "Tx1" "Tx2")
+  TotalNc alpha^0 -> TotalNc alpha^1 -> TotalNc[if w^ alpha^0 alpha^1]))")
+(assume "w^" "Tb" "alpha^1" "alpha^2" "Tx1" "Tx2")
 (elim "Tb")
 (use "Tx1")
 (use "Tx2")
@@ -3946,9 +3981,9 @@
 
 ;; allnc n^(
 ;;      TotalNatNc n^ -> 
-;;      allnc ps^(
-;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ps^ n^0)) -> 
-;;       TotalNatNc(NatLeast n^ ps^)))
+;;      allnc ws^(
+;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
+;;       TotalNatNc(NatLeast n^ ws^)))
 
 (assume "n^" "Tn")
 (elim "Tn")
@@ -3957,17 +3992,17 @@
 (strip)
 (use "TotalNatNcZero")
 ;; 4
-(assume "n^1" "Tn1" "IH" "ps^" "Tps")
+(assume "n^1" "Tn1" "IH" "ws^" "Tws")
 (ng #t)
 (use "BooleIfTotalNc")
-(use "Tps")
+(use "Tws")
 (use "TotalNatNcZero")
 (use "TotalNatNcZero")
 (use "TotalNatNcSucc")
 (use "IH")
 (ng #t)
 (assume "n^2" "Tn2")
-(use "Tps")
+(use "Tws")
 (use "TotalNatSucc")
 (use "Tn2")
 ;; Proof finished.
@@ -3979,9 +4014,9 @@
 
 ;; allnc n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc ps^,ps^0(
-;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ps^ n^1)(ps^0 n^2)) -> 
-;;       EqPNatNc(NatLeast n^ ps^)(NatLeast n^0 ps^0)))
+;;      allnc ws^,ws^0(
+;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
+;;       EqPNatNc(NatLeast n^ ws^)(NatLeast n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2")
 (elim "n1=n2")
@@ -3990,7 +4025,7 @@
 (strip)
 (intro 0)
 ;; 4
-(assume "n^3" "n^4" "n3=n4" "IH" "ps^1" "ps^2" "EqPHyp")
+(assume "n^3" "n^4" "n3=n4" "IH" "ws^1" "ws^2" "EqPHyp")
 (ng #t)
 (use "BooleIfEqP")
 (use "EqPHyp")
@@ -4008,18 +4043,18 @@
 (save "NatLeastExtNc")
 
 ;; NatLeastBound
-(set-goal "all n,ps NatLeast n ps<=n")
+(set-goal "all n,ws NatLeast n ws<=n")
 (ind)
 (ng #t)
 (strip)
 (use "Truth")
-(assume "n" "IH" "ps")
+(assume "n" "IH" "ws")
 (ng #t)
-(cases (pt "ps 0"))
-(assume "ps 0")
+(cases (pt "ws 0"))
+(assume "ws 0")
 (ng #t)
 (use "Truth")
-(assume "ps 0 -> F")
+(assume "ws 0 -> F")
 (ng #t)
 (use "IH")
 ;; Proof finished.
@@ -4027,24 +4062,24 @@
 (save "NatLeastBound")
 
 ;; NatLeastLeIntro
-(set-goal "all n,m,ps(ps m -> (NatLeast n ps)<=m)")
+(set-goal "all n,m,ws(ws m -> (NatLeast n ws)<=m)")
 (ind)
 (strip)
 (use "Truth")
 (assume "n" "IH")
 (cases)
-(assume "ps" "g0")
+(assume "ws" "g0")
 (ng #t)
 (simp "g0")
 (use "Truth")
-(assume "m" "ps" "g(Sn)")
+(assume "m" "ws" "g(Sn)")
 (ng #t)
 (cases 'auto)
 (strip)
 (use "Truth")
 (strip)
 (ng #t)
-(use-with "IH" (pt "m") (pt "[nat](ps(Succ nat))") "?")
+(use-with "IH" (pt "m") (pt "[nat](ws(Succ nat))") "?")
 (ng #t)
 (use "g(Sn)")
 ;; Proof finished.
@@ -4052,19 +4087,19 @@
 (save "NatLeastLeIntro")
 
 ;; NatLeastLtElim
-(set-goal "all n,ps(NatLeast n ps<n -> ps(NatLeast n ps))")
+(set-goal "all n,ws(NatLeast n ws<n -> ws(NatLeast n ws))")
 (ind)
-(assume "ps")
+(assume "ws")
 (ng #t)
 (assume "Absurd")
 (use "EfAtom")
 (use "Absurd")
-(assume "n" "IH" "ps")
+(assume "n" "IH" "ws")
 (ng #t)
-(cases (pt "ps 0"))
+(cases (pt "ws 0"))
 (assume "g0" "Useless")
 (use "g0")
-(assume "ps 0 -> F")
+(assume "ws 0 -> F")
 (ng #t)
 (use "IH")
 ;; Proof finished.
@@ -4072,27 +4107,27 @@
 (save "NatLeastLtElim")
 
 ;; PropNatLeast
-(set-goal "all n,m,ps(m<=n -> ps m -> ps(NatLeast n ps))")
+(set-goal "all n,m,ws(m<=n -> ws m -> ws(NatLeast n ws))")
 (ind)
 ;; 2,3
 (ng #t)
-(assume "m" "ps" "m=0")
+(assume "m" "ws" "m=0")
 (simp "m=0")
-(assume "ps0")
-(use "ps0")
+(assume "ws0")
+(use "ws0")
 ;; 3
 (assume "n" "IH")
 (ng #t)
 (cases)
 ;; Zero
-(assume "ps" "Useless" "g0")
+(assume "ws" "Useless" "g0")
 (simp "g0")
 (use "g0")
 ;; Succ
-(assume "m" "ps" "m<=n" "gSm")
-(inst-with-to "IH" (pt "m") (pt "[n0]ps(Succ n0)") "m<=n" "gSm" "Inst")
+(assume "m" "ws" "m<=n" "gSm")
+(inst-with-to "IH" (pt "m") (pt "[n0]ws(Succ n0)") "m<=n" "gSm" "Inst")
 (ng)
-(cases (pt "ps Zero"))
+(cases (pt "ws Zero"))
 (assume "g0")
 (use "g0")
 (assume "Useless")
@@ -4355,11 +4390,11 @@
 ;;      EqPNat n^ n^0 -> 
 ;;      allnc n^1,n^2(
 ;;       EqPNat n^1 n^2 -> 
-;;       allnc ps^,ps^0(
-;;        allnc n^3,n^4(EqPNat n^3 n^4 -> EqPBoole(ps^ n^3)(ps^0 n^4)) -> 
-;;        EqPNat(NatLeastUp n^ n^1 ps^)(NatLeastUp n^0 n^2 ps^0))))
+;;       allnc ws^,ws^0(
+;;        allnc n^3,n^4(EqPNat n^3 n^4 -> EqPBoole(ws^ n^3)(ws^0 n^4)) -> 
+;;        EqPNat(NatLeastUp n^ n^1 ws^)(NatLeastUp n^0 n^2 ws^0))))
 
-(assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ps^1" "ps^2" "EqPps")
+(assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ws^1" "ws^2" "EqPws")
 (ng)
 (use "BooleIfEqP")
 ;; 4-6
@@ -4374,7 +4409,7 @@
 (use "n1=n2")
 (ng)
 (assume "n^5" "n^6" "n5=n6")
-(use "EqPps")
+(use "EqPws")
 (use "NatNatNatTotalToExt")
 (use "n5=n6")
 (use "n1=n2")
@@ -4389,11 +4424,11 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [n,n0,ps]
+;; [n,n0,ws]
 ;;  [if (cNatNatBooleTotalToExt NatLe n n0)
 ;;    (cNatNatNatTotalToExt NatPlus
 ;;    (cNatLeastExt(cNatNatNatTotalToExt NatMinus n0 n)
-;;     ([n1]ps(cNatNatNatTotalToExt NatPlus n1 n)))
+;;     ([n1]ws(cNatNatNatTotalToExt NatPlus n1 n)))
 ;;    n)
 ;;    0]
 
@@ -4406,11 +4441,11 @@
 ;;      TotalNatNc n^ -> 
 ;;      allnc n^0(
 ;;       TotalNatNc n^0 -> 
-;;       allnc ps^(
-;;        allnc n^1(TotalNatNc n^1 -> TotalBooleNc(ps^ n^1)) -> 
-;;        TotalNatNc(NatLeastUp n^ n^0 ps^))))
+;;       allnc ws^(
+;;        allnc n^1(TotalNatNc n^1 -> TotalBooleNc(ws^ n^1)) -> 
+;;        TotalNatNc(NatLeastUp n^ n^0 ws^))))
 
-(assume "n^1" "Tn1" "n^2" "Tn2" "ps^" "Tps")
+(assume "n^1" "Tn1" "n^2" "Tn2" "ws^" "Tws")
 (ng #t)
 (use "BooleIfTotal")
 (use "NatLeTotal")
@@ -4423,7 +4458,7 @@
 (use "Tn1")
 (ng #t)
 (assume "n^3" "Tn3")
-(use "Tps")
+(use "Tws")
 (use "NatPlusTotal")
 (use "Tn3")
 (use "Tn1")
@@ -4440,11 +4475,11 @@
 ;;      EqPNatNc n^ n^0 -> 
 ;;      allnc n^1,n^2(
 ;;       EqPNatNc n^1 n^2 -> 
-;;       allnc ps^,ps^0(
-;;        allnc n^3,n^4(EqPNatNc n^3 n^4 -> EqPBooleNc(ps^ n^3)(ps^0 n^4)) -> 
-;;        EqPNatNc(NatLeastUp n^ n^1 ps^)(NatLeastUp n^0 n^2 ps^0))))
+;;       allnc ws^,ws^0(
+;;        allnc n^3,n^4(EqPNatNc n^3 n^4 -> EqPBooleNc(ws^ n^3)(ws^0 n^4)) -> 
+;;        EqPNatNc(NatLeastUp n^ n^1 ws^)(NatLeastUp n^0 n^2 ws^0))))
 
-(assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ps^1" "ps^2" "EqPps")
+(assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ws^1" "ws^2" "EqPws")
 (ng)
 (use "BooleIfEqPNc")
 ;; 4-6
@@ -4459,7 +4494,7 @@
 (use "n1=n2")
 (ng)
 (assume "n^5" "n^6" "n5=n6")
-(use "EqPps")
+(use "EqPws")
 (use "NatNatNatTotalToExtNc")
 (use "n5=n6")
 (use "n1=n2")
@@ -4639,24 +4674,6 @@
 ;; (cp)
 (save "SuccNatMinus")
 
-;; Code discarded 2021-02-15
-;; ;; SuccNatMinus
-;; (set-goal "all m,n(m<n -> Succ(n--m)=Succ(n)--m)")
-;; (ind)
-;; (ng)
-;; (strip)
-;; (use "Truth")
-;; (assume "m" "IH")
-;; (cases)
-;; (ng)
-;; (assume "Absurd")
-;; (use "Absurd")
-;; (assume "n")
-;; (use "IH")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "SuccNatMinus")
-
 ;; NatLeMonPlus
 (set-goal "all n,m,l,l0(n<=m -> l<=l0 -> n+l<=m+l0)")
 (assume "n" "m")
@@ -4680,6 +4697,117 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatLeMonPlus")
+
+;; Added 2024-10-04
+
+;; NatLtMonPlus1
+(set-goal "all n,m,l,l0(n<m -> l<=l0 -> n+l<m+l0)")
+(ind)
+(cases)
+(assume "l" "l0")
+(ng #t)
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+(assume "m" "l" "l0" "Useless" "l<=l0")
+(ng #t)
+(use "NatLeToLtSucc")
+(use "NatLeTrans" (pt "l0"))
+(use "l<=l0")
+(ng #t)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(cases)
+(assume "l" "l0")
+(ng #t)
+(use "Efq")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatLtMonPlus1")
+
+;; NatLtMonPlus2
+(set-goal "all n,m,l,l0(n<=m -> l<l0 -> n+l<m+l0)")
+(assume "n" "m")
+(ind)
+(cases)
+(ng #t)
+(assume "Useless" "Absurd")
+(use "EfAtom")
+(use "Absurd")
+(assume "l" "n<=m" "Useless")
+(ng #t)
+(use "NatLeToLtSucc")
+(use "NatLeTrans" (pt "m"))
+(use "n<=m")
+(ng #t)
+(use "Truth")
+(assume "l" "IH")
+(ng #t)
+(cases)
+(assume "n<=m")
+(ng #t)
+(use "Efq")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatLtMonPlus2")
+
+;; NatLtTimesPos
+(set-goal "all n,l,m(0<n -> m<l -> m<n*l)")
+(cases)
+(search)
+(assume "n" "l" "m" 2 3)
+(ng)
+(simp (pf "m=0+m"))
+(use "NatLtMonPlus2")
+(use "Truth")
+(use 2)
+(use "Truth")
+;; (cp)
+(save "NatLtTimesPos")
+
+;; NatLeTimesPos
+(set-goal "all n,l,m(0<n -> m<=l -> m<=n*l)")
+(cases)
+(strip)
+(use "EfAtom")
+(use 1)
+(strip)
+(ng)
+(simp (pf "m=0+m"))
+(use "NatLeMonPlus")
+(use "Truth")
+(use 2)
+(use "Truth")
+;; (cp)
+(save "NatLeTimesPos")
+
+;; NatLtMonTimes
+(set-goal "all n1,n2,m1,m2(n1<n2-> m1<m2 -> n1*m1<n2*m2)")
+(ind)
+(strip)
+(use "NatLtTimesPos")
+(use 1)
+(use "NatLeLtTrans" (pt "m1"))
+(use "Truth")
+(use 2)
+(assume "n1" 1)
+(ind)
+(search)
+(assume "n2" 2 "m1" "m2" 3 4)
+(ng)
+(use "NatLtMonPlus1")
+(use 1)
+(use 3)
+(use 4)
+(use "NatLtToLe")
+(use 4)
+;; (cp)
+(save "NatLtMonTimes")
 
 ;; NatLeMonTimes
 (set-goal "all n,m,l,l0(n<=m -> l<=l0 -> n*l<=m*l0)")
@@ -4780,63 +4908,79 @@
 ;; (cp)
 (save "NatLeMonMinusLeft")
 
-;; Added 2024-10-04
-
-;; NatLtMonPlus1
-(set-goal "all n,m,l,l0(n<m -> l<=l0 -> n+l<m+l0)")
-(ind)
-(cases)
-(assume "l" "l0")
-(ng #t)
-(assume "Absurd" "Useless")
-(use "EfAtom")
-(use "Absurd")
-(assume "m" "l" "l0" "Useless" "l<=l0")
-(ng #t)
-(use "NatLeToLtSucc")
-(use "NatLeTrans" (pt "l0"))
-(use "l<=l0")
-(ng #t)
-(use "Truth")
-(assume "n" "IH")
-(ng #t)
-(cases)
-(assume "l" "l0")
-(ng #t)
-(use "Efq")
-(ng #t)
-(use "IH")
-;; Proof finished.
+;; NatLeMonSquare
+(set-goal "all n,m(n<=m -> n*n<=m*m)")
+(strip)
+(use "NatLeMonTimes")
+(auto)
 ;; (cp)
-(save "NatLtMonPlus1")
+(save "NatLeMonSquare")
 
-;; NatLtMonPlus2
-(set-goal "all n,m,l,l0(n<=m -> l<l0 -> n+l<m+l0)")
-(assume "n" "m")
-(ind)
-(cases)
-(ng #t)
-(assume "Useless" "Absurd")
-(use "EfAtom")
-(use "Absurd")
-(assume "l" "n<=m" "Useless")
-(ng #t)
-(use "NatLeToLtSucc")
-(use "NatLeTrans" (pt "m"))
-(use "n<=m")
-(ng #t)
-(use "Truth")
-(assume "l" "IH")
-(ng #t)
-(cases)
-(assume "n<=m")
-(ng #t)
-(use "Efq")
-(ng #t)
-(use "IH")
-;; Proof finished.
+;; NatLeMonSquareInv
+(set-goal "all n,m(n*n<=m*m -> n<=m)")
+(strip)
+(use "NatNotLtToLe")
+(assume 2)
+(assert "n*n<n*n")
+(use "NatLeLtTrans" (pt "m*m"))
+(use 1)
+(use "NatLtMonTimes")
+(use 2)
+(use 2)
+(search)
 ;; (cp)
-(save "NatLtMonPlus2")
+(save "NatLeMonSquareInv")
+
+;; NatLeSquarePred
+(set-goal "all n(2<n -> n<=Pred n*Pred n)")
+(cases)
+(search)
+(cases)
+(search)
+(cases)
+(search)
+(assume "n" 1)
+(ng)
+(use "NatLeTrans" (pt "n*n+n+n+n+n"))
+(use "Truth")
+(use "Truth")
+;; (cp)
+(save "NatLeSquarePred")
+
+;; NatSuccPlusLtTimes
+(set-goal "all n,m(2<n -> 2<m -> Succ(m+n)<n*m)")
+(cases)
+(search)
+(cases)
+(strip)
+(use "EfAtom")
+(use 1)
+(cases)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "n")
+(cases)
+(search)
+(cases)
+(strip)
+(use "EfAtom")
+(use 2)
+(cases)
+(strip)
+(use "EfAtom")
+(use 2)
+(assume "m" 1 2)
+(ng)
+(use "NatLeLtTrans" (pt "Succ(n*m+m+m+m+n+n+n)"))
+(use "NatLeTrans" (pt "n*m+m+m+m+n+n+n"))
+(ng)
+(use "NatLeTrans" (pt "n*m+m+m+m"))
+(use "Truth")
+(use "NatLeTrans" (pt "n*m+m+m+m+n"))
+(auto)
+;; (cp)
+(save "NatSuccPlusLtTimes")
 
 ;; NatLePlusToLeMax
 (set-goal "all n,m,l,l0(l0+l0<=l -> l<=n+m -> l0<=n max m)")
@@ -5201,39 +5345,6 @@
 ;; (cp)
 (save "NatLtMonMinus")
 
-;; ;; NatLtMonMinus
-;; (set-goal "all n,m,l,l0(n<m -> l<=l0 -> l0<n -> n--l0<m--l)")
-;; (assume "n" "m" "l" "l0" "n<m" "l<=l0" "l0<n")
-;; (use "NatLtLeTrans" (pt "m--l0"))
-;; ;; n--l0<m--l0
-;; (use "NatLtMonMinusLeft")
-;; (use "n<m")
-;; (use "NatLtToLe")
-;; (use "l0<n")
-;; ;; m--l0<=m--l
-;; (assert "all nat5,nat6,nat7(nat5<=nat6 -> nat7--nat6<=nat7--nat5)")
-;;  (ind)
-;;  (assume "nat5" "nat6" "Useless")
-;;  (use "Truth")
-;;  (assume "nat5" "IH5")
-;;  (cases)
-;;  (assume "nat6" "Absurd")
-;;  (use "EfAtom")
-;;  (use "Absurd")
-;;  (assume "nat6")
-;;  (cases)
-;;  (assume "Useless")
-;;  (use "Truth")
-;;  (assume "nat7")
-;;  (ng)
-;;  (use "IH5")
-;; (assume "NatLeMonMinusRight")
-;; (use "NatLeMonMinusRight")
-;; (use "l<=l0")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "NatLtMonMinus")
-
 ;; NatMinusZero
 (set-goal "all n,m(n<=m -> n--m=0)")
 (ind)
@@ -5446,8 +5557,8 @@
 (add-rewrite-rule "n<=n--m+m" "True")
 
 ;;  NatLeastUpBound
-(set-goal "all n0,n,ps NatLeastUp n0 n ps<=n")
-(assume "n0" "n" "ps")
+(set-goal "all n0,n,ws NatLeastUp n0 n ws<=n")
+(assume "n0" "n" "ws")
 (ng #t)
 (cases (pt "n0<=n"))
 (assume "n0<=n")
@@ -5466,8 +5577,8 @@
 (save "NatLeastUpBound")
 
 ;; NatLeastUpLBound
-(set-goal "all n0,n,ps(n0<=n -> n0<=NatLeastUp n0 n ps)")
-(assume "n0" "n" "ps" "n0<=n")
+(set-goal "all n0,n,ws(n0<=n -> n0<=NatLeastUp n0 n ws)")
+(assume "n0" "n" "ws" "n0<=n")
 (ng #t)
 (simp "n0<=n")
 (ng #t)
@@ -5477,22 +5588,22 @@
 (save "NatLeastUpLBound")
 
 ;; NatLeastUpLeIntro
-(set-goal "all n0,n,m,ps(
- n0<=m -> ps m -> NatLeastUp n0 n ps<=m)")
-(assume "n0" "n" "m" "ps" "n0<=m" "ps m")
+(set-goal "all n0,n,m,ws(
+ n0<=m -> ws m -> NatLeastUp n0 n ws<=m)")
+(assume "n0" "n" "m" "ws" "n0<=m" "ws m")
 (ng #t)
 (cases (pt "n0<=n"))
 (assume "n0<=n")
 (ng #t)
-(assert "NatLeast(n--n0)([nat]ps(nat+n0))<=m--n0")
+(assert "NatLeast(n--n0)([nat]ws(nat+n0))<=m--n0")
  (use "NatLeastLeIntro")
  (ng #t)
  (simp "NatMinusPlus")
- (use "ps m")
+ (use "ws m")
  (use "n0<=m")
 (assume "Assertion")
 (assert
- "NatLeast(n--n0)([nat]ps(nat+n0))+n0<=m--n0+n0")
+ "NatLeast(n--n0)([nat]ws(nat+n0))+n0<=m--n0+n0")
  (use "NatLeMonPlus")
  (use "Assertion")
  (use "Truth")
@@ -5507,14 +5618,14 @@
 (save "NatLeastUpLeIntro")
 
 ;; NatLeastUpLtElim
-(set-goal "all n0,n,ps(
- n0<=NatLeastUp n0 n ps ->
- NatLeastUp n0 n ps<n ->
- ps(NatLeastUp n0 n ps))")
-(assume "n0" "n" "ps" "n0<=m" "m<n")
+(set-goal "all n0,n,ws(
+ n0<=NatLeastUp n0 n ws ->
+ NatLeastUp n0 n ws<n ->
+ ws(NatLeastUp n0 n ws))")
+(assume "n0" "n" "ws" "n0<=m" "m<n")
 (ng #t)
 (assert "n0<=n")
- (use "NatLeTrans" (pt "NatLeastUp n0 n ps"))
+ (use "NatLeTrans" (pt "NatLeastUp n0 n ws"))
  (use "n0<=m")
  (use "NatLtToLe")
  (use "m<n")
@@ -5523,12 +5634,12 @@
 (ng #t)
 (use-with "NatLeastLtElim"
 	  (pt "n--n0")
-	  (pt "[nat](ps(nat+n0))") "?")
+	  (pt "[nat](ws(nat+n0))") "?")
 (ng "m<n")
 (simphyp-with-to "m<n" "n0<=n" "SimpHyp")
 (ng "SimpHyp")
 (assert
- "NatLeast(n--n0)([nat]ps(nat+n0))+n0--n0<n--n0")
+ "NatLeast(n--n0)([nat]ws(nat+n0))+n0--n0<n--n0")
  (use "NatLtMonMinusLeft")
  (use "SimpHyp")
  (ng #t)
@@ -5541,14 +5652,170 @@
 (save "NatLeastUpLtElim")
 
 ;; NatLeastUpZero
-(set-goal "all n,ps
- NatLeastUp Zero n ps=NatLeast n ps")
+(set-goal "all n,ws
+ NatLeastUp Zero n ws=NatLeast n ws")
 (assume "n" "nat=>boole")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
 (save "NatLeastUpZero")
-(add-rewrite-rule "NatLeastUp Zero n ps" "NatLeast n ps")
+(add-rewrite-rule "NatLeastUp Zero n ws" "NatLeast n ws")
+
+;; Added 2025-02-15
+
+;; NatThirdBinom
+(set-goal "all n,m(m*m--n*n=(m+n)*(m--n))")
+(assume "n" "m")
+(cases (pt "n<=m"))
+(assume 1)
+(ng)
+(simp (pf "m*n=n*m"))
+(simp "NatPlusMinusAssoc")
+(simp "NatMinusPlus")
+(simp "<-" "NatPlusMinusAssoc")
+(use "Truth")
+(use "Truth")
+(use "NatLeMonTimes")
+(use 1)
+(use "Truth")
+(use "NatLeMonTimes")
+(use "Truth")
+(use 1)
+(use "NatTimesComm")
+(assume 1)
+(assert "m<=n")
+(use "NatLtToLe")
+(use "NatNotLeToLt")
+(use 1)
+(assume 2)
+(simp "NatMinusZero")
+(simp "NatMinusZero")
+(use "Truth")
+(use 2)
+(use "NatLeMonTimes")
+(use 2)
+(use 2)
+;; (cp)
+(save "NatThirdBinom")
+
+;; NatLtPosToLtTimes
+(set-goal "all m,n(1<m -> 0<n -> n<n*m)")
+(assume "m" "n" 1 2)
+(cases (pt "n"))
+(assume 3)
+(simphyp 2 3)
+(use "EfAtom")
+(use 4)
+(assume "n0" 4)
+(cases (pt "m"))
+(assume 4)
+(simphyp 1 4)
+(use "EfAtom")
+(use 5)
+(assume "m0" 4)
+(cases (pt "m0"))
+(assume 5)
+(simphyp 4 5)
+(simphyp 1 6)
+(use "EfAtom")
+(use 7)
+(assume "m1" 5)
+(simp (pf "Succ n0*Succ(Succ m1)=Succ n0*Succ m1+Succ n0"))
+(use "NatLeLtTrans" (pt "0+Succ n0"))
+(use "Truth")
+(use "NatLtMonPlus1")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; (cp)
+(save "NatLtPosToLtTimes")
+
+;; NatLtMonTimesLeft
+(set-goal "all l,n,m(Zero<l -> n<m -> l*n<l*m)")
+(ind)
+(search)
+(assume "l" 1 "n" "m" 2 3)
+(ng)
+(use "NatLtMonPlus2")
+(cases (pt "l"))
+(search)
+(assume "l0" 2)
+(use "NatLtToLe")
+(simp "<-" 4)
+(use 1)
+(simp 4)
+(use "Truth")
+(use 3)
+(use 3)
+;; (cp)
+(save "NatLtMonTimesLeft")
+
+;; NatLtMonTimesRight
+(set-goal "all l,n,m(Zero<l -> n<m -> n*l<m*l)")
+(strip)
+(simp (pf "n*l=l*n"))
+(simp (pf "m*l=l*m"))
+(use "NatLtMonTimesLeft")
+(use 1)
+(use 2)
+(use "NatTimesComm")
+(use "NatTimesComm")
+;; (cp)
+(save "NatLtMonTimesRight")
+
+;; NatTimesEqualOneToOne
+(set-goal "all n, m(n*m=1 -> n=1)")
+(cases)
+(search)
+(cases)
+(assume "m" 1)
+(use "Truth")
+(assume "n")
+(cases)
+(auto)
+;; (cp)
+(save "NatTimesEqualOneToOne")
+
+;; NatPosTimes
+(set-goal "all n, m(0<n -> 0<m -> 0<n*m)")
+(cases)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "n")
+(cases)
+(strip)
+(use "EfAtom")
+(use 2)
+(search)
+;; (cp)
+(save "NatPosTimes")
+
+;; NatLeNotEqToLt
+(set-goal "all n, m(n<=m -> (n=m -> F) -> n<m)")
+(ind)
+(cases)
+(auto)
+(assume "n" 1)
+(cases)
+(search)
+(use 1)
+;; (cp)
+(save "NatLeNotEqToLt")
+
+;; NatLtSuccNotEqToLt
+(set-goal "all n, m(n<Succ m -> (n=m -> F) -> n<m)")
+(ind)
+(cases)
+(auto)
+(assume "n" 1)
+(cases)
+(search)
+(use 1)
+;; (cp)
+(save "NatLtSuccNotEqToLt")
+
+;; End of additions 2025-02-15
 
 ;; For totality of (Rec nat=>alpha) we need a general forms (with
 ;; alpha for nat) of
@@ -5732,13 +5999,14 @@
 ;; does not happen, and from it the original goal.  This needs
 ;; NatCoRec0 NatCoRec1L NatCoRec1R.
 
-(add-var-name "w" (py "gamma"))
+(add-var-name "gam" (py "gamma"))
+;;(add-var-name "w" (py "gamma"))
 (add-var-name "g" (py "gamma=>uysum(nat ysum gamma)"))
 
 ;; NatCoRec0
-(set-goal "all g^,w^(g^ w^ eqd(DummyL nat ysum gamma) ->
- (CoRec gamma=>nat)w^ g^ eqd Zero)")
-(assume "g^" "w^" "EqHyp")
+(set-goal "all g^,gam^(g^ gam^ eqd(DummyL nat ysum gamma) ->
+ (CoRec gamma=>nat)gam^ g^ eqd Zero)")
+(assume "g^" "gam^" "EqHyp")
 (simp-with (make-proof-in-aconst-form
 	    (alg-or-arrow-types-to-corec-aconst (py "gamma=>nat"))))
 (ng)
@@ -5750,9 +6018,9 @@
 (save "NatCoRec0")
 
 ;; NatCoRec1L
-(set-goal "all g^,w^,n^(g^ w^ eqd((Inr((InL nat gamma)n^))) ->
- (CoRec gamma=>nat)w^ g^ eqd Succ n^)")
-(assume "g^" "w^" "n^" "EqHyp")
+(set-goal "all g^,gam^,n^(g^ gam^ eqd((Inr((InL nat gamma)n^))) ->
+ (CoRec gamma=>nat)gam^ g^ eqd Succ n^)")
+(assume "g^" "gam^" "n^" "EqHyp")
 (simp-with (make-proof-in-aconst-form
 	    (alg-or-arrow-types-to-corec-aconst (py "gamma=>nat"))))
 (ng)
@@ -5764,11 +6032,11 @@
 (save "NatCoRec1L")
 
 ;; NatCoRec1R
-(set-goal "all g^,w^,w^1(g^ w^ eqd((Inr((InR gamma nat)w^1))) ->
- (CoRec gamma=>nat)w^ g^ eqd Succ((CoRec gamma=>nat)w^1 g^))")
-(assume "g^" "w^" "w^1" "EqHyp1")
-(assert "all n^(Succ((CoRec gamma=>nat)w^1 g^) eqd n^ ->
- (CoRec gamma=>nat)w^ g^ eqd n^)")
+(set-goal "all g^,gam^,gam^1(g^ gam^ eqd((Inr((InR gamma nat)gam^1))) ->
+ (CoRec gamma=>nat)gam^ g^ eqd Succ((CoRec gamma=>nat)gam^1 g^))")
+(assume "g^" "gam^" "gam^1" "EqHyp1")
+(assert "all n^(Succ((CoRec gamma=>nat)gam^1 g^) eqd n^ ->
+ (CoRec gamma=>nat)gam^ g^ eqd n^)")
  (assume "n^" "EqHyp2")
  (simp-with (make-proof-in-aconst-form
  	    (alg-or-arrow-types-to-corec-aconst (py "gamma=>nat"))))
@@ -5787,33 +6055,33 @@
 
 ;; NatCoRecExtNcAux
 (set-goal "allnc g^1,g^2(
-     allnc w^1,w^2(
-      EqPNc w^1 w^2 -> 
-      g^1 w^1 eqd(DummyL nat ysum gamma) andnc 
-      g^2 w^2 eqd(DummyL nat ysum gamma) ornc
+     allnc gam^1,gam^2(
+      EqPNc gam^1 gam^2 -> 
+      g^1 gam^1 eqd(DummyL nat ysum gamma) andnc 
+      g^2 gam^2 eqd(DummyL nat ysum gamma) ornc
       exnc n^1,n^2(
-       g^1 w^1 eqd Inr((InL nat gamma)n^1) andnc 
-       g^2 w^2 eqd Inr((InL nat gamma)n^2) andnc CoEqPNatNc n^1 n^2) ornc
-      exnc w^3,w^4(
-       g^1 w^1 eqd Inr((InR gamma nat)w^3) andnc
-       g^2 w^2 eqd Inr((InR gamma nat)w^4) andnc EqPNc w^3 w^4)) -> 
+       g^1 gam^1 eqd Inr((InL nat gamma)n^1) andnc 
+       g^2 gam^2 eqd Inr((InL nat gamma)n^2) andnc CoEqPNatNc n^1 n^2) ornc
+      exnc gam^3,gam^4(
+       g^1 gam^1 eqd Inr((InR gamma nat)gam^3) andnc
+       g^2 gam^2 eqd Inr((InR gamma nat)gam^4) andnc EqPNc gam^3 gam^4)) -> 
      allnc n^1,n^2(
-      exnc w^1,w^2(
-       n^1 eqd(CoRec gamma=>nat)w^1 g^1 andnc
-       n^2 eqd(CoRec gamma=>nat)w^2 g^2 andnc EqPNc w^1 w^2) -> 
+      exnc gam^1,gam^2(
+       n^1 eqd(CoRec gamma=>nat)gam^1 g^1 andnc
+       n^2 eqd(CoRec gamma=>nat)gam^2 g^2 andnc EqPNc gam^1 gam^2) -> 
       CoEqPNatNc n^1 n^2))")
 (assume "g^1" "g^2" "g1=g2" "n^1" "n^2")
 (use (imp-formulas-to-coind-proof
-   (pf "exnc w^1,w^2(n^1 eqd(CoRec gamma=>nat)w^1 g^1 andnc
-                     n^2 eqd(CoRec gamma=>nat)w^2 g^2 andnc EqPNc w^1 w^2) ->
+   (pf "exnc gam^1,gam^2(n^1 eqd(CoRec gamma=>nat)gam^1 g^1 andnc
+                     n^2 eqd(CoRec gamma=>nat)gam^2 g^2 andnc EqPNc gam^1 gam^2) ->
         CoEqPNatNc n^1 n^2")))
 (assume "n^3" "n^4" "ExHyp")
-(by-assume "ExHyp" "w^1" "w1Prop")
-(by-assume "w1Prop" "w^2" "w1w2Prop")
-(assert "EqPNc w^1 w^2")
-(use "w1w2Prop")
-(assume "w1=w2")
-(inst-with-to "g1=g2" (pt "w^1") (pt "w^2")  "w1=w2" "g1=g2Inst")
+(by-assume "ExHyp" "gam^1" "gam1Prop")
+(by-assume "gam1Prop" "gam^2" "gam1gam2Prop")
+(assert "EqPNc gam^1 gam^2")
+(use "gam1gam2Prop")
+(assume "gam1=gam2")
+(inst-with-to "g1=g2" (pt "gam^1") (pt "gam^2")  "gam1=gam2" "g1=g2Inst")
 (drop "g1=g2")
 (elim "g1=g2Inst")
 ;; 17,18
@@ -5822,11 +6090,11 @@
 (intro 0)
 (split)
 ;; 22,23
-(simp "w1w2Prop")
+(simp "gam1gam2Prop")
 (use "NatCoRec0")
 (use "Conj")
 ;; 23
-(simp "w1w2Prop")
+(simp "gam1gam2Prop")
 (use "NatCoRec0")
 (use "Conj")
 ;; 18
@@ -5839,8 +6107,8 @@
 (assume "ExHypL")
 (by-assume "ExHypL" "n^5" "n5Prop")
 (by-assume "n5Prop" "n^6" "n5n6Prop")
-(simp "w1w2Prop")
-(simp "w1w2Prop")
+(simp "gam1gam2Prop")
+(simp "gam1gam2Prop")
 (intro 0 (pt "n^5"))
 (intro 0 (pt "n^6"))
 (split)
@@ -5854,34 +6122,34 @@
 ;; 32
 (drop "Disj")
 (assume "ExHypR")
-(by-assume "ExHypR" "w^3" "w3Prop")
-(by-assume "w3Prop" "w^4" "w3w4Prop")
-(simp "w1w2Prop")
-(simp "w1w2Prop")
-(intro 0 (pt "(CoRec gamma=>nat)w^3 g^1"))
-(intro 0 (pt "(CoRec gamma=>nat)w^4 g^2"))
+(by-assume "ExHypR" "gam^3" "gam3Prop")
+(by-assume "gam3Prop" "gam^4" "gam3gam4Prop")
+(simp "gam1gam2Prop")
+(simp "gam1gam2Prop")
+(intro 0 (pt "(CoRec gamma=>nat)gam^3 g^1"))
+(intro 0 (pt "(CoRec gamma=>nat)gam^4 g^2"))
 (split)
 (intro 1)
-(intro 0 (pt "w^3"))
-(intro 0 (pt "w^4"))
+(intro 0 (pt "gam^3"))
+(intro 0 (pt "gam^4"))
 (split)
 (use "InitEqD")
 (split)
 (use "InitEqD")
-(use "w3w4Prop")
+(use "gam3gam4Prop")
 (split)
 (use "NatCoRec1R")
-(use "w3w4Prop")
+(use "gam3gam4Prop")
 (use "NatCoRec1R")
-(use "w3w4Prop")
+(use "gam3gam4Prop")
 ;; Proof finished.
 ;; (cp)
 (save "NatCoRecExtNcAux")
 
-(add-var-name "nw" (py "nat ysum gamma"))
+(add-var-name "ngam" (py "nat ysum gamma"))
 
 ;; 2020-06-19.  Want gamma=>uysum(conat ysum gamma) rather than
-;; gamma=>uysum(nat ysum gamma).  We can keep nw as it is, but only
+;; gamma=>uysum(nat ysum gamma).  We can keep ngam as it is, but only
 ;; correct the cotype of (CoRec gamma=>nat)
 
 ;; NatCoRecExtNc
@@ -5896,40 +6164,40 @@
 					  (make-alg "ysum" (make-alg "conat")
 						    (py "gamma"))))
 			       (make-alg "conat"))))))
-;; allnc w^,w^0(
-;;      EqPNc w^ w^0 -> 
+;; allnc gam^,gam^0(
+;;      EqPNc gam^ gam^0 -> 
 ;;      allnc g^,g^0(
-;;       allnc w^1,w^2(
-;;        EqPNc w^1 w^2 -> 
-;;        (REqPUysumNc (cterm (nw^,nw^0) 
+;;       allnc gam^1,gam^2(
+;;        EqPNc gam^1 gam^2 -> 
+;;        (REqPUysumNc (cterm (ngam^,ngam^0) 
 ;;                       (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
-;;                         (cterm (w^3,w^4) EqPNc w^3 w^4))
-;;                       nw^ 
-;;                       nw^0))
-;;        (g^ w^1)
-;;        (g^0 w^2)) -> 
-;;       CoEqPNatNc((CoRec gamma=>nat)w^ g^)((CoRec gamma=>nat)w^0 g^0)))
+;;                         (cterm (gam^3,gam^4) EqPNc gam^3 gam^4))
+;;                       ngam^ 
+;;                       ngam^0))
+;;        (g^ gam^1)
+;;        (g^0 gam^2)) -> 
+;;       CoEqPNatNc((CoRec gamma=>nat)gam^ g^)((CoRec gamma=>nat)gam^0 g^0)))
 (assert "allnc g^,g^0(
-     allnc w^,w^0(
-      EqPNc w^ w^0 -> 
-      (REqPUysumNc (cterm (nw^,nw^0) 
+     allnc gam^,gam^0(
+      EqPNc gam^ gam^0 -> 
+      (REqPUysumNc (cterm (ngam^,ngam^0) 
                      (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
-                       (cterm (w^1,w^2) EqPNc w^1 w^2))
-                     nw^ 
-                     nw^0))
-      (g^ w^)
-      (g^0 w^0)) -> 
-     allnc w^,w^0(
-      EqPNc w^ w^0 -> 
+                       (cterm (gam^1,gam^2) EqPNc gam^1 gam^2))
+                     ngam^ 
+                     ngam^0))
+      (g^ gam^)
+      (g^0 gam^0)) -> 
+     allnc gam^,gam^0(
+      EqPNc gam^ gam^0 -> 
      allnc n^1,n^2(
-      exnc w^1,w^2(
-       n^1 eqd(CoRec gamma=>nat)w^1 g^ andnc
-       n^2 eqd(CoRec gamma=>nat)w^2 g^0 andnc EqPNc w^1 w^2) -> 
+      exnc gam^1,gam^2(
+       n^1 eqd(CoRec gamma=>nat)gam^1 g^ andnc
+       n^2 eqd(CoRec gamma=>nat)gam^2 g^0 andnc EqPNc gam^1 gam^2) -> 
       CoEqPNatNc n^1 n^2)))")
-(assume "g^1" "g^2" "g1=g2" "w^1" "w^2" "w1=w2")
+(assume "g^1" "g^2" "g1=g2" "gam^1" "gam^2" "gam1=gam2")
 (use  "NatCoRecExtNcAux")
-(assume "w^" "w^0" "w=w0")
-(inst-with-to "g1=g2" (pt "w^") (pt "w^0") "w=w0" "Inst")
+(assume "gam^" "gam^0" "gam=gam0")
+(inst-with-to "g1=g2" (pt "gam^") (pt "gam^0") "gam=gam0" "Inst")
 (drop "g1=g2")
 (elim "Inst")
 ;; 10,11
@@ -5940,7 +6208,7 @@
 (use "InitEqD")
 ;; 11
 (drop "Inst")
-(assume "nw^1" "nw^2" "YsumHyp")
+(assume "ngam^1" "ngam^2" "YsumHyp")
 (intro 1)
 (elim "YsumHyp")
 ;; 19,20
@@ -5957,30 +6225,30 @@
 (use "n1=n2")
 ;; 20
 (drop "YsumHyp")
-(assume "w^3" "w^4" "w3=w4")
+(assume "gam^3" "gam^4" "gam3=gam4")
 (intro 1)
-(intro 0 (pt "w^3"))
-(intro 0 (pt "w^4"))
+(intro 0 (pt "gam^3"))
+(intro 0 (pt "gam^4"))
 (split)
 (use "InitEqD")
 (split)
 (use "InitEqD")
-(use "w3=w4")
+(use "gam3=gam4")
 ;; Assertion proved.
-(assume "Assertion" "w^1" "w^2" "w1=w2" "g^1" "g^2" "g1g2Prop")
+(assume "Assertion" "gam^1" "gam^2" "gam1=gam2" "g^1" "g^2" "g1g2Prop")
 (inst-with-to
  "Assertion"
- (pt "g^1") (pt "g^2") "g1g2Prop" (pt "w^1") (pt "w^2") "w1=w2" "AInst")
+ (pt "g^1") (pt "g^2") "g1g2Prop" (pt "gam^1") (pt "gam^2") "gam1=gam2" "AInst")
 (drop "Assertion" "g1g2Prop")
 (use "AInst")
 (drop "AInst")
-(intro 0 (pt "w^1"))
-(intro 0 (pt "w^2"))
+(intro 0 (pt "gam^1"))
+(intro 0 (pt "gam^2"))
 (split)
 (use "InitEqD")
 (split)
 (use "InitEqD")
-(use "w1=w2")
+(use "gam1=gam2")
 ;; Proof finished.
 ;; (cp)
 (save "NatCoRecExtNc")
@@ -6140,6 +6408,58 @@
 ;; (cp)
 (save "NatOddToEvenSucc")
 
+;; NatEvenMinus
+(set-goal "all n,m(NatEven n -> NatEven m -> NatEven(m--n))")
+(assert "all l,n,m(n+m<l->NatEven n -> NatEven m -> NatEven(m--n))")
+(ind)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "l" 1)
+(cases)
+(strip)
+(use 4)
+(cases)
+(strip)
+(use "EfAtom")
+(use 3)
+(assume "n")
+(cases)
+(search)
+(cases)
+(strip)
+(use "EfAtom")
+(use 4)
+(assume "m" 2 3 4)
+(ng)
+(use 1)
+(use "NatLeLtTrans" (pt "n+m+3"))
+(use "NatLeTrans" (pt "n+m+0"))
+(use "Truth")
+(use "NatLeMonPlus")
+(auto)
+(strip)
+(use 1 (pt "n+m+1"))
+(auto)
+;; (cp)
+(save "NatEvenMinus")
+
+;; NatEvenOrOdd
+(set-goal "all n(NatEven n oru NatEven(Succ n))")
+(ind)
+(intro 0)
+(use "Truth")
+(assume "n")
+(elim)
+(assume 2)
+(intro 1)
+(use 2)
+(assume 2)
+(intro 0)
+(use 2)
+;; (cp)
+(save "NatEvenOrOdd")
+
 (add-program-constant "NatHalf" (py "nat=>nat"))
 
 (add-computation-rules
@@ -6193,6 +6513,104 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatHalfSuccDouble")
+
+;; NatLeMonHalf
+(set-goal "all n,m(n<=m -> NatHalf n<=NatHalf m)")
+(assert "all l,n,m(n+m<l -> n<=m -> NatHalf n<=NatHalf m)")
+(ind)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "l" 1)
+(cases)
+(search)
+(cases)
+(search)
+(assume "n")
+(cases)
+(search)
+(cases)
+(search)
+(assume "m" 3 4)
+(ng)
+(use 1)
+(use "NatLeLtTrans" (pt "n+m+3"))
+(use "NatLeTrans" (pt "n+m+0"))
+(use "Truth")
+(use "NatLeMonPlus")
+(use "Truth")
+(use "Truth")
+(use 2)
+(use 3)
+(strip)
+(use 1 (pt "Succ(n+m)"))
+(auto)
+;; (cp)
+(save "NatLeMonHalf")
+
+;; NatDoubleHalfEven
+(set-goal "all n(NatEven n -> NatDouble(NatHalf n)=n)")
+(assert "all n((NatEven n -> NatDouble(NatHalf n)=n) andnc
+               (NatEven(Succ n) -> NatDouble(NatHalf(Succ n))=Succ n))")
+(ind)
+(split)
+(ng #t)
+(strip)
+(use "Truth")
+(ng #t)
+(assume "Absurd")
+(use "Absurd")
+(assume "n" "IHn")
+(split)
+(use "IHn")
+(ng #t)
+(use "IHn")
+;; Assertion proved.
+(assume "NatDoubleHalfEvenAux" "n")
+(use "NatDoubleHalfEvenAux")
+;; Proof finished.
+;; (cp)
+(save "NatDoubleHalfEven")
+
+;; NatDoubleHalfOdd
+(set-goal "all n((NatEven n -> F) -> Succ(NatDouble(NatHalf n))=n)")
+(assert "all n(
+   ((NatEven n -> F) -> Succ(NatDouble(NatHalf n))=n) andnc
+   ((NatEven(Succ n) -> F) -> Succ(NatDouble(NatHalf(Succ n)))=Succ n))")
+(ind)
+(split)
+(ng #t)
+(assume "Absurd")
+(use "Absurd")
+(use "Truth")
+(ng #t)
+(strip)
+(use "Truth")
+(assume "n" "IHn")
+(split)
+(use "IHn")
+(ng #t)
+(use "IHn")
+;; Assertion proved.
+(assume "NatDoubleHalfOddAux" "n")
+(use "NatDoubleHalfOddAux")
+;; Proof finished.
+;; (cp)
+(save "NatDoubleHalfOdd")
+
+;; EvenNotEqOdd
+(set-goal "all m,n(2*m=Succ(2*n) -> F)")
+(ind)
+(search)
+(assume "m" 1)
+(ind)
+(search)
+(assume "n" 1 2)
+(ng)
+(use 1 (pt "n"))
+(use 3)
+;; (cp)
+(save "EvenNotEqOdd")
 
 ;; NatPlusDouble
 (set-goal "all n,m NatDouble n+NatDouble m=NatDouble(n+m)")
@@ -6321,6 +6739,84 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatDoubleMinus")
+
+;; NatHalfMinus
+(set-goal "all n,m(NatEven n -> NatEven m ->
+ NatHalf n--NatHalf m=NatHalf(n--m))")
+(strip)
+(simp "<-" "NatDoubleEq")
+(simp "NatDoubleMinus")
+(simp "NatDoubleHalfEven")
+(simp "NatDoubleHalfEven")
+(simp "NatDoubleHalfEven")
+(use "Truth")
+(use "NatEvenMinus")
+(auto)
+;; (cp)
+(save "NatHalfMinus")
+
+;; NatMinusPred
+(set-goal "all m,n (0<m -> m<n -> n--Pred m=Succ(n--m))")
+(cases)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "m" "n" 2 3)
+(ng)
+(cases (pt "n--m"))
+(assume 4)
+(use "EfAtom")
+
+(inst-with "NatLtMinusZero" (pt "m") (pt "n"))
+(assert "m<n")
+(use "NatLtTrans" (pt "Succ m"))
+(use "Truth")
+(use 2)
+(simp 4)
+(simp 3)
+(auto)
+;;(cp)
+(save "NatMinusPred")
+
+;;NatMinusNatMinus
+(set-goal "all m,n(m<n -> n+m--(n--m)=m+m)")
+(ind)
+(search)
+(assume "n" 1 "m" 2)
+(ng)
+(simp "NatMinusPred")
+(ng)
+(use "NatEqTrans" (pt "Succ(m+n--(m--n))"))
+(use "NatEqSym")
+(use "SuccNatMinus")
+(use "NatLeTrans" (pt "m"))
+(auto)
+(simp 1)
+(auto)
+(use "NatLtTrans" (pt "Succ n"))
+(auto)
+(use "NatLeToLtSucc")
+(use "NatLeTrans" (pt "m"))
+(auto)
+(simp "<-" "NatLtMinusZero")
+(use "NatLtTrans" (pt "Succ n"))
+(use "Truth")
+(use 2)
+;;(cp)
+(save "NatMinusNatMinus")
+
+;; NatEvenOrOdd
+;; NatHalfLtMonEven
+(set-goal "all n,m(NatEven n -> NatEven m -> n<m -> NatHalf n<NatHalf m)")
+(strip)
+(simp "<-" "NatDoubleLt")
+(simp "NatDoubleHalfEven")
+(simp "NatDoubleHalfEven")
+(use 3)
+(use 2)
+(use 1)
+;; (cp)
+(save "NatHalfLtMonEven")
 
 ;; NatLtSZeroSOne 
 ;; NatLtSOneSZero
@@ -6506,6 +7002,13 @@
 ;; (cp)
 (save "NatLtDoubleOne")
 
+;; NatDoubleToTwoTimes
+(set-goal "NatDouble n=2*n")
+(ind)
+(auto)
+;; (cp)
+(save "NatDoubleToTwoTimes")
+
 ;; Reason to have a local efq assumption in CVIndPvar: soundness proof
 ;; does not normalize for Efq a global assumption.  Check
 
@@ -6539,9 +7042,9 @@
 ;; F -> all alpha^,alpha^0 alpha^ eqd alpha^0
 
 ;; CVInd
-(set-goal "all ps(all n(all m(m<n -> ps m) -> ps n) -> all n ps n)")
-(assume "ps" "Prog")
-(assert "all n,m(m<n -> ps m)")
+(set-goal "all ws(all n(all m(m<n -> ws m) -> ws n) -> all n ws n)")
+(assume "ws" "Prog")
+(assert "all n,m(m<n -> ws m)")
  (ind)
  (assume "m" "Absurd")
  (use "EfAtom")
@@ -6644,56 +7147,6 @@
 ;; (cp)
 (save "NatHalfLe")
 
-;; NatDoubleHalfEven
-(set-goal "all n(NatEven n -> NatDouble(NatHalf n)=n)")
-(assert "all n((NatEven n -> NatDouble(NatHalf n)=n) andnc
-               (NatEven(Succ n) -> NatDouble(NatHalf(Succ n))=Succ n))")
-(ind)
-(split)
-(ng #t)
-(strip)
-(use "Truth")
-(ng #t)
-(assume "Absurd")
-(use "Absurd")
-(assume "n" "IHn")
-(split)
-(use "IHn")
-(ng #t)
-(use "IHn")
-;; Assertion proved.
-(assume "NatDoubleHalfEvenAux" "n")
-(use "NatDoubleHalfEvenAux")
-;; Proof finished.
-;; (cp)
-(save "NatDoubleHalfEven")
-
-;; NatDoubleHalfOdd
-(set-goal "all n((NatEven n -> F) -> Succ(NatDouble(NatHalf n))=n)")
-(assert "all n(
-   ((NatEven n -> F) -> Succ(NatDouble(NatHalf n))=n) andnc
-   ((NatEven(Succ n) -> F) -> Succ(NatDouble(NatHalf(Succ n)))=Succ n))")
-(ind)
-(split)
-(ng #t)
-(assume "Absurd")
-(use "Absurd")
-(use "Truth")
-(ng #t)
-(strip)
-(use "Truth")
-(assume "n" "IHn")
-(split)
-(use "IHn")
-(ng #t)
-(use "IHn")
-;; Assertion proved.
-(assume "NatDoubleHalfOddAux" "n")
-(use "NatDoubleHalfOddAux")
-;; Proof finished.
-;; (cp)
-(save "NatDoubleHalfOdd")
-
 ;; NatLtZeroHalfEven
 (set-goal "all n(Zero<n -> NatEven n -> Zero<NatHalf n)")
 (cases)
@@ -6749,6 +7202,72 @@
 ;; (cp)
 (save "NatDoublePlusEq")
 
+;; NatEvenPlus
+(set-goal "all n,m(NatEven n -> NatEven m -> NatEven(n+m))")
+(assume "n" "m" "En" "Em")
+(inst-with-to "NatDoubleHalfEven" (pt "n") "En" "DHn=n")
+(inst-with-to "NatDoubleHalfEven" (pt "m") "Em" "DHm=m")
+(simp "<-" "DHn=n")
+(simp "<-" "DHm=m")
+(simp "<-" "NatDoublePlus")
+(use "NatEvenDouble")
+;; Proof finished.
+;; (cp)
+(save "NatEvenPlus")
+
+;; NatOddTimesToOdd0
+(set-goal "all n,m (NatEven(Succ(n*m)) -> NatEven(Succ n))")
+(assert "all l,n,m(n+m<l -> NatEven(Succ(n*m)) -> NatEven(Succ n))")
+(ind)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "l" 1)
+(cases)
+(search)
+(cases)
+(search)
+(assume "n")
+(cases)
+(strip)
+(use "EfAtom")
+(use 3)
+(cases)
+(search)
+(assume "m" 2 3)
+(ng)
+(use 1 (pt "m"))
+(use "NatLeLtTrans" (pt "n+m+3"))
+(use "NatLeTrans" (pt "n+m+0"))
+(use "Truth")
+(use "NatLeMonPlus")
+(auto)
+(simp (pf "Succ(n*m)=Succ(n*m+m+m+n+n)--(NatDouble m+NatDouble n)"))
+(use "NatEvenMinus")
+(use "NatEvenPlus")
+(use "NatEvenDouble")
+(use "NatEvenDouble")
+(use 3)
+(simp "<-" "NatDoublePlusEq")
+(simp "<-" "NatDoublePlusEq")
+(ng)
+(simp (pf "Succ(n*m+m+m+n+n)=Succ(n*m)+(m+m+n+n)"))
+(simp "<-" "NatPlusMinusAssoc")
+(auto)
+(strip)
+(use 1 (pt "n+m+1") (pt "m"))
+(auto)
+;; (cp)
+(save "NatOddTimesToOdd0")
+
+;;  NatOddTimesToOdd1
+(set-goal "all n,m(NatEven(Succ(n*m)) -> NatEven(Succ m))")
+(assume "n" "m")
+(simp "NatTimesComm")
+(use "NatOddTimesToOdd0")
+;; (cp)
+(save "NatOddTimesToOdd1")
+
 ;; NatTimesDouble
 (set-goal "all n,m NatDouble n*NatDouble m=NatDouble(NatDouble(n*m))")
 (assume "n")
@@ -6795,19 +7314,6 @@
 ;; (cp)
 (save "NatDoubleTimes2")
 
-;; NatEvenPlus
-(set-goal "all n,m(NatEven n -> NatEven m -> NatEven(n+m))")
-(assume "n" "m" "En" "Em")
-(inst-with-to "NatDoubleHalfEven" (pt "n") "En" "DHn=n")
-(inst-with-to "NatDoubleHalfEven" (pt "m") "Em" "DHm=m")
-(simp "<-" "DHn=n")
-(simp "<-" "DHm=m")
-(simp "<-" "NatDoublePlus")
-(use "NatEvenDouble")
-;; Proof finished.
-;; (cp)
-(save "NatEvenPlus")
-
 ;; NatEvenTimes
 (set-goal "all n,m(NatEven n -> NatEven(n*m))")
 (assume "n")
@@ -6845,7 +7351,7 @@
 (save "NatHalfPlus")
 
 ;; (pp "CasesNot")
-;; all boole((boole -> Pvar) -> ((boole -> F) -> Pvar) -> Pvar)
+;; all w((w -> Pvar) -> ((w -> F) -> Pvar) -> Pvar)
 
 ;; NatEvenTimesSucc
 (set-goal "all n NatEven(n*Succ n)")
@@ -6862,6 +7368,107 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatEvenTimesSucc")
+
+;; NatHalfTimes
+(set-goal "all n,m(NatEven n -> NatEven m ->
+ NatHalf n*NatHalf m=NatHalf(NatHalf(n*m)))")
+(assert "all l,n,m(n+m<l -> NatEven n -> NatEven m ->
+ NatHalf n*NatHalf m=NatHalf(NatHalf(n*m)))")
+(ind)
+(strip)
+(use "EfAtom")
+(use 1)
+(assume "l" 1)
+(cases)
+(assume "m" 2 3 4)
+(use "Truth")
+(cases)
+(strip)
+(use "EfAtom")
+(use 3)
+(assume "n")
+(cases)
+(strip)
+(use "Truth")
+(cases)
+(strip)
+(use "EfAtom")
+(use 4)
+(assume "m" 2 3 4)	
+(simp "NatHalf2CompRule")
+(simp "NatHalf2CompRule")
+(use "NatEqTrans" (pt "NatHalf n*NatHalf m+NatHalf m+NatHalf n+1"))
+(use "Truth")
+(simp 1)
+(ng)
+(assert "NatEven(NatHalf(n*m))")
+(simp (pf "m=NatDouble(NatHalf m)"))
+(simp "<-" "NatDoubleTimes2")
+(simp "NatHalfDouble")
+(simp (pf "n=NatDouble(NatHalf n)"))
+(simp "NatTimesComm")
+(simp "<-" "NatDoubleTimes2")
+(use "NatEvenDouble")
+(use "NatEqSym")
+(use "NatDoubleHalfEven")
+(use 3)
+(use "NatEqSym")
+(use "NatDoubleHalfEven")
+(use 4)
+(assume 5)
+(assert "NatEven(n*m)")
+(use "NatEvenTimes")
+(use 3)
+(assume 6)
+(simp (pf "NatHalf(n*m+m+m+n+n)=
+           NatHalf(n*m)+NatDouble(NatHalf m)+NatDouble(NatHalf n)"))
+(simp "NatHalfPlus")
+(simp "NatHalfPlus")
+(simp "NatHalfDouble")
+(simp "NatHalfDouble")
+(use "Truth")
+(use "NatEvenDouble")
+(use 5)
+(use "NatEvenDouble")
+(use "NatEvenPlus")
+(use 5)
+(use "NatEvenDouble")
+(simp "NatHalfPlus")
+(simp "NatHalfPlus")
+(simp "<-" "NatPlusAssoc")
+(simp "NatDoublePlusEq")
+(simp (pf "NatHalf(n*m+m+m)=NatHalf(n*m)+NatDouble(NatHalf m)"))
+(use "Truth")
+(simp "NatHalfPlus")
+(simp "NatHalfPlus")
+(simp "<-" "NatPlusAssoc")
+(simp "NatDoublePlusEq")
+(use "Truth")
+(auto)
+(use "NatEvenPlus")
+(auto)
+(use "NatEvenPlus")
+(use "NatEvenPlus")
+(auto)
+(use "NatEvenPlus")
+(use "NatEvenPlus")
+(use "NatEvenPlus")
+(auto)
+(ng 2)
+(use "NatLtTrans" (pt "(n+m)+3"))
+(use "NatLeLtTrans" (pt "(n+m)+0"))
+(use "Truth")
+(use "NatLtMonPlus2")
+(use "Truth")
+(use "Truth")
+(use 2)
+(strip)
+(use 1 (pt "n+m+1"))
+(use "Truth")
+(use 2)
+(use 3)
+;; (cp)
+(save "NatHalfTimes")
 
 ;; For use with grec we add
 
@@ -7316,7 +7923,7 @@
  
 ;; NatLeMonIf
 (set-goal
- "all n,n0,m,m0(n<=n0 -> m<=m0 -> all boole [if boole n m]<=[if boole n0 m0])")
+ "all n,n0,m,m0(n<=n0 -> m<=m0 -> all w [if w n m]<=[if w n0 m0])")
 (assume "n" "n0" "m" "m0" "n<=n0" "m<=m0")
 (cases)
 (use "n<=n0")
@@ -7416,8 +8023,8 @@
 ;; (cp)
 (save "NatLtPred")
 
-;; We define an inductive predicate (AllLtNat n ps) as alternative to
-;; the boolean constant (AllBNat n ps).  Both are equivalent.
+;; We define an inductive predicate (AllLtNat n ws) as alternative to
+;; the boolean constant (AllBNat n ws).  Both are equivalent.
 
 ;; Advantages of the inductive predicate: no unwanted unfoldings, and
 ;; one avoids logical arguments with boolean connectives.
@@ -7429,12 +8036,12 @@
 ;; (remove-pvar-name "AllLtNat")
 (add-ids
  (list (list "AllLtNat" (make-arity (py "nat") (py "nat=>boole"))))
- '("all ps AllLtNat Zero ps" "InitAllLtNat")
- '("all n,ps(AllLtNat n ps -> ps n -> AllLtNat(Succ n)ps)" "GenAllLtNat"))
+ '("all ws AllLtNat Zero ws" "InitAllLtNat")
+ '("all n,ws(AllLtNat n ws -> ws n -> AllLtNat(Succ n)ws)" "GenAllLtNat"))
 
 ;; AllLtNatIntro
-(set-goal "all ps,n(all n1(n1<n -> ps n1) -> AllLtNat n ps)")
-(assume  "ps")
+(set-goal "all ws,n(all n1(n1<n -> ws n1) -> AllLtNat n ws)")
+(assume  "ws")
 (ind)
 (assume "Useless")
 (use "InitAllLtNat")
@@ -7453,15 +8060,15 @@
 (save "AllLtNatIntro")
 
 ;; AllLtNatElim
-(set-goal "all ps,n(AllLtNat n ps -> all n1(n1<n -> ps n1))")
-(assume  "ps" "n" "Hyp")
+(set-goal "all ws,n(AllLtNat n ws -> all n1(n1<n -> ws n1))")
+(assume  "ws" "n" "Hyp")
 (elim "Hyp")
 ;; 3,4
-(assume "ps0" "n0" "Absurd")
+(assume "ws0" "n0" "Absurd")
 (use "EfAtom")
 (use "Absurd")
 ;; 4
-(assume "n0" "ps0" "Useless" "LtH" "ps n0")
+(assume "n0" "ws0" "Useless" "LtH" "ws n0")
 (assume "m" "m<Sn0")
 (use "NatLtSuccCases" (pt "m") (pt "n0"))
 ;; 9-11
@@ -7471,7 +8078,7 @@
 ;; 11
 (assume "m=n0")
 (simp "m=n0")
-(use "ps n0")
+(use "ws n0")
 ;; Prof finished.
 ;; (cp)
 (save "AllLtNatElim")
@@ -7874,14 +8481,14 @@
 
 ;; We want to use the Gauss trick for products
 
-;; NatTimesProd
+;; NatTimesProd (general version)
 (set-goal
- "all ns,ms,m NatProd Zero m ns*NatProd Zero m ms=NatProd Zero m([n]ns n*ms n)")
+ "all ns,ms,m,n NatProd n m ns*NatProd n m ms=NatProd n m([l]ns l*ms l)")
 (assume "ns" "ms")
 (ind)
-(ng #t)
+(assume "n")
 (use "Truth")
-(assume "m" "IH")
+(assume "m" "IH" "n")
 (ng #t)
 (simp "<-" "IH")
 (use "NatLeAntiSym")
@@ -7907,7 +8514,86 @@
 ;; (cp)
 (save "NatTimesProd")
 
-;; The factorial NatF is a special case of NatProd.
+;; NatProdSplit (generalizes NatTimesProdBound)
+(set-goal "all ns,n,m,l NatProd n m ns*NatProd(n+m)l ns=NatProd n(m+l)ns")
+(assume "ns" "m" "n")
+(ind)
+;; 3,4
+(ng #t)
+(use "Truth")
+;; 4
+(assume "l" "IH")
+(ng #t)
+(simp "IH")
+(use "Truth")
+;; (cp)
+(save "NatProdSplit")
+
+;; NatProdSplitZero (was NatTimesProdBound)
+(set-goal "all ns,m,l NatProd Zero m ns*NatProd m l ns=NatProd Zero(m+l)ns")
+(strip)
+(simp "<-" "NatProdSplit")
+(use "Truth")
+;; (cp)
+(save "NatProdSplitZero")
+
+;; NatProdShiftZero
+(set-goal "all n,ns,m NatProd 0 m ns=NatProd n m([l]ns(l--n))")
+(assume "n" "ns")
+(ind)
+(search)
+(assume "m" 1)
+(ng)
+(simp 1)
+(use "Truth")
+;; (cp)
+(save "NatProdShiftZero")
+
+;; NatProdShift
+(set-goal "all ns,n,n0,m NatProd(n+n0)m ns=NatProd n m([n1]ns(n1+n0))")
+(assume "ns" "n" "n1")
+(ind)
+(use "Truth")
+(assume "m" "IH")
+(simp "NatProd1CompRule")
+(simp "NatProd1CompRule")
+(bpe-ng #t)
+(simp "IH")
+(simp (pf "n+n1+m=(n+m)+n1"))
+(use "Truth")
+(simp "<-" "NatPlusAssoc")
+(simp "<-" "NatPlusAssoc")
+(simp (pf "m+n1=n1+m"))
+(use "Truth")
+(use "NatPlusComm")
+;; Proof finished.
+;; (cp)
+(save "NatProdShift")
+
+;; NatProdShiftZeroDown
+(set-goal "all n,ms,m NatProd 0 m ms=NatProd n m([l]ms(l--n))")
+(assume "n" "ms")
+(ind)
+(search)
+(assume "m" 1)
+(ng)
+(simp 1)
+(use "Truth")
+;; (cp)
+(save "NatProdShiftZeroDown")
+
+;; NatProdOne
+(set-goal "all m NatProd 0 m([n]1)=1")
+(ind)
+(use "Truth")
+(assume "n" 1)
+(ng)
+(simp 1)
+(use "Truth")
+;; (cp)
+(save "NatProdOne")
+
+;; the factorial NatF is a special case of NatProd.
 
 ;; NatFProd
 (set-goal "all n NatF n=NatProd Zero n Succ")
@@ -8052,6 +8738,143 @@
 
 ;; End of additions 2024-10-04
   
+;; For NatSqrt
+(add-computation-rules
+ "NatSqrt n" "NatLeast(Succ n)([m]n<=m*m)")
+
+(set-totality-goal "NatSqrt")
+(fold-alltotal)
+(assume "n")
+(ng)
+(use "TotalVar")
+;; (cp)
+(save-totality)
+
+;; NatLtSqrtToSquareLt
+(set-goal "all n,m(m<NatSqrt n -> m*m<n)")
+(assume "n" "m")
+(simp "NatSqrt0CompRule")
+(assume 1)
+(use "NatNotLeToLt")
+(assume 2)
+(inst-with "NatLeastLeIntro" (pt "Succ n") (pt "m") (pt "[m]n<=m*m") 2)
+(assert "m<m")
+(use "NatLtLeTrans" (pt "NatLeast(Succ n)([m0]n<=m0*m0)"))
+(auto)
+;; (cp)
+(save "NatLtSqrtToSquareLt")
+
+;; NatSqrtLeToLeSquare
+(set-goal "all n,m(NatSqrt n<=m -> n<=m*m)")
+(assume "n" "m")
+(simp "NatSqrt0CompRule")
+(assume 1)
+(cases (pt "n<m"))
+(assume 2)
+(use "NatLeTrans" (pt "m*1"))
+(use "NatLtToLe")
+(use 2)
+(use "NatLeMonTimes")
+(use "Truth")
+(cases (pt "m"))
+(assume 3)
+(simphyp 2 3)
+(use 4)
+(search)
+(assume 2)
+(inst-with "PropNatLeast" (pt "Succ n") (pt "n") (pt "[m0]n<=m0*m0") "?" "?")
+(use "NatLeTrans"
+     (pt "(NatLeast(Succ n)([m]n<=m*m))*(NatLeast(Succ n)([m]n<=m*m))"))
+(use 3)
+(use "NatLeMonTimes")
+(use 1)
+(use 1)
+(use "NatLeTrans" (pt "n"))
+(use "NatNotLtToLe")
+(auto)
+(cases (pt "n"))
+(assume 4)
+(use "Truth")
+(search)
+;; (cp)
+(save "NatSqrtLeToLeSquare")
+
+;; NatSquareSqrtId
+(set-goal "all n NatSqrt(n*n)=n")
+(cases)
+(use "Truth")
+(assume "n")
+(use "NatLeAntiSym")
+(simp "NatSqrt0CompRule")
+(use "NatLeastLeIntro")
+(use "Truth")
+(assert "Succ n*Succ n<=NatSqrt(Succ n*Succ n)*NatSqrt(Succ n*Succ n)")
+(simp "NatSqrt0CompRule")
+(use-with "PropNatLeast"
+ (pt "Succ(Succ n*Succ n)") (pt "Succ n") (pt "[m]Succ n*Succ n<=m*m")
+ "?" "?")
+(use "NatLeTrans" (pt "Succ n*Succ n"))
+(use "NatLeTrans" (pt "Succ n*1"))
+(use "Truth")
+(use "NatLeMonTimes")
+(auto)
+(assume 1)
+(use "NatNotLtToLe")
+(assume "2")
+(use "NatLeToNotLt" (pt "Succ n*Succ n")
+ (pt "NatSqrt(Succ n*Succ n)*NatSqrt(Succ n*Succ n)"))
+(use 1)
+(use "NatLtMonTimes")
+(use 2)
+(use 2)
+;; (cp)
+(save "NatSquareSqrtId")
+
+;; NatSqrtBound
+(set-goal "all n NatSqrt n<=n")
+(assume "n")
+(simp "NatSqrt0CompRule")
+(use "NatLeastLeIntro")
+(cases (pt "n"))
+(auto)
+;; (cp)
+(save "NatSqrtBound")
+
+;; NatSqrtBoundPred
+(set-goal "all n (2<n -> NatSqrt n<=Pred n)")
+(cases)
+(search)
+(cases)
+(search)
+(cases)
+(search)
+(assume "n" 1)
+(simp "NatSqrt0CompRule")
+(use "NatLeastLeIntro")
+(use "NatLeTrans" (pt "n*n+n+n+n+n"))
+(auto)
+;; (cp)
+(save "NatSqrtBoundPred")
+
+;; NatSqr
+(set-goal "all n exl m m=NatSqrt n")
+(assume "n")
+(intro 0 (pt "NatSqrt n"))
+(use "Truth")
+;; (cp)
+(save "NatSqr")
+
+(animate "NatSqr")
+
+;; NatSqrExFree
+(set-goal "all n cNatSqr n=NatSqrt n")
+(assume "n")
+(use "Truth")
+;; (cp)
+(save "NatSqrExFree")
+
+(deanimate "NatSqr")
+
 ;; (display-default-varnames)
 
 ;; nw: 	nat ysum gamma
@@ -8061,7 +8884,7 @@
 ;; xs: 	nat=>alpha
 ;; x: 	alpha
 ;; ns: 	nat=>nat
-;; ps: 	nat=>boole
+;; ws: 	nat=>boole
 ;; n: 	nat
 
 (remove-var-name "nw")
@@ -8071,7 +8894,7 @@
 (remove-var-name "xs")
 (remove-var-name "x")
 ;; (remove-var-name "ns")
-;; (remove-var-name "ps")
+;; (remove-var-name "ws")
 
 (remove-var-name "k")
 (remove-var-name "j")
@@ -8082,6 +8905,5 @@
 ;; We keep the var names
 ;; n m l of type nat
 ;; ns of type nat=>nat
-;; ps of type nat=> boole
-
+;; ws of type nat=> boole
 
