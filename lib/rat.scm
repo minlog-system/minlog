@@ -1,4 +1,4 @@
-;; 2024-05-01.  rat.scm.
+;; 2025-04-01.  rat.scm.
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -1139,6 +1139,20 @@
 (use "Truth")
 ;; Proof finished.
 (save "RatAbsTimes")
+
+;; RatAbsExp
+(set-goal "all a,n abs(a**n)=abs a**n")
+(assume "a")
+(ind)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(simp "RatAbsTimes")
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatAbsExp")
 
 ;; Rules for RatHalf
 
