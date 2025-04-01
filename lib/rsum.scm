@@ -477,6 +477,68 @@
 ;; (cp)
 (save "RealSumCompat")
 
+;; RealSumAssocZero
+(set-goal "all xs(all n Real(xs n) ->
+ all m xs Zero+RealSum(Succ Zero)m xs===RealSum Zero(Succ m)xs)")
+(assume "xs" "Rxs")
+(ind)
+(ng #t)
+(use "RealPlusComm")
+(autoreal)
+(assume "n" "IH")
+(ng #t)
+(simpreal "RealPlusAssoc")
+(simpreal "IH")
+(ng #t)
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealSumAssocZero")
+
+;; RealSumAssoc
+(set-goal "all xs(all n Real(xs n) ->
+ all n,m xs n+RealSum(Succ n)m xs===RealSum n(Succ m)xs)")
+(assume "xs" "Rxs" "n")
+(ind)
+(ng #t)
+(use "RealPlusComm")
+(autoreal)
+(assume "m" "IH")
+(ng #t)
+(simpreal "RealPlusAssoc")
+(simpreal "IH")
+(ng #t)
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealSumAssoc")
+
+;; RealSumShiftSucc
+(set-goal "all xs,ys(
+     all n xs n===ys(Succ n) -> Real(ys Zero) -> 
+     all n,m RealSum n m xs===RealSum(Succ n)m ys)")
+(assume "xs" "ys" "xsDef" "Ry0")
+(assert "all n Real(ys n)")
+(cases)
+(use "Ry0")
+(assume "n")
+(autoreal)
+(assume "Rys" "n")
+(ind)
+(use "RealEqRefl")
+(use "RealRat")
+(assume "m" "IH")
+(ng #t)
+(simpreal "IH")
+(simpreal "xsDef")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealSumShiftSucc")
+
 ;; RealSumShiftUp
 (set-goal "all xs,l,n(
  all n Real(xs n) -> all m RealSum n m([n0]xs(l+n0))===RealSum(l+n)m xs)")
@@ -1140,6 +1202,113 @@
 ;; (cp)
 (save "RatSumRealSum")
 
+;; RealSumSplitTwoGen
+(set-goal "all xs(
+     all n Real(xs n) -> 
+     all n,m,ps,qs
+      RealSum n m([l][if (ps l) (xs l) 0])===
+      RealSum n m([l][if (ps l andb qs l) (xs l) 0])+
+      RealSum n m([l][if (ps l andb negb(qs l)) (xs l) 0]))")
+(assume "xs" "Rxs" "n")
+(ind)
+;; 3,4
+(assume "ps" "qs")
+(ng #t)
+(use "RatEqvToRealEq")
+(use "Truth")
+;; 4
+(assume "m" "IH" "ps" "qs")
+(ng #t)
+(simpreal "IH" (pt "qs"))
+(drop "IH")
+(cases (pt "ps(n+m)"))
+;; 12,13
+(ng #t)
+(assume "psH")
+(cases (pt "qs(n+m)"))
+;; 15,16
+(ng #t)
+(assume "qsH")
+(simpreal "RealPlusZero")
+(simpreal "<-" "RealPlusAssoc")
+(simpreal "<-" "RealPlusAssoc")
+(use "RealPlusCompat")
+(use "RealEqRefl")
+(autoreal)
+(use "RealPlusComm")
+(autoreal)
+;; 17
+(assume "qsNH")
+(ng #t)
+(simpreal "RealPlusZero")
+(simpreal "<-" "RealPlusAssoc")
+(use "RealPlusCompat")
+(use "RealEqRefl")
+(autoreal)
+(use "RealEqRefl")
+(autoreal)
+;; 13
+(ng #t)
+(assume "psNH")
+(simpreal "RealPlusZero")
+(simpreal "RealPlusZero")
+(simpreal "RealPlusZero")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealSumSplitTwoGen")
+
+;; RealSumSplitSuccBegin
+(set-goal "all n,m,xs(all n Real(xs n) ->
+ xs n+RealSum (Succ n) m xs===RealSum n(Succ m)xs)")
+(assume "n" "m" "xs" "Rxs")
+(simpreal "<-" "RealSumOne")
+;; RealSumOne 1
+(use-with "RealSumSplit" (pt "xs") "Rxs" (pt "n") (pt "1") (pt "m"))
+;; RealSumOne 2
+(use "Rxs")
+;; Proof finished.
+;; (cp)
+(save "RealSumSplitSuccBegin")
+
+;; RealSumZeroSuccBegin
+(set-goal "all m,xs(all n Real(xs n) ->
+ xs Zero+RealSum (Succ Zero)m xs===RealSum Zero(Succ m)xs)")
+(use "RealSumSplitSuccBegin")
+;; Proof finihed.
+;; (cp)
+(save "RealSumZeroSuccBegin")
+
+;; RealNNegSeqRealSum
+(set-goal "all n,m,xs(all n RealNNeg(xs n) -> RealNNeg(RealSum n m xs))")
+(assume "n" "m" "xs" "LeH")
+(ind (pt "m"))
+;; Ind 1
+(ng #t)
+(use "RealZeroLeToNNeg")
+(use "RealLeRefl")
+(realproof)
+;; Ind 2
+(assume "n0" "IH")
+(ng #t)
+(use "RealZeroLeToNNeg")
+(use "RealLeTrans" (pt "RealPlus 0 0"))
+;; RealLeTrans 1
+(use "RealLeRefl")
+(realproof)
+;; RealLeTrans 2
+(use "RealLeMonPlusTwo")
+;; RealLeMonPlusTwo 1 
+(use "RealNNegToZeroLe")
+(use "IH")
+;; RealLeMonPlusTwo 2 
+(use "RealNNegToZeroLe")
+(use "LeH")
+;; Proof finished.
+;; (cp)
+(save "RealNNegSeqRealSum")
+
 ;; 2023-04-16
 
 ;; We transfer theorems on RatGeomSum to RealGeomSum, using inclusion
@@ -1695,6 +1864,98 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealSumDiags")
+
+;; RealSumComm
+(set-goal "all xs,ys(all n Real(xs n) -> all n Real(ys n) ->
+ all n,m(all n0(n<=n0 -> n0<n+m -> ys n0===xs(n+n+Pred m--n0)) ->
+         RealSum n m xs===RealSum n m ys))")
+(assume "xs" "ys" "Rxs" "Rys")
+
+(assert "all n,m RealSum n m xs===RealSum n m([n0]xs(n+n+Pred m--n0))")
+(assume "n")
+(ind)
+;; 6,7
+(use "RealEqRefl")
+(use "RealRat")
+;; 7
+(assume "m" "IH")
+(simp "Pred1CompRule")
+;; ?^10:RealSum n(Succ m)xs===RealSum n(Succ m)([n0]xs(n+n+m--n0))
+(simp "RealSum1CompRule")
+(simpreal "RealPlusComm")
+(simpreal "IH")
+(simpreal "<-" "RealSumAssoc")
+(bpe-ng #t)
+(simpreal
+ (pf "RealSum n m([n0]xs(n+n+Pred m--n0))===
+      RealSum(Succ n)m([n0]xs(n+n+m--n0))"))
+(simp (pf "n+m=n+n+m--n"))
+(use "RealEqRefl")
+(autoreal)
+(simp "<-" "NatPlusAssoc")
+(simp "<-" "NatPlusMinusAssoc")
+(simp (pf "n+m--n=m"))
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; ?^20:RealSum n m([n0]xs(n+n+Pred m--n0))===
+;;      RealSum(Succ n)m([n0]xs(n+n+m--n0))
+(cases (pt "m"))
+;; 29,30
+(assume "m=0")
+(use "RealEqRefl")
+(use "RealRat")
+;; 30
+(assume "m0" "m=Sm0")
+(use "RealSumShiftSucc")
+(bpe-ng #t)
+(assume "n0")
+(ng #t)
+(use "RealEqRefl")
+(autoreal)
+;; 17
+(assume "n0")
+(autoreal)
+;; Assertion proved.
+(assume "H1" "n" "m" "EqH")
+(simpreal "H1")
+(use "RealSumCompat")
+(assume "l" "n<=l" "l<=n+m")
+(simpreal "EqH")
+(use "RealEqRefl")
+(autoreal)
+(use "l<=n+m")
+(use "n<=l")
+;; Proof finished.
+;; (cp)
+(save "RealSumComm")
+
+;; As a special case we have
+
+;; RealSumCommZero
+(set-goal "all xs,ys(all n Real(xs n) -> all n Real(ys n) ->
+ all m(all n0(n0<m -> ys n0===xs(Pred m--n0)) ->
+         RealSum Zero m xs===RealSum Zero m ys))")
+(assume "xs" "ys" "Rxs" "Rys" "m" "ysProp")
+(use "RealSumComm")
+(use "Rxs")
+(use "Rys")
+(assume "n0" "Useless")
+(use "ysProp")
+;; Proof finished.
+;; (cp)
+(save "RealSumCommZero")
+
+;; Needed in RealCauchyProdLimECor to simplify inside of a lambda
+(animate "RSum")
+
+(set-goal "cRSum eqd RealSum")
+(ng #t)
+(use "InitEqD")
+;; (cp)
+(save "cRSumEqDRealSum")
+
+(deanimate "RSum")
 
 ;; 3.  Permutation pairs Pms
 ;; =========================
