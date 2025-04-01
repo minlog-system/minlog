@@ -1,4 +1,4 @@
-;; 2024-10-06  pproof.scm
+;; 2025-04-01 pproof.scm
 ;; 11. Partial proofs
 ;; ==================
 
