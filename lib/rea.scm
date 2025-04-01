@@ -1,4 +1,4 @@
-;; 2024-01-06.  rea.scm
+;; 2025-04-01.  rea.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -1903,6 +1903,16 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealEqTrans")
+
+;; RealCompat
+(set-goal "all x,y(x===y -> Real x -> Real y)")
+(assume "x" "y" "EqH" "Rx")
+(use "RealEqToReal0" (pt "y"))
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealCompat")
 
 ;; An immediate consequence of RealLeChar2 is that any two reals with
 ;; pointwise increasing Cauchy sequence (but possibly different
@@ -6412,6 +6422,19 @@
 ;; (cp)
 (save "RealLeIdAbs")
 
+;; RealAbsLe
+(set-goal "all x,y(Real x -> RealAbs x<<=y -> x<<=y)")
+(assume "x" "y" "Rx" "yBd")
+(use "RealLeTrans" (pt "abs x"))
+;; RealLeTrans 1
+(use "RealLeIdAbs")
+(use "Rx")
+;; RealLeTrans 2
+(use "yBd")
+;; Proof finished.
+;; (cp)
+(save "RealAbsLe")
+
 ;; RealLeAbsInv
 (set-goal "all x,y(Real x -> abs x<<=y -> ~y<<=x)")
 (assume "x" "y" "Rx" "|x|<=y")
@@ -7495,7 +7518,7 @@
 ;; Proof finished.
 (save "RealLtElim")
 
-;; RealNotPosToLe
+;; RealNotPosToLeZero
 (set-goal "all x(Real x -> all p(RealPos x p -> F) -> x<<=0)")
 (cases)
 (assume "as" "M" "Rx" "NotPosHyp")
@@ -7526,7 +7549,7 @@
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
-(save "RealNotPosToLe")
+(save "RealNotPosToLeZero")
 
 ;; RealNotLtToLe
 (set-goal "all x,y(Real x -> Real y -> all p(RealLt y x p -> F) -> x<<=y)")
@@ -7536,7 +7559,7 @@
 (autoreal)
 ;; ?^7:~y+x<<=0
 (simpreal "RealPlusComm")
-(use "RealNotPosToLe")
+(use "RealNotPosToLeZero")
 (autoreal)
 (assume "p" "PosHyp")
 (use "NotLtHyp" (pt "p"))
@@ -8528,6 +8551,72 @@
 ;; (pp neterm)
 ;; [a,a0]cRatLeLowerBound(a0+ ~a)
 
+;; RealCauchyProp
+(set-goal "all as,M(Cauchy as M ->
+ all p,n((1#2**p)<=as(M(PosS p)) -> M(PosS p)<=n -> (1#2**PosS p)<=as n))")
+(assume "as" "M" "CasM" "p" "n" "PosHyp" "nBd")
+(use "RatLePlusCancelR" (pt "(1#2**PosS p)"))
+(simprat "RatPlusHalfExpPosS")
+(simp "RatPlusComm")
+(simprat "<-" (pf "(1#2**p)+ ~(as n)+as n==(1#2**p)"))
+(use "RatLeMonPlus")
+(use "RatLeTrans" (pt "as(M(PosS p))+ ~(as n)"))
+(use "RatLeMonPlus")
+(use "PosHyp")
+(use "Truth")
+(use "RatLeTrans" (pt "abs(as(M(PosS p))+ ~(as n))"))
+(use "Truth")
+(use "CauchyElim" (pt "M"))
+(use "CasM")
+(use "Truth")
+(use "nBd")
+(use "Truth")
+(use "RatEqvPlusMinus")
+;; Proof finished.
+;; (cp)
+(save "RealCauchyProp")
+
+;; RealLeZeroToNotPos
+(set-goal "all x,p(x<<=0 -> RealPos x p -> F)")
+(cases)
+(assume "as" "M" "p" "x<=0" "PosHyp")
+(inst-with-to "RealLeChar1RealConstrFree"
+	      (pt "RealConstr as M")
+	      (pt "RealConstr([n](0#1))([p]Zero)")
+	      "x<=0" (pt "PosS(PosS p)") "ExHyp")
+(ng)
+(by-assume "ExHyp" "n1" "n1Prop")
+(assert "all n(n1<=n -> M(PosS p)<=n -> as n<as n)")
+(assume "n" "n1<=n" "nBd")
+(use "RatLeLtTrans" (pt "(1#2**PosS(PosS p))"))
+;; 13,14
+(use "n1Prop")
+(use "n1<=n")
+;; 14
+(use "RatLtLeTrans" (pt "(1#2**PosS p)"))
+;; 16,17
+(ng #t)
+(simp "PosSSucc")
+(simp "PosSSucc")
+(ng #t)
+(simp "PosSSucc")
+(ng #t)
+(use "Truth")
+;; ?^17:(1#2**PosS p)<=as n
+(use "RealCauchyProp" (pt "M"))
+(use "RealConstrToCauchy")
+(realproof)
+(use "PosHyp")
+(use "nBd")
+;; Assertion proved.
+(assume "Assertion")
+(use-with "Assertion" (pt "n1 max M(PosS p)") "?" "?")
+(use "NatMaxUB1")
+(use "NatMaxUB2")
+;; Proof finished.
+;; (cp)
+(save "RealLeZeroToNotPos")
+
 ;; RealHalfPlus
 (set-goal "allnc x(Real x -> x===(1#2)*(x+x))")
 (assume "x" "Rx")
@@ -8867,4 +8956,92 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealTimesExp")
+
+;; RealLeStab uses
+;; a tool prop searching for proofs in minimal implicational logic
+;; (pp "StabAllImp")
+;; all alpha((((Pvar alpha)^2 alpha -> F) -> F) -> (Pvar alpha)^2 alpha) -> 
+;; ((all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha) -> F) -> F) -> 
+;; all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha)
+;; (pp "RealNotPosToLeZero")
+;; all x(Real x -> all p(RealPos x p -> F) -> x<<=0)
+;; (pp "RealLeZeroToNotPos")
+;; all x,p(x<<=0 -> RealPos x p -> F)
+
+;; RealLeStab
+(set-goal "all x,y(Real x -> Real y -> ((x<<=y -> F) -> F) -> x<<=y)")
+;; First we prove RealLeZeroStab
+(assert "all x(Real x -> ((x<<=0 -> F) -> F) -> x<<=0)")
+ (assume "x" "Rx" "NegNegHyp")
+ (use "RealNotPosToLeZero")
+ (use "Rx")
+ (use "StabAllImp")
+ (assume "p")
+ (prop)
+ (assume "NegHyp")
+ (use "NegNegHyp")
+ (assume "x<=0")
+  (assert "all p(RealPos x p -> F)")
+  (assume "p")
+  (use "RealLeZeroToNotPos")
+  (use "x<=0")
+  (assume "Hyp")
+  (use "NegHyp")
+  ;; Assertion proved
+ (use "Hyp")
+;; Assertion proved.
+(assume "RealLeZeroStab" "x" "y" "Rx" "Ry")
+(assert "x<<=y -> x+ ~y<<=0")
+ (assume "x<=y")
+ (use "RealLeTrans" (pt "y+ ~y"))
+ (use "RealLeMonPlus")
+ (realproof)
+ (use "x<=y")
+ (simpreal "RealPlusMinusZero")
+ (use "RealLeRefl")
+ (use "RealRat")
+ (use "Ry")
+;; Assertion proved.
+(assert "x+ ~y<<=0 -> x<<=y")
+ (assume "<=Hyp")
+ (use "RealLePlusCancelR" (pt "~y"))
+ (use "Rx")
+ (realproof)
+ (use "Ry")
+ (use "RealLeTrans" (pt "RealConstr([n](0#1))([p]Zero)"))
+ (use "<=Hyp")
+ (simpreal "RealPlusMinusZero")
+ (use "RealLeRefl")
+ (use "RealRat")
+ (use "Ry")
+;; Assertion proved.
+(assert "((x+ ~y<<=0 -> F) -> F) -> x+ ~y<<=0")
+ (use "RealLeZeroStab")
+ (realproof)
+;; Assertion proved.
+(prop)
+;; Proof finished.
+;; (cp)
+(save "RealLeStab")
+
+;; RealLeToPosZero
+(set-goal "all x(1<<=x -> RealPos x 1)")
+(cases)
+(assume "as" "M" "LeHyp")
+(ng #t)
+;; (elim "LeHyp")
+(inst-with-to
+ "RealLeElim2"
+ (pt "RealConstr([n]1)([p]Zero)")
+ (pt "RealConstr as M")
+ "LeHyp"
+ (pt "1")
+ "Inst")
+(ng "Inst")
+(use "RatLePlusCancelR" (pt "1#2"))
+(ng #t)
+(use "Inst")
+;; Proof finished.
+;; (cp)
+(save "RealLeToPosZero")
 
