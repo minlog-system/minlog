@@ -1,4 +1,4 @@
-;; 2024-10-04.  natpair.scm
+;; 2025-04-01.  natpair.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -4012,5 +4012,390 @@
 ;; Proof finished.
 ;; (cp)
 (save "RtCGqDBd")
+
+;; GqLtChar
+(set-goal "all i,j,n (i+j<n)=(GqC n(i pair j)<Gs n)")
+(assume "i" "j" "n")
+(use "BooleAeqToEq")
+;; 3,4
+;; ?^3:i+j<n -> GqC n(i pair j)<Gs n
+(assume "i+j<n")
+(simp "GqC0CompRule")
+(simp (pf "i+j<=n"))
+(simp "IfTrue")
+(simp "<-" "GsCL")
+(use "i+j<n")
+(use "NatLtToLe")
+(use "i+j<n")
+;; ?^4:GqC n(i pair j)<Gs n -> i+j<n
+(assert "n<=i+j -> Gs n<=GqC n(i pair j)")
+(simp "GqC0CompRule")
+;; Need (i+j=n) -> Gs n<=GsC(i pair j)
+;; This is part of GqEqChar, and easily provable: (?)
+(assume "n<=i+j")
+(use "NatLeCases" (pt "n") (pt "i+j"))
+;; 16-18
+(use "n<=i+j")
+;; 17
+(assume "n<i+j")
+(simp (pf "i+j<=n -> F"))
+(simp "IfFalse")
+(simp "<-" "NatPlusAssoc")
+(use "NatLeTrans" (pt "Gs(Succ n)"))
+(use "GsMon")
+(use "Truth")
+(simp "NatLe2RewRule")
+(use "Truth")
+;; 21
+(assume "i+j<=n")
+(assert "n<n")
+(use "NatLtLeTrans" (pt "i+j"))
+(use "n<i+j")
+(use "i+j<=n")
+(assume "Absurd")
+(use "Absurd")
+;; 18
+(assume "n=i+j")
+(simp "n=i+j")
+(ng #t)
+(use "Truth")
+;; 12
+(assume "Imp" "LtH")
+(use "NatNotLeToLt")
+(assume "n<=i+j")
+(inst-with-to "Imp" "n<=i+j" "ImpInst")
+(assert "Gs n<Gs n")
+(use "NatLeLtTrans" (pt "GqC n(i pair j)"))
+(use "ImpInst")
+(use "LtH")
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "GqLtChar")
+
+;; GqLtCharCor
+(set-goal "all n,i,j (n<=i+j)=(Gs n<=GqC n(i pair j))")
+(assume "n" "i" "j")
+(use "BooleAeqToEq")
+;; 3,4
+;; ?^3:n<=i+j -> Gs n<=GqC n(i pair j)
+(assume "n<=i+j")
+(use "NatNotLtToLe")
+(simp "<-" "GqLtChar")
+(assume "i+j<n")
+(assert "n<n")
+(use "NatLeLtTrans" (pt "i+j"))
+(use "n<=i+j")
+(use "i+j<n")
+(assume "Absurd")
+(use "Absurd")
+;; ?^4:Gs n<=GqC n(i pair j) -> n<=i+j
+(assume "LeH")
+(use "NatNotLtToLe")
+(simp "GqLtChar")
+(assume "LtH")
+(assert "Gs n<Gs n")
+(use "NatLeLtTrans" (pt "GqC n(i pair j)"))
+(use "LeH")
+(use "LtH")
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "GqLtCharCor")
+
+;; GqGtChar
+(set-goal "all i,j,n (n<i+j)=(Gs(Succ n)<=GqC n(i pair j))")
+(assume "i" "j" "n")
+(use "BooleAeqToEq")
+;; 3,4
+;; ?^3:n<i+j -> Gs(Succ n)<=GqC n(i pair j)
+(assume "n<i+j")
+(simp "GqC0CompRule")
+(simp (pf "i+j<=n -> F"))
+(simp "IfFalse")
+(simp "<-" "NatPlusAssoc")
+(simp "NatLe2RewRule")
+(use "Truth")
+(assume "i+j<=n")
+(use (pf "n<n"))
+(use "NatLtLeTrans" (pt "i+j"))
+(use "n<i+j")
+(use "i+j<=n")
+;; ?^4:Gs(Succ n)<=GqC n(i pair j) -> n<i+j
+(simp "GqC0CompRule")
+(assume "LeH")
+(use "NatNotLeToLt")
+(assume "i+j<=n")
+(simphyp-with-to "LeH" "i+j<=n" "LeHS")
+(drop "LeH")
+(ng "LeHS")
+(assert "Succ(Gs n+n)<=Gs n+n")
+(use "NatLeTrans" (pt "Gs(i+j)+n"))
+(use "NatLeTrans" (pt "Gs(i+j)+i"))
+(use "LeHS")
+(use "NatLeMonPlus")
+(use "Truth")
+(use "NatLeTrans" (pt "i+j"))
+(use "Truth")
+(use "i+j<=n")
+(ng #t)
+(use "GsMon")
+(use "i+j<=n")
+;; Assertion proved.
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "GqGtChar")
+
+;; GqGtCharCor
+(set-goal "all i,j,n (i+j<=n)=(GqC n(i pair j)<Gs(Succ n))")
+(assume "i" "j" "n")
+(use "BooleAeqToEq")
+;; 3,4
+(assume "i+j<=n")
+(use "NatNotLeToLt")
+(simp "<-" "GqGtChar")
+(assume "n<i+j")
+(assert "n<n")
+(use "NatLtLeTrans" (pt "i+j"))
+(use "n<i+j")
+(use "i+j<=n")
+(assume "Absurd")
+(use "Absurd")
+;; ?^4:GqC n(i pair j)<Gs(Succ n) -> i+j<=n
+(assume "LtH")
+(use "NatNotLtToLe")
+(simp "GqGtChar")
+(assume "LeH")
+(assert "Gs(Succ n)<Gs(Succ n)")
+(use "NatLeLtTrans" (pt "GqC n(i pair j)"))
+(use "LeH")
+(use "LtH")
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "GqGtCharCor")
+
+;; GqEqChar
+(set-goal "all i,j,n (i+j=n)=
+ (Gs n<=GqC n(i pair j)andb GqC n(i pair j)<Gs(Succ n))")
+(assume "i" "j" "n")
+(use "BooleAeqToEq")
+;; 3,4
+;; ?^3:i+j=n ->
+;; Gs n<=GqC n(i pair j)andb GqC n(i pair j)<Gs(Succ n)
+(assume "i+j=n")
+(split)
+;; 6,7
+;; ?^6:Gs n<=GqC n(i pair j)
+(ng #t)
+(simp "i+j=n")
+(use "Truth")
+;; ?^7:GqC n(i pair j)<Gs(Succ n)
+(ng #t)
+(simp "i+j=n")
+(ng #t)
+(use "NatLeLtTrans" (pt "Gs n+(i+j)"))
+(use "Truth")
+(simp "i+j=n")
+(use "Truth")
+;; ?^4:Gs n<=GqC n(i pair j)andb
+;; GqC n(i pair j)<Gs(Succ n) -> i+j=n
+(assume "Conj")
+(simp "<-" "GqGtCharCor")
+(use "NatLeAntiSym")
+;; 17,18
+(simp "GqGtCharCor")
+(use "Conj")
+;; 18
+(simp "GqLtCharCor")
+(use "Conj")
+;; Proof finished.
+;; (cp)
+(save "GqEqChar")
+
+;; (search-about "Gq" "Char")
+
+;; Theorems with name containing Gq and Char
+;; GqEqChar
+;; all i,j,n (i+j=n)=
+;; (Gs n<=GqC n(i pair j)andb GqC n(i pair j)<Gs(Succ n))
+
+;; GqLtCharCor
+;; all n,i,j (n<=i+j)=(Gs n<=GqC n(i pair j))
+
+;; GqLtChar
+;; all i,j,n (i+j<n)=(GqC n(i pair j)<Gs n)
+
+;; GqGtCharCor
+;; all i,j,n (i+j<=n)=(GqC n(i pair j)<Gs(Succ n))
+
+;; GqGtChar
+;; all i,j,n (n<i+j)=(Gs(Succ n)<=GqC n(i pair j))
+
+;; GqCGsCEq
+(set-goal "all i,j,n(i+j<=n -> GqC n(i pair j)=GsC(i pair j))")
+(assume "i" "j" "n" "LeH")
+(simp "GqC0CompRule")
+(simp "LeH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "GqCGsCEq")
+
+;; 2025-01-25
+
+;; GsMlEx
+(set-goal "all k exd m exl l(k=Gs m+l andnc l<=m)")
+(ind)
+(intro 0 (pt "Zero"))
+(intro 0 (pt "Zero"))
+(split)
+(use "Truth")
+(use "Truth")
+
+(assume "k" "IH")
+(by-assume-with "IH" "m" "mProp")
+(by-assume-with "mProp" "l" "mlProp")
+(use "NatLeCases" (pt "l") (pt "m"))
+;; 15-17
+(use "mlProp")
+;; 16
+(assume "l<m")
+(intro 0 (pt "m"))
+(intro 0 (pt "Succ l"))
+(split)
+(use "mlProp")
+(use "NatLtToSuccLe")
+(use "l<m")
+;; 17
+(assume "l=m")
+(intro 0 (pt "Succ m"))
+(intro 0 (pt "Zero"))
+(split)
+(simp "mlProp")
+(simp "l=m")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "GsMlEx")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (nt eterm))
+;; (pp (rename-variables neterm))
+
+;; [n]
+;;  (Rec nat=>nat yprod nat)n(Zero pair Zero)
+;;  ([n0,ml][if ml ([n1,n2][if (n2<n1) (n1 pair Succ n2) (Succ n1 pair Zero)])])
+
+;; This way to obtain the ml-pair for a Gs code number k is the same as
+;; the explicit definition by GsCToMl, with computation rules
+
+;; 0	GsCToMl Zero	Zero pair Zero
+;; 1	GsCToMl(Succ k)	([ml][if (rht ml<lft ml)
+;; 				 (lft ml pair Succ rht ml)
+;; 				 (Succ lft ml pair Zero)])(GsCToMl k)
+
+;; Similarly we prove
+
+;; GsIjEx
+(set-goal "all k exd i exl j k=Gs(i+j)+i")
+(ind)
+(intro 0 (pt "Zero"))
+(intro 0 (pt "Zero"))
+(use "Truth")
+
+(assume "k" "IH")
+(by-assume-with "IH" "i" "iProp")
+(by-assume-with "iProp" "j" "ijProp")
+(cases (pt "j"))
+;; 13,14
+(assume "j=0")
+(intro 0 (pt "Zero"))
+(intro 0 (pt "Succ i"))
+(simp "ijProp")
+(simp "j=0")
+(use "Truth")
+;; 14
+(assume "j0" "j=Sj0")
+(intro 0 (pt "Succ i"))
+(intro 0 (pt "j0"))
+(simp "ijProp")
+(simp "j=Sj0")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "GsIjEx")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (nt eterm))
+;; (pp (rename-variables neterm))
+
+;; [n]
+;;  (Rec nat=>nat yprod nat)n(Zero pair Zero)
+;;  ([n0,ml]
+;;   [if ml ([n1,n2][if n2 (Zero pair Succ n1)
+;; 		     ((PairConstr nat nat)(Succ n1))])])
+
+;; (ppc (rename-variables neterm))
+
+;; [n]
+;;  (Rec nat=>nat yprod nat)n(Zero pair Zero)
+;;  ([n0,ml]
+;;    [case ml
+;;      (n1 pair n2 -> 
+;;      [case n2 (Zero -> Zero pair Succ n1) (Succ n -> Succ n1 pair n)])])
+
+;; Recall that for Gs we also can go directly from  ml-codes to ij-codes
+;; and conversely.
+
+;; (display-pconst "GsMlToIj" "GsIjToMl")
+;; GsMlToIj
+;;   comprules
+;; 0	GsMlToIj(m pair l)	l pair m--l
+;; GsIjToMl
+;;   comprules
+;; 0	GsIjToMl(i pair j)	i+j pair i
+
+;; (pp (nt (pt "GqD 3 Zero")))
+;; (pp (nt (pt "GqD 3 1")))
+;; (pp (nt (pt "GqD 3 2")))
+;; (pp (nt (pt "GqD 3 3")))
+;; (pp (nt (pt "GqD 3 4")))
+;; (pp (nt (pt "GqD 3 5")))
+;; (pp (nt (pt "GqD 3 6")))
+;; (pp (nt (pt "GqD 3 9")))
+;; (pp (nt (pt "GqD 3 10")))
+;; (pp (nt (pt "GqD 3 10")))
+;; (pp (nt (pt "GqD 3 11")))
+;; (pp (nt (pt "GqD 3 12")))
+;; (pp (nt (pt "GqD 3 13")))
+;; (pp (nt (pt "GqD 3 14")))
+;; (pp (nt (pt "GqD 3 15")))
+;; ;; Succ(Succ(Succ Zero))pair Succ(Succ(Succ Zero))
+;; (pp (nt (pt "GqD 3 16")))
+;; ;; Succ(Succ(Succ Zero))pair Succ(Succ(Succ Zero))
+;; (pp (nt (pt "GqD 3 17")))
+;; (pp (nt (pt "GqD 3 24")))
+;; (pp (nt (pt "GqD 3 25")))
+;; (pp (nt (pt "GqD 3 26")))
+;; always
+;; Succ(Succ(Succ Zero))pair Succ(Succ(Succ Zero))
+
+;; (pp (nt (pt "GqD 4 24")))
+;; (pp (nt (pt "GqD 4 25")))
+;; (pp (nt (pt "GqD 4 26")))
+
+;; (display-pconst "GqD")
+;; GqD n k=[if (k<Gs(Succ n)) (GsD k) (GqMlToIj n(GdsCToMl n(k--Gs(Succ n))))]
+
+;; (display-pconst "GqMlToIj")
+;; GqMlToIj n(m pair l)	Succ(m+l)pair n--l
+;; The sum of the components is m+n+1, which is >n.
 
 
