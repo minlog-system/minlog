@@ -1,4 +1,4 @@
-;; 2024-10-04.  ets.scm
+;; 2025-04-02.  ets.scm
 ;; 16. Extracted terms
 ;; ===================
 
@@ -67,38 +67,60 @@
 		       et-type))
 	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
 
-;; Code discarded 2021-10-24
-;; (define (animate thm-or-ga-name . opt-eterm)
-;;   (let* ((pconst-name
-;; 	  (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name))
-;; 	 (pconst (pconst-name-to-pconst pconst-name))
-;; 	 (info1 (assoc thm-or-ga-name THEOREMS))
-;; 	 (info2 (assoc (string-append "c" thm-or-ga-name "0CompRule")
-;; 		       THEOREMS)))
-;;     (if
-;;      (and info1 (not info2))
-;;      (let* ((proof (theorem-name-to-proof thm-or-ga-name))
-;; 	    (eterm (proof-to-extracted-term proof))
-;; 	    (neterm (nt eterm)))
-;;        (add-computation-rule (make-term-in-const-form pconst) neterm))
-;;      (let* ((info3 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS))
-;; 	    (info4 (assoc (string-append "c" thm-or-ga-name "0CompRule")
-;; 			  GLOBAL-ASSUMPTIONS)))
-;;        (if
-;; 	(and info3 (not info4))
-;; 	(let* ((eterm (if (pair? opt-eterm)
-;; 			  (car opt-eterm)
-;; 			  (myerror "animate" "eterm expected for"
-;; 				   thm-or-ga-name)))
-;; 	       (et-type (formula-to-et-type
-;; 			 (aconst-to-uninst-formula
-;; 			  (global-assumption-name-to-aconst
-;; 			   thm-or-ga-name)))))
-;; 	  (if (not (equal? (term-to-type eterm) et-type))
-;; 	      (myerror "animate" "equal types expected"
-;; 		       (term-to-type eterm)
-;; 		       et-type))
-;; 	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
+(define (animate-no-nt thm-or-ga-name . opt-eterm)
+  (let* ((pconst-name
+	  (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name))
+	 (pconst (pconst-name-to-pconst pconst-name))
+	 (info1 (assoc thm-or-ga-name THEOREMS)))
+    (if
+     info1
+     (let* ((proof (theorem-name-to-proof thm-or-ga-name))
+	    (eterm (proof-to-extracted-term proof)))
+       (add-computation-rule (make-term-in-const-form pconst) eterm))
+     (let ((info2 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS)))
+       (if
+	info2
+	(let* ((eterm (if (pair? opt-eterm)
+			  (car opt-eterm)
+			  (myerror "animate" "eterm expected for"
+				   thm-or-ga-name)))
+	       (et-type (formula-to-et-type
+			 (aconst-to-uninst-formula
+			  (global-assumption-name-to-aconst
+			   thm-or-ga-name)))))
+	  (if (not (equal? (term-to-type eterm) et-type))
+	      (myerror "animate" "equal types expected"
+		       (term-to-type eterm)
+		       et-type))
+	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
+
+(define (animate-bpe-nt thm-or-ga-name . opt-eterm)
+  (let* ((pconst-name
+	  (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name))
+	 (pconst (pconst-name-to-pconst pconst-name))
+	 (info1 (assoc thm-or-ga-name THEOREMS)))
+    (if
+     info1
+     (let* ((proof (theorem-name-to-proof thm-or-ga-name))
+	    (eterm (proof-to-extracted-term proof))
+	    (bpe-neterm (bpe-nt eterm)))
+       (add-computation-rule (make-term-in-const-form pconst) bpe-neterm))
+     (let ((info2 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS)))
+       (if
+	info2
+	(let* ((eterm (if (pair? opt-eterm)
+			  (car opt-eterm)
+			  (myerror "animate" "eterm expected for"
+				   thm-or-ga-name)))
+	       (et-type (formula-to-et-type
+			 (aconst-to-uninst-formula
+			  (global-assumption-name-to-aconst
+			   thm-or-ga-name)))))
+	  (if (not (equal? (term-to-type eterm) et-type))
+	      (myerror "animate" "equal types expected"
+		       (term-to-type eterm)
+		       et-type))
+	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
 
 (define (deanimate thm-or-ga-name)
   (let* ((pconst-name
