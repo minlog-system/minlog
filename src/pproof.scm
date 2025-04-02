@@ -1,4 +1,4 @@
-;; 2025-04-01 pproof.scm
+;; 2025-04-02 pproof.scm
 ;; 11. Partial proofs
 ;; ==================
 
@@ -2243,14 +2243,17 @@
 		      (t-deg1 (var-to-t-deg var))
 		      (type2 (term-to-type x1)))
 		 (if
-		  (equal? type1 type2)
+		  (type-le? type2 type1)
 		  (if
 		   (not (and (t-deg-one? t-deg1)
 			     (not (synt-total? x1))))
-		   (list (if (all-form? used-formula)
-			     (make-proof-in-all-elim-form proof x1)
-			     (make-proof-in-allnc-elim-form proof x1))
-			 new-num-goals maxgoal)
+		   (let ((x2 (if (equal? type1 type2)
+                                 x1
+                                 ((types-to-embedding type2 type1) x1))))
+                     (list (if (all-form? used-formula)
+			       (make-proof-in-all-elim-form proof x2)
+			       (make-proof-in-allnc-elim-form proof x2))
+			   new-num-goals maxgoal))
 		   (myerror
 		    "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
 		    "attempt to apply all-elim to non-total term" x1))
