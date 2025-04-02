@@ -1,4 +1,4 @@
-;; 2024-10=04.  rsum.scm
+;; 2025-04-01.  rsum.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -1136,17 +1136,17 @@
 ;; 0	RealSum n Zero xs	0
 ;; 1	RealSum n(Succ m)xs	RealSum n m xs+xs(n+m)
 
-;; In nat.scm we had (add-var-name "ps" (py "nat=>boole"))
-(add-var-name "qs" "rs" (py "nat=>boole"))
+;; In nat.scm we had (add-var-name "ws" (py "nat=>boole"))
+;; (add-var-name "qs" "rs" (py "nat=>boole"))
 
 ;; RealSumSplitTwo
-(set-goal "all xs,ps(
+(set-goal "all xs,ws(
      all n Real(xs n) -> 
      all n,m 
       RealSum n m xs===
-      RealSum n m([l][if (ps l) (xs l) 0])+
-      RealSum n m([l][if (ps l) 0 (xs l)]))")
-(assume "xs" "ps" "Rxs" "n")
+      RealSum n m([l][if (ws l) (xs l) 0])+
+      RealSum n m([l][if (ws l) 0 (xs l)]))")
+(assume "xs" "ws" "Rxs" "n")
 (ind)
 ;; 3,4
 (ng #t)
@@ -1156,22 +1156,22 @@
 (assume "m" "IH")
 (ng #t)
 (simpreal "IH")
-(cases (pt "ps(n+m)"))
+(cases (pt "ws(n+m)"))
 ;; 10,11
 (ng #t)
-(assume "ps(n+m)")
+(assume "ws(n+m)")
 (simpreal "RealPlusZero")
 (simpreal "<-" "RealPlusAssoc")
 (simpreal "<-" "RealPlusAssoc")
-(simpreal (pf "(RealSum n m([n0][if (ps n0) 0 (xs n0)])+xs(n+m))===
-               xs(n+m)+(RealSum n m([n0][if (ps n0) 0 (xs n0)]))"))
+(simpreal (pf "(RealSum n m([n0][if (ws n0) 0 (xs n0)])+xs(n+m))===
+               xs(n+m)+(RealSum n m([n0][if (ws n0) 0 (xs n0)]))"))
 (use "RealEqRefl")
 (autoreal)
 (use "RealPlusComm")
 (autoreal)
 ;; 11
 (ng #t)
-(assume "ps(n+m) -> F")
+(assume "ws(n+m) -> F")
 (simpreal "RealPlusZero")
 (simpreal "RealPlusAssoc")
 (use "RealEqRefl")
@@ -1205,30 +1205,30 @@
 ;; RealSumSplitTwoGen
 (set-goal "all xs(
      all n Real(xs n) -> 
-     all n,m,ps,qs
-      RealSum n m([l][if (ps l) (xs l) 0])===
-      RealSum n m([l][if (ps l andb qs l) (xs l) 0])+
-      RealSum n m([l][if (ps l andb negb(qs l)) (xs l) 0]))")
+     all n,m,ws,ws0
+      RealSum n m([l][if (ws l) (xs l) 0])===
+      RealSum n m([l][if (ws l andb ws0 l) (xs l) 0])+
+      RealSum n m([l][if (ws l andb negb(ws0 l)) (xs l) 0]))")
 (assume "xs" "Rxs" "n")
 (ind)
 ;; 3,4
-(assume "ps" "qs")
+(assume "ws" "ws0")
 (ng #t)
 (use "RatEqvToRealEq")
 (use "Truth")
 ;; 4
-(assume "m" "IH" "ps" "qs")
+(assume "m" "IH" "ws" "ws0")
 (ng #t)
-(simpreal "IH" (pt "qs"))
+(simpreal "IH" (pt "ws0"))
 (drop "IH")
-(cases (pt "ps(n+m)"))
+(cases (pt "ws(n+m)"))
 ;; 12,13
 (ng #t)
-(assume "psH")
-(cases (pt "qs(n+m)"))
+(assume "wsH")
+(cases (pt "ws0(n+m)"))
 ;; 15,16
 (ng #t)
-(assume "qsH")
+(assume "ws0H")
 (simpreal "RealPlusZero")
 (simpreal "<-" "RealPlusAssoc")
 (simpreal "<-" "RealPlusAssoc")
@@ -1238,7 +1238,7 @@
 (use "RealPlusComm")
 (autoreal)
 ;; 17
-(assume "qsNH")
+(assume "ws0NH")
 (ng #t)
 (simpreal "RealPlusZero")
 (simpreal "<-" "RealPlusAssoc")
@@ -1249,7 +1249,7 @@
 (autoreal)
 ;; 13
 (ng #t)
-(assume "psNH")
+(assume "wsNH")
 (simpreal "RealPlusZero")
 (simpreal "RealPlusZero")
 (simpreal "RealPlusZero")
@@ -1261,11 +1261,11 @@
 
 ;; RealSumSplitSuccBegin
 (set-goal "all n,m,xs(all n Real(xs n) ->
- xs n+RealSum (Succ n) m xs===RealSum n(Succ m)xs)")
+ xs n+RealSum(Succ n)m xs===RealSum n(Succ m)xs)")
 (assume "n" "m" "xs" "Rxs")
 (simpreal "<-" "RealSumOne")
 ;; RealSumOne 1
-(use-with "RealSumSplit" (pt "xs") "Rxs" (pt "n") (pt "1") (pt "m"))
+(use-with "RealSumSplit" (pt "xs") "Rxs" (pt "n") (pt "Succ Zero") (pt "m"))
 ;; RealSumOne 2
 (use "Rxs")
 ;; Proof finished.
@@ -1533,13 +1533,13 @@
 (save "RealSumTimes")
 
 ;; RealSumIfSplit
-(set-goal "all ps,qs,zs(
- all n(ps n -> qs n -> F) ->
+(set-goal "all ws,ws0,zs(
+ all n(ws n -> ws0 n -> F) ->
  all n Real(zs n) ->  all m(
- RealSum Zero m([n][if (ps n) (zs n) 0])+
- RealSum Zero m([n][if (qs n) (zs n) 0])===
- RealSum Zero m([n][if (ps n orb qs n) (zs n) 0])))")
-(assume "ps" "qs" "zs" "ps cap qs=0" "Rzs")
+ RealSum Zero m([n][if (ws n) (zs n) 0])+
+ RealSum Zero m([n][if (ws0 n) (zs n) 0])===
+ RealSum Zero m([n][if (ws n orb ws0 n) (zs n) 0])))")
+(assume "ws" "ws0" "zs" "ws cap ws0=0" "Rzs")
 (ind)
 ;; 3,4
 (ng #t)
@@ -1552,15 +1552,15 @@
 (drop "IH")
 
 (assert
-"[if (ps m orb qs m) (zs m) 0]===[if (ps m) (zs m) 0]+[if (qs m) (zs m) 0]")
-(cases (pt "ps m"))
+"[if (ws m orb ws0 m) (zs m) 0]===[if (ws m) (zs m) 0]+[if (ws0 m) (zs m) 0]")
+(cases (pt "ws m"))
 ;; 13,14
-(assume "ps m")
+(assume "ws m")
 (ng #t)
-(cases (pt "qs m"))
+(cases (pt "ws0 m"))
 ;; 17,18
-(assume "qs m")
-(inst-with-to "ps cap qs=0" (pt "m") "ps m" "qs m" "Absurd")
+(assume "ws0 m")
+(inst-with-to "ws cap ws0=0" (pt "m") "ws m" "ws0 m" "Absurd")
 (efproof)
 ;; 18
 (assume "Useless")
@@ -1965,11 +1965,11 @@
 
 ;; all l,xs(
 ;;  all k Real(xs k) -> 
-;;  all ps,f,f0(
-;;  Pms l ps f f0 -> RealSum Zero(Succ l)xs===RealSum Zero(Succ l)([n]xs(f n))))
+;;  all ws,f,f0(
+;;  Pms l ws f f0 -> RealSum Zero(Succ l)xs===RealSum Zero(Succ l)([n]xs(f n))))
 
-;; This involves the notion (Pms m ps f f0) of a permutation pair f and fo
-;; of the natural numbers {0 ... m) \cap ps.  We treat Pms first.
+;; This involves the notion (Pms m ws f f0) of a permutation pair f and fo
+;; of the natural numbers {0 ... m) \cap ws.  We treat Pms first.
 
 (add-var-name "f" "g" (py "nat=>nat"))
 
@@ -1977,16 +1977,16 @@
  (list (list "Pms"
 	     (make-arity (py "nat") (py "nat=>boole")
 			 (py "nat=>nat") (py "nat=>nat"))))
- '("all m,ps,f,f0(
+ '("all m,ws,f,f0(
   all n f0(f n)=n  ->
   all n f(f0 n)=n  ->
-  all n(m<n -> ps n -> F) ->
-  all n((ps n -> F) -> f n=n) ->
-  Pms m ps f f0)" "PmsIntro"))
+  all n(m<n -> ws n -> F) ->
+  all n((ws n -> F) -> f n=n) ->
+  Pms m ws f f0)" "PmsIntro"))
 
 ;; PmsCirc
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n f0(f n)=n)")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n f0(f n)=n)")
+(assume "m" "ws" "f" "f0" "PH")
 (elim "PH")
 (search)
 ;; Proof finished.
@@ -1994,8 +1994,8 @@
 (save "PmsCirc")
 
 ;; PmsCircInv
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n f(f0 n)=n)")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n f(f0 n)=n)")
+(assume "m" "ws" "f" "f0" "PH")
 (elim "PH")
 (search)
 ;; Proof finished.
@@ -2003,8 +2003,8 @@
 (save "PmsCircInv")
 
 ;; PmsIdUp (was PmsFalseUp)
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n(m<n -> ps n -> F))")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n(m<n -> ws n -> F))")
+(assume "m" "ws" "f" "f0" "PH")
 (elim "PH")
 (search)
 ;; Proof finished.
@@ -2012,8 +2012,8 @@
 (save "PmsIdUp")
 
 ;; PmsIdOut (was PmsFalseId)
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n((ps n -> F) -> f n=n))")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n((ws n -> F) -> f n=n))")
+(assume "m" "ws" "f" "f0" "PH")
 (elim "PH")
 (search)
 ;; Proof finished.
@@ -2023,14 +2023,14 @@
 ;; This concludes the four elimination properties for Pms.
 
 ;; PmsSucc
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> Pms(Succ m)ps f f0)")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> Pms(Succ m)ws f f0)")
+(assume "m" "ws" "f" "f0" "PH")
 (intro 0)
 ;; 3-6
-(use "PmsCirc" (pt "m") (pt "ps"))
+(use "PmsCirc" (pt "m") (pt "ws"))
 (use "PH")
 ;; 4
-(use "PmsCircInv" (pt "m") (pt "ps"))
+(use "PmsCircInv" (pt "m") (pt "ws"))
 (use "PH")
 ;; 5
 (assume "n" "Sm<n")
@@ -2048,23 +2048,23 @@
 
 ;; PmsSuccInv (DB: SmallerPerm)
 (set-goal
- "all m,ps,f,f0(Pms(Succ m)ps f f0 -> (ps(Succ m) -> F) -> Pms m ps f f0)")
-(assume "m" "ps" "f" "f0" "PmsS" "Smnotinps")
+ "all m,ws,f,f0(Pms(Succ m)ws f f0 -> (ws(Succ m) -> F) -> Pms m ws f f0)")
+(assume "m" "ws" "f" "f0" "PmsS" "Smnotinws")
 (intro 0)
 ;; 3-6
-(use "PmsCirc" (pt "Succ m") (pt "ps"))
+(use "PmsCirc" (pt "Succ m") (pt "ws"))
 (use "PmsS")
 ;; 4
-(use "PmsCircInv" (pt "Succ m") (pt "ps"))
+(use "PmsCircInv" (pt "Succ m") (pt "ws"))
 (use "PmsS")
-;; ?^5:all n(m<n -> ps n -> F)
+;; ?^5:all n(m<n -> ws n -> F)
 (assume "n" "m<n")
 (cut "Succ m<=n")
 (assume "Sm<=n")
 (cases (pt "Succ m<n"))
 ;; 13,14
 (use-with "PmsIdUp"
- (pt "Succ m") (pt "ps") (pt "f") (pt "f0") "PmsS" (pt "n"))
+ (pt "Succ m") (pt "ws") (pt "f") (pt "f0") "PmsS" (pt "n"))
 (assume "Smnot<n")
 (assert "n<=Succ m")
 (use "NatNotLtToLe")
@@ -2076,25 +2076,25 @@
 (use "Sm<=n")
 (assume "n=Sm")
 (simp "n=Sm")
-(use "Smnotinps")
+(use "Smnotinws")
 (use "NatLtToSuccLe")
 (use "m<n")
-;; ?^6:all n((ps n -> F) -> f n=n)
+;; ?^6:all n((ws n -> F) -> f n=n)
 (use "PmsIdOut" (pt "Succ m") (pt "f0"))
 (use "PmsS")
 ;; Proof finished.
 ;; (cp)
 (save "PmsSuccInv")
 
-;; PmsIn (DB: psClosed)
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n(ps n -> ps(f n)))")
-(assume "m" "ps" "f" "f0" "PH" "n" "ps n")
+;; PmsIn (DB: wsClosed)
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n(ws n -> ws(f n)))")
+(assume "m" "ws" "f" "f0" "PH" "n" "ws n")
 (use "StabAtom")
-(assume "fnnotinps")
+(assume "fnnotinws")
 (assert "f(f n)=f n")
-(use "PmsIdOut" (pt "m") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "m") (pt "ws") (pt "f0"))
 (use "PH")
-(use "fnnotinps")
+(use "fnnotinws")
 ;; Assertion proved.
 (assume "ffn=fn")
 (assert "f0(f(f n))=f0(f n)")
@@ -2102,51 +2102,51 @@
 (use "Truth")
 ;; Assertion proved.
 (assume "f0ffn=f0fn")
-(use "fnnotinps")
+(use "fnnotinws")
 (simp (pf "f n=n"))
-(use "ps n")
+(use "ws n")
 (use "NatEqTrans" (pt "f0(f(f n))"))
-(simp "PmsCirc" (pt "m") (pt "ps"))
+(simp "PmsCirc" (pt "m") (pt "ws"))
 (use "Truth")
 (use "PH")
 (simp "ffn=fn")
-(simp "PmsCirc" (pt "m") (pt "ps"))
+(simp "PmsCirc" (pt "m") (pt "ws"))
 (use "Truth")
 (use "PH")
 ;; Proof finished.
 ;; (cp)
 (save "PmsIn")
 
-;; We prove that for all numbers outside ps not only f is the identity,
+;; We prove that for all numbers outside ws not only f is the identity,
 ;; but also its inverse f0
 
 ;; PmsIdOutInv
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> all n((ps n -> F) -> f0 n=n))")
-(assume "m" "ps" "f" "f0" "PH" "n" "ps n -> F")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> all n((ws n -> F) -> f0 n=n))")
+(assume "m" "ws" "f" "f0" "PH" "n" "ws n -> F")
 (assert "n=f n")
 (use "NatEqSym")
-(use "PmsIdOut" (pt "m") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "m") (pt "ws") (pt "f0"))
 (use "PH")
-(use "ps n -> F")
+(use "ws n -> F")
 (assume "n=f n")
 (use "NatEqTrans" (pt "f0(f n)"))
 (simp "<-" "n=f n")
 (use "Truth")
-(use "PmsCirc" (pt "m") (pt "ps"))
+(use "PmsCirc" (pt "m") (pt "ws"))
 (use "PH")
 ;; Proof finished.
 ;; (cp)
 (save "PmsIdOutInv")
 
 ;; PmsSym
-(set-goal "all m,ps,f,f0(Pms m ps f f0 -> Pms m ps f0 f)")
-(assume "m" "ps" "f" "f0" "PH")
+(set-goal "all m,ws,f,f0(Pms m ws f f0 -> Pms m ws f0 f)")
+(assume "m" "ws" "f" "f0" "PH")
 (intro 0)
 ;; 3-6
-(use "PmsCircInv" (pt "m") (pt "ps"))
+(use "PmsCircInv" (pt "m") (pt "ws"))
 (use "PH")
 ;; 4
-(use "PmsCirc" (pt "m") (pt "ps"))
+(use "PmsCirc" (pt "m") (pt "ws"))
 (use "PH")
 ;; 5
 (use "PmsIdUp" (pt "f") (pt "f0"))
@@ -2166,17 +2166,17 @@
 ;; such that the IH applies.
 
 ;; gPerm
-(set-goal "all l,ps,f,f0,ps0,g,g0(
-     Pms(Succ l)ps f f0 -> 
-     ps(Succ l) -> 
+(set-goal "all l,ws,f,f0,ws0,g,g0(
+     Pms(Succ l)ws f f0 -> 
+     ws(Succ l) -> 
      (f(Succ l)=Succ l -> F) -> 
      (f0(Succ l)=Succ l -> F) -> 
-     ps0 eqd([n][if (n=Succ l) False (ps n)]) -> 
+     ws0 eqd([n][if (n=Succ l) False (ws n)]) -> 
      g eqd([n][if (n=Succ l) n [if (n=f0(Succ l)) (f(f n)) (f n)]]) -> 
      g0 eqd([n][if (n=Succ l) n [if (n=f(Succ l)) (f0(f0 n)) (f0 n)]]) -> 
-     Pms l ps0 g g0)")
-(assume "l" "ps" "f" "f0" "ps1" "g" "g0" "PmsSl" "Slinps"
-	"fSlnot=Sl" "f0Slnot=Sl" "ps1Def" "gDef" "g0Def")
+     Pms l ws0 g g0)")
+(assume "l" "ws" "f" "f0" "ws1" "g" "g0" "PmsSl" "Slinws"
+	"fSlnot=Sl" "f0Slnot=Sl" "ws1Def" "gDef" "g0Def")
 (intro 0)
 ;; 3-6
 ;; ?^3:all u g0(g u)=u
@@ -2198,7 +2198,7 @@
 (ng #t)
 (simp "n=f0Sl")
 (assert "f(f0(Succ l))=Succ l")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A1")
@@ -2210,7 +2210,7 @@
 (simp "A2")
 (ng #t)
 (assert "f0(f(Succ l))=Succ l")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A3")
@@ -2226,7 +2226,7 @@
 (use "nnot=f0Sl")
 (simp "<-" "fn=Sl")
 (use "NatEqSym")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 ;; 45
@@ -2243,17 +2243,17 @@
 (assume "A5")
 (use "NatEqTrans" (pt "f0(f n)"))
 (use "NatEqSym")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (use "NatEqTrans" (pt "f0(f(Succ l))"))
 (use "A5")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A6")
 (simp "A6")
 (ng #t)
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; ?^4:all n g(g0 n)=n5
 (assume "n")
@@ -2276,7 +2276,7 @@
 (ng #t)
 (simp "n=fSl")
 (assert "f0(f(Succ l))=Succ l")
-(use "PmsCirc" (pt "Succ l")(pt "ps"))
+(use "PmsCirc" (pt "Succ l")(pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A1")
@@ -2289,7 +2289,7 @@
 (simp "A2")
 (ng #t)
 (assert "f(f0(Succ l))=Succ l")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A3")
@@ -2307,7 +2307,7 @@
 (use "nnot=fSl")
 (simp "<-" "f0n=Sl")
 (use "NatEqSym")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; Assertion proved.
 (assume "A4")
@@ -2324,33 +2324,33 @@
 (assume "ff0n=ff0Sl")
 (use "NatEqTrans" (pt "f(f0 n)"))
 (use "NatEqSym")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (use "NatEqTrans" (pt "f(f0(Succ l))"))
 (use "ff0n=ff0Sl")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 ;; 124
 ;; Assertion proved.
 (assume "A5")
 (simp "A5")
 (ng #t)
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
-;; ?^5:all n(l<n -> ps1 n -> F)
+;; ?^5:all n(l<n -> ws1 n -> F)
 (assume "n" "l<n")
 (cases (pt "n=Succ l"))
 ;; 144,145
 (assume "n=Sl")
 (simp "n=Sl")
-(simp "ps1Def")
+(simp "ws1Def")
 (ng #t)
 (assume "Absurd")
 (use "Absurd")
-(inst-with-to "PmsIdUp" (pt "Succ l") (pt "ps") (pt "f") (pt "f0")
+(inst-with-to "PmsIdUp" (pt "Succ l") (pt "ws") (pt "f") (pt "f0")
 	      "PmsSl" (pt "n") "Inst")
 (assume "nnot=Sl")
-(simp "ps1Def")
+(simp "ws1Def")
 (ng #t)
 (simp "nnot=Sl")
 (ng #t)
@@ -2362,8 +2362,8 @@
 (use "n<=Sl")
 (use "NatLtToSuccLe")
 (use "l<n")
-;; ?^6:all n((ps1 n -> F) -> g n=n)
-(assume "n" "nnotinps1")
+;; ?^6:all n((ws1 n -> F) -> g n=n)
+(assume "n" "nnotinws1")
 (simp "gDef")
 (ng #t)
 (cases (pt "n=Succ l"))
@@ -2374,20 +2374,20 @@
 ;; 169
 (assume "nnot=Sl")
 (ng #t)
-(assert "ps n -> F")
-(assume "ninps")
-(use "nnotinps1")
-(simp "ps1Def")
+(assert "ws n -> F")
+(assume "ninws")
+(use "nnotinws1")
+(simp "ws1Def")
 (ng #t)
 (simp "nnot=Sl")
 (ng #t)
-(use "ninps")
+(use "ninws")
 ;; Assertion proved.
-(assume "nnotinps")
+(assume "nnotinws")
 (assert "f n=n")
-(use "PmsIdOut" (pt "Succ l") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "Succ l") (pt "ws") (pt "f0"))
 (use "PmsSl")
-(use "nnotinps")
+(use "nnotinws")
 ;; Assertion proved.
 (assume "fn=n")
 (simp "fn=n")
@@ -2424,13 +2424,13 @@
 (save-totality)
 
 ;; fSwapg
-(set-goal "all l,ps,f,f0,g(
-     Pms(Succ l)ps f f0 -> 
+(set-goal "all l,ws,f,f0,g(
+     Pms(Succ l)ws f f0 -> 
      (f0(Succ l)=Succ l -> F) -> 
      (Succ l=f(Succ l) -> F) -> 
      g eqd([n][if (n=Succ l) n [if (n=f0(Succ l)) (f(f n)) (f n)]]) -> 
      all n f n=Swap(f(Succ l))(Succ l)(g n))")
-(assume "l" "ps" "f" "f0" "g" "PmsSl" "f0Slnot=Sl" "Slnot=fSl" "gDef" "n")
+(assume "l" "ws" "f" "f0" "g" "PmsSl" "f0Slnot=Sl" "Slnot=fSl" "gDef" "n")
 (cases (pt "n=Succ l"))
 (assume "n=Sl")
 (simp "n=Sl")
@@ -2449,7 +2449,7 @@
 (simp "f0Slnot=Sl")
 (ng #t)
 (assert "f(f0(Succ l))=Succ l")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (assume "ff0Sl=Sl")
 (simp "ff0Sl=Sl")
@@ -2479,7 +2479,7 @@
 (assume "A1")
 (use "NatEqTrans" (pt "f0(f n)"))
 (use "NatEqSym")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (use "A1")
 (assume "fnnot=Sl")
@@ -2494,10 +2494,10 @@
 (assume "A2")
 (use "NatEqTrans" (pt "f0(f n)"))
 (use "NatEqSym")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (simp "fn=fSl")
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (assume "A3")
 (simp "A3")
@@ -2951,27 +2951,27 @@
 ;; RealSumPms (was RealSumPerm)
 (set-goal "all l,xs(
      all n Real(xs n) -> 
-     all ps,f,f0(
-      Pms l ps f f0 -> 
+     all ws,f,f0(
+      Pms l ws f f0 -> 
       RealSum Zero(Succ l)xs===RealSum Zero(Succ l)([n]xs(f n))))")
 (ind)
 ;; 2,3
-(assume "xs" "Rxs" "ps" "f" "f0" "Pms0")
+(assume "xs" "Rxs" "ws" "f" "f0" "Pms0")
 (ng #t)
 (assert "f Zero=Zero")
-(cases (pt "ps Zero"))
-(assume "0inps")
-(assert "ps(f Zero)")
+(cases (pt "ws Zero"))
+(assume "0inws")
+(assert "ws(f Zero)")
 (use "PmsIn" (pt "Zero") (pt "f0"))
 (use "Pms0")
-(use "0inps")
-(assume "ps(f Zero)")
+(use "0inws")
+(assume "ws(f Zero)")
 (assert "Zero<f Zero -> F")
 (assume "0<f0")
-(use "PmsIdUp" (pt "Zero") (pt "ps") (pt "f") (pt "f0") (pt "f Zero"))
+(use "PmsIdUp" (pt "Zero") (pt "ws") (pt "f") (pt "f0") (pt "f Zero"))
 (use "Pms0")
 (use "0<f0")
-(use "ps(f Zero)")
+(use "ws(f Zero)")
 ;; Assertion proved.
 (assume "0not<f0")
 (assert "f Zero<=Zero")
@@ -2989,7 +2989,7 @@
 (autoreal)
 ;; 3
 (assume "l" "IHl")
-(assume "xs" "Rxs" "ps" "f" "f0" "PmsSl")
+(assume "xs" "Rxs" "ws" "f" "f0" "PmsSl")
 (use "RealEqTrans" (pt "RealSum Zero(Succ l)xs+xs(Succ l)"))
 ;; 34,35
 (ng #t)
@@ -3002,60 +3002,60 @@
 (autoreal)
 ;; ?^40:RealSum Zero(Succ l)([n]xs(f n))+xs(f(Succ l))===
 ;;      RealSum Zero(Succ l)xs+xs(Succ l)
-(cases (pt "ps(Succ l)"))
+(cases (pt "ws(Succ l)"))
 ;; 42,43
 ;; take the simple case first: Sl is not in the permutation
 (get 43)
-(assume "Slnotinps")
+(assume "Slnotinws")
 (assert "f(Succ l)=Succ l")
-(use "PmsIdOut" (pt "Succ l") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "Succ l") (pt "ws") (pt "f0"))
 (use "PmsSl")
-(use "Slnotinps")
+(use "Slnotinws")
 (assume "A1")
 (simp "A1")
 (use "RealPlusCompat")
 (use "RealEqSym")
-(use "IHl" (pt "ps") (pt "f0"))
+(use "IHl" (pt "ws") (pt "f0"))
 (use "Rxs")
 (use "PmsSuccInv")
 (use "PmsSl")
-(use "Slnotinps") 
+(use "Slnotinws") 
 (use "RealEqRefl")
 (autoreal)
-;; ?^42:ps(Succ l) -> 
+;; ?^42:ws(Succ l) -> 
 ;;      RealSum Zero(Succ l)([n]xs(f n))+xs(f(Succ l))===
 ;;      RealSum Zero(Succ l)xs+xs(Succ l)
 ;; Succ l is in the permutation:
-(assume "Slinps")
+(assume "Slinws")
 ;; Treat another simple case, that might cause many problems:
 (cases (pt "f(Succ l)=Succ l"))
 ;; 60,61
 (assume "f(Succ l)=Succ l")
 (use "RealPlusCompat")
 (use "RealEqSym")
-(def "ps1" "[n][if (n=Succ l) False (ps n)]")
-;; (use "IHl" (pt "ps") (pt "f0"))
-(use "IHl" (pt "ps1") (pt "f0"))
+(def "ws1" "[n][if (n=Succ l) False (ws n)]")
+;; (use "IHl" (pt "ws") (pt "f0"))
+(use "IHl" (pt "ws1") (pt "f0"))
 (use "Rxs")
-;; ?^74:Pms l ps1 f f0
-;; ;; ?^74:Pms l ps f f0
+;; ?^74:Pms l ws1 f f0
+;; ;; ?^74:Pms l ws f f0
 (intro 0)
-(use "PmsCirc" (pt "Succ l") (pt "ps"))
+(use "PmsCirc" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
-;; (assume "n" "l<n" "ninps")
-(assume "n" "l<n" "ninps1")
-(use "PmsIdUp" (pt "Succ l") (pt "ps") (pt "f") (pt "f0") (pt "n"))
+;; (assume "n" "l<n" "ninws")
+(assume "n" "l<n" "ninws1")
+(use "PmsIdUp" (pt "Succ l") (pt "ws") (pt "f") (pt "f0") (pt "n"))
 (use "PmsSl")
 (assert "n=Succ l -> F")
 (assume "n=Succ l")
-;; (assert "ps n")
-(assert "ps1 n")
-;; (use "ninps")
-(use "ninps1")
+;; (assert "ws n")
+(assert "ws1 n")
+;; (use "ninws")
+(use "ninws1")
 (simp "n=Succ l")
-(simp "ps1Def")
+(simp "ws1Def")
 (ng #t)
 (assume "Absurd")
 (use "Absurd")
@@ -3070,39 +3070,39 @@
 ;; 84
 (assert "n=Succ l -> F")
 (assume "n=Succ l")
-(assert "ps1 n")
-(use "ninps1")
+(assert "ws1 n")
+(use "ninws1")
 (simp "n=Succ l")
-(simp "ps1Def")
+(simp "ws1Def")
 (ng #t)
 (assume "Absurd")
 (use "Absurd")
 (assume "nnot=Sl")
-(assert "ps1 n")
-(use "ninps1")
-(simp "ps1Def")
+(assert "ws1 n")
+(use "ninws1")
+(simp "ws1Def")
 (ng #t)
 (simp "nnot=Sl")
 (ng #t)
-(assume "ninps")
-(use "ninps")
+(assume "ninws")
+(use "ninws")
 ;; 78
-(assume "n" "nnotinps1")
+(assume "n" "nnotinws1")
 (cases (pt "n=Succ l"))
 ;; 119,120
 (assume "n=Sl")
 (simp "n=Sl")
 (use "f(Succ l)=Succ l")
 (assume "nnot=Sl")
-(use "PmsIdOut" (pt "Succ l") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "Succ l") (pt "ws") (pt "f0"))
 (use "PmsSl")
-(assume "ninps")
-(use "nnotinps1")
-(simp "ps1Def")
+(assume "ninws")
+(use "nnotinws1")
+(simp "ws1Def")
 (ng #t)
 (simp "nnot=Sl")
 (ng #t)
-(use "ninps")
+(use "ninws")
 ;; ?^64:xs(f(Succ l))===xs(Succ l)
 (simp "f(Succ l)=Succ l")
 (use "RealEqRefl")
@@ -3117,22 +3117,22 @@
 (assume "A3")
 (use "fSlnot=Sl")
 (simp "<-" "A3")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (assume "f0Slnot=Sl")
 ;; ?^145:RealSum Zero(Succ l)([n]xs(f n))+xs(f(Succ l))===
 ;;       RealSum Zero(Succ l)xs+xs(Succ l)
-;; 1) New permutation ps, g, g0: old one without the Swap, involving Sl
-(def "ps1" "[n][if (n=Succ l) False (ps n)]")
+;; 1) New permutation ws, g, g0: old one without the Swap, involving Sl
+(def "ws1" "[n][if (n=Succ l) False (ws n)]")
 (def "g" "[n][if (n=Succ l) n [if (n=f0(Succ l)) (f(f n)) (f n)]]")
 (def "g0" "[n][if (n=Succ l) n [if (n=f(Succ l)) (f0(f0 n)) (f0 n)]]")
-(assert "Pms l ps1 g g0")
-(use "gPerm" (pt "ps") (pt "f") (pt "f0"))
+(assert "Pms l ws1 g g0")
+(use "gPerm" (pt "ws") (pt "f") (pt "f0"))
 (use "PmsSl")
-(use "Slinps")
+(use "Slinws")
 (use "fSlnot=Sl")
 (use "f0Slnot=Sl")
-(use "ps1Def")
+(use "ws1Def")
 (use "gDef")
 (use "g0Def")
 (assume "Pmsl")
@@ -3146,17 +3146,17 @@
 (use "nnot=m")
 (use "NatEqTrans" (pt "g0(g n)"))
 (use "NatEqSym")
-(use "PmsCirc" (pt "l") (pt "ps1"))
+(use "PmsCirc" (pt "l") (pt "ws1"))
 (use "Pmsl")
 (use "NatEqTrans" (pt "g0(g m)"))
 (use "g0gn=g0gm")
-(use "PmsCirc" (pt "l") (pt "ps1"))
+(use "PmsCirc" (pt "l") (pt "ws1"))
 (use "Pmsl")
 ;; Assertion proved.
 (assume "gProp")
 ;; 2) Use IH for g, g0
 (assert "RealSum Zero(Succ l)xs===RealSum Zero(Succ l)([n]xs(g n))")
-(use "IHl" (pt "ps1") (pt "g0"))
+(use "IHl" (pt "ws1") (pt "g0"))
 (use "Rxs")
 (use "Pmsl")
 ;; Assertion proved.
@@ -3173,7 +3173,7 @@
 (def "n1" "f(Succ l)")
 (assert "all n(f n=Swap n1(Succ l)(g n))")
 (assert "all n(f n=Swap(f(Succ l))(Succ l)(g n))")
-(use "fSwapg" (pt "ps") (pt "f0"))
+(use "fSwapg" (pt "ws") (pt "f0"))
 (use "PmsSl")
 (use "f0Slnot=Sl")
 (assume "Sl=fSl")
@@ -3250,7 +3250,7 @@
 (simp "f0Slnot=Sl")
 (ng #t)
 (assert "f(f0(Succ l))=Succ l")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (assume "ff0Sl=Sl")
 (simp "ff0Sl=Sl")
@@ -3275,19 +3275,19 @@
 (use "f0Slnot=Sl")
 (assume "Sl<f0Sl")
 (assert "f(f0(Succ l))=Succ l")
-(use "PmsCircInv" (pt "Succ l") (pt "ps"))
+(use "PmsCircInv" (pt "Succ l") (pt "ws"))
 (use "PmsSl")
 (assume "ff0Sl=Sl")
-(assert "ps(f0(Succ l)) -> F")
+(assert "ws(f0(Succ l)) -> F")
 (use "PmsIdUp" (pt "Succ l") (pt "f") (pt "f0"))
 (use "PmsSl")
 (use "Sl<f0Sl")
 ;; Assertion proved.
-(assume "f0Slnotinps")
+(assume "f0Slnotinws")
 (assert "f(f0(Succ l))=f0(Succ l)")
-(use "PmsIdOut" (pt "Succ l") (pt "ps") (pt "f0"))
+(use "PmsIdOut" (pt "Succ l") (pt "ws") (pt "f0"))
 (use "PmsSl")
-(use "f0Slnotinps")
+(use "f0Slnotinws")
 ;; Assertion proved.
 (assume "ff0Sl=f0Sl")
 (assert "f0(Succ l)=Succ l")
