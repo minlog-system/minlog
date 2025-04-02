@@ -1140,20 +1140,6 @@
 ;; Proof finished.
 (save "RatAbsTimes")
 
-;; RatAbsExp
-(set-goal "all a,n abs(a**n)=abs a**n")
-(assume "a")
-(ind)
-(use "Truth")
-(assume "n" "IH")
-(ng #t)
-(simp "RatAbsTimes")
-(simp "IH")
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "RatAbsExp")
-
 ;; Rules for RatHalf
 
 (add-computation-rules
@@ -2596,7 +2582,7 @@
 (strip)
 (use "IH")
 ;; Assertion proved.
-(assume "PosEqSym")
+(assume "PosEqSymm")
 (cases)
 (cases)
 ;; 26-28
@@ -2608,7 +2594,7 @@
 (ng)
 (simp (pf "q1*p2=p2*q1"))
 (simp (pf "p1*q2=q2*p1"))
-(use "PosEqSym")
+(use "PosEqSymm")
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; 32
@@ -2652,7 +2638,7 @@
 (ng)
 (simp (pf "q1*p2=p2*q1"))
 (simp (pf "p1*q2=q2*p1"))
-(use "PosEqSym")
+(use "PosEqSymm")
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; Proof finished.
@@ -5051,6 +5037,20 @@
 ;; Proof finished.
 ;; (cp)
 (save "RatAbsCases")
+
+;; RatAbsExp
+(set-goal "all a,n abs(a**n)=abs a**n")
+(assume "a")
+(ind)
+(use "Truth")
+(assume "n" "IH")
+(ng #t)
+(simp "RatAbsTimes")
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatAbsExp")
 
 ;; End of properties of RatAbs
 
