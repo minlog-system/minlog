@@ -1,3 +1,84 @@
+Done in dev branch 2025-04-0
+
+In src/term.scm
+
+Patches written by Frederik Nordvall-Forsberg applied.  They correct
+errors in the haskell-translation.
+
+In src/pproof.scm
+
+From archive/herrmann/patches.scm we take a better variant of
+x-and-x-list-to-proof-and-new-num-goals-and-maxgoal In case (or
+(all-form? used-formula) (allnc-form? used-formula)) it lifts the type
+of the term to be substituted if necessary.
+
+In src/ets.scm
+
+animate-no-nt and animate-bpe-nt added.
+
+In lib/nat.scm
+
+NatProdSplit NatProdShift NatNotEqSucc added.  Franziskus Wiesnet's
+nat_add.scm included: Theorems NatThirdBinom NatLtPosToLtTimes
+NatLtTimesPos NatLeTimesPos NatLtMonTimesLeft NatLtMonTimesRight
+NatTimesEqualOneToOne NatPosTimes NatLeNotEqToLt NatLtSuccNotEqToLt
+NatTimesProd NatProdShiftZeroDown NatProdOne NatEvenMinus
+NatOddTimesToOdd0 NatOddTimesToOdd1 NatHalfLtMonEven NatHalfTimes
+NatHalfMinus NatMinusPred NatMinusMinus NatEvenOrOdd EvenNotEqOdd
+NatLeToNotLt NatLtMonTimes NatLeMonSquare NatLeMonSquareInv
+NatLeSquarePred NatSuccPlusLtTimes NatLeMonHalf NatDoubleToTwoTimes
+NatLtZeroNatF NatLtSqrtToSquareLt NatSqrtLeToLeSquare
+NatSquareSqrtId NatSqrtBound NatSqrtBoundPred NatSqr NatSqrExFree
+added.  New variable names are w:boole, ws:nat=>boole
+
+In lib/pos.scm
+
+NatLePosToNatToPos MonConst added.  Franziskus Wiesnet's pos_add.scm
+included.  Theorems NatLePosExpNatF PosEqSym PosLeToNotLt
+PosLtMonTimes PosLtPosToLtTimes PosLeTimesPos PosLeNotEqToLt
+PosExpTwoSucc PosThirdBinom added.  pconst PosSqare added.  Theorems
+PosLtMonSquare PosLeMonSquare PosLeMonSquareInv added.  pconst ExBPos
+added, with if instead of orb (for efficiency).  pconst PosLeast
+added.
+
+In lib/rat.scm
+
+RatAbsExp added.
+
+In rea.scm
+
+RealCompat RealAbsLe RealNotPosToLeZero RealCauchyProp
+RealLeZeroToNotPos RealLeStab RealLePosZero added.
+
+In lib/rsum.scm
+
+RealSumAssocZero RealSumAssoc RealSumComm RealSumShiftSucc added.
+cRSumEqDRealSum RealSumSplitTwoGen RealSumSplitSuccBegin
+RealSumZeroSuccBegin RealNNegSeqRealSum added.
+
+In lib/rseq.scm
+
+pconst RealSeqBd added.  RSeqBd RSeqBdExFree RealSeqBdPos
+RealConvLimConstRat RealConvLimShiftDown RealCauchyShiftUpWithoutMod
+RealSerConvToCauchy RSerConvCompat RealSerConvCompat RCauchyChar1
+RCauchyChar2 RSerConvToCauchySum RealSerConvToCauchySum
+RCauchySumToSerConv RealCauchySumToSerConv added.
+
+In lib/natpair.scm
+
+GqLtChar GqLtCharCor GqGtChar GqGtCharCor GqEqChar GqCGsCEq GsMlEx
+GsIjEx added.
+
+In examples/analysis/eser.scm
+
+Proof of the functional equation for the exponential function completed.
+
+In examples/arith/
+
+Initial commit of Franziskus Wiesnet's files gcd_nat.scm prime_nat.scm
+fta_nat.scm gcd_pos.scm prime_pos.scm fta_pos.scm factor_nat.scm factor_pos.scm
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2024-04-09 and 2024-10-09, 2024-10-29
 
 In doc/ref.tex
