@@ -1,4 +1,4 @@
-;; 2025-04-01.  rseq.scm.  Based on librseq17.scm leaving out theorems
+;; 2025-04-02.  rseq.scm.  Based on librseq17.scm leaving out theorems
 ;; for reordering finite sums, and NatSum NatProd Gauss tricks
 
 ;; (load "~/git/minlog/init.scm")
@@ -144,7 +144,7 @@
 ;; This says that every modulated Cauchy sequence of reals converges
 ;; with the same modulus to its limit.
 
-(add-var-name "xs" "ys" (py "nat=>rea"))
+;; (add-var-name "xs" "ys" (py "nat=>rea"))
 
 (add-ids
  (list (list "RCauchy" (make-arity (py "nat=>rea") (py "pos=>nat"))))
@@ -262,12 +262,14 @@
  all p,n,m(K p<=n -> K p<=m -> abs(bs n+ ~(bs m))<<=(1#2**p)))")
 (assume "ass" "Ns" "xs" "M" "bs" "K" "Rxs" "xsCs" "xsDef" "bsDef" "KDef"
 	"p" "n" "m" "nBd" "mBd")
+
 ;; Split (1#2**p)
 (use "RealLeTrans" (pt "RealPlus(1#2**n)(1#2**PosS p)+(1#2**m)"))
 ;; 3,4
 ;; ?^3:abs(bs n+ ~(bs m))<<=RealPlus(1#2**n)(1#2**PosS p)+(1#2**m)
 ;; First replace ~,+,abs on rat by their counterparts on rea
 (use "RealLeTrans" (pt "abs(bs n+RealUMinus(bs m))"))
+
 ;; 5,6
 (simpreal "<-" "RatUMinusRealUMinus")
 (simpreal "<-" "RatPlusRealPlus")
