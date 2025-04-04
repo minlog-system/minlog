@@ -237,7 +237,7 @@
 (use "TotalVar")
 (save-totality)
 
-;;PrimeOrComposedFermat
+;; PrimeOrComposedFermat
 (set-goal "all n(
      Succ Zero<n -> 
      NatPrime n orr exd l0 exl l1(1<l0 andnc 1<l1 andnc n=l0*l1))")
@@ -422,7 +422,7 @@
      (use "Truth")
      (assume 10)
      (by-assume 10 "m" 11)
-    ;;The proper proof.
+    ;; The proper proof.
     (intro 0 (pt "l+m"))
     (intro 0 (pt "l--m"))
     ;; The frist two parts of the conjunction follow by the last one,
@@ -546,16 +546,3 @@
    (use 12)
 ;; (cp)
 (save "PrimeOrComposedFermat")
-
-(animate "NatEvenOrOdd")
-
-(define eterm (proof-to-extracted-term))
-
-;; (pp eterm)
-
-;; (animate "NatSqr")
-
-;; (terms-to-haskell-program
-;;  "/home/fwiesnet/Minlog/minlog/fermat_nat.hs"
-;;  (list (list eterm "fermat")))
-;; (deanimate "NatSqr")
