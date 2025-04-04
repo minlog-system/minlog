@@ -1,4 +1,4 @@
-;; 2025-04-02.  gcd_nat.scm.  Based on Franziskus Wiesnet's
+;; 2025-04-04.  gcd_nat.scm.  Based on Franziskus Wiesnet's
 ;; div_nat.scm and gcd_nat.scm
 
 ;; (load "~/git/minlog/init.scm")
@@ -72,7 +72,8 @@
 ;; (cp)
 (save "NatDivToProdNc")
 
-;; Div properties
+;; NatDiv properties
+;; =================
 
 ;; NatDivRefl
 (set-goal "all n NatDiv n n")
@@ -304,6 +305,9 @@
 (use "NatMaxUB2")
 ;; (cp)
 (save-totality)
+
+;; NatGcd
+;; ======
 
 ;; NatGcdSelf
 (set-goal "all n NatGcd n n=n")
