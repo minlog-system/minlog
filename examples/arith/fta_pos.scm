@@ -93,6 +93,8 @@
 ;; (cp)
 (save "PosExPrimeFactorisation")
 
+(define etermExPrime (proof-to-extracted-term))
+
 ;; Permutation pairs Pms
 ;; =====================
 
@@ -705,6 +707,8 @@
 ;; (cp)
 (save "PosPrimeFactorisationsToPms")
 
+(define etermToPms (proof-to-extracted-term))
+
 ;; Application
 ;; ===========
 
@@ -1301,6 +1305,8 @@
 ;; (cp)
 (save "PosProdEqProdSplit")
 
+(define etermProdSplit (nt (proof-to-extracted-term)))
+
 ;; PosGcdEqOneDivProdToDiv
 (set-goal "all p,q1,q2( PosGcd p q1=1 -> PosDiv p(q1*q2) -> PosDiv p q2)")
 (strip)
@@ -1345,3 +1351,18 @@
 ;; (cp)
 (save "PosGcdEqOneDivProdToDiv")
 
+;; To generate a Haskell file, please run the uncommented code below and
+;; replace "/path/to/Haskell/file/" with the desired path for the Haskell file.
+
+;; (animate-no-nt "PosExPrimeFactorisation")
+;; (animate-no-nt "PosPrimeFactorisationsToPms")
+;; (animate-no-nt "PosPrimeDivProdPrimesToInPrimes")
+;; (animate-no-nt "PosDivToProd")
+;; (animate-no-nt "PosPrimeDivProdToDiv")
+
+;; (terms-to-haskell-program
+;;   "/path/to/Haskell/file/fta_pos.hs"
+;;   (list
+;;    (list etermExPrime "toPrimes")
+;;    (list etermToPms "genPms")
+;;    (list etermProdSplit "prodSplit")))
