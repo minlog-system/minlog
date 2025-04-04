@@ -1,4 +1,4 @@
-;; 2025-04-02.  gcd_pos.scm.  Based on Franziskus Wiesnet's
+;; 2025-04-04.  gcd_pos.scm.  Based on Franziskus Wiesnet's
 ;; div_pos.scm and gcd_pos.scm
 
 ;; (load "~/git/minlog/init.scm")
@@ -1419,11 +1419,6 @@
 
 (define etermEuclid (proof-to-extracted-term))
 
-;; (terms-to-haskell-program
-;;  "/home/fwiesnet/Minlog/minlog/ext_GCD.hs"
-;;  (list (list etermEuclid "euklid")
-;;        (list etermStein "stein")))
-
 ;; PosDiv
 ;; ======
 
@@ -1758,3 +1753,12 @@
 ;; (cp)
 (save "PosDivGcd")
 
+;; To generate a Haskell file, please run the uncommented code below and
+;; replace "/path/to/Haskell/file/" with the desired path for the Haskell file.
+
+;; (terms-to-haskell-program
+;; "/path/to/Haskell/file/gcd_pos.hs"
+;; (list (list (pt "EuclidGcd") "euclid")
+;;       (list (pt "PosGcd") "stein")
+;;       (list etermEuclid "extEuclid")
+;;       (list etermStein "extStein")))
