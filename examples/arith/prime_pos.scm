@@ -276,19 +276,6 @@
 ;; (cp)
 (save "PosLeastFactorAuxLemma")
 
-;; (add-program-constant "PosLeastFactorAux" (py "pos=>pos"))
-;; (add-computation-rules
-;;  "PosLeastFactorAux p"
-;;  "NatToPos(NatLeast(PosSqrt p+1)([n]1<n andb ExBPos p([q1]q1*n=p)))")
-
-;; (set-totality-goal "PosLeastFactorAux")
-;; (fold-alltotal)
-;; (assume "p")
-;; (simp "PosLeastFactorAux0CompRule")
-;; (use "TotalVar")
-;; ;; (cp)
-;; (save-totality)
-
 ;; PosLeastFactorAuxToPosPrime
 (set-goal "all p(1<p -> PosLeastFactorAux p=PosSqrt p+1 -> PosPrime p)")
 (assume "p" 1)
@@ -1115,6 +1102,7 @@
 (save "PosDivProdPlusOneToNewNumber")
 
 ;; Euclid's proof of the infinitude of prime numbers
+;; =================================================
 
 ;; PosPrimesToNewPrime
 (set-goal "all m,ps(
