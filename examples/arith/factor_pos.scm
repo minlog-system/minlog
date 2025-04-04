@@ -1,16 +1,14 @@
-;; 2025-04-03.  factor_pos.scm.  Based on Franziskus Wiesnet's
-;; div_pos.scm gcd_pos.scm prime_pos.scm and FTA_pos.scm
+;; 2025-04-04.  factor_pos.scm.  Based on Franziskus Wiesnet's
+;; div_pos.scm gcd_pos.scm and prime_pos.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
 ;; (libload "nat.scm")
 ;; (exload "arith/gcd_nat.scm")
 ;; (exload "arith/prime_nat.scm")
-;; (exload "arith/fta_nat.scm")
 ;; (libload "pos.scm")
 ;; (exload "arith/gcd_pos.scm")
 ;; (exload "arith/prime_pos.scm")
-;; (exload "arith/fta_pos.scm")
 ;; (set! COMMENT-FLAG #t)
 
 ;; PosSqrtSOneBound
@@ -680,10 +678,14 @@
 
 (define neterm (bpe-nt eterm))
 
-(animate "PosSqr")
-(animate "NatPos")
+;; To generate a Haskell file, please run the uncommented code below and
+;; replace "/path/to/Haskell/file/" with the desired path for the Haskell file.
+
+;; (animate-bpe-nt "PosSqr")
+;; (animate-bpe-nt "NatPos")
+
 ;; (terms-to-haskell-program
-;;  "/home/fwiesnet/Minlog/minlog/fermat.hs"
+;;  "/path/to/Haskell/file/factor_pos.hs"
 ;;  (list (list eterm "fermat")))
 
 (ppc (rename-variables neterm))
