@@ -1,7 +1,6 @@
 ;; 2024-01-05.  int.scm
 
 ;; (load "~/git/minlog/init.scm")
-
 ;; (set! COMMENT-FLAG #f)
 ;; (libload "nat.scm")
 ;; (libload "pos.scm")
@@ -164,11 +163,11 @@
 (assume "p")
 (use "TotalIntIntNeg")
 (use "PosTotalVar")
-;; Proof finished.
+;; (cp)
 (save "IntTotalVar")
 
 ;; IntEqToEqD
-(set-goal "all k,j(k=j -> k eqd j)")
+(set-goal "all k,k0(k=k0 -> k eqd k0)")
 (cases) 
 ;; 2-4
 (assume "p")
@@ -244,14 +243,15 @@
 (use "Tf2")
 (use "Tp")
 ;; Proof finished.
+;; (cp)
 (save "IntIfTotal")
 
 ;; To prove extensionality of pconsts of level >=2 we will need
 ;; properties of EqPInt.  There are collected here.
 
 ;; EqPIntToTotalLeft
-(set-goal "allnc k^,j^(EqPInt k^ j^ -> TotalInt k^)")
-(assume "k^" "j^" "EqPkj")
+(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> TotalInt k^)")
+(assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
 (assume "p^1" "p^2" "EqPp1p2")
@@ -266,11 +266,12 @@
 (use "EqPPosToTotalLeft" (pt "p^2"))
 (use "EqPp1p2")
 ;; Proof finished.
+;; (cp)
 (save "EqPIntToTotalLeft")
 
 ;; EqPIntToTotalRight
-(set-goal "allnc k^,j^(EqPInt k^ j^ -> TotalInt j^)")
-(assume "k^" "j^" "EqPkj")
+(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> TotalInt k^0)")
+(assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
 (assume "p^1" "p^2" "EqPp1p2")
@@ -285,11 +286,12 @@
 (use "EqPPosToTotalRight" (pt "p^1"))
 (use "EqPp1p2")
 ;; Proof finished.
+;; (cp)
 (save "EqPIntToTotalRight")
 
 ;; EqPIntToEqD
-(set-goal "allnc k^,j^(EqPInt k^ j^ -> k^ eqd j^)")
-(assume "k^" "j^" "EqPkj")
+(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> k^ eqd k^0)")
+(assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
 (assume "p^1" "p^2" "EqPp1p2")
@@ -306,8 +308,8 @@
 (use "EqPPosToEqD")
 (use "EqPp1p2")
 ;; Proof finished.
-(save "EqPIntToEqD")
 ;; (cp)
+(save "EqPIntToEqD")
 
 ;; EqPIntRefl
 (set-goal "allnc k^(TotalInt k^ -> EqPInt k^ k^)")
@@ -326,12 +328,12 @@
 (use "EqPPosRefl")
 (use "Tp")
 ;; Proof finished.
-(save "EqPIntRefl")
 ;; (cp)
+(save "EqPIntRefl")
 
 ;; EqPIntSym
-(set-goal "allnc k^,j^(EqPInt k^ j^ -> EqPInt j^ k^)")
-(assume "k^" "j^" "EqPkj")
+(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> EqPInt k^0 k^)")
+(assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 (assume "p^" "q^" "EqPpq")
 (use "EqPIntIntPos")
@@ -343,8 +345,8 @@
 (use "EqPPosSym")
 (use "EqPpq")
 ;; Proof finished.
-(save "EqPIntSym")
 ;; (cp)
+(save "EqPIntSym")
 
 ;; make-numeric-term-wrt-pos produces an int object for n<=0, and a pos
 ;; object for a positive integer.
@@ -522,12 +524,14 @@
 ;; ==========================
 
 ;; IntEqTotal
-(set-goal "allnc i^(
- TotalInt i^ -> allnc j^(TotalInt j^ -> TotalBoole(i^ =j^)))")
-(assume "i^" "Ti")
-(elim "Ti") ;3-5
-(assume "p^" "Tp" "j^" "Tj")
-(elim "Tj") ;7-9
+(set-goal "allnc k^(
+ TotalInt k^ -> allnc k^0(TotalInt k^0 -> TotalBoole(k^ =k^0)))")
+(assume "k^" "Tk")
+(elim "Tk")
+;; 3-5
+(assume "p^" "Tp" "k^0" "Tk0")
+(elim "Tk0")
+;; 7-9
 (assume "q^" "Tq")
 (use "PosEqTotal")
 (use "Tp")
@@ -540,8 +544,8 @@
 (strip)
 (use "TotalBooleFalse")
 ;; 4
-(assume "j^" "Tj")
-(elim "Tj")
+(assume "k^0" "Tk0")
+(elim "Tk0")
 (ng #t)
 (strip)
 (use "TotalBooleFalse")
@@ -551,8 +555,8 @@
 (strip)
 (use "TotalBooleFalse")
 ;; 5
-(assume "p^" "Tp" "j^" "Tj")
-(elim "Tj")
+(assume "p^" "Tp" "k^0" "Tk0")
+(elim "Tk0")
 (ng #t)
 (strip)
 (use "TotalBooleFalse")
@@ -564,6 +568,7 @@
 (use "Tp")
 (use "Tq")
 ;; Proof finished.
+;; (cp)
 (save "IntEqTotal")
 
 ;; Rules for IntS, IntPred
@@ -577,51 +582,30 @@
 
 ;; IntSTotal
 (set-totality-goal "IntS")
-(assume "k^" "Tk")
-(elim "Tk")
-
-(assume "p^" "Tp")
-(elim "Tp")
+(fold-alltotal)
+(cases)
+;; 3-5
 (ng #t)
-(use "TotalIntIntPos")
-(use "TotalPosSZero")
-(use "TotalPosOne")
-
-(assume "p^1" "Tp1" "Useless")
+(assume "p")
+(use "TotalVar")
+;; 4
 (ng #t)
-(use "TotalIntIntPos")
-(use "TotalPosSOne")
-(use "Tp1")
-
-(assume "p^1" "Tp1" "Useless")
+(use "TotalVar")
+;; 5
 (ng #t)
-(use "TotalIntIntPos")
-(use "TotalPosSZero")
-(use "PosSTotal")
-(use "Tp1")
-
+(cases)
+;; 10-12
 (ng #t)
-(use "TotalIntIntPos")
-(use "TotalPosOne")
-
-(assume "p^1" "Tp1")
-(elim "Tp1")
+(use "TotalVar")
+;; 11
 (ng #t)
-(use "TotalIntIntZero")
-
-(assume "p^2" "Tp2" "Useless")
+(assume "p")
+(use "TotalVar")
+;; 12
 (ng #t)
-(use "TotalIntIntNeg")
-(use "PosPredTotal")
-(use "TotalPosSZero")
-(use "Tp2")
-
-(assume "p^2" "Tp2" "Useless")
-(ng #t)
-(use "TotalIntIntNeg")
-(use "TotalPosSZero")
-(use "Tp2")
-;; Proof finished.
+(assume "p")
+(use "TotalVar")
+;; (cp)
 (save-totality)
 
 ;; Rules for NatToInt
@@ -643,6 +627,7 @@
 (use "IntSTotal")
 (use "IH")
 ;; Proof finished.
+;; (cp)
 (save "NatToIntTotal")
 
 (replace-item-in-algebra-edge-to-embed-term-alist
@@ -688,6 +673,7 @@
 (ng)
 (use "IntTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 (set-goal "all p IntPred(PosS p)=p")
@@ -704,6 +690,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntPred(PosS p)" "IntPos p")
 
 (set-goal "all k IntPred(IntS k)=k")
@@ -731,6 +718,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntPred(IntS k)" "k")
 
 (set-goal "all k IntS(IntPred k)=k")
@@ -753,34 +741,36 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntS(IntPred k)" "k")
 
 ;; IntSInj
-(set-goal "all k,j(IntS k=IntS j -> k=j)")
-(assume "k" "j" "Sk=Sj")
-(assert "IntPred(IntS k)=IntPred(IntS j)")
- (simp "Sk=Sj")
+(set-goal "all k,k0(IntS k=IntS k0 -> k=k0)")
+(assume "k" "k0" "Sk=Sk0")
+(assert "IntPred(IntS k)=IntPred(IntS k0)")
+ (simp "Sk=Sk0")
  (use "Truth")
 (ng)
-(assume "k=j")
-(use "k=j")
+(assume "k=k0")
+(use "k=k0")
 ;; Proof finished.
+;; (cp)
 (save "IntSInj")
 
 ;; IntPredInj
-(set-goal "all k,j(IntPred k=IntPred j -> k=j)")
-(assume "k" "j" "Pk=Pj")
-(assert "IntS(IntPred k)=IntS(IntPred j)")
- (simp "Pk=Pj")
+(set-goal "all k,k0(IntPred k=IntPred k0 -> k=k0)")
+(assume "k" "k0" "Pk=Pk0")
+(assert "IntS(IntPred k)=IntS(IntPred k0)")
+ (simp "Pk=Pk0")
  (use "Truth")
 (ng)
-(assume "k=j")
-(use "k=j")
+(assume "k=k0")
+(use "k=k0")
 ;; Proof finished.
+;; (cp)
 (save "IntPredInj")
 
-;; (display-pconst "IntPred")
-;; (display-pconst "IntS")
+;; (display-pconst "IntPred" "IntS")
 
 ;; Rules for IntPlus
 
@@ -805,142 +795,38 @@
 
 ;; IntPlusTotal
 (set-totality-goal "IntPlus")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 9
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (assume "k")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 17-19
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 18
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 19
 (assume "q")
-(use "IntTotalVar")
-;; Proof finished.
+(use "TotalVar")
+;; (cp)
 (save-totality)
-
-;; Code discarded 2016-04-02
-;; ;; IntPlusTotalReal
-;; (set-goal (rename-variables
-;; 	   (real-and-formula-to-mr-formula
-;; 	    (pt "IntPlus")
-;; 	    (proof-to-formula (theorem-name-to-proof "IntPlusTotal")))))
-;; (assume "k^" "k^0" "TMRk0k" "l^" "l^0" "TMRl0l")
-;; (elim "TMRk0k")
-
-;; ;; ?_3:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(pos^0+l^0)(pos^ +l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_7:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0+pos^0)(p^ +pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (use "TotalIntIntPosMR")
-;; (use "PosPlusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_8:TotalIntMR(p^0+0)(p^ +0)
-;; (ng #t)
-;; (use "TotalIntIntPosMR")
-;; (use "TMRp0p")
-
-;; ;; ?_9:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0+IntN pos^0)(p^ +IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; ;; ?_17:TotalIntMR
-;; ;;      [if (p^0=q^10) 0 [if (p^0<q^10) (IntN(q^10--p^0)) (p^0--q^10)]]
-;; ;;      [if (p^ =q^1) 0 [if (p^ <q^1) (IntN(q^1--p^)) (p^ --q^1)]]
-;; (use "BooleIfTotalReal")
-;; (use "PosEqTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntZeroMR")
-;; ;; ?_20:TotalIntMR[if (p^0<q^10) (IntN(q^10--p^0)) (p^0--q^10)]
-;; ;;      [if (p^ <q^1) (IntN(q^1--p^)) (p^ --q^1)]
-;; (use "BooleIfTotalReal")
-;; (use "PosLtTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntNegMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRq10q1")
-;; (use "TMRp0p")
-;; (use "TotalIntIntPosMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_4:TotalIntMR(0+l^0)(0+l^)
-;; (ng #t)
-;; (use "TMRl0l")
-
-;; ;; ?_5:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(IntN pos^0+l^0)(IntN pos^ +l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_36:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ --> TotalIntMR(IntN p^0+pos^0)(IntN p^ +pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "BooleIfTotalReal")
-;; (use "PosEqTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntZeroMR")
-;; ;; ?_43:TotalIntMR[if (p^0<q^10) (q^10--p^0) (IntN(p^0--q^10))]
-;; ;;      [if (p^ <q^1) (q^1--p^) (IntN(p^ --q^1))]
-;; (use "BooleIfTotalReal")
-;; (use "PosLtTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntPosMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRq10q1")
-;; (use "TMRp0p")
-;; (use "TotalIntIntNegMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_37:TotalIntMR(IntN p^0+0)(IntN p^ +0)
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "TMRp0p")
-
-;; ;; ?_38:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ -->
-;; ;;       TotalIntMR(IntN p^0+IntN pos^0)(IntN p^ +IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "PosPlusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; ;; Proof finished.
-;; (save "IntPlusTotalReal")
 
 (set-goal "all k k+IntZero=k")
 (cases)
@@ -951,6 +837,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k+IntZero" "k")
 
 ;; PosPlusIntPlus
@@ -958,6 +845,7 @@
 (assume "p" "q")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "PosPlusIntPlus")
 
 ;; The computation rules for IntPlus involve case distinctions, which
@@ -978,6 +866,7 @@
 (simp "p=q -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusPNN")
 
 ;; IntPlusPNP
@@ -1004,6 +893,7 @@
 (simp "p<q -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusPNP")
 
 ;; IntPlusNPP
@@ -1020,6 +910,7 @@
 (simp "p=q -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusNPP")
 
 ;; IntPlusNPN
@@ -1046,10 +937,11 @@
 (simp "p<q -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusNPN")
 
 ;; IntPlusComm
-(set-goal "all k,j k+j=j+k")
+(set-goal "all k,k0 k+k0=k0+k")
 ;; We need an auxiliary lemma
 (assert "all p,q p+IntN q=IntN q+p")
 (assume "p" "q")
@@ -1151,13 +1043,14 @@
 (ng)
 (use "PosPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusComm")
 
 ;; To prove IntPlusAssoc (from IntPlusAssocPPN) we use IntUMinus.
 ;; Therefore we postpone this until we get to IntUMinus.
 
 ;; IntPSZero
-(set-goal "all p IntP(SZero p)=IntP p + IntP p")
+(set-goal "all p IntP(SZero p)=IntP p+IntP p")
 (ind)
 (use "Truth")
 (assume "p" "IH")
@@ -1170,10 +1063,11 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPSZero")
 
 ;; IntPSOne
-(set-goal "all p IntP(SOne p)=IntS(IntP p + IntP p)")
+(set-goal "all p IntP(SOne p)=IntS(IntP p+IntP p)")
 (ind)
 (use "Truth")
 (assume "p" "IH")
@@ -1185,6 +1079,7 @@
 (simp "<-" "IH")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPSOne")
 
 ;; IntPNatToPosEqNatToInt
@@ -1205,6 +1100,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPNatToPosEqNatToInt")
 
 ;; Added 2023-04-16
@@ -1226,15 +1122,16 @@
 (use "NatToPosToNatId")
 (use "NatLt0Pos")
 ;; Proof finished.
+;; (cp)
 (save "PosToNatToIntId")
 
 ;; Added 2021-10-19
 
 ;; IntPlusCompat
-(set-goal "all k,j,i,i0(k=j -> i=i0 -> k+i=j+i0)")
-(assume "k" "j" "i" "i0" "k=j" "i=i0")
-(simp "k=j")
-(simp "i=i0")
+(set-goal "all k,k0,k1,k2(k=k0 -> k1=k2 -> k+k1=k0+k2)")
+(assume "k" "k0" "k1" "k2" "k=k0" "k1=k2")
+(simp "k=k0")
+(simp "k1=k2")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
@@ -1257,20 +1154,6 @@
 ;; (cp)
 (save-totality)
 
-;; The following is not used any more:
-;; NatToIntDouble
-;; (set-goal "all nat NatToInt(NatDouble nat)=NatToInt nat + NatToInt nat")
-;; (ind)
-;; (ng #t)
-;; (use "Truth")
-;; (assume "nat" "IH")
-;; (ng #t)
-;; (simp "IH")
-;; ;; ?_7:IntS(IntS(IntPlus nat nat))=IntS nat+IntS nat
-;; (use "Truth")
-;; ;; Proof finished.
-;; (save "NatToIntDouble")
-
 ;; Rules for IntUMinus
 
 (add-computation-rules
@@ -1280,17 +1163,17 @@
 
 ;; IntUMinusTotal
 (set-totality-goal "IntUMinus")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "IntTotalVar")
-;; Proof finished.
+(use "TotalVar")
+;; (cp)
 (save-totality)
 
 (set-goal "all k ~ ~k=k")
@@ -1304,9 +1187,10 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~ ~k" "k")
 
-(set-goal "all k,j ~(k+j)= ~k+ ~j")
+(set-goal "all k,k0 ~(k+k0)= ~k+ ~k0")
 (cases)
 ;; 2-4
 (assume "p")
@@ -1354,10 +1238,11 @@
 (assume "q")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "~(k+j)" "~k+ ~j")
+;; (cp)
+(add-rewrite-rule "~(k+k0)" "~k+ ~k0")
 
 ;; IntUMinusInj
-(set-goal "all k,j (~k= ~j)=(k=j)")
+(set-goal "all k,k0 (~k= ~k0)=(k=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -1398,6 +1283,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntUMinusInj")
 
 (set-goal "all k ~(IntS k)=IntPred~k")
@@ -1420,6 +1306,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~(IntS k)" "IntPred~k")
 
 (set-goal "all k ~(IntPred k)=IntS~k")
@@ -1428,6 +1315,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~(IntPred k)" "IntS~k")
 
 ;; (display-pconst "IntUMinus")
@@ -1439,132 +1327,19 @@
 
 ;; IntMinusTotal
 (set-totality-goal "IntMinus")
-(use "AllTotalElim")
+(fold-alltotal)
 (assume "k")
-(use "AllTotalElim")
-(assume "j")
-(ng)
-(use "IntTotalVar")
-;; Proof finished.
+(fold-alltotal)
+(assume "k0")
+(use "TotalVar")
+;; (cp)
 (save-totality)
-
-;; Code discarded 2016-04-02
-;; ;; IntMinusTotalReal
-;; (set-goal (rename-variables
-;; 	   (real-and-formula-to-mr-formula
-;; 	    (pt "IntMinus")
-;; 	    (proof-to-formula (theorem-name-to-proof "IntMinusTotal")))))
-;; (assume "k^" "k^0" "TMRk0k" "l^" "l^0" "TMRl0l")
-;; (elim "TMRk0k")
-
-;; ;; ?_3:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(pos^0-l^0)(pos^ -l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_7:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0-pos^0)(p^ -pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; ;; ?_11:TotalIntMR
-;; ;;      [if (p^0=q^10) 0 [if (p^0<q^10) (IntN(q^10--p^0)) (p^0--q^10)]]
-;; ;;      [if (p^ =q^1) 0 [if (p^ <q^1) (IntN(q^1--p^)) (p^ --q^1)]]
-;; (use "BooleIfTotalReal")
-;; (use "PosEqTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntZeroMR")
-;; (use "BooleIfTotalReal")
-;; (use "PosLtTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntNegMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRq10q1")
-;; (use "TMRp0p")
-;; (use "TotalIntIntPosMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_8:TotalIntMR(p^0-0)(p^ -0)
-;; (ng #t)
-;; (use "TotalIntIntPosMR")
-;; (use "TMRp0p")
-
-;; ;; ?_9:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0-IntN pos^0)(p^ -IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntPosMR")
-;; (use "PosPlusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_4:TotalIntMR(0-l^0)(0-l^)
-;; (elim "TMRl0l")
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntZeroMR")
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntPosMR")
-;; (use "TMRq10q1")
-
-;; ;; ?_5:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(IntN pos^0-l^0)(IntN pos^ -l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_45:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ --> TotalIntMR(IntN p^0-pos^0)(IntN p^ -pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "PosPlusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_46:TotalIntMR(IntN p^0-0)(IntN p^ -0)
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "TMRp0p")
-
-;; ;; ?_47:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ -->
-;; ;;       TotalIntMR(IntN p^0-IntN pos^0)(IntN p^ -IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; ;; ?_56:TotalIntMR
-;; ;;      [if (p^0=q^10) 0 [if (p^0<q^10) (q^10--p^0) (IntN(p^0--q^10))]]
-;; ;;      [if (p^ =q^1) 0 [if (p^ <q^1) (q^1--p^) (IntN(p^ --q^1))]]
-;; (use "BooleIfTotalReal")
-;; (use "PosEqTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntZeroMR")
-;; (use "BooleIfTotalReal")
-;; (use "PosLtTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; (use "TotalIntIntPosMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRq10q1")
-;; (use "TMRp0p")
-;; (use "TotalIntIntNegMR")
-;; (use "PosMinusTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; ;; Proof finished.
-;; (save "IntMinusTotalReal")
 
 ;; The following can only be done after IntTimes IntMax IntMin
 ;; IntTimesUMinusId
-;; all k,j ~k*j= ~(k*j)
+;; all k,k0 ~k*k0= ~(k*k0)
 ;; IntTimesIdUMinus
-;; all k,j k* ~j= ~(k*j)
+;; all k,k0 k* ~k0= ~(k*k0)
 ;; IntUMinusMax
 ;; IntUMinusMin
 
@@ -1574,7 +1349,7 @@
 ;; p3<p2 p3=p2 p2<p3<p1+p2 p3=p1+p2 p1+p2<p3
 
 ;; IntPlusAssoc
-(set-goal "all k,j,i k+(j+i)=k+j+i")
+(set-goal "all k,k0,k1 k+(k0+k1)=k+k0+k1")
 ;; IntPlusAssocPPN
 (assert "all p,q,r
  p+(q+IntN r)=IntP p+IntP q+IntN r")
@@ -1706,7 +1481,7 @@
 (assume "r")
 (use "IntPlusAssocPPN")
 ;; 7
-(assume "i")
+(assume "k1")
 (use "Truth")
 ;; 8
 (assume "q")
@@ -1778,7 +1553,7 @@
 (simp "<-" "IntPlusAssocPPN")
 (use "Truth")
 ;; 3
-(assume "j" "i")
+(assume "k0" "k1")
 (use "Truth")
 ;; 4
 (assume "p")
@@ -1858,7 +1633,7 @@
 (simp "IntPlus p r=IntPlus r p")
 (use "Truth")
 ;; 75
-(assume "i")
+(assume "k1")
 (use "Truth")
 ;; 76
 (assume "q")
@@ -1896,9 +1671,10 @@
 ;; ?_164:IntN p+(IntN q+IntN r)=IntN p+IntN q+IntN r
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusAssoc")
 ;; We also add IntPlusAssoc as rewrite rule
-(add-rewrite-rule "k+(j+i)" "k+j+i")
+(add-rewrite-rule "k+(k0+k1)" "k+k0+k1")
 
 ;; IntPlusIdOne
 (set-goal "all k k+1=IntS k")
@@ -1919,8 +1695,9 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusIdOne")
-;; (add-rewrite-rule "i+One" "IntS i")
+;; (add-rewrite-rule "k+One" "IntS k")
 
 ;; IntPlusIdIntPSZero
 (set-goal "all k,p k+IntP(SZero p)=k+IntP p+IntP p")
@@ -1929,6 +1706,7 @@
 (simp "PosPlusIntPlus")
 (use "IntPlusAssoc")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusIdIntPSZero")
 ;; (add-rewrite-rule "k+IntP(SZero p)" "k+IntP p+IntP p")
 
@@ -1943,6 +1721,7 @@
 (simp "IntPlusAssoc")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusIdIntPSOne")
 ;; (add-rewrite-rule "i+IntP(SOne p)" "IntS(i+IntP(SZero p))")
 
@@ -1953,6 +1732,7 @@
 (ng)
 (use "IntPlusIdIntPSZero")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusIdIntNSZero")
 ;; (add-rewrite-rule "i+IntN(SZero p)" "i+IntN p+IntN p")
 
@@ -1962,6 +1742,7 @@
 (simp "<-" "IntUMinusInj")
 (ng)
 (use "IntPlusIdIntPSOne")
+;; (cp)
 (save "IntPlusIdIntNSOne")
 ;; (add-rewrite-rule "i+IntN(SOne p)" "IntPred(i+IntN(SZero p))")
 
@@ -1971,8 +1752,9 @@
 (simp "IntPlusComm")
 (use "IntPlusIdOne")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusOneId")
-;; (add-rewrite-rule "One+i" "IntS i")
+;; (add-rewrite-rule "One+k" "IntS k")
  
 ;; IntPlusIntPSZeroId
 (set-goal "all k,p IntP(SZero p)+k=k+IntP p+IntP p")
@@ -1980,6 +1762,7 @@
 (simp "IntPlusComm")
 (use "IntPlusIdIntPSZero")
 ;; Proof finished.
+;; (cp)
 ;; (add-rewrite-rule "IntP(SZero p)+k" "k+IntP p+IntP p")
 
 ;; IntPlusIntPSOneId
@@ -1988,6 +1771,7 @@
 (simp "IntPlusComm")
 (use "IntPlusIdIntPSOne")
 ;; Proof finished.
+;; (cp)
 ;; (add-rewrite-rule "IntP(SOne p)+i" "IntS(i+IntP(SZero p))")
 
 ;; IntPlusIntNSZeroId
@@ -1996,6 +1780,7 @@
 (simp "IntPlusComm")
 (use "IntPlusIdIntNSZero")
 ;; Proof finished.
+;; (cp)
 ;; (add-rewrite-rule "IntN(SZero p)+i" "i+IntN p+IntN p")
 
 ;; IntPlusIdIntNSOne
@@ -2004,27 +1789,30 @@
 (simp "IntPlusComm")
 (use "IntPlusIdIntNSOne")
 ;; Proof finished.
-;; (add-rewrite-rule "IntN(SOne p)+i" "IntPred(i+IntN(SZero p))")
+;; (cp)
+;; (add-rewrite-rule "IntN(SOne p)+k" "IntPred(k+IntN(SZero p))")
 
 ;; IntPlusIntSId
-(set-goal "all k,j IntS k+j=IntS(k+j)")
-(assume "k" "j")
+(set-goal "all k,k0 IntS k+k0=IntS(k+k0)")
+(assume "k" "k0")
 (simp "<-" "IntPlusOneId")
 (simp "<-" "IntPlusOneId")
 (simp "IntPlusAssoc")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "IntS k+j" "IntS(k+j)")
+;; (cp)
+(add-rewrite-rule "IntS k+k0" "IntS(k+k0)")
 
 ;; IntPlusIdIntS
-(set-goal "all k,j k+IntS j=IntS(k+j)")
-(assume "k" "j")
+(set-goal "all k,k0 k+IntS k0=IntS(k+k0)")
+(assume "k" "k0")
 (simp "<-" "IntPlusIdOne")
 (simp "<-" "IntPlusIdOne")
 (simp "IntPlusAssoc")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "k+IntS j" "IntS(k+j)")
+;; (cp)
+(add-rewrite-rule "k+IntS k0" "IntS(k+k0)")
 
 ;; Rules for IntTimes
 
@@ -2039,106 +1827,39 @@
 
 ;; IntTimesTotal
 (set-totality-goal "IntTimes")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 9
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (assume "k")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 17-19
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 18
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 19
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
-
-;; Code discarded 2016-04-02
-;; ;; IntTimesTotalReal
-;; (set-goal (rename-variables
-;; 	   (real-and-formula-to-mr-formula
-;; 	    (pt "IntTimes")
-;; 	    (proof-to-formula (theorem-name-to-proof "IntTimesTotal")))))
-;; (assume "k^" "k^0" "TMRk0k" "l^" "l^0" "TMRl0l")
-;; (elim "TMRk0k")
-
-;; ;; ?_3:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(pos^0*l^0)(pos^ *l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_7:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0*pos^0)(p^ *pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (use "TotalIntIntPosMR")
-;; (use "PosTimesTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_8:TotalIntMR(p^0*0)(p^ *0)
-;; (ng #t)
-;; (use "TotalIntIntZeroMR")
-
-;; ;; ?_9:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(p^0*IntN pos^0)(p^ *IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntNegMR")
-;; (use "PosTimesTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_4:TotalIntMR(0*l^0)(0*l^)
-;; (ng #t)
-;; (use "TotalIntIntZeroMR")
-
-;; ;; ?_5:allnc pos^,pos^0(
-;; ;;      TotalPosMR pos^0 pos^ --> TotalIntMR(IntN pos^0*l^0)(IntN pos^ *l^))
-;; (assume "p^" "p^0" "TMRp0p")
-;; (elim "TMRl0l")
-
-;; ;; ?_22:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ --> TotalIntMR(IntN p^0*pos^0)(IntN p^ *pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (use "TotalIntIntNegMR")
-;; (use "PosTimesTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-
-;; ;; ?_23:TotalIntMR(IntN p^0*0)(IntN p^ *0)
-;; (ng #t)
-;; (use "TotalIntIntZeroMR")
-
-;; ;; ?_24:allnc pos^,pos^0(
-;; ;;       TotalPosMR pos^0 pos^ -->
-;; ;;       TotalIntMR(IntN p^0*IntN pos^0)(IntN p^ *IntN pos^))
-;; (assume "q^1" "q^10" "TMRq10q1")
-;; (ng #t)
-;; (use "TotalIntIntPosMR")
-;; (use "PosTimesTotalReal")
-;; (use "TMRp0p")
-;; (use "TMRq10q1")
-;; ;; Proof finished.
-;; (save "IntTimesTotalReal")
 
 (set-goal "all k k*IntZero=IntZero")
 (cases)
@@ -2148,6 +1869,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k*IntZero" "IntZero")
 
 (set-goal "all k k*IntP One=k")
@@ -2161,6 +1883,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k*IntP One" "k")
 
 (set-goal "all k IntP One*k=k")
@@ -2174,10 +1897,11 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntP One*k" "k")
 
 ;; IntTimesComm
-(set-goal "all k,j k*j=j*k")
+(set-goal "all k,k0 k*k0=k0*k")
 (cases)
 ;; 2-4
 (assume "p")
@@ -2194,7 +1918,7 @@
 (ng)
 (use "PosTimesComm")
 ;; 3
-(assume "j")
+(assume "k0")
 (use "Truth")
 ;; 4
 (assume "p")
@@ -2211,10 +1935,11 @@
 (ng)
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesComm")
 
 ;; IntTimesAssoc
-(set-goal "all k,j,i k*(j*i)=k*j*i")
+(set-goal "all k,k0,k1 k*(k0*k1)=k*k0*k1")
 (cases)
 ;; 2-4
 (assume "p")
@@ -2276,13 +2001,14 @@
 (assume "r")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesAssoc")
-(add-rewrite-rule "k*(j*i)" "k*j*i")
+(add-rewrite-rule "k*(k0*k1)" "k*k0*k1")
 
 ;; We show that one IntUMinus can be moved out of a product.
 
-;; ;; IntTimesIdUMinus
-(set-goal "all k,j k* ~j= ~(k*j)")
+;; IntTimesIdUMinus
+(set-goal "all k,k0 k* ~k0= ~(k*k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -2314,26 +2040,28 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "IntTimesIdUMinus")
-(add-rewrite-rule "k* ~j" "~(k*j)")
+(add-rewrite-rule "k* ~k0" "~(k*k0)")
 
 ;; IntTimesUMinusId
-(set-goal "all k,j ~k*j= ~(k*j)")
-(assume "k" "j")
+(set-goal "all k,k0 ~k*k0= ~(k*k0)")
+(assume "k" "k0")
 (simp "IntTimesComm")
 (ng)
 (simp "IntTimesComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "IntTimesUMinusId")
-(add-rewrite-rule "~k*j" "~(k*j)")
+(add-rewrite-rule "~k*k0" "~(k*k0)")
 
 ;; IntTimesPlusDistr.  It suffices to prove IntTimesPlusDistrPPN:
 ;; p*(q+IntN r)=p*q+p*IntN r.  This requires comparison of r with q,
 ;; i.e., the consideration of the 3 cases r<q r=q q<r.
 
 ;; IntTimesPlusDistr
-(set-goal "all k,j,i k*(j+i)=k*j+k*i")
+(set-goal "all k,k0,k1 k*(k0+k1)=k*k0+k*k1")
 ;; IntTimesPlusDistrPPN
 (assert "all p,q,r p*(q+IntN r)=p*q+p*IntN r")
 (assume "p" "q" "r")
@@ -2390,7 +2118,7 @@
 (assume "r")
 (use "IntTimesPlusDistrPPN")
 ;; 7
-(assume "i")
+(assume "k1")
 (use "Truth")
 ;; 8
 (assume "q")
@@ -2432,7 +2160,7 @@
 (simp "<-" "IntTimes5RewRule")
 (use "IntTimesPlusDistrPPN")
 ;; 29
-(assume "i")
+(assume "k1")
 (use "Truth")
 ;; 30
 (assume "q")
@@ -2456,23 +2184,25 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesPlusDistr")
-(add-rewrite-rule "k*(j+i)" "k*j+k*i")
+(add-rewrite-rule "k*(k0+k1)" "k*k0+k*k1")
 
 ;; IntTimesPlusDistrLeft
-(set-goal "all k,j,i (k+j)*i=(k*i)+(j*i)")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 (k+k0)*k1=(k*k1)+(k0*k1)")
+(assume "k" "k0" "k1")
 (simp "IntTimesComm")
 (simp "IntTimesPlusDistr")
 (simp "IntTimesComm")
-(assert "i*j=j*i")
+(assert "k1*k0=k0*k1")
  (use "IntTimesComm")
-(assume "i*j=j*i")
-(simp "i*j=j*i")
+(assume "k1*k0=k0*k1")
+(simp "k1*k0=k0*k1")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesPlusDistrLeft")
-(add-rewrite-rule "(k+j)*i" "(k*i)+(j*i)")
+(add-rewrite-rule "(k+k0)*k1" "(k*k1)+(k0*k1)")
 
 ;; Rules for IntAbs
 
@@ -2480,6 +2210,21 @@
  "abs IntZero" "IntZero"
  "abs IntP p" "IntP p"
  "abs IntN p" "IntP p")
+
+;; IntAbsTotal
+(set-totality-goal "IntAbs")
+(fold-alltotal)
+(cases)
+;; 3-5
+(assume "p")
+(use "TotalVar")
+;; 4
+(use "TotalVar")
+;; 5
+(assume "p")
+(use "TotalVar")
+
+
 
 ;; IntAbsTotal
 (set-totality-goal "IntAbs")
@@ -2491,6 +2236,7 @@
 (assume "p")
 (use "IntTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 (set-goal "all k abs(~k)=abs k")
@@ -2501,9 +2247,10 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "abs(~k)" "abs k")
 
-(set-goal "all k,j abs(k*j)=abs k*abs j")
+(set-goal "all k,k0 abs(k*k0)=abs k*abs k0")
 (cases)
 ;; 2-4
 (assume "p")
@@ -2517,7 +2264,7 @@
 (assume "q")
 (use "Truth")
 ;; 3
-(assume "j")
+(assume "k0")
 (use "Truth")
 ;; 4
 (assume "p")
@@ -2531,7 +2278,8 @@
 (assume "q")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "abs(k*j)" "abs k*abs j")
+;; (cp)
+(add-rewrite-rule "abs(k*k0)" "abs k*abs k0")
 
 ;; Rules for IntSg
 
@@ -2542,14 +2290,18 @@
 
 ;; IntSgTotal
 (set-totality-goal "IntSg")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
+;; 3-5
 (assume "p")
-(use "IntTotalVar")
-(use "IntTotalVar")
+(use "TotalVar")
+;; 4
+(use "TotalVar")
+;; 5
 (assume "p")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; IntSgUMinus
@@ -2561,6 +2313,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntSgUMinus")
 
 ;; Rules for IntExp : int=>nat=>int
@@ -2571,17 +2324,20 @@
 
 ;; IntExpTotal
 (set-totality-goal "IntExp")
-(use "AllTotalElim")
+(fold-alltotal)
 (assume "k")
-(use "AllTotalElim")
+(fold-alltotal)
 (ind)
-(use "IntTotalVar")
+;; 5,6
+(use "TotalVar")
+;; 6
 (assume "n" "IH")
-(ng)
+(ng #t)
 (use "IntTimesTotal")
 (use "IH")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Strategy: do computations at the lowest possible level.  Raise outside.
@@ -2603,6 +2359,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "(IntP p)**n" "IntP(p**n)")
 
 (set-goal "all r 0**r=0")
@@ -2618,6 +2375,7 @@
 (use "Truth")
 (use "1<r")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "0**r" "0")
 
 ;; Rules for IntMax
@@ -2635,44 +2393,45 @@
 
 ;; IntMaxTotal
 (set-totality-goal "IntMax")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 9
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 14-16
-(assume "q")
-(use "IntTotalVar")
+(assume "p")
+(use "TotalVar")
 ;; 15
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 16
-(assume "q")
-(use "IntTotalVar")
+(assume "p")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 21-23
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 22
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 23
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Rules for IntMin
@@ -2690,44 +2449,45 @@
 
 ;; IntMinTotal
 (set-totality-goal "IntMin")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 9
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 14-16
-(assume "q")
-(use "IntTotalVar")
+(assume "p")
+(use "TotalVar")
 ;; 15
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 16
-(assume "q")
-(use "IntTotalVar")
+(assume "p")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 21-23
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 22
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 23
 (assume "q")
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Rules for IntLt
@@ -2745,48 +2505,49 @@
 
 ;; IntLtTotal
 (set-totality-goal "IntLt")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 9
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 14-16
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 15
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 16
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
-;; 21-23
+;; 8-10
 (assume "q")
-(use "BooleTotalVar")
-;; 22
-(use "BooleTotalVar")
-;; 23
+(use "TotalVar")
+;; 9
+(use "TotalVar")
+;; 10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; IntTimesCancelL
-(set-goal "all k,j,i(0<abs k -> k*j=k*i -> j=i)")
+(set-goal "all k,k0,k1(0<abs k -> k*k0=k*k1 -> k0=k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -2836,7 +2597,7 @@
 (ng)
 (use "PosTimesCancelL")
 ;; 3
-(assume "j" "i" "Absurd" "Useless")
+(assume "k0" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 4
@@ -2888,17 +2649,19 @@
 (assume "r" "Useless")
 (use "PosTimesCancelL")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesCancelL")
 
 ;; IntTimesCancelR
-(set-goal "all k,j,i(0<abs i -> k*i=j*i -> k=j)")
-(assume "k" "j" "i" "PosHyp" "ki=ji")
-(use "IntTimesCancelL" (pt "i"))
+(set-goal "all k,k0,k1(0<abs k1 -> k*k1=k0*k1 -> k=k0)")
+(assume "k" "k0" "k1" "PosHyp" "kk1=k0k1")
+(use "IntTimesCancelL" (pt "k1"))
 (use "PosHyp")
 (simp "IntTimesComm")
-(simp "ki=ji")
+(simp "kk1=k0k1")
 (use "IntTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesCancelR")
 
 ;; Rules for IntLe
@@ -2916,48 +2679,49 @@
 
 ;; IntLeTotal
 (set-totality-goal "IntLe")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 8-10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 9
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 4
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 ;; 14-16
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 15
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 16
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
-;; 21-23
+;; 8-10
 (assume "q")
-(use "BooleTotalVar")
-;; 22
-(use "BooleTotalVar")
-;; 23
+(use "TotalVar")
+;; 9
+(use "TotalVar")
+;; 10
 (assume "q")
-(use "BooleTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; IntLtToLe
-(set-goal "all k,j(k<j -> k<=j)")
+(set-goal "all k,k0(k<k0 -> k<=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3001,6 +2765,7 @@
 (ng)
 (use "PosLtToLe")
 ;; Proof finished.
+;; (cp)
 (save "IntLtToLe")
 
 (set-goal "all k (k<k)=False")
@@ -3014,6 +2779,7 @@
 (assume "pos")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k<k" "False")
 
 (set-goal "all k,p k<k+p")
@@ -3053,6 +2819,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k<k+p" "True")
 
 (set-goal "all k k<IntS k")
@@ -3061,6 +2828,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k<IntS k" "True") 
 
 (set-goal "all k k<=k")
@@ -3073,6 +2841,7 @@
 (assume "pos")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k<=k" "True")
 
 (set-goal "all k,p k<=k+p")
@@ -3080,6 +2849,7 @@
 (use "IntLtToLe")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k<=k+p" "True")
 
 (set-goal "all k k<=IntS k")
@@ -3088,6 +2858,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (c p)
 (add-rewrite-rule "k<=IntS k" "True")
 
 (set-goal "all p IntS IntN p<1")
@@ -3101,6 +2872,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntS IntN p<1" "True")
 
 (set-goal "all p IntS IntN p<=0")
@@ -3114,6 +2886,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntS IntN p<=0" "True")
 
 (set-goal "all p (0<IntS IntN p)=False")
@@ -3127,6 +2900,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "0<IntS IntN p" "False")
 
 (set-goal "all p (1<=IntS IntN p)=False")
@@ -3140,10 +2914,11 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "1<=IntS IntN p" "False")
 
 ;; IntLtTrans
-(set-goal "all k,j,i(k<j -> j<i -> k<i)")
+(set-goal "all k,k0,k1(k<k0 -> k0<k1 -> k<k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3161,7 +2936,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 8
-(assume "q" "i" "Absurd" "Useless")
+(assume "q" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 3
@@ -3220,7 +2995,7 @@
 ;; corresponding ones for pos.
 
 ;; IntLeTrans
-(set-goal "all k,j,i(k<=j -> j<=i -> k<=i)")
+(set-goal "all k,k0,k1(k<=k0 -> k0<=k1 -> k<=k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3238,7 +3013,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 8
-(assume "q" "i" "Absurd" "Useless")
+(assume "q" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 3
@@ -3293,7 +3068,7 @@
 (save "IntLeTrans")
 
 ;; IntLeLtTrans
-(set-goal "all k,j,i(k<=j -> j<i -> k<i)")
+(set-goal "all k,k0,k1(k<=k0 -> k0<k1 -> k<k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3311,7 +3086,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 8
-(assume "q" "i" "Absurd" "Useless")
+(assume "q" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 3
@@ -3366,7 +3141,7 @@
 (save "IntLeLtTrans")
 
 ;; IntLtLeTrans
-(set-goal "all k,j,i(k<j -> j<=i -> k<i)")
+(set-goal "all k,k0,k1(k<k0 -> k0<=k1 -> k<k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3384,7 +3159,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 8
-(assume "q" "i" "Absurd" "Useless")
+(assume "q" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 3
@@ -3440,7 +3215,7 @@
 (save "IntLtLeTrans")
 
 ;; IntNotLeToLt
-(set-goal "all k,j((k<=j -> F) -> j<k)")
+(set-goal "all k,k0((k<=k0 -> F) -> k0<k)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3481,10 +3256,11 @@
 (ng)
 (use "PosNotLeToLt")
 ;; Proof finished.
+;; (cp)
 (save "IntNotLeToLt")
 
 ;; IntNotLtToLe
-(set-goal "all k,j((k<j -> F) -> j<=k)")
+(set-goal "all k,k0((k<k0 -> F) -> k0<=k)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3524,10 +3300,11 @@
 (ng)
 (use "PosNotLtToLe")
 ;; Proof finished.
+;; (cp)
 (save "IntNotLtToLe")
 
 ;; IntLeAntiSym
-(set-goal "all k,j(k<=j -> j<=k -> k=j)")
+(set-goal "all k,k0(k<=k0 -> k0<=k -> k=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3577,12 +3354,13 @@
 (use "p1<=p2")
 (use "q<=p")
 ;; Proof finished.
+;; (cp)
 (save "IntLeAntiSym")
 
 ;; Next relations of IntLt, IntLe with IntUMinus
 
 ;; IntLtUMinus
-(set-goal "all k,j (~j< ~k)=(k<j)")
+(set-goal "all k,k0 (~k0< ~k)=(k<k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3626,11 +3404,12 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLtUMinus")
-(add-rewrite-rule "~j< ~k" "k<j")
+(add-rewrite-rule "~k0< ~k" "k<k0")
 
 ;; IntLeUMinus
-(set-goal "all k,j (~j<= ~k)=(k<=j)")
+(set-goal "all k,k0 (~k0<= ~k)=(k<=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3674,8 +3453,9 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeUMinus")
-(add-rewrite-rule "~j<= ~k" "k<=j")
+(add-rewrite-rule "~k0<= ~k" "k<=k0")
 
 ;; IntLtMonPredIntP
 (set-goal "all p,q(p<q -> IntPred p<IntPred q)")
@@ -3721,10 +3501,11 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLtMonPredIntP")
 
 ;; IntLtMonIntS
-(set-goal "all k,j(k<j -> IntS k<IntS j)")
+(set-goal "all k,k0(k<k0 -> IntS k<IntS k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3783,10 +3564,11 @@
 ;; ?_42:q<p -> IntPred q<IntPred p
 (use "IntLtMonPredIntP")
 ;; Proof finished.
+;; (cp)
 (save "IntLtMonIntS")
 
 ;; IntLtMonIntPred
-(set-goal "all k,j(k<j -> IntPred k<IntPred j)")
+(set-goal "all k,k0(k<k0 -> IntPred k<IntPred k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3836,96 +3618,103 @@
 (assume "q<p")
 (use "q<p")
 ;; Proof finished.
+;; (cp)
 (save "IntLtMonIntPred")
 
 ;; We turn these into rewrite rules for IntLt
-(set-goal "all k,j (IntS k<IntS j)=(k<j)")
-(assume "k" "j")
-(use "BooleAeqToEq")
-;; 3,4
-(assume "IntS k<IntS j")
-(simp "<-" (pf "IntPred(IntS k)=k"))
-(simp "<-" (pf "IntPred(IntS j)=j"))
-(use "IntLtMonIntPred")
-(use "IntS k<IntS j")
-(use "Truth")
-(use "Truth")
-;; 4
-(use "IntLtMonIntS")
-;; Proof finished.
-(add-rewrite-rule "IntS k<IntS j" "k<j")
 
-(set-goal "all k,j (IntPred k<IntPred j)=(k<j)")
-(assume "k" "j")
+(set-goal "all k,k0 (IntS k<IntS k0)=(k<k0)")
+(assume "k" "k0")
 (use "BooleAeqToEq")
 ;; 3,4
-(assume "IntPred k<IntPred j")
-(simp "<-" (pf "IntS(IntPred k)=k"))
-(simp "<-" (pf "IntS(IntPred j)=j"))
+(assume "IntS k<IntS k0")
+(simp "<-" (pf "IntPred(IntS k)=k"))
+(simp "<-" (pf "IntPred(IntS k0)=k0"))
+(use "IntLtMonIntPred")
+(use "IntS k<IntS k0")
+(use "Truth")
+(use "Truth")
+;; 4
 (use "IntLtMonIntS")
-(use "IntPred k<IntPred j")
+;; Proof finished.
+;; (cp)
+(add-rewrite-rule "IntS k<IntS k0" "k<k0")
+
+(set-goal "all k,k0 (IntPred k<IntPred k0)=(k<k0)")
+(assume "k" "k0")
+(use "BooleAeqToEq")
+;; 3,4
+(assume "IntPred k<IntPred k0")
+(simp "<-" (pf "IntS(IntPred k)=k"))
+(simp "<-" (pf "IntS(IntPred k0)=k0"))
+(use "IntLtMonIntS")
+(use "IntPred k<IntPred k0")
 (use "Truth")
 (use "Truth")
 ;; 4
 (use "IntLtMonIntPred")
 ;; Proof finished.
-(add-rewrite-rule "IntPred k<IntPred j" "k<j")
+;; (cp)
+(add-rewrite-rule "IntPred k<IntPred k0" "k<k0")
 
 ;; Using IntNotLtToLe and IntNotLeToLt we obtain similar rules for IntLe
-(set-goal "all k,j (IntS k<=IntS j)=(k<=j)")
-(assume "k" "j")
-(use "BooleAeqToEq")
-;; 3,4
-(assume "IntS k<=IntS j")
-(use "IntNotLtToLe")
-(assume "j<k")
-(assert "IntS k<IntS k")
-(use "IntLeLtTrans" (pt "IntS j"))
-(use "IntS k<=IntS j")
-(use "j<k")
-(assume "Absurd")
-(use "Absurd")
-;; 4
-(assume "k<=j")
-(use "IntNotLtToLe")
-(assume "IntS j<IntS k")
-(assert "k<k")
-(use "IntLeLtTrans" (pt "j"))
-(use "k<=j")
-(use "IntS j<IntS k")
-(assume "Absurd")
-(use "Absurd")
-;; Proof finished.
-(add-rewrite-rule "IntS k<=IntS j" "k<=j")
 
-(set-goal "all k,j (IntPred k<=IntPred j)=(k<=j)")
-(assume "k" "j")
+(set-goal "all k,k0 (IntS k<=IntS k0)=(k<=k0)")
+(assume "k" "k0")
 (use "BooleAeqToEq")
 ;; 3,4
-(assume "IntPred k<=IntPred j")
+(assume "IntS k<=IntS k0")
 (use "IntNotLtToLe")
-(assume "j<k")
-(assert "IntPred k<IntPred k")
-(use "IntLeLtTrans" (pt "IntPred j"))
-(use "IntPred k<=IntPred j")
-(use "j<k")
+(assume "k0<k")
+(assert "IntS k<IntS k")
+(use "IntLeLtTrans" (pt "IntS k0"))
+(use "IntS k<=IntS k0")
+(use "k0<k")
 (assume "Absurd")
 (use "Absurd")
 ;; 4
-(assume "k<=j")
+(assume "k<=k0")
 (use "IntNotLtToLe")
-(assume "IntPred j<IntPred k")
+(assume "IntS k0<IntS k")
 (assert "k<k")
-(use "IntLeLtTrans" (pt "j"))
-(use "k<=j")
-(use "IntPred j<IntPred k")
+(use "IntLeLtTrans" (pt "k0"))
+(use "k<=k0")
+(use "IntS k0<IntS k")
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
-(add-rewrite-rule "IntPred k<=IntPred j" "k<=j")
+;; (cp)
+(add-rewrite-rule "IntS k<=IntS k0" "k<=k0")
+
+(set-goal "all k,k0(IntPred k<=IntPred k0)=(k<=k0)")
+(assume "k" "k0")
+(use "BooleAeqToEq")
+;; 3,4
+(assume "IntPred k<=IntPred k0")
+(use "IntNotLtToLe")
+(assume "k0<k")
+(assert "IntPred k<IntPred k")
+(use "IntLeLtTrans" (pt "IntPred k0"))
+(use "IntPred k<=IntPred k0")
+(use "k0<k")
+(assume "Absurd")
+(use "Absurd")
+;; 4
+(assume "k<=k0")
+(use "IntNotLtToLe")
+(assume "IntPred k0<IntPred k")
+(assert "k<k")
+(use "IntLeLtTrans" (pt "k0"))
+(use "k<=k0")
+(use "IntPred k0<IntPred k")
+(assume "Absurd")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(add-rewrite-rule "IntPred k<=IntPred k0" "k<=k0")
 
 ;; IntLeTimesIntPCancelR
-(set-goal "all k,j,p (k*p<=j*p)=(k<=j)")
+(set-goal "all k,k0,p (k*p<=k0*p)=(k<=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -3963,50 +3752,54 @@
 (strip)
 (use "Truth")
 ;; Proof finished
-(add-rewrite-rule "k*p<=j*p" "k<=j")
+;; (cp)
+(add-rewrite-rule "k*p<=k0*p" "k<=k0")
 
 ;; IntLeTimesIntPCancelL
-(set-goal "all p,k,j (p*k<=p*j)=(k<=j)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (p*k<=p*k0)=(k<=k0)")
+(assume "p" "k" "k0")
 (simp "IntTimesComm")
-(simp (pf "p*j=j*p"))
+(simp (pf "p*k0=k0*p"))
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished
-(add-rewrite-rule "p*k<=p*j" "k<=j")
+;; (cp)
+(add-rewrite-rule "p*k<=p*k0" "k<=k0")
 
 ;; Same for IntLt, using IntNotLeToLt
 
 ;; IntLtTimesIntPCancelR
-(set-goal "all k,j,p (k*p<j*p)=(k<j)")
-(assume "k" "j" "p")
+(set-goal "all k,k0,p (k*p<k0*p)=(k<k0)")
+(assume "k" "k0" "p")
 (use "BooleAeqToEq")
 ;; 3,4
-(assume "kp<jp")
+(assume "kp<k0p")
 (use "IntNotLeToLt")
-(assume "j<=k")
-(assert "j*p<=k*p")
- (use "j<=k")
-(use-with "IntLtLeTrans" (pt "k*p") (pt "j*p") (pt "k*p") "kp<jp")
+(assume "k0<=k")
+(assert "k0*p<=k*p")
+ (use "k0<=k")
+(use-with "IntLtLeTrans" (pt "k*p") (pt "k0*p") (pt "k*p") "kp<k0p")
 ;; 4
-(assume "k<j")
+(assume "k<k0")
 (use "IntNotLeToLt")
-(assume "jp<=kp")
-(assert "j<=k")
- (use "jp<=kp")
-(use-with "IntLtLeTrans" (pt "k") (pt "j") (pt "k") "k<j")
+(assume "k0p<=kp")
+(assert "k0<=k")
+ (use "k0p<=kp")
+(use-with "IntLtLeTrans" (pt "k") (pt "k0") (pt "k") "k<k0")
 ;; Proof finished.
-(add-rewrite-rule "k*p<j*p" "k<j")
+;; (cp)
+(add-rewrite-rule "k*p<k0*p" "k<k0")
 
 ;; IntLtTimesIntPCancelL
-(set-goal "all p,k,j (p*k<p*j)=(k<j)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (p*k<p*k0)=(k<k0)")
+(assume "p" "k" "k0")
 (simp "IntTimesComm")
-(simp (pf "p*j=j*p"))
+(simp (pf "p*k0=k0*p"))
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished.
-(add-rewrite-rule "p*k<p*j" "k<j")
+;; (cp)
+(add-rewrite-rule "p*k<p*k0" "k<k0")
 
 ;; IntTimesIntNL (supersedes IntIntNOneTimes)
 (set-goal "all p,k IntN p*k= ~(p*k)")
@@ -4018,6 +3811,7 @@
 (assume "q")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesIntNL")
 
 ;; IntTimesIntNR
@@ -4028,67 +3822,72 @@
 (use "IntTimesIntNL")
 (use "IntTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "IntTimesIntNR")
 
 ;; IntLeTimesIntNCancelL
-(set-goal "all p,k,j (IntN p*k<=IntN p*j)=(j<=k)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (IntN p*k<=IntN p*k0)=(k0<=k)")
+(assume "p" "k" "k0")
 (simp "IntTimesIntNL")
 (simp "IntTimesIntNL")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "IntN p*k<=IntN p*j" "j<=k")
+;; (cp)
+(add-rewrite-rule "IntN p*k<=IntN p*k0" "k0<=k")
 
 ;; IntLeTimesIntNCancelR
-(set-goal "all p,k,j (k*IntN p<=j*IntN p)=(j<=k)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (k*IntN p<=k0*IntN p)=(k0<=k)")
+(assume "p" "k" "k0")
 (simp "IntTimesIntNR")
 (simp "IntTimesIntNR")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "k*IntN p<=j*IntN p" "j<=k")
+;;(cp)
+(add-rewrite-rule "k*IntN p<=k0*IntN p" "k0<=k")
 
 ;; IntLtTimesIntNCancelL
-(set-goal "all p,k,j (IntN p*k<IntN p*j)=(j<k)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (IntN p*k<IntN p*k0)=(k0<k)")
+(assume "p" "k" "k0")
 (use "BooleAeqToEq")
 ;; 3,4
-(assume "-pk<-jp")
+(assume "-pk<-k0p")
 (use "IntNotLeToLt")
-(assume "k<=j")
-(assert "IntN p*j<=IntN p*k")
- (use "k<=j")
-(assume "-pj<=~pk")
-(use-with "IntLtLeTrans" (pt "IntN p*k") (pt "IntN p*j") (pt "IntN p*k")
-	  "-pk<-jp" "-pj<=~pk")
+(assume "k<=k0")
+(assert "IntN p*k0<=IntN p*k")
+ (use "k<=k0")
+(assume "-pk0<=~pk")
+(use-with "IntLtLeTrans" (pt "IntN p*k") (pt "IntN p*k0") (pt "IntN p*k")
+	  "-pk<-k0p" "-pk0<=~pk")
 ;; 4
-(assume "j<k")
+(assume "k0<k")
 (use "IntNotLeToLt")
-(assume "-pj<=-pk")
-(assert "k<=j")
- (use "-pj<=-pk")
-(use-with "IntLtLeTrans" (pt "j") (pt "k") (pt "j") "j<k")
+(assume "-pk0<=-pk")
+(assert "k<=k0")
+ (use "-pk0<=-pk")
+(use-with "IntLtLeTrans" (pt "k0") (pt "k") (pt "k0") "k0<k")
 ;; Proof finished.
-(add-rewrite-rule "IntN p*k<IntN p*j" "j<k")
+;; (cp)
+(add-rewrite-rule "IntN p*k<IntN p*k0" "k0<k")
 
 ;; IntLtTimesIntNCancelR
-(set-goal "all p,k,j (k*IntN p<j*IntN p)=(j<k)")
-(assume "p" "k" "j")
+(set-goal "all p,k,k0 (k*IntN p<k0*IntN p)=(k0<k)")
+(assume "p" "k" "k0")
 (simp "IntTimesComm")
-(simp (pf "j*IntN p=IntN p*j"))
+(simp (pf "k0*IntN p=IntN p*k0"))
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished.
-(add-rewrite-rule "k*IntN p<j*IntN p" "j<k")
+;; (cp)
+(add-rewrite-rule "k*IntN p<k0*IntN p" "k0<k")
 
 ;; IntLeTimesCancelL
-(set-goal "all k,j,i(IntZero<k -> k*j<=k*i -> j<=i)")
-(assert "all j,i,k(IntZero<k -> k*j<=k*i -> j<=i)")
-(assume "j" "i")
+(set-goal "all k,k0,k1(IntZero<k -> k*k0<=k*k1 -> k0<=k1)")
+(assert "all k0,k1,k(IntZero<k -> k*k0<=k*k1 -> k0<=k1)")
+(assume "k0" "k1")
 (cases)
 ;; 5-7
-(assume "p" "Useless" "pj<=pi")
-(use "pj<=pi")
+(assume "p" "Useless" "pk0<=pk1")
+(use "pk0<=pk1")
 ;; 6
 (assume "Absurd" "Useless")
 (use "EfAtom")
@@ -4098,30 +3897,31 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Assertion proved.
-(assume "Assertion" "k" "j" "i")
+(assume "Assertion" "k" "k0" "k1")
 (use "Assertion")
 ;; Proof finished.
 ;; (cp)
 (save "IntLeTimesCancelL")
 
 ;; IntLeTimesCancelR
-(set-goal "all k,j,i(IntZero<j -> k*j<=i*j -> k<=i)")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1(IntZero<k0 -> k*k0<=k1*k0 -> k<=k1)")
+(assume "k" "k0" "k1")
 (simp "IntTimesComm")
-(simp (pf "i*j=j*i"))
+(simp (pf "k1*k0=k0*k1"))
 (use "IntLeTimesCancelL")
 (use "IntTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "IntLeTimesCancelR")
 
 ;; IntLtTimesCancelL
-(set-goal "all k,j,i(IntZero<k -> k*j<k*i -> j<i)")
-(assert "all j,i,k(IntZero<k -> k*j<k*i -> j<i)")
-(assume "j" "i")
+(set-goal "all k,k0,k1(IntZero<k -> k*k0<k*k1 -> k0<k1)")
+(assert "all k0,k1,k(IntZero<k -> k*k0<k*k1 -> k0<k1)")
+(assume "k0" "k1")
 (cases)
 ;; 5-7
-(assume "p" "Useless" "pj<pi")
-(use "pj<pi")
+(assume "p" "Useless" "pk0<pk1")
+(use "pk0<pk1")
 ;; 6
 (assume "Absurd" "Useless")
 (use "EfAtom")
@@ -4131,23 +3931,25 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Assertion proved.
-(assume "Assertion" "k" "j" "i")
+(assume "Assertion" "k" "k0" "k1")
 (use "Assertion")
 ;; Proof finished.
+;; (cp)
 (save "IntLtTimesCancelL")
 
 ;; IntLtTimesCancelR
-(set-goal "all k,j,i(IntZero<j -> k*j<i*j -> k<i)")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1(IntZero<k0 -> k*k0<k1*k0 -> k<k1)")
+(assume "k" "k0" "k1")
 (simp "IntTimesComm")
-(simp (pf "i*j=j*i"))
+(simp (pf "k1*k0=k0*k1"))
 (use "IntLtTimesCancelL")
 (use "IntTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "IntLtTimesCancelR")
 
 ;; IntLeLtCases
-(set-goal "all k,j((k<=j -> Pvar) -> (j<k -> Pvar) -> Pvar)")
+(set-goal "all k,k0((k<=k0 -> Pvar) -> (k0<k -> Pvar) -> Pvar)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -4194,10 +3996,11 @@
 (ng)
 (use "PosLeLtCases")
 ;; Proof finished.
+;; (cp)
 (save "IntLeLtCases")
 
 ;; IntLeCases
-(set-goal "all k,j(k<=j -> (k<j -> Pvar) -> (k=j -> Pvar) -> Pvar)")
+(set-goal "all k,k0(k<=k0 -> (k<k0 -> Pvar) -> (k=k0 -> Pvar) -> Pvar)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -4251,10 +4054,11 @@
 (simp "q=p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeCases")
 
 ;; IntLeMonTimes
-(set-goal "all k,j,i(0<=k -> j<=i -> j*k<=i*k)")
+(set-goal "all k,k0,k1(0<=k -> k0<=k1 -> k0*k<=k1*k)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -4299,7 +4103,7 @@
 (strip)
 (use "Truth")
 ;; 4
-(assume "p" "j" "i" "Absurd" "Useless")
+(assume "p" "k0" "k1" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
@@ -4307,8 +4111,8 @@
 (save "IntLeMonTimes")
 
 ;; (search-about "IntS" "Mon")
-;; For IntLeMonPlus : k<=j -> i<=int4 -> k+i<=j+int4
-;; it suffices to prove k<=j -> k+i<=j+i
+;; For IntLeMonPlus : k<=k0 -> k1<=k2 -> k+k1<=k0+k2
+;; it suffices to prove k<=k0 -> k+k1<=k0+k1
 
 ;; Plan for not saving some theorems immediate from IntLeMonPlus:
 ;; IntLtPlusIntN int+IntN pos<int  
@@ -4320,14 +4124,14 @@
 ;; IntLeMonPlusIntN r<=q -> k+IntN q<=k+IntN r
 ;; IntLeMonPlusIntP q<=r -> k+q<=k+r uses IntLeMonPlusIntN
 
-;; IntLeMonPlusAux j<=i -> k+j<=k+i uses
+;; IntLeMonPlusAux k0<=k1 -> k+k0<=k+k1 uses
 ;;   IntLePlusIntN IntLeMonPlusIntN IntLeMonPlusIntP IntLePlusIntP
 
-;; IntLeMonPlus k<=j -> i<=int4 -> k+i<=j+int4
+;; IntLeMonPlus k<=k0 -> k1<=k2 -> k+k1<=k0+k2
 ;; uses IntLeMonPlusAux
 
 ;; IntLeMonPlus
-(set-goal "all k,j,i,i0(k<=j -> i<=i0 -> k+i<=j+i0)")
+(set-goal "all k,k0,k1,k2(k<=k0 -> k1<=k2 -> k+k1<=k0+k2)")
 
 ;; We will need (in this order) theorems we do not want to save:
 ;; IntLtPlusIntN
@@ -4672,21 +4476,22 @@
 (assume "IntLeMonPlusAux")
 
 ;; Now for the main goal.
-(assume "k" "j" "i" "i0" "k<=j" "i<=i0")
-(use "IntLeTrans" (pt "k+i0"))
+(assume "k" "k0" "k1" "k2" "k<=k0" "k1<=k2")
+(use "IntLeTrans" (pt "k+k2"))
 (use "IntLeMonPlusAux")
-(use "i<=i0")
+(use "k1<=k2")
 (simp "IntPlusComm")
-(use "IntLeTrans" (pt "i0+j"))
+(use "IntLeTrans" (pt "k2+k0"))
 (use "IntLeMonPlusAux")
-(use "k<=j")
+(use "k<=k0")
 (simp "IntPlusComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeMonPlus")
 
 ;; IntLtIntS
-(set-goal "all k,j (k<IntS j)=(k<=j)")
+(set-goal "all k,k0 (k<IntS k0)=(k<=k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -4773,16 +4578,18 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLtIntS")
 
 ;; IntLeIntS
-(set-goal "all k,j (IntS k<=j)=(k<j)")
-(assume "k" "j")
-(inst-with-to "IntLtIntS" (pt "IntS k") (pt "j") "IntLtIntSInst")
+(set-goal "all k,k0(IntS k<=k0)=(k<k0)")
+(assume "k" "k0")
+(inst-with-to "IntLtIntS" (pt "IntS k") (pt "k0") "IntLtIntSInst")
 (ng "IntLtIntSInst")
 (simp "IntLtIntSInst")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeIntS")
 
 ;; IntLeAbs
@@ -4794,6 +4601,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "IntLeAbs")
 (add-rewrite-rule "k<=abs k" "True")
 
@@ -4805,6 +4613,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "0<=abs k" "True")
 
 (set-goal "all k ~abs k<=0")
@@ -4815,10 +4624,11 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~abs k<=0" "True")
 
 ;; IntLeAbsPlus
-(set-goal "all k,j abs(k+j)<=abs k+abs j")
+(set-goal "all k,k0 abs(k+k0)<=abs k+abs k0")
 (assert "all p,q abs(p+IntN q)<=abs p+abs IntN q")
 (assume "p" "q")
 (use "PosLeLtCases" (pt "p") (pt "q"))
@@ -4878,11 +4688,12 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeAbsPlus")
-(add-rewrite-rule "abs(k+j)<=abs k+abs j" "True")
+(add-rewrite-rule "abs(k+k0)<=abs k+abs k0" "True")
 
 ;; IntLeMinusAbs
-(set-goal "all k,j(abs k+ ~abs j<=abs(k+ ~j))")
+(set-goal "all k,k0(abs k+ ~abs k0<=abs(k+ ~k0))")
 (cases)
 ;; 2-4
 (assume "p")
@@ -4909,7 +4720,7 @@
 (use "Truth")
 (use "Truth")
 ;; 3
-(assume "j")
+(assume "k0")
 (ng)
 (use "IntLeTrans" (pt "0"))
 (use "Truth")
@@ -4949,37 +4760,40 @@
 (assume "Useless1")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntLeMinusAbs")
 
 ;; IntLeAbs
-(set-goal "all k,j(k<=j -> ~k<=j -> abs k<=j)")
+(set-goal "all k,k0(k<=k0 -> ~k<=k0 -> abs k<=k0)")
 (cases)
 (cases)
-(assume "j" "1<=j" "Useless")
-(use "1<=j")
-(assume "p" "j" "2p<=j" "Useless")
+(assume "k0" "1<=k0" "Useless")
+(use "1<=k0")
+(assume "p" "k0" "2p<=k0" "Useless")
 (ng)
-(use "2p<=j")
-(assume "p" "j" "2p+1<=j" "Useless")
+(use "2p<=k0")
+(assume "p" "k0" "2p+1<=k0" "Useless")
 (ng)
-(use "2p+1<=j")
-(assume "j" "0<=j" "Useless")
-(use "0<=j")
-(assume "p" "j" "Useless" "p<=j")
+(use "2p+1<=k0")
+(assume "k0" "0<=k0" "Useless")
+(use "0<=k0")
+(assume "p" "k0" "Useless" "p<=k0")
 (ng)
-(use "p<=j")
+(use "p<=k0")
 ;; Proof finished.
+;; (cp)
 (save "IntLeAbs")
 
 ;; IntLeMonMinus
-(set-goal "all k,j,i,i0(k<=j -> i0<=i -> k-i<=j-i0)")
-(assume "k" "j" "i" "i0" "k<=j" "i0<=i")
+(set-goal "all k,k0,k1,k2(k<=k0 -> k2<=k1 -> k-k1<=k0-k2)")
+(assume "k" "k0" "k1" "k2" "k<=k0" "k2<=k1")
 (ng)
 (use "IntLeMonPlus")
-(use "k<=j")
+(use "k<=k0")
 (simp "IntLeUMinus")
-(use "i0<=i")
+(use "k2<=k1")
 ;; Proof finished.
+;; (cp)
 (save "IntLeMonMinus")
 
 (set-goal "all k k-k=0")
@@ -4993,6 +4807,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k-k" "0")
 
 (set-goal "all k k+ ~k=0")
@@ -5006,6 +4821,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "k+ ~k" "0")
 
 (set-goal "all k ~k+k=0")
@@ -5019,21 +4835,24 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~k+k" "0")
 
 ;; IntMinusPlusEq
-(set-goal "all k,j k-j+j=k")
-(assume "k" "j")
+(set-goal "all k,k0 k-k0+k0=k")
+(assume "k" "k0")
 (ng)
 (simp "<-" "IntPlusAssoc")
 (use "Truth")
 ;; Proof finished.
-(add-rewrite-rule "k-j+j" "k")
+;; (cp)
+(save "IntMinusPlusEq")
+(add-rewrite-rule "k-k0+k0" "k")
 
 ;; IntLeAbsMinus
-(set-goal "all k,i,j abs(k+ ~i)<=abs(k+ ~j)+abs(j+ ~i)")
-(assume "k" "i" "j")
-(assert "k+ ~i=(k+ ~j)+(j+ ~i)")
+(set-goal "all k,k1,k0 abs(k+ ~k1)<=abs(k+ ~k0)+abs(k0+ ~k1)")
+(assume "k" "k1" "k0")
+(assert "k+ ~k1=(k+ ~k0)+(k0+ ~k1)")
  (simp "<-" "IntPlusAssoc")
  (ng)
  (use "Truth")
@@ -5042,7 +4861,8 @@
 (use "IntLeAbsPlus")
 ;; Proof finished.
 (save "IntLeAbsMinus")
-(add-rewrite-rule "abs(k+ ~i)<=abs(k+ ~j)+abs(j+ ~i)" "True")
+;; (cp)
+(add-rewrite-rule "abs(k+ ~k1)<=abs(k+ ~k0)+abs(k0+ ~k1)" "True")
 
 ;; IntAbsId
 (set-goal "all k(0<=k -> abs k=k)")
@@ -5054,28 +4874,31 @@
 (assume "p" "Absurd")
 (use "Absurd")
 ;; Proof finished.
+;; (cp)
 (save "IntAbsId")
 
 ;; IntLtMonPlus1
-(set-goal "all k,j,i,i0(k<j -> i<=i0 -> k+i<j+i0)")
-(assume "k" "j" "i" "i1" "k<j" "i<=i1")
+(set-goal "all k,k0,k1,k2(k<k0 -> k1<=k2 -> k+k1<k0+k2)")
+(assume "k" "k0" "k1" "k2" "k<k0" "k1<=k2")
 (simp "<-" "IntLeIntS")
-(use-with "IntLeMonPlus" (pt "IntS k") (pt "j") (pt "i") (pt "i1") "?" "?")
+(use-with "IntLeMonPlus" (pt "IntS k") (pt "k0") (pt "k1") (pt "k2") "?" "?")
 (simp "IntLeIntS")
-(use "k<j")
-(use "i<=i1")
+(use "k<k0")
+(use "k1<=k2")
 ;; Proof finished.
+;; (cp)
 (save "IntLtMonPlus1")
 
 ;; IntLtMonPlus2
-(set-goal "all k,j,i,i0(k<=j -> i<i0 -> k+i<j+i0)")
-(assume "k" "j" "i" "i1" "k<=j" "i<i1")
+(set-goal "all k,k0,k1,k2(k<=k0 -> k1<k2 -> k+k1<k0+k2)")
+(assume "k" "k0" "k1" "k2" "k<=k0" "k1<k2")
 (simp "<-" "IntLeIntS")
-(use-with "IntLeMonPlus" (pt "k") (pt "j") (pt "IntS i") (pt "i1") "?" "?")
-(use "k<=j")
+(use-with "IntLeMonPlus" (pt "k") (pt "k0") (pt "IntS k1") (pt "k2") "?" "?")
+(use "k<=k0")
 (simp "IntLeIntS")
-(use "i<i1")
+(use "k1<k2")
 ;; Proof finished.
+;; (cp)
 (save "IntLtMonPlus2")
 
 ;; IntPlusOneIntS
@@ -5091,6 +4914,7 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusOneIntS")
 
 ;; IntPlusIntNOneIntPred
@@ -5110,43 +4934,21 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusIntNOneIntPred")
 
-;; Code discarded 2017-04-17.  Suberseded by IntTimesIntNL IntTimesIntNR
-;; ;; IntTimesIntNOne
-;; (set-goal "all k k*IntN 1= ~k")
-;; (cases)
-;; (assume "p")
-;; (use "Truth")
-;; (use "Truth")
-;; (assume "p")
-;; (use "Truth")
-;; ;; Proof finished.
-;; (save "IntTimesIntNOne")
-
-;; ;; IntIntNOneTimes
-;; (set-goal "all k IntN 1*k= ~k")
-;; (cases)
-;; (assume "p")
-;; (use "Truth")
-;; (use "Truth")
-;; (assume "p")
-;; (use "Truth")
-;; ;; Proof finished.
-;; (save "IntIntNOneTimes")
-
 ;; IntPlusCancelR
-(set-goal "all k,j,i(k+j=i+j -> k=i)")
-(assert "all j,k,i(k+j=i+j -> k=i)")
+(set-goal "all k,k0,k1(k+k0=k1+k0 -> k=k1)")
+(assert "all k0,k,k1(k+k0=k1+k0 -> k=k1)")
 (cases)
 ;; 4-6
 (ind)
-(assume "k" "i")
+(assume "k" "k1")
 (simp "IntPlusOneIntS")
 (simp "IntPlusOneIntS")
 (use "IntSInj")
 ;; 8
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntPSZero")
 ;; (pp "IntPlusIntPSZeroId") ;not saved
 (simp "IntPlusIdIntPSZero")
@@ -5155,7 +4957,7 @@
 (use "IH")
 (use "EqHyp")
 ;; 9
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntPSOne")
 (simp "IntPlusIdIntPSOne")
 (simp "IntPlusIdIntPSZero")
@@ -5166,16 +4968,16 @@
 (use "IntSInj")
 (use "EqHyp")
 ;; 5
-(assume "k" "i" "EqHyp")
+(assume "k" "k1" "EqHyp")
 (use "EqHyp")
 ;; 6
 (ind)
-(assume "k" "i")
+(assume "k" "k1")
 (simp "IntPlusIntNOneIntPred")
 (simp "IntPlusIntNOneIntPred")
 (use "IntPredInj")
 ;; 30
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntNSZero")
 (simp "IntPlusIdIntNSZero")
 (assume "EqHyp")
@@ -5183,7 +4985,7 @@
 (use "IH")
 (use "EqHyp")
 ;; 31
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntNSOne")
 (simp "IntPlusIdIntNSOne")
 (simp "IntPlusIdIntNSZero")
@@ -5194,81 +4996,85 @@
 (use "IntPredInj")
 (use "EqHyp")
 ;; Assertion proved.
-(assume "Assertion"  "k" "j")
+(assume "Assertion"  "k" "k0")
 (use "Assertion")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusCancelR")
 
 ;; IntPlusCancelL
-(set-goal "all k,j,i(k+j=k+i -> j=i)")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1(k+k0=k+k1 -> k0=k1)")
+(assume "k" "k0" "k1")
 (simp "IntPlusComm")
-(simp (pf "k+i=i+k"))
+(simp (pf "k+k1=k1+k"))
 (use "IntPlusCancelR")
 (use "IntPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "IntPlusCancelL")
 
+(add-var-name "w" (py "boole"))
+
 ;; BooleEqTrans
-(set-goal
- "all boole1,boole2,boole3(boole1=boole2 -> boole2=boole3 -> boole1=boole3)")
-(assume "boole1" "boole2" "boole3" "=Hyp")
+(set-goal "all w,w0,w1(w=w0 -> w0=w1 -> w=w1)")
+(assume "w" "w0" "w1" "=Hyp")
 (simp "<-" "=Hyp")
-(assume "b1=b3")
-(use "b1=b3")
+(assume "w=w1")
+(use "w=w1")
 ;; Proof finished.
+;; (cp)
 (save "BooleEqTrans")
 
 ;; IntLePlusCancelR
-(set-goal "all k,j,i (k+j<=i+j)=(k<=i)")
-(assert "all j,k,i (k+j<=i+j)=(k<=i)")
+(set-goal "all k,k0,k1 (k+k0<=k1+k0)=(k<=k1)")
+(assert "all k0,k,k1 (k+k0<=k1+k0)=(k<=k1)")
 (cases)
 ;; 4-6
 (ind)
-(assume "k" "i")
+(assume "k" "k1")
 (simp "IntPlusOneIntS")
 (simp "IntPlusOneIntS")
 (use "Truth")
 ;; 8
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntPSZero")
 (simp "IntPlusIdIntPSZero")
-(use "BooleEqTrans" (pt "k+p<=i+p"))
+(use "BooleEqTrans" (pt "k+p<=k1+p"))
 (use "IH")
 (use "IH")
 ;; 9
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntPSOne")
 (simp "IntPlusIdIntPSOne")
 (simp "IntPlusIdIntPSZero")
 (simp "IntPlusIdIntPSZero")
-(use "BooleEqTrans" (pt "k+p+p<=i+p+p"))
+(use "BooleEqTrans" (pt "k+p+p<=k1+p+p"))
 (use "Truth")
-(use "BooleEqTrans" (pt "k+p<=i+p"))
+(use "BooleEqTrans" (pt "k+p<=k1+p"))
 (use "IH")
 (use "IH")
 ;; 5
-(assume "k" "i")
+(assume "k" "k1")
 (use "Truth")
 ;; 6
 (ind)
-(assume "k" "i")
+(assume "k" "k1")
 (simp "IntPlusIntNOneIntPred")
 (simp "IntPlusIntNOneIntPred")
 (simp "<-" "IntPlusIntNOneIntPred")
 (simp "<-" "IntPlusIntNOneIntPred")
-;; ?_35:(k+IntN 1<=i+IntN 1)=(k<=i)
+;; ?_35:(k+IntN 1<=k1+IntN 1)=(k<=k1)
 (simp "IntPlusIntNOneIntPred")
 (simp "IntPlusIntNOneIntPred")
 (use "Truth")
 ;; 29
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntNSZero")
 (simp "IntPlusIdIntNSZero")
 (simp "IH")
 (use "IH")
 ;; 30
-(assume "p" "IH" "k" "i")
+(assume "p" "IH" "k" "k1")
 (simp "IntPlusIdIntNSOne")
 (simp "IntPlusIdIntNSOne")
 (ng)
@@ -5277,101 +5083,105 @@
 (simp "IH")
 (use "IH")
 ;; Assertion proved.
-(assume "Assertion" "k" "j" "i")
+(assume "Assertion" "k" "k0" "k1")
 (use "Assertion")
 ;; Proof finished.
-(add-rewrite-rule "k+j<=i+j" "k<=i")
+;; (cp)
+(add-rewrite-rule "k+k0<=k1+k0" "k<=k1")
 
 ;; IntLePlusCancelL
-(set-goal "all k,j,i (k+j<=k+i)=(j<=i)")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 (k+k0<=k+k1)=(k0<=k1)")
+(assume "k" "k0" "k1")
 (simp "IntPlusComm")
-(simp (pf "k+i=i+k"))
+(simp (pf "k+k1=k1+k"))
 (use "Truth")
 (use "IntPlusComm")
 ;; Proof finished.
-(add-rewrite-rule "k+j<=k+i" "j<=i")
+;; (cp)
+(add-rewrite-rule "k+k0<=k+k1" "k0<=k1")
 
 ;; IntLtPlusCancelR
-(set-goal "all k,j,i (k+j<i+j)=(k<i)") ;as rewrite rule
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 (k+k0<k1+k0)=(k<k1)") ;as rewrite rule
+(assume "k" "k0" "k1")
 (use "BooleAeqToEq")
 ;; 3,4
-(assume "k+j<i+j")
+(assume "k+k0<k1+k0")
 (use "IntNotLeToLt")
-(assume "i<=k")
-(assert "i+j<=k+j")
- (use "i<=k")
-(assume "i+j<=k+j")
-(assert "k+j<k+j")
-(use "IntLtLeTrans" (pt "i+j"))
-(use "k+j<i+j")
-(use "i+j<=k+j")
+(assume "k1<=k")
+(assert "k1+k0<=k+k0")
+ (use "k1<=k")
+(assume "k1+k0<=k+k0")
+(assert "k+k0<k+k0")
+(use "IntLtLeTrans" (pt "k1+k0"))
+(use "k+k0<k1+k0")
+(use "k1+k0<=k+k0")
 (assume "Absurd")
 (use "Absurd")
 ;; 4
-(assume "k<i")
+(assume "k<k1")
 (use "IntNotLeToLt")
 (ng)
-(assume "i<=k")
-(use-with "IntLtLeTrans" (pt "k") (pt "i") (pt "k") "k<i" "i<=k")
+(assume "k1<=k")
+(use-with "IntLtLeTrans" (pt "k") (pt "k1") (pt "k") "k<k1" "k1<=k")
 ;; Proof finished.
-(add-rewrite-rule "k+j<i+j" "k<i")
+;; (cp)
+(add-rewrite-rule "k+k0<k1+k0" "k<k1")
 
 ;; IntLtPlusCancelL
-(set-goal "all k,j,i (k+j<k+i)=(j<i)") ;as rewrite rule
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 (k+k0<k+k1)=(k0<k1)") ;as rewrite rule
+(assume "k" "k0" "k1")
 (simp "IntPlusComm")
-(simp (pf "k+i=i+k"))
+(simp (pf "k+k1=k1+k"))
 (use "Truth")
 (use "IntPlusComm")
 ;; Proof finished.
-(add-rewrite-rule "k+j<k+i" "j<i")
+;; (cp)
+(add-rewrite-rule "k+k0<k+k1" "k0<k1")
 
 ;; Inserted 2021-02-24
 
 ;; IntLePlusL
-(set-goal "all k,j,i(j<= ~k+i -> k+j<=i)")
-(assume "k" "j" "i" "j<= ~k+i")
+(set-goal "all k,k0,k1(k0<= ~k+k1 -> k+k0<=k1)")
+(assume "k" "k0" "k1" "k0<= ~k+k1")
 (simp "<-" "IntLe18RewRule" (pt "~k"))
-(use "j<= ~k+i")
+(use "k0<= ~k+k1")
 ;; Proof finished.
 ;; (cp)
 (save "IntLePlusL")
 
 ;; IntLePlusLInv
-(set-goal "all k,j,i(k+j<=i -> j<= ~k+i)")
-(assume "k" "j" "i" "k+j<=i")
+(set-goal "all k,k0,k1(k+k0<=k1 -> k0<= ~k+k1)")
+(assume "k" "k0" "k1" "k+k0<=k1")
 (simp "<-" "IntLe18RewRule" (pt "k"))
-(use "k+j<=i")
+(use "k+k0<=k1")
 ;; Proof finished.
 ;; (cp)
 (save "IntLePlusLInv")
 
 ;; IntLePlusR
-(set-goal "all k,j,i(~j+k<=i -> k<=j+i)")
-(assume "k" "j" "i" "~j+k<=i")
-(simp "<-" "IntLe18RewRule" (pt "~j"))
-(use "~j+k<=i")
+(set-goal "all k,k0,k1(~k0+k<=k1 -> k<=k0+k1)")
+(assume "k" "k0" "k1" "~k0+k<=k1")
+(simp "<-" "IntLe18RewRule" (pt "~k0"))
+(use "~k0+k<=k1")
 ;; Proof finished.
 ;; (cp)
 (save "IntLePlusR")
 
 ;; IntLePlusRInv
-(set-goal "all k,j,i(k<=j+i -> ~j+k<=i)")
-(assume "k" "j" "i" "k<=j+i")
-(simp "<-" "IntLe18RewRule" (pt "j"))
-(use "k<=j+i")
+(set-goal "all k,k0,k1(k<=k0+k1 -> ~k0+k<=k1)")
+(assume "k" "k0" "k1" "k<=k0+k1")
+(simp "<-" "IntLe18RewRule" (pt "k0"))
+(use "k<=k0+k1")
 ;; Proof finished.
 ;; (cp)
 (save "IntLePlusRInv")
 
 ;; IntLeAbsMinus1
-(set-goal "all k,j,i(abs(k+ ~j)<=i -> k<=j+i)")
-(assume "k" "j" "i" "LeHyp")
+(set-goal "all k,k0,k1(abs(k+ ~k0)<=k1 -> k<=k0+k1)")
+(assume "k" "k0" "k1" "LeHyp")
 (use "IntLePlusR")
 (simp "IntPlusComm")
-(use "IntLeTrans" (pt "abs(k+ ~j)"))
+(use "IntLeTrans" (pt "abs(k+ ~k0)"))
 (use "Truth")
 (use "LeHyp")
 ;; Proof finished.
@@ -5379,8 +5189,8 @@
 (save "IntLeAbsMinus1")
 
 ;; IntAbsPlusUMinus
-(set-goal "all k,j abs(k+ ~j)=abs(j+ ~k)")
-(assume "k" "j")
+(set-goal "all k,k0 abs(k+ ~k0)=abs(k0+ ~k)")
+(assume "k" "k0")
 (simp "<-" "IntAbs0RewRule")
 (ng #t)
 (simp "IntPlusComm")
@@ -5390,10 +5200,10 @@
 (save "IntAbsPlusUMinus")
 
 ;; IntLeAbsMinus2
-(set-goal "all k,j,i(abs(k+ ~j)<=i -> j<=k+i)")
-(assume "k" "j" "i" "LeHyp")
+(set-goal "all k,k0,k1(abs(k+ ~k0)<=k1 -> k0<=k+k1)")
+(assume "k" "k0" "k1" "LeHyp")
 (use "IntLePlusR")
-(use "IntLeTrans" (pt "abs(~k+j)"))
+(use "IntLeTrans" (pt "abs(~k+k0)"))
 (use "Truth")
 (simp "IntPlusComm")
 (simp "IntAbsPlusUMinus")
@@ -5472,7 +5282,7 @@
 (add-rewrite-rule "k max k" "k")
 
 ;; IntMaxUB1
-(set-goal "all k,j k<=k max j")
+(set-goal "all k,k0 k<=k max k0")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5511,7 +5321,7 @@
 (save "IntMaxUB1")
 
 ;; IntMaxUB2
-(set-goal "all k,j j<=k max j")
+(set-goal "all k,k0 k0<=k max k0")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5550,7 +5360,7 @@
 (save "IntMaxUB2")
 
 ;; IntMaxLUB
-(set-goal "all k,j,i(k<=i -> j<=i -> k max j<=i)")
+(set-goal "all k,k0,k1(k<=k1 -> k0<=k1 -> k max k0<=k1)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5569,31 +5379,31 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 7
-(assume "i" "p<=i" "Useless")
-(use "p<=i")
+(assume "k1" "p<=k1" "Useless")
+(use "p<=k1")
 ;; 8
-(assume "q" "i" "p<=i" "Useless")
-(use "p<=i")
+(assume "q" "k1" "p<=k1" "Useless")
+(use "p<=k1")
 ;; 3
 (cases)
 ;; 19-21
-(assume "p" "i" "Useless" "p<=i")
-(use "p<=i")
+(assume "p" "k1" "Useless" "p<=k1")
+(use "p<=k1")
 ;; 20
-(assume "i" "0<=i" "Useless")
-(use "0<=i")
+(assume "k1" "0<=k1" "Useless")
+(use "0<=k1")
 ;; 21
-(assume "q" "i" "0<=i" "Useless")
-(use "0<=i")
+(assume "q" "k1" "0<=k1" "Useless")
+(use "0<=k1")
 ;; 4
 (assume "p")
 (cases)
 ;; 26-28
-(assume "q" "i" "Useless" "q<=i")
-(use "q<=i")
+(assume "q" "k1" "Useless" "q<=k1")
+(use "q<=k1")
 ;; 27
-(assume "i" "Useless" "0<=i")
-(use "0<=i")
+(assume "k1" "Useless" "0<=k1")
+(use "0<=k1")
 ;; 28
 (assume "q")
 (cases)
@@ -5610,37 +5420,37 @@
 (save "IntMaxLUB")
 
 ;; IntLeMonMax
-(set-goal "all k,j,i,i1(k<=j -> i<=i1 -> k max i<=j max i1)")
-(assert "all k,j,i(k<=j -> k max i<=j max i)")
- (assume "k" "j" "i" "k<=j")
+(set-goal "all k,k0,k1,k2(k<=k0 -> k1<=k2 -> k max k1<=k0 max k2)")
+(assert "all k,k0,k1(k<=k0 -> k max k1<=k0 max k1)")
+ (assume "k" "k0" "k1" "k<=k0")
  (use "IntMaxLUB")
- (use "IntLeTrans" (pt "j"))
- (use "k<=j")
+ (use "IntLeTrans" (pt "k0"))
+ (use "k<=k0")
  (use "IntMaxUB1")
  (use "IntMaxUB2")
 ;; Assertion proved
 (assume "Assertion1")
-(assert "all k,j,i(j<=i -> k max j<=k max i)")
- (assume "k" "j" "i" "j<=i")
+(assert "all k,k0,k1(k0<=k1 -> k max k0<=k max k1)")
+ (assume "k" "k0" "k1" "k0<=k1")
  (use "IntMaxLUB")
  (use "IntMaxUB1")
- (use "IntLeTrans" (pt "i"))
- (use "j<=i")
+ (use "IntLeTrans" (pt "k1"))
+ (use "k0<=k1")
  (use "IntMaxUB2")
 ;; Assertion proved
-(assume "Assertion2" "k" "j" "i" "i1" "k<=j" "i<=i1")
-(use "IntLeTrans" (pt "j max i"))
+(assume "Assertion2" "k" "k0" "k1" "k2" "k<=k0" "k1<=k2")
+(use "IntLeTrans" (pt "k0 max k1"))
 (use "Assertion1")
-(use "k<=j")
+(use "k<=k0")
 (use "Assertion2")
-(use "i<=i1")
+(use "k1<=k2")
 ;; Proof finished.
 ;; (cp)
 (save "IntLeMonMax")
 
 ;; IntMaxComm
-(set-goal "all k,j k max j=j max k")
-(assume "k" "j")
+(set-goal "all k,k0 k max k0=k0 max k")
+(assume "k" "k0")
 (use "IntLeAntiSym")
 (use "IntMaxLUB")
 (use "IntMaxUB2")
@@ -5653,12 +5463,12 @@
 (save "IntMaxComm")
 
 ;; IntMaxAssoc
-(set-goal "all k,j,i k max(j max i)=k max j max i")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 k max(k0 max k1)=k max k0 max k1")
+(assume "k" "k0" "k1")
 (use "IntLeAntiSym")
 ;; 3,4
 (use "IntMaxLUB")
-(use "IntLeTrans" (pt "k max j"))
+(use "IntLeTrans" (pt "k max k0"))
 (use "IntMaxUB1")
 (use "IntMaxUB1")
 (use "IntLeMonMax")
@@ -5669,32 +5479,32 @@
 (use "IntLeMonMax")
 (use "Truth")
 (use "IntMaxUB1")
-(use "IntLeTrans" (pt "j max i"))
+(use "IntLeTrans" (pt "k0 max k1"))
 (use "IntMaxUB2")
 (use "IntMaxUB2")
 ;; Proof finished.
 ;; (cp)
 (save "IntMaxAssoc")
-(add-rewrite-rule "k max(j max i)" "k max j max i")
+(add-rewrite-rule "k max(k0 max k1)" "k max k0 max k1")
 
 ;; IntMaxEq1
-(set-goal "all k,j(j<=k -> k max j=k)")
-(assume "k" "j" "j<=k")
+(set-goal "all k,k0(k0<=k -> k max k0=k)")
+(assume "k" "k0" "k0<=k")
 (use "IntLeAntiSym")
 (use "IntMaxLUB")
 (use "Truth")
-(use "j<=k")
+(use "k0<=k")
 (use "IntMaxUB1")
 ;; Proof finished.
 ;; (cp)
 (save "IntMaxEq1")
 
 ;; IntMaxEq2
-(set-goal "all k,j(k<=j -> k max j=j)")
-(assume "k" "j" "k<=j")
+(set-goal "all k,k0(k<=k0 -> k max k0=k0)")
+(assume "k" "k0" "k<=k0")
 (use "IntLeAntiSym")
 (use "IntMaxLUB")
-(use "k<=j")
+(use "k<=k0")
 (use "Truth")
 (use "IntMaxUB2")
 ;; Proof finished.
@@ -5702,8 +5512,8 @@
 (save "IntMaxEq2")
 
 ;; IntMaxEq1Rev
-(set-goal "all k,j(k max j=k -> j<=k)")
-(assume "k" "j" "EqH")
+(set-goal "all k,k0(k max k0=k -> k0<=k)")
+(assume "k" "k0" "EqH")
 (simp "<-" "EqH")
 (use "IntMaxUB2")
 ;; Proof finished.
@@ -5711,8 +5521,8 @@
 (save "IntMaxEq1Rev")
 
 ;; IntMaxEq2Rev
-(set-goal "all k,j(k max j=j -> k<=j)")
-(assume "k" "j" "EqH")
+(set-goal "all k,k0(k max k0=k0 -> k<=k0)")
+(assume "k" "k0" "EqH")
 (simp "<-" "EqH")
 (use "IntMaxUB1")
 ;; Proof finished.
@@ -5736,7 +5546,7 @@
 (add-rewrite-rule "k min k" "k")
 
 ;; IntMinLB1
-(set-goal "all k,j k min j<=k")
+(set-goal "all k,k0 k min k0<=k")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5775,7 +5585,7 @@
 (save "IntMinLB1")
 
 ;; IntMinLB2
-(set-goal "all k,j k min j<=j")
+(set-goal "all k,k0 k min k0<=k0")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5814,7 +5624,7 @@
 (save "IntMinLB2")
 
 ;; IntMinGLB
-(set-goal "all k,j,i(i<=k -> i<=j -> i<=k min j)")
+(set-goal "all k,k0,k1(k1<=k -> k1<=k0 -> k1<=k min k0)")
 (cases)
 ;; 2-4
 (assume "p")
@@ -5835,37 +5645,37 @@
 (use "Truth")
 ;; 7
 (ng)
-(assume "i" "Useless" "i<=0")
-(use "i<=0")
+(assume "k1" "Useless" "k1<=0")
+(use "k1<=0")
 ;; 8
 (ng)
-(assume "q" "i" "Useless" "i<=Nq")
-(use "i<=Nq")
+(assume "q" "k1" "Useless" "k1<=Nq")
+(use "k1<=Nq")
 ;; 3
 (cases)
 ;; 22-24
 (ng)
-(assume "p" "i" "i<=0" "Useless")
-(use "i<=0")
+(assume "p" "k1" "k1<=0" "Useless")
+(use "k1<=0")
 ;; 23
 (ng)
-(assume "i" "Useless" "i<=0")
-(use "i<=0")
+(assume "k1" "Useless" "k1<=0")
+(use "k1<=0")
 ;; 24
 (ng)
-(assume "p" "i" "Useless" "i<=Np")
-(use "i<=Np")
+(assume "p" "k1" "Useless" "k1<=Np")
+(use "k1<=Np")
 ;; 4
 (assume "p")
 (cases)
 ;; 32-34
 (ng)
-(assume "q" "i" "i<=Np" "Useless")
-(use "i<=Np")
+(assume "q" "k1" "k1<=Np" "Useless")
+(use "k1<=Np")
 ;; 33
 (ng)
-(assume "i" "i<=Np" "Useless")
-(use "i<=Np")
+(assume "k1" "k1<=Np" "Useless")
+(use "k1<=Np")
 ;; 34
 (assume "q")
 (cases)
@@ -5887,37 +5697,37 @@
 (save "IntMinGLB")
 
 ;; IntLeMonMin
-(set-goal "all k,j,i,i1(k<=j -> i<=i1 -> k min i<=j min i1)")
-(assert "all k,j,i(k<=j -> k min i<=j min i)")
- (assume "k" "j" "i" "k<=j")
+(set-goal "all k,k0,k1,k2(k<=k0 -> k1<=k2 -> k min k1<=k0 min k2)")
+(assert "all k,k0,k1(k<=k0 -> k min k1<=k0 min k1)")
+ (assume "k" "k0" "k1" "k<=k0")
  (use "IntMinGLB")
 (use "IntLeTrans" (pt "k"))
 (use "IntMinLB1")
-(use "k<=j")
+(use "k<=k0")
 (use "IntMinLB2")
 ;; Assertion proved
 (assume "Assertion1")
-(assert "all k,j,i(j<=i -> k min j<=k min i)")
-(assume "k" "j" "i" "j<=i")
+(assert "all k,k0,k1(k0<=k1 -> k min k0<=k min k1)")
+(assume "k" "k0" "k1" "k0<=k1")
 (use "IntMinGLB")
 (use "IntMinLB1")
-(use "IntLeTrans" (pt "j"))
+(use "IntLeTrans" (pt "k0"))
 (use "IntMinLB2")
-(use "j<=i")
+(use "k0<=k1")
 ;; Assertion proved
-(assume "Assertion2" "k" "j" "i" "i1" "k<=j" "i<=i1")
-(use "IntLeTrans" (pt "j min i"))
+(assume "Assertion2" "k" "k0" "k1" "k2" "k<=k0" "k1<=k2")
+(use "IntLeTrans" (pt "k0 min k1"))
 (use "Assertion1")
-(use "k<=j")
+(use "k<=k0")
 (use "Assertion2")
-(use "i<=i1")
+(use "k1<=k2")
 ;; Proof finished.
 ;; (cp)
 (save "IntLeMonMin")
 
 ;; IntMinComm
-(set-goal "all k,j k min j=j min k")
-(assume "k" "j")
+(set-goal "all k,k0 k min k0=k0 min k")
+(assume "k" "k0")
 (use "IntLeAntiSym")
 (use "IntMinGLB")
 (use "IntMinLB2")
@@ -5941,20 +5751,20 @@
 (add-rewrite-rule "k min k" "k")
 
 ;; IntMinAssoc
-(set-goal "all k,j,i k min(j min i)=k min j min i")
-(assume "k" "j" "i")
+(set-goal "all k,k0,k1 k min(k0 min k1)=k min k0 min k1")
+(assume "k" "k0" "k1")
 (use "IntLeAntiSym")
 ;; 3,4
 (use "IntMinGLB")
 (use "IntLeMonMin")
 (use "Truth")
 (use "IntMinLB1")
-(use "IntLeTrans" (pt "j min i"))
+(use "IntLeTrans" (pt "k0 min k1"))
 (use "IntMinLB2")
 (use "IntMinLB2")
 ;; 4
 (use "IntMinGLB")
-(use "IntLeTrans" (pt "k min j"))
+(use "IntLeTrans" (pt "k min k0"))
 (use "IntMinLB1")
 (use "IntMinLB1")
 (use "IntLeMonMin")
@@ -5963,35 +5773,35 @@
 ;; Proof finished.
 ;; (cp)
 (save "IntMinAssoc")
-(add-rewrite-rule "k min(j min i)" "k min j min i")
+(add-rewrite-rule "k min(k0 min k1)" "k min k0 min k1")
 
 ;; IntMinEq1
-(set-goal "all k,j(k<=j -> k min j=k)")
-(assume "k" "j" "k<=j")
+(set-goal "all k,k0(k<=k0 -> k min k0=k)")
+(assume "k" "k0" "k<=k0")
 (use "IntLeAntiSym")
 (use "IntMinLB1")
 (use "IntMinGLB")
 (use "Truth")
-(use "k<=j")
+(use "k<=k0")
 ;; Proof finished.
 ;; (cp)
 (save "IntMinEq1")
 
 ;; IntMinEq2
-(set-goal "all k,j(j<=k -> k min j=j)")
-(assume "k" "j" "j<=k")
+(set-goal "all k,k0(k0<=k -> k min k0=k0)")
+(assume "k" "k0" "k0<=k")
 (use "IntLeAntiSym")
 (use "IntMinLB2")
 (use "IntMinGLB")
-(use "j<=k")
+(use "k0<=k")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
 (save "IntMinEq2")
 
 ;; IntMinEq1Rev
-(set-goal "all k,j(k min j=k -> k<=j)")
-(assume "k" "j" "EqH")
+(set-goal "all k,k0(k min k0=k -> k<=k0)")
+(assume "k" "k0" "EqH")
 (simp "<-" "EqH")
 (use "IntMinLB2")
 ;; Proof finished.
@@ -5999,8 +5809,8 @@
 (save "IntMinEq1Rev")
 
 ;; IntMinEq2Rev
-(set-goal "all k,j(k min j=j -> j<=k)")
-(assume "k" "j" "EqH")
+(set-goal "all k,k0(k min k0=k0 -> k0<=k)")
+(assume "k" "k0" "EqH")
 (simp "<-" "EqH")
 (use "IntMinLB1")
 ;; Proof finished.
@@ -6008,66 +5818,66 @@
 (save "IntMinEq2Rev")
 
 ;; IntTimesMaxDistr
-(set-goal "all k,j,i(0<=k -> k*(j max i)=k*j max(k*i))")
+(set-goal "all k,k0,k1(0<=k -> k*(k0 max k1)=k*k0 max(k*k1))")
 (cases)
 ;; 2-4
-(assert "all p,j,i p*(j max i)=p*j max(p*i)")
+(assert "all p,k0,k1 p*(k0 max k1)=p*k0 max(p*k1)")
 (ind)
 ;; 7-9
-(assume "j" "i")
+(assume "k0" "k1")
 (use "Truth")
 ;; 8
-(assume "p" "IH" "j" "i")
-(use "IntLeLtCases" (pt "j") (pt "i"))
+(assume "p" "IH" "k0" "k1")
+(use "IntLeLtCases" (pt "k0") (pt "k1"))
 ;; 12,13
-(assume "j<=i")
-(simp (pf "j max i=i"))
-(simp (pf "SZero p*j max(SZero p*i)=SZero p*i"))
+(assume "k0<=k1")
+(simp (pf "k0 max k1=k1"))
+(simp (pf "SZero p*k0 max(SZero p*k1)=SZero p*k1"))
 (use "Truth")
 (use "IntMaxEq2")
-(use "j<=i")
+(use "k0<=k1")
 (use "IntMaxEq2")
-(use "j<=i")
+(use "k0<=k1")
 ;; 13
-(assume "i<j")
-(inst-with-to "IntLtToLe" (pt "i") (pt "j") "i<j" "i<=j")
-(simp (pf "j max i=j"))
-(simp (pf "SZero p*j max(SZero p*i)=SZero p*j"))
+(assume "k1<k0")
+(inst-with-to "IntLtToLe" (pt "k1") (pt "k0") "k1<k0" "k1<=k0")
+(simp (pf "k0 max k1=k0"))
+(simp (pf "SZero p*k0 max(SZero p*k1)=SZero p*k0"))
 (use "Truth")
 (use "IntMaxEq1")
-(use "i<=j")
+(use "k1<=k0")
 (use "IntMaxEq1")
-(use "i<=j")
+(use "k1<=k0")
 ;; 9
-(assume "p" "IH" "j" "i")
-(use "IntLeLtCases" (pt "j") (pt "i"))
+(assume "p" "IH" "k0" "k1")
+(use "IntLeLtCases" (pt "k0") (pt "k1"))
 ;; 31,32
-(assume "j<=i")
-(simp (pf "j max i=i"))
-(simp (pf "SOne p*j max(SOne p*i)=SOne p*i"))
+(assume "k0<=k1")
+(simp (pf "k0 max k1=k1"))
+(simp (pf "SOne p*k0 max(SOne p*k1)=SOne p*k1"))
 (use "Truth")
 (use "IntMaxEq2")
-(use "j<=i")
+(use "k0<=k1")
 (use "IntMaxEq2")
-(use "j<=i")
+(use "k0<=k1")
 ;; 32
-(assume "i<j")
-(inst-with-to "IntLtToLe" (pt "i") (pt "j") "i<j" "i<=j")
-(simp (pf "j max i=j"))
-(simp (pf "SOne p*j max(SOne p*i)=SOne p*j"))
+(assume "k1<k0")
+(inst-with-to "IntLtToLe" (pt "k1") (pt "k0") "k1<k0" "k1<=k0")
+(simp (pf "k0 max k1=k0"))
+(simp (pf "SOne p*k0 max(SOne p*k1)=SOne p*k0"))
 (use "Truth")
 (use "IntMaxEq1")
-(use "i<=j")
+(use "k1<=k0")
 (use "IntMaxEq1")
-(use "i<=j")
+(use "k1<=k0")
 ;; Assertion proved.
-(assume "Assertion" "p" "j" "i" "Useless")
+(assume "Assertion" "p" "k0" "k1" "Useless")
 (use "Assertion")
 ;; 3
-(assume "j" "i" "Useless")
+(assume "k0" "k1" "Useless")
 (use "Truth")
 ;; 4
-(assume "p" "j" "i" "Absurd")
+(assume "p" "k0" "k1" "Absurd")
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
@@ -6084,11 +5894,11 @@
 
  "PosQR(SZero p)q"
  "[if (PosQR p q)
-      ([k,j] [if (2*j<q) (2*k pair 2*j) (2*k+1 pair 2*j-q)])]"
+      ([k,k0] [if (2*k0<q) (2*k pair 2*k0) (2*k+1 pair 2*k0-q)])]"
 
  "PosQR(SOne p)q"
  "[if (PosQR p q)
-      ([k,j] [if (2*j+1<q) (2*k pair 2*j+1) (2*k+1 pair 2*j+1-q)])]")
+      ([k,k0] [if (2*k0+1<q) (2*k pair 2*k0+1) (2*k+1 pair 2*k0+1-q)])]")
 
 ;; Tests
 
@@ -6112,7 +5922,7 @@
 
 ;; (time (pp (nt (pt "PosQR 123456 123"))))
 ;; ;; 1003 pair 87
-;; ;; 39 ms
+;; ;; 6 ms
 ;; (pp (nt (pt "1003*123+87")))
 ;; 123456
 
@@ -6143,7 +5953,7 @@
 (use "AllTotalElim")
 (assume "k")
 (use "AllTotalElim")
-(assume "j")
+(assume "k0")
 (use "BooleIfTotal")
 ;; 23-25
 (use "BooleTotalVar")
@@ -6164,7 +5974,7 @@
 (use "AllTotalElim")
 (assume "k")
 (use "AllTotalElim")
-(assume "j")
+(assume "k0")
 (use "BooleIfTotal")
 ;; 37-39
 (use "BooleTotalVar")
@@ -6173,6 +5983,7 @@
 ;; 39
 (use "YprodTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 (add-var-name "kj" (py "int yprod int"))
@@ -6199,6 +6010,7 @@
 (assume "j^")
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "YprodIntIntEqToEqD")
 
 ;; The next proof is taken from libintqr.scm.  Renamed
@@ -6206,7 +6018,8 @@
 ;; PosQuotRemCorr into PosQRCorr
 
 ;; PosQRCorrAux
-(set-goal "all p,q,k,j(PosQR p q=(k pair j) -> p=k*q+j andnc 0<=j andnc j<q)")
+(set-goal
+ "all p,q,k,k0(PosQR p q=(k pair k0) -> p=k*q+k0 andnc 0<=k0 andnc k0<q)")
 ;; For the induction steps it will be helpful to have IHAux
 (assert "all p,q(p=lft(PosQR p q)*q+rht(PosQR p q) ->
                  SZero p=2*lft(PosQR p q)*q+2*rht(PosQR p q))")
@@ -6220,15 +6033,15 @@
 ;; 9-11
 (cases)
 ;; 12-13
-(assume "k" "j")
+(assume "k" "k0")
 (ng #t)
 (simp "<-" "IfAndb")
 (cases (pt "1=k"))
 (ng #t)
 (assume "1=k")
 (simp "<-" "1=k")
-(assume "0=j")
-(simp "<-" "0=j")
+(assume "0=k0")
+(simp "<-" "0=k0")
 (ng #t)
 (split)
 (use "Truth")
@@ -6247,7 +6060,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 13
-(assume "p" "k" "j")
+(assume "p" "k" "k0")
 (ng #t)
 (simp "<-" "IfAndb")
 (cases (pt "0=k"))
@@ -6255,8 +6068,8 @@
 (ng #t)
 (assume "0=k")
 (simp "<-" "0=k")
-(assume "1=j")
-(simp "<-" "1=j")
+(assume "1=k0")
+(simp "<-" "1=k0")
 (ng #t)
 (split)
 (use "Truth")
@@ -6275,7 +6088,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 14
-(assume "p" "k" "j")
+(assume "p" "k" "k0")
 (ng #t)
 (simp "<-" "IfAndb")
 (cases (pt "0=k"))
@@ -6283,8 +6096,8 @@
 (ng #t)
 (assume "0=k")
 (simp "<-" "0=k")
-(assume "1=j")
-(simp "<-" "1=j")
+(assume "1=k0")
+(simp "<-" "1=k0")
 (ng #t)
 (split)
 (use "Truth")
@@ -6303,7 +6116,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; 10
-(assume "p" "IH" "q" "k" "j")
+(assume "p" "IH" "q" "k" "k0")
 (ng #t)
 (assert "all kj kj=(lft kj pair rht kj)") ;Use PairConstrOneTwo instead
  (cases)
@@ -6326,8 +6139,8 @@
 (assume "2*lft(PosQR p q)=k")
 (ng #t)
 (simp "<-" "2*lft(PosQR p q)=k")
-(assume "2*rht(PosQR p q)=j")
-(simp "<-" "2*rht(PosQR p q)=j")
+(assume "2*rht(PosQR p q)=k0")
+(simp "<-" "2*rht(PosQR p q)=k0")
 (split)
 (use "IHAux")
 (use "InstIH")
@@ -6365,8 +6178,8 @@
 (ng #t)
 (assume "2*lft(PosQR p q)+1=k")
 (simp "<-" "2*lft(PosQR p q)+1=k")
-(assume "2*rht(PosQR p q)+IntN q=j")
-(simp "<-" "2*rht(PosQR p q)+IntN q=j")
+(assume "2*rht(PosQR p q)+IntN q=k0")
+(simp "<-" "2*rht(PosQR p q)+IntN q=k0")
 (split)
 (ng #t)
 (simp "<-" "IntPlusAssoc")
@@ -6405,7 +6218,7 @@
 ;; ?^177:rht(PosQR p q)+(rht(PosQR p q)+IntN q)<rht(PosQR p q)+(q+IntN q)
 
 ;; (pp "IntLtMonPlus1")
-;; all k,j,i,i0(k<j -> i<=i0 -> k+i<j+i0)
+;; all k,k0,i,k2(k<k0 -> i<=k2 -> k+i<k0+k2)
 
 (use "IntLtMonPlus2")
 (use "Truth")
@@ -6428,7 +6241,7 @@
 (use "Absurd")
 ;; 11
 ;; 2016-10-24.  Done up to this point.  provide InstIH early
-(assume "p" "IH" "q" "k" "j")
+(assume "p" "IH" "q" "k" "k0")
 (ng #t)
 (assert "all kj kj=(lft kj pair rht kj)")
  (cases)
@@ -6451,23 +6264,23 @@
 ;; 214,215
 (assume "2*lft(PosQR p q)=k")
 (ng #t)
-(assume "IntS(2*rht(PosQR p q))=j")
-(simp "<-" "IntS(2*rht(PosQR p q))=j")
+(assume "IntS(2*rht(PosQR p q))=k0")
+(simp "<-" "IntS(2*rht(PosQR p q))=k0")
 (split)
 (ng #t)
 ;;   IHAux:all p,q(
 ;;          p=lft(PosQR p q)*q+rht(PosQR p q) -> 
 ;;          SZero p=2*lft(PosQR p q)*q+2*rht(PosQR p q))
-;;   p16822  p  IH:all q,k,j(PosQR p q=(k pair j) -> p=k*q+j andnc 0<=j andnc j<q)
-;;   q  k  j  Assertion:all kj kj=(lft kj pair rht kj)
+;;   p16822  p  IH:all q,k,k0(PosQR p q=(k pair k0) -> p=k*q+k0 andnc 0<=k0 andnc k0<q)
+;;   q  k  k0  Assertion:all kj kj=(lft kj pair rht kj)
 ;;   InstAssertion:PosQR p q=(lft(PosQR p q)pair rht(PosQR p q))
 ;;   InstIH:p=lft(PosQR p q)*q+rht(PosQR p q) andnc 
 ;;          0<=rht(PosQR p q) andnc rht(PosQR p q)<q
 ;;   IntS(2*rht(PosQR p q))<q:
 ;;     IntS(2*rht(PosQR p q))<q
 ;;   2*lft(PosQR p q)=k:2*lft(PosQR p q)=k
-;;   IntS(2*rht(PosQR p q))=j:
-;;     IntS(2*rht(PosQR p q))=j
+;;   IntS(2*rht(PosQR p q))=k0:
+;;     IntS(2*rht(PosQR p q))=k0
 ;; -----------------------------------------------------------------------------
 ;; ?^222:SOne p=IntS(k*q+2*rht(PosQR p q))
 
@@ -6517,8 +6330,8 @@
 ;; 258,259
 (assume "2*lft(PosQR p q)+1=k")
 (ng #t)
-(assume "IntS(2*rht(PosQR p q)+IntN q)=j")
-(simp "<-" "IntS(2*rht(PosQR p q)+IntN q)=j")
+(assume "IntS(2*rht(PosQR p q)+IntN q)=k0")
+(simp "<-" "IntS(2*rht(PosQR p q)+IntN q)=k0")
 (split)
 (simp "<-" "2*lft(PosQR p q)+1=k")
 (ng #t)
@@ -6616,6 +6429,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "NatToIntPlus")
 
 ;; NatToIntSuccPos
@@ -6631,6 +6445,7 @@
 (intro 0 (pt "PosS p"))
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "NatToIntSuccPos")
 
 (define eterm (proof-to-extracted-term))
@@ -6647,6 +6462,7 @@
 (simp "pProp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "0<=NatToInt n" "True")
 
 (set-goal "all n (IntS n<=0)=False")
@@ -6658,6 +6474,7 @@
 (simp "pProp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "IntS n<=0" "False")
 
 ;; IntSNat
@@ -6685,7 +6502,7 @@
 (save "NatToIntLe")
 
 ;; IntPosTimes
-(set-goal "all k,j(0<k*j -> 0<=k -> 0<j)")
+(set-goal "all k,k0(0<k*k0 -> 0<=k -> 0<k0)")
 (cases)
 (assume "p")
 (cases)
@@ -6696,7 +6513,7 @@
 (assume "q" "Absurd" "Useless")
 (use "Absurd")
 ;; 3
-(assume "j" "Absurd" "Useless")
+(assume "k0" "Absurd" "Useless")
 (use "EfAtom")
 (use "Absurd")
 ;; 4
@@ -6723,11 +6540,12 @@
 (assume "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "0<=k*k" "True")
 
 ;; IntExpTimes
-(set-goal "all k,j,n (k*j)**n=k**n*j**n")
-(assume "k" "j")
+(set-goal "all k,k0,n (k*k0)**n=k**n*k0**n")
+(assume "k" "k0")
 (ind)
 (use "Truth")
 (assume "n" "IH")
@@ -6737,10 +6555,10 @@
 (simp "<-" "IntTimesAssoc")
 (simp "<-" "IntTimesAssoc")
 (simp "<-" "IntTimesAssoc")
-(simp "<-" (pf "k*(j**n*j)=(j**n*(k*j))"))
+(simp "<-" (pf "k*(k0**n*k0)=(k0**n*(k*k0))"))
 (use "Truth")
 (simp "IntTimesComm")
-(simp (pf "k*j=j*k"))
+(simp (pf "k*k0=k0*k"))
 (use "Truth")
 (use "IntTimesComm")
 ;; Proof finished.
@@ -6809,4 +6627,6 @@
 ;; (cp)
 (save "IntLeZeroIntS")
 ;; (add-rewrite-rule "0<=IntS n" "True")
+
+
 
