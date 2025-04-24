@@ -1,4 +1,14 @@
-Done in dev branch 2025-04-0
+Done in dev branch 2025-04-24
+
+In lib/int.scm
+
+k,j,i renamed into k,k0,k1.
+Reason: in natpair.scm k,j,i will be of type nat.
+Then k,k0,k1 will be displayed as int, int0, int1.
+Variable name w of type boole introduced.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Done in dev branch 2025-04-17
 
 In src/term.scm
 
