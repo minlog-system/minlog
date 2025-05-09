@@ -1,3 +1,17 @@
+Done in dev branch 2025-05-09
+
+In pconst.scm
+
+In add-program-constant comment on arity correctly removed.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Done in dev branch 2025-05-01
+
+In pconst.scm
+
+In add-program-constant comment on arity removed.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-04-24
 
 In lib/int.scm
