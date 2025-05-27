@@ -1,3 +1,30 @@
+Done in dev branch 2025-05-27
+
+In typ.scm
+
+totally-inhabited? added
+
+In pconst.scm
+
+Another minor correction.
+
+In axiom.scm
+
+In all-formulas-to-uninst-imp-formulas-and-tpsubst tests removed.  They
+now are in all-formulas-to-ind-aconst, including
+variables over totally inhabited algebras expected in all formulas
+
+In proof.scm
+
+In check-proof-aux in cases all-elim and allnc-elim with a total
+variable it is checked that the argument has no free variable whose
+type is not totally inhabited.
+
+In int.scm
+
+Variable name w of type boole removed
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-05-09
 
 In pconst.scm
