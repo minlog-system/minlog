@@ -506,7 +506,7 @@
 		(type-to-string uninst-type))
 	       (if (not (eq? 'const token-type))
 		   (comment "of token type " token-type " and"))
-	       (comment "of t-degree " t-deg "added")
+	       (comment "of t-degree " t-deg " added")
 	       (if (and (t-deg-one? t-deg)
 			(not totality-flag)
 			(not (assoc (string-append name "Total") THEOREMS)))
