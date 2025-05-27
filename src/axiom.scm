@@ -1,4 +1,4 @@
-;; 2022-03-24.  axiom.scm
+;; 2025-05-27.  axiom.scm
 ;; 8. Assumption variables and axioms
 ;; ==================================
 ;; To be renamed into avars scheme, with the axioms section transferred
@@ -1153,6 +1153,30 @@
 ;; and returns the corresponding induction axiom.
 
 (define (all-formulas-to-ind-aconst . all-formulas)
+  (if (null? all-formulas)
+      (myerror "all-formulas-to-ind-aconst" "all-formulas expected"))
+  (if (not (apply and-op (map t-deg-one?
+			      (map var-to-t-deg
+				   (map all-form-to-var all-formulas)))))
+      (apply myerror
+	     "all-formulas-to-ind-aconst"
+	     "total variables expected in all-formulas"
+	     all-formulas))
+  (if (not (apply and-op (map alg-form?
+			      (map var-to-type
+				   (map all-form-to-var all-formulas)))))
+      (apply myerror
+	     "all-formulas-to-ind-aconst"
+	     "variables of alg types expected in all-formulas"
+	     all-formulas))
+  (if (not (apply and-op (map alg-inhabited?
+			      (map alg-form-to-name
+				   (map var-to-type
+					(map all-form-to-var all-formulas))))))
+      (apply myerror
+	     "all-formulas-to-ind-aconst"
+	     "variables over totally inhabited algebras expected in all formulas"
+	     all-formulas))
   (if (nested-alg-name?
        (alg-form-to-name (var-to-type (all-form-to-var (car all-formulas)))))
       (myerror "all-formulas-to-ind-aconst"
@@ -1171,12 +1195,26 @@
    (list '() empty-subst)
    (let* ((free (apply union (map formula-to-free all-formulas)))
 	  (vars (map all-form-to-var all-formulas))
-	  (totality-test
-	   (if (not (apply and-op (map t-deg-one? (map var-to-t-deg vars))))
-	       (apply myerror
-		      "all-formulas-to-uninst-imp-formulas-and-tpsubst"
-		      "total variables expected in all formulas"
-		      all-formulas)))
+	  ;; (totality-test
+	  ;;  (if (not (apply and-op (map t-deg-one? (map var-to-t-deg vars))))
+	  ;;      (apply myerror
+	  ;; 	      "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+	  ;; 	      "total variables expected in all formulas"
+	  ;; 	      all-formulas)))
+	  ;; (alg-form-test
+	  ;;  (if (not (apply and-op (map alg-form? (map var-to-type vars))))
+	  ;;      (apply myerror
+	  ;; 	      "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+	  ;; 	      "alg variables expected in all formulas"
+	  ;; 	      all-formulas)))
+	  ;; (totally-inhabited-test
+	  ;;  (if (not (apply and-op (map alg-inhabited?
+	  ;; 			       (map alg-form-to-name
+	  ;; 				    (map var-to-type vars)))))
+	  ;;      (apply myerror
+	  ;; 	      "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+	  ;; 	      "totally inhabited variables expected in all formulas"
+	  ;; 	      all-formulas)))
 	  (kernels (map all-form-to-kernel all-formulas))
 	  (types (map var-to-type vars))
 	  (alg-names
@@ -1252,6 +1290,108 @@
 					     (list uninst-kernel-formula)))))
 		  uninst-vars uninst-kernel-formulas)))
        (list uninst-imp-formulas (append tsubst psubst))))))
+
+;; Code discarded 2025-05-27
+;; (define (all-formulas-to-ind-aconst . all-formulas)
+;;   (if (nested-alg-name?
+;;        (alg-form-to-name (var-to-type (all-form-to-var (car all-formulas)))))
+;;       (myerror "all-formulas-to-ind-aconst"
+;; 	       "all-formula for an unnested algebra expected"
+;; 	       (car all-formulas)
+;; 	       "unfold all-formula and use imp-formulas-to-elim-aconst"))
+;;   (let* ((uninst-imp-formula-and-tpsubst
+;; 	  (apply all-formulas-to-uninst-imp-formula-and-tpsubst all-formulas))
+;; 	 (uninst-imp-formula (car uninst-imp-formula-and-tpsubst))
+;; 	 (tpsubst (cadr uninst-imp-formula-and-tpsubst)))
+;;     (apply make-aconst "Ind" 'axiom uninst-imp-formula tpsubst all-formulas)))
+
+;; (define (all-formulas-to-uninst-imp-formulas-and-tpsubst . all-formulas)
+;;   (if
+;;    (null? all-formulas)
+;;    (list '() empty-subst)
+;;    (let* ((free (apply union (map formula-to-free all-formulas)))
+;; 	  (vars (map all-form-to-var all-formulas))
+;; 	  (totality-test
+;; 	   (if (not (apply and-op (map t-deg-one? (map var-to-t-deg vars))))
+;; 	       (apply myerror
+;; 		      "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+;; 		      "total variables expected in all formulas"
+;; 		      all-formulas)))
+;; 	  (kernels (map all-form-to-kernel all-formulas))
+;; 	  (types (map var-to-type vars))
+;; 	  (alg-names
+;; 	   (map (lambda (type)
+;; 		  (if (alg-form? type)
+;; 		      (alg-form-to-name type)
+;; 		      (myerror
+;; 		       "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+;; 		       "alg expected" type)))
+;; 		types))
+;; 	  (tparam-lists (map alg-form-to-types types))
+;; 	  (all-formula (car all-formulas))
+;; 	  (type (car types))
+;; 	  (alg-name (car alg-names))
+;; 	  (orig-tvars (alg-name-to-tvars alg-name))
+;; 	  (tvars (map (lambda (x) (new-tvar)) orig-tvars))
+;; 	  (tparams (car tparam-lists))
+;; 	  (tsubst (make-substitution tvars tparams))
+;; 	  (uninst-types (map (lambda (x) (apply make-alg (cons x tvars)))
+;; 			     alg-names))
+;; 	  (uninst-arities (map (lambda (x) (make-arity x)) uninst-types))
+;; 	  (cterms (map (lambda (x y) (make-cterm x y)) vars kernels))
+;; 	  (psubst (map (lambda (arity cterm)
+;; 			 (if (formula-of-nulltype? (cterm-to-formula cterm))
+;; 			     (list (arity-to-new-harrop-pvar arity) cterm)
+;; 			     (list (arity-to-new-general-pvar arity) cterm)))
+;; 		       uninst-arities cterms))
+;; 	  (pvars (map car psubst))
+;; 	  (uninst-vars (map (lambda (x y) (type-to-new-var x y))
+;; 			    uninst-types vars))
+;; 	  (uninst-all-formulas
+;; 	   (map (lambda (x pvar)
+;; 		  (make-all x (make-predicate-formula
+;; 			       pvar (make-term-in-var-form x))))
+;; 		uninst-vars pvars))
+;; 	  (uninst-kernel-formulas
+;; 	   (map (lambda (x pvar)
+;; 		  (make-predicate-formula
+;; 		   pvar (make-term-in-var-form x)))
+;; 		uninst-vars pvars))
+;; 	  (alg-names-with-uninst-all-formulas
+;; 	   (map list alg-names uninst-all-formulas))
+;; 	  (simalg-names (alg-name-to-simalg-names alg-name)))
+;;      (if (not (equal? alg-names (remove-duplicates alg-names)))
+;; 	 (myerror "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+;; 		  "distinct algs expected" alg-names))
+;;      (if (pair? (set-minus alg-names simalg-names))
+;; 	 (myerror "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+;; 		  "too many alg names" (set-minus alg-names simalg-names)))
+;;      (if (< 1 (length (remove-duplicates tparam-lists)))
+;; 	 (myerror "all-formulas-to-uninst-imp-formulas-and-tpsubst"
+;; 		  "lists expected" tparam-lists))
+;;      (let* ((relevant-simalg-names (list-transform-positive simalg-names
+;; 				     (lambda (x) (member x alg-names))))
+;; 	    (orig-typed-constr-names
+;; 	     (apply append (map alg-name-to-typed-constr-names
+;; 				relevant-simalg-names)))
+;; 	    (renaming-tsubst (make-substitution orig-tvars tvars))
+;; 	    (typed-constr-names
+;; 	     (map (lambda (x)
+;; 		    (list (car x) (type-substitute (cadr x) renaming-tsubst)))
+;; 		  orig-typed-constr-names))
+;; 	    (uninst-step-formulas
+;; 	     (map (lambda (x) (typed-constr-name-to-step-formula
+;; 			       x alg-names-with-uninst-all-formulas
+;; 			       renaming-tsubst))
+;; 		  typed-constr-names))
+;; 	    (uninst-imp-formulas
+;; 	     (map (lambda (uninst-var uninst-kernel-formula)
+;; 		    (make-all uninst-var
+;; 			      (apply mk-imp
+;; 				     (append uninst-step-formulas
+;; 					     (list uninst-kernel-formula)))))
+;; 		  uninst-vars uninst-kernel-formulas)))
+;;        (list uninst-imp-formulas (append tsubst psubst))))))
 
 (define (all-formulas-to-uninst-imp-formula-and-tpsubst . all-formulas)
   (let* ((uninst-imp-formulas-and-tpsubst
