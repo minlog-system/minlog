@@ -1,4 +1,4 @@
-;; 2021-10-16.  typ.scm
+;; 2025-05-27.  typ.scm
 ;; 2. Types
 ;; ========
 
@@ -1935,6 +1935,19 @@
 	 (inhabcrits (constr-types-with-names-and-rest-names-to-inhabcrits
 		      constr-types-with-names rest-names)))
     (pair? inhabcrits)))
+
+(define (totally-inhabited? type)
+  (cond
+   ((alg-form? type)
+    (alg-inhabited? (alg-form-to-name type)))
+   ((arrow-form? type)
+    (totally-inhabited? (arrow-form-to-val-type type)))
+   ((star-form? type)
+    (let ((left-type (star-form-to-left-type type))
+	  (right-type (star-form-to-right-type type)))
+      (and (totally-inhabited? left-type)
+	   (totally-inhabited? right-type))))
+   (else #f)))
 
 ;; Kept for backwards compatibility
 
