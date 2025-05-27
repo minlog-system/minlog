@@ -1,4 +1,4 @@
-;; 2024-01-05.  int.scm
+;; 2025-05-27.  int.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -5013,14 +5013,15 @@
 ;; (cp)
 (save "IntPlusCancelL")
 
-(add-var-name "w" (py "boole"))
+;; (add-var-name "w" (py "boole"))
 
 ;; BooleEqTrans
-(set-goal "all w,w0,w1(w=w0 -> w0=w1 -> w=w1)")
-(assume "w" "w0" "w1" "=Hyp")
+(set-goal
+ "all boole,boole0,boole1(boole=boole0 -> boole0=boole1 -> boole=boole1)")
+(assume "boole" "boole0" "boole1" "=Hyp")
 (simp "<-" "=Hyp")
-(assume "w=w1")
-(use "w=w1")
+(assume "boole=boole1")
+(use "boole=boole1")
 ;; Proof finished.
 ;; (cp)
 (save "BooleEqTrans")
