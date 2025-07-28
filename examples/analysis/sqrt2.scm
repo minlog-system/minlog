@@ -1,19 +1,23 @@
-;; 2021-03-02.  examplesanalysissqrt2.scm
+;; 2025-07-28.  sqrt2.scm.
 
-;; (load "~/git/minlog/init.scm")
-
+#|
+(load "~/git/minlog/init.scm")
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
 (libload "pos.scm")
 (libload "int.scm")
 (libload "rat.scm")
-(remove-var-name "x" "y" "z")
 (libload "rea.scm")
+(remove-var-name "k" "i" "j" "ml" "ij")
+;; natpair.scm uses k,i,j as nat variables and ml, ij as pair variable
+(libload "natpair.scm")
+(libload "rsum.scm")
+(libload "rseq.scm")
 (libload "cont.scm")
-
 (load "~/git/minlog/examples/analysis/ivt.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
 
 (if (not (member "lib/cont.scm" LOADED-FILES))
     (myerror "First load lib/cont.scm"))
@@ -56,7 +60,7 @@
 ;; 8
 (use "RatTotalVar")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save-totality)
 
 ;; ContSqMTwo
@@ -150,7 +154,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ContSqMTwo")
 
 ;; 2.  IVTInst
@@ -233,8 +237,172 @@
 (use "d<=2")
 (use "1<=c")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTInst")
+
+;; 3.  Extracted term
+;; ==================
+
+;; (dep-tree "IVTInst")
+
+;; ("IVTInst"
+;;   ("IVTApprox"
+;;     ("RealApprox")
+;;     ("IVTFinal"
+;;       ("IVTcds"
+;;         ("DC")
+;;         ("IVTAux"
+;;           ("Id")
+;;           ("ApproxSplitBoole" ("ApproxSplit" ("ApproxSplitPos"))))))))
+
+;; Guided by this dependence tree of computationally relevant theorems
+;; we animate them, working from the root IVTInst upwards.
+
+;; (display-animation)
+;; (deanimate-all)
+
+;; Annimate from the leaves to the root
+
+(animate "ApproxSplitPos")
+(pp "cApproxSplitPos0CompRule")
+
+;; cApproxSplitPos eqd
+;; ([x,x0,x1,p]
+;;   [if x
+;;     ([as,M]
+;;      [if x0
+;;        ([as0,M0]
+;;         [if x1
+;;           ([as1,M1]
+;;            as1(M0(PosS(PosS p))max M(PosS(PosS p))max M1(PosS(PosS p)))<=
+;;            (1#2)*
+;;            (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
+;;             as0(M0(PosS(PosS p))max M(PosS(PosS p)))))])])])
+
+(animate "ApproxSplit")
+(pp "cApproxSplit0CompRule")
+
+;; cApproxSplit eqd
+;; ([x,x0,x1,p]
+;;   [if x
+;;     ([as,M]
+;;      [if x0
+;;        ([as0,M0]
+;;         [if x1
+;;           ([as1,M1]
+;;            as1(M0(PosS(PosS p))max M(PosS(PosS p))max M1(PosS(PosS p)))<=
+;;            (1#2)*
+;;            (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
+;;             as0(M0(PosS(PosS p))max M(PosS(PosS p)))))])])])
+
+(animate "ApproxSplitBoole")
+(pp "cApproxSplitBoole0CompRule")
+
+;; cApproxSplitBoole eqd
+;; ([x,x0,x1,p]
+;;   [if x
+;;     ([as,M]
+;;      [if x0
+;;        ([as0,M0]
+;;         [if x1
+;;           ([as1,M1]
+;;            as1(M0(PosS(PosS p))max M(PosS(PosS p))max M1(PosS(PosS p)))<=
+;;            (1#2)*
+;;            (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
+;;             as0(M0(PosS(PosS p))max M(PosS(PosS p)))))])])])
+
+(animate "Id")
+
+(animate "IVTAux")
+(pp "cIVTAux0CompRule")
+
+;; cIVTAux eqd
+;; ([f,p,p0,cd]
+;;   [if (0<=
+;;         (1#2)*
+;;         (f approx((1#3)*(lft cd+lft cd+rht cd)max f doml min f domr)
+;;          (f uMod(PosS(PosS(PosS(2+p0+p)))))+
+;;          f approx((1#3)*(lft cd+rht cd+rht cd)max f doml min f domr)
+;;          (f uMod(PosS(PosS(PosS(2+p0+p)))))))
+;;     (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;     ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)])
+
+(animate "DC")
+(pp "cDC0CompRule")
+;; (cDC alpha)eqd([xx,g,n](Rec nat=>alpha)n xx g)
+
+(animate "IVTcds")
+(pp "cIVTcds0CompRule")
+
+;; cIVTcds eqd
+;; ([f,p,p0,n]
+;;   (Rec nat=>rat yprod rat)n(f doml pair f domr)
+;;   ([n0,cd]
+;;     [if (0<=
+;;           (1#2)*
+;;           (f approx((1#3)*(lft cd+lft cd+rht cd)max f doml min f domr)
+;;            (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n0)+p)))))+
+;;            f approx((1#3)*(lft cd+rht cd+rht cd)max f doml min f domr)
+;;            (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n0)+p)))))))
+;;       (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;       ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)]))
+
+(animate "IVTFinal")
+(pp "cIVTFinal0CompRule")
+
+;; cIVTFinal eqd
+;; ([f,p,p0]
+;;   RealConstr
+;;   ([n]
+;;     lft((Rec nat=>rat yprod rat)n(f doml pair f domr)
+;;         ([n0,cd]
+;;           [if (0<=
+;;                 (1#2)*
+;;                 (f approx((1#3)*(lft cd+lft cd+rht cd)max f doml min f domr)
+;;                  (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n0)+p)))))+
+;;                  f approx((1#3)*(lft cd+rht cd+rht cd)max f doml min f domr)
+;;                  (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n0)+p)))))))
+;;             (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;             ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)])))
+;;   ([p1]TwoThirdExpBd(p1+p0)))
+
+(animate "RealApprox")
+(pp "cRealApprox0CompRule")
+;; cRealApprox eqd([x,p]x seq(x mod p))
+
+(animate "IVTApprox")
+(pp "cIVTApprox0CompRule")
+
+;; cIVTApprox eqd
+;; ([f,p,p0,p1]
+;;   lft((Rec nat=>rat yprod rat)(TwoThirdExpBd(p1+p0))(f doml pair f domr)
+;;       ([n,cd]
+;;         [if (0<=
+;;               (1#2)*
+;;               (f approx((1#3)*(lft cd+lft cd+rht cd)max f doml min f domr)
+;;                (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n)+p)))))+
+;;                f approx((1#3)*(lft cd+rht cd+rht cd)max f doml min f domr)
+;;                (f uMod(PosS(PosS(PosS(2+NatToPos(p0+n)+p)))))))
+;;           (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;           ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)])))
+
+(animate "IVTInst")
+(pp "cIVTInst0CompRule")
+
+;; cIVTInst eqd
+;; ([p]
+;;   lft((Rec nat=>rat yprod rat)(TwoThirdExpBd(PosS p))(1 pair 2)
+;;       ([n,cd]
+;;         [if (0<=
+;;               (1#2)*
+;;               ((1#3)*(lft cd+lft cd+rht cd)max 1 min 2*
+;;                ((1#3)*(lft cd+lft cd+rht cd)max 1 min 2)+
+;;                IntN 2+
+;;                (1#3)*(lft cd+rht cd+rht cd)max 1 min 2*
+;;                ((1#3)*(lft cd+rht cd+rht cd)max 1 min 2)+
+;;                IntN 2))
+;;           (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;           ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)])))
 
 ;; 3.  Extracted term
 ;; ==================
@@ -242,11 +410,10 @@
 (define IVTInst-eterm
   (proof-to-extracted-term (theorem-name-to-proof "IVTInst")))
 
-(animate "IVTFinal")
-(animate "IVTcds")
-(animate "IVTAux")
-(animate "ApproxSplitPos")
-(animate "RealApprox")
+(pp IVTInst-eterm)
+;; cIVTApprox SqMTwo 1 1
+
+;; (time (pp (nt (make-term-in-app-form IVTInst-eterm (pt "16")))))
 
 (define IVTInst-neterm (rename-variables (nt IVTInst-eterm)))
 (pp IVTInst-neterm)
@@ -254,15 +421,16 @@
 ;; [p]
 ;;  lft((Rec nat=>rat yprod rat)(TwoThirdExpBd(PosS p))(1 pair 2)
 ;;      ([n,cd]
-;;        [let cd0
-;;          ((1#3)*(lft cd+lft cd+rht cd)pair(1#3)*(lft cd+rht cd+rht cd))
-;;          [if (0<=
-;;               (lft cd0 max 1 min 2*(lft cd0 max 1 min 2)+IntN 2+
-;;                rht cd0 max 1 min 2*(rht cd0 max 1 min 2)+
-;;                IntN 2)*
-;;               (1#2))
-;;           (lft cd pair rht cd0)
-;;           (lft cd0 pair rht cd)]]))
+;;        [if (0<=
+;;              (1#2)*
+;;              ((1#3)*(lft cd+lft cd+rht cd)max 1 min 2*
+;;               ((1#3)*(lft cd+lft cd+rht cd)max 1 min 2)+
+;;               IntN 2+
+;;               (1#3)*(lft cd+rht cd+rht cd)max 1 min 2*
+;;               ((1#3)*(lft cd+rht cd+rht cd)max 1 min 2)+
+;;               IntN 2))
+;;          (lft cd pair(1#3)*(lft cd+rht cd+rht cd))
+;;          ((1#3)*(lft cd+lft cd+rht cd)pair rht cd)]))
 
 ;; Recall that TwoThirdExpBd is a program constant with the property
 ;; all p TwoThirdExpBd p=2*p
@@ -273,13 +441,7 @@
 ;; 4.1.  Normalization
 ;; ===================
 
-;; We deanimate Id, to enable numeric calculations
-
-(animate "Id")
-;; ok, computation rule (cId beta) -> [beta_0]beta_0 added
-
-(time (pp (nt (make-term-in-app-form IVTInst-eterm (pt "16")))))
-;; 23585087634298163#16677181699666569
+;; (time (pp (nt (make-term-in-app-form IVTInst-eterm (pt "16")))))
 
 ;; 23585087634298163#16677181699666569
 ;; 90 ms
@@ -471,8 +633,8 @@
 (add-external-code "RatLt" ratlt-code)
 (add-external-code "RatLe" ratle-code)
 
-(time (pp (nt (make-term-in-app-form IVTInst-eterm (pt "16")))))
-;; Minor speed up
+;; (time (pp (nt (make-term-in-app-form IVTInst-eterm (pt "16")))))
+;; No speedup
 
 ;; 4.2.  Scheme evaluation
 ;; =======================
@@ -480,34 +642,47 @@
 ;; We now translate terms into scheme expressions, for faster
 ;; evaluation (no conversions between internal and external numbers)
 
-(deanimate "Id")
-
-(term-to-scheme-expr IVTInst-neterm)
+;; (term-to-scheme-expr IVTInst-neterm)
 
 ;; (lambda (p)
 ;;   (car (((natRec (TwoThirdExpBd (+ p 1))) (cons 1 2))
 ;;          (lambda (n)
 ;;            (lambda (cd)
-;;              (let ([cd0 (cons
-;;                           (* 1/3 (+ (+ (car cd) (car cd)) (cdr cd)))
-;;                           (* 1/3 (+ (+ (car cd) (cdr cd)) (cdr cd))))])
-;;                (if (<= 0
-;;                        (* (+ (+ (+ (* (min (max (car cd0) 1) 2)
-;;                                       (min (max (car cd0) 1) 2))
-;;                                    -2)
-;;                                 (* (min (max (cdr cd0) 1) 2)
-;;                                    (min (max (cdr cd0) 1) 2)))
-;;                              -2)
-;;                           1/2))
-;;                    (cons (car cd) (cdr cd0))
-;;                    (cons (car cd0) (cdr cd)))))))))
+;;              (if (<= 0
+;;                      (* 1/2
+;;                         (+ (+ (+ (* (min (max (* 1/3
+;;                                                  (+ (+ (car cd) (car cd))
+;;                                                     (cdr cd)))
+;;                                               1)
+;;                                          2)
+;;                                     (min (max (* 1/3
+;;                                                  (+ (+ (car cd) (car cd))
+;;                                                     (cdr cd)))
+;;                                               1)
+;;                                          2))
+;;                                  -2)
+;;                               (* (min (max (* 1/3
+;;                                               (+ (+ (car cd) (cdr cd))
+;;                                                  (cdr cd)))
+;;                                            1)
+;;                                       2)
+;;                                  (min (max (* 1/3
+;;                                               (+ (+ (car cd) (cdr cd))
+;;                                                  (cdr cd)))
+;;                                            1)
+;;                                       2)))
+;;                            -2)))
+;;                  (cons (car cd) (* 1/3 (+ (+ (car cd) (cdr cd)) (cdr cd))))
+;;                  (cons
+;;                    (* 1/3 (+ (+ (car cd) (car cd)) (cdr cd)))
+;;                    (cdr cd))))))))
 
 (define |TwoThirdExpBd| (lambda (x) (* 2 x)))
 
-(time ((ev (term-to-expr (nt IVTInst-neterm))) 16))
+;; (time ((ev (term-to-expr (nt IVTInst-neterm))) 16))
 
 ;; 23585087634298163/16677181699666569
-;; 5ms
+;; 7ms
 
 (exact->inexact (/ 23585087634298163 16677181699666569))
 ;; 1.4142130282582281
@@ -515,10 +690,10 @@
 (sqrt 2)
 ;; 1.4142135623730951
 
-(time ((ev (term-to-expr (nt IVTInst-neterm))) 32))
+;; (time ((ev (term-to-expr (nt IVTInst-neterm))) 32))
 
 ;; 43703660048002085261730517567667/30903154382632612361920641803529
-;; 6ms
+;; 10ms
 
 (exact->inexact
  (/ 43703660048002085261730517567667 30903154382632612361920641803529))
@@ -527,9 +702,9 @@
 (sqrt 2)
 ;; 1.4142135623730951
 
-(time ((ev (term-to-expr (nt IVTInst-neterm))) 64))
+;; (time ((ev (term-to-expr (nt IVTInst-neterm))) 64))
 ;; 150064550394480063920178032994112167045534641638298508651753395/106111661199647248543687855752712667991103904330482569981872649
-;; 12ms
+;; 17ms
 
 (exact->inexact
  (/ 150064550394480063920178032994112167045534641638298508651753395
