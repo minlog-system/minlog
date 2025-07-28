@@ -1,4 +1,4 @@
-;; 2025-04-02.  ets.scm
+;; 2025-07-27.  ets.scm
 ;; 16. Extracted terms
 ;; ===================
 
@@ -136,8 +136,9 @@
 	  (and (string=? "c" (substring name 0 1))
 	       (pair? (pconst-name-to-comprules name))
 	       ;; (not (final-substring? "Clause" name))
-	       (not (final-substring? "Intro" name))
-	       (not (final-substring? "Elim" name)))))
+	       ;; (not (final-substring? "Intro" name))
+	       ;; (not (final-substring? "Elim" name)))))
+	       )))
 					;else there are opt-thm-names
       (let* ((cr-thm-names
 	      (list-transform-positive opt-thm-names
@@ -145,10 +146,58 @@
 		  (not (formula-of-nulltype?
 			(aconst-to-formula
 			 (theorem-name-to-aconst name)))))))
-	     (pconst-names (map theorem-or-global-assumption-name-to-pconst-name
-				cr-thm-names)))
+	     (pconst-names
+	      (map theorem-or-global-assumption-name-to-pconst-name
+		   cr-thm-names)))
 	(list-transform-positive pconst-names
 	  (lambda (name) (pair? (pconst-name-to-comprules name)))))))
+
+(define (deanimate-all)
+  (let* ((rel-pconsts
+	  (list-transform-positive PROGRAM-CONSTANTS
+	    (lambda (x)
+	      (let ((name (car x)))
+		(and (string=? "c" (substring name 0 1))
+		     (assoc (substring name 1 (string-length name)) THEOREMS)
+		     ;; (not (final-substring? "Clause" name))
+		     ;; (not (final-substring? "Intro" name))
+		     ;; (not (final-substring? "Elim" name))
+		     (pair? (pconst-name-to-comprules name)))))))
+	 (cthm-names
+	  (map (lambda (x) (let ((name (car x)))
+			     (substring name 1 (string-length name))))
+	       rel-pconsts)))
+    (do ((l cthm-names (cdr l)))
+	((null? l) *the-non-printing-object*)
+      (deanimate (car l)))))
+
+(define (cthm-name-to-cthm-names name)
+  (let* ((proof (theorem-name-to-proof name))
+	 (eterm (proof-to-extracted-term proof))
+	 (consts (term-to-consts eterm))
+	 (cthm-consts
+	  (list-transform-positive consts
+	    (lambda (const)
+	      (let ((str (const-to-name const)))
+		(string=? "c" (substring str 0 1))))))
+	 (pconst-names (map const-to-name cthm-consts))
+	 (cthm-names
+	  (map (lambda (x) (substring x 1 (string-length x))) pconst-names)))
+    (remove-duplicates cthm-names)))
+
+(define (dep-tree cthm-name)
+  (let ((cthm-names (cthm-name-to-cthm-names cthm-name)))
+    (cons cthm-name (map dep-tree cthm-names))))
+
+;; To avoid repetitions of already expanded dependence trees we use
+
+(define (dep-tree-aux cthm-name done)
+  (if (member cthm-name done)
+      (list cthm-name)
+      (let* ((cthm-names (cthm-name-to-cthm-names cthm-name))
+	     (new-done (cons cthm-name done)))
+	(cons cthm-name (map (lambda (str) (dep-tree-aux str new-done))
+			     cthm-names)))))
 
 ;; formula-to-et-type and idpredconst-to-et-type are defined
 ;; simultaneously.  This makes sense, since the clauses and also the
@@ -6319,43 +6368,21 @@
 	    (fla (aconst-to-formula (theorem-name-to-aconst thm-name)))
 	    (uninst-type (formula-to-et-type fla))
 	    (eterm (proof-to-extracted-term proof))
-	    (neterm (nt eterm)))
-       (set! ADD-SOUND-COMMENT-FLAG COMMENT-FLAG)
-       (set! COMMENT-FLAG #f)
+	    (neterm (rename-variables (nt eterm))))
        (if (not (assoc pconst-name PROGRAM-CONSTANTS))
-	   (add-program-constant pconst-name uninst-type))
-       (add-computation-rule
+	   (add-program-constant-silent pconst-name uninst-type))
+       (add-computation-rule-silent
 	(make-term-in-const-form (pconst-name-to-pconst pconst-name))
 	neterm)
        (let* ((pconst (pconst-name-to-pconst pconst-name))
 	      (pconst-term (make-term-in-const-form pconst))
 	      (new-sfla (rename-variables
-			 (real-and-formula-to-mr-formula-aux pconst-term fla)))
-	      (idan (and (assoc "cId" PROGRAM-CONSTANTS)
-			 (pair? (pconst-name-to-comprules "cId"))))
-	      (lan (and (assoc "cLft" PROGRAM-CONSTANTS)
-			(pair? (pconst-name-to-comprules "cLft"))))
-	      (ran (and (assoc "cRht" PROGRAM-CONSTANTS)
-			(pair? (pconst-name-to-comprules "cRht")))))
-	 (if (not idan) (animate "Id"))
-	 (if (not lan) (animate "Lft"))
-	 (if (not ran) (animate "Rht"))
-	 (let* ((new-sproof (proof-to-proof-with-new-formula sproof new-sfla))
-		(saconst (make-aconst sname 'theorem new-sfla empty-subst)))
-	   (set! THEOREMS (cons (list sname saconst new-sproof) THEOREMS))
-	   (if (not idan) (deanimate "Id"))
-	   (if (not lan) (deanimate "Lft"))
-	   (if (not ran) (deanimate "Rht"))
-	   (set! COMMENT-FLAG ADD-SOUND-COMMENT-FLAG)
-	   (comment "ok, " sname " has been added as a new theorem:")
-	   (newline)
-	   (pp sname)
-	   (newline)
-	   (comment "with computation rule")
-	   (newline)
-	   (pp (string-append "c" thm-name "0CompRule"))))))))
+			 (real-and-formula-to-mr-formula-aux pconst-term fla))))
+	 (let* ((saconst (make-aconst sname 'theorem new-sfla empty-subst)))
+	   (set! THEOREMS (cons (list sname saconst sproof) THEOREMS))))))))
 
-;; Code discarded 2022-09-10
+;; Code discarded 2025-06-14
+
 ;; (define (add-sound thm-name)
 ;;   (let* ((info (assoc thm-name THEOREMS))
 ;; 	 (proof (if info
@@ -6365,95 +6392,48 @@
 ;;     (if
 ;;      (is-used? sname '() 'theorem)
 ;;      *the-non-printing-object*
-;;      (let* ((sproof (proof-to-soundness-proof proof))
+;;      (let* (;(eproof (expand-theorems proof (lambda (x) (string=? "Id" x))))
+;; 	    (sproof (proof-to-soundness-proof proof))
 ;; 	    (pconst-name (theorem-or-global-assumption-name-to-pconst-name
 ;; 			  thm-name)) ;cL
 ;; 	    (fla (aconst-to-formula (theorem-name-to-aconst thm-name)))
 ;; 	    (uninst-type (formula-to-et-type fla))
 ;; 	    (eterm (proof-to-extracted-term proof))
 ;; 	    (neterm (nt eterm)))
-;;        (if COMMENT-FLAG
-;; 	   (begin (set! COMMENT-FLAG #f)
-;; 		  (if (not (assoc pconst-name PROGRAM-CONSTANTS))
-;; 		      (add-program-constant pconst-name uninst-type))
-;; 		  (add-computation-rule
-;; 		   (make-term-in-const-form (pconst-name-to-pconst pconst-name))
-;; 		   neterm)
-;; 		  (set! COMMENT-FLAG #t))
-;; 	   (begin (if (not (assoc pconst-name PROGRAM-CONSTANTS))
-;; 		      (add-program-constant pconst-name uninst-type))
-;; 		  (add-computation-rule
-;; 		   (make-term-in-const-form (pconst-name-to-pconst pconst-name))
-;; 		   neterm)))
+;;        (set! ADD-SOUND-COMMENT-FLAG COMMENT-FLAG)
+;;        (set! COMMENT-FLAG #f)
+;;        (if (not (assoc pconst-name PROGRAM-CONSTANTS))
+;; 	   (add-program-constant pconst-name uninst-type))
+;;        (add-computation-rule
+;; 	(make-term-in-const-form (pconst-name-to-pconst pconst-name))
+;; 	neterm)
 ;;        (let* ((pconst (pconst-name-to-pconst pconst-name))
 ;; 	      (pconst-term (make-term-in-const-form pconst))
 ;; 	      (new-sfla (rename-variables
 ;; 			 (real-and-formula-to-mr-formula-aux pconst-term fla)))
-;; 	      (new-sproof (proof-to-proof-with-new-formula sproof new-sfla))
-;; 	      (saconst (make-aconst sname 'theorem new-sfla empty-subst)))
-;; 	 (set! THEOREMS (cons (list sname saconst new-sproof) THEOREMS))
-;; 	 (comment "ok, " sname " has been added as a new theorem:")
-;; 	 (if COMMENT-FLAG
-;; 	     (begin
-;; 	       (newline)
-;; 	       (pp sname)
-;; 	       (newline)
-;; 	       (comment "with computation rule")
-;; 	       (newline)
-;; 	       (pp (string-append "c" thm-name "0CompRule")))))))))
-
-;; Code discarded 2021-10-24
-;; (define (add-sound thm-name)
-;;   (let* ((info (assoc thm-name THEOREMS))
-;; 	 (proof (if info
-;; 		    (theorem-name-to-proof thm-name)
-;; 		    (myerror "add-sound" "theorem" thm-name "missing")))
-;; 	 (sname (string-append thm-name "Sound"))) ;LSound
-;;     (if
-;;      (is-used? sname '() 'theorem)
-;;      *the-non-printing-object*
-;;      (let* ((sproof (proof-to-soundness-proof proof))
-;; 	    (pconst-name (theorem-or-global-assumption-name-to-pconst-name
-;; 			  thm-name)) ;cL
-;; 	    (fla (aconst-to-formula (theorem-name-to-aconst thm-name)))
-;; 	    (uninst-type (formula-to-et-type fla))
-;; 	    (eterm (proof-to-extracted-term proof))
-;; 	    (neterm (nt eterm)))
-;;        (if COMMENT-FLAG
-;; 	   (begin (set! COMMENT-FLAG #f)
-;; 		  (if (not (assoc pconst-name PROGRAM-CONSTANTS))
-;; 		      (add-program-constant pconst-name uninst-type))
-;; 		  (if (not (assoc (string-append pconst-name "0CompRule")
-;; 				  THEOREMS))
-;; 		      (add-computation-rule
-;; 		       (make-term-in-const-form
-;; 			(pconst-name-to-pconst pconst-name))
-;; 		       neterm))
-;; 		  (set! COMMENT-FLAG #t))
-;; 	   (begin (if (not (assoc pconst-name PROGRAM-CONSTANTS))
-;; 		      (add-program-constant pconst-name uninst-type))
-;; 		  (if (not (assoc (string-append pconst-name "0CompRule")
-;; 				  THEOREMS))
-;; 		      (add-computation-rule
-;; 		       (make-term-in-const-form
-;; 			(pconst-name-to-pconst pconst-name))
-;; 		       neterm))))
-;;        (let* ((pconst (pconst-name-to-pconst pconst-name))
-;; 	      (pconst-term (make-term-in-const-form pconst))
-;; 	      (new-sfla (rename-variables
-;; 			 (real-and-formula-to-mr-formula-aux pconst-term fla)))
-;; 	      (new-sproof (proof-to-proof-with-new-formula sproof new-sfla))
-;; 	      (saconst (make-aconst sname 'theorem new-sfla empty-subst)))
-;; 	 (set! THEOREMS (cons (list sname saconst new-sproof) THEOREMS))
-;; 	 (comment "ok, " sname " has been added as a new theorem:")
-;; 	 (if COMMENT-FLAG
-;; 	     (begin
-;; 	       (newline)
-;; 	       (pp sname)
-;; 	       (newline)
-;; 	       (comment "with computation rule")
-;; 	       (newline)
-;; 	       (pp (string-append "c" thm-name "0CompRule")))))))))
+;; 	      (idan (and (assoc "cId" PROGRAM-CONSTANTS)
+;; 			 (pair? (pconst-name-to-comprules "cId"))))
+;; 	      (lan (and (assoc "cLft" PROGRAM-CONSTANTS)
+;; 			(pair? (pconst-name-to-comprules "cLft"))))
+;; 	      (ran (and (assoc "cRht" PROGRAM-CONSTANTS)
+;; 			(pair? (pconst-name-to-comprules "cRht")))))
+;; 	 (if (not idan) (animate "Id"))
+;; 	 (if (not lan) (animate "Lft"))
+;; 	 (if (not ran) (animate "Rht"))
+;; 	 (let* ((new-sproof (proof-to-proof-with-new-formula sproof new-sfla))
+;; 		(saconst (make-aconst sname 'theorem new-sfla empty-subst)))
+;; 	   (set! THEOREMS (cons (list sname saconst new-sproof) THEOREMS))
+;; 	   (if (not idan) (deanimate "Id"))
+;; 	   (if (not lan) (deanimate "Lft"))
+;; 	   (if (not ran) (deanimate "Rht"))
+;; 	   (set! COMMENT-FLAG ADD-SOUND-COMMENT-FLAG)
+;; 	   (comment "ok, " sname " has been added as a new theorem:")
+;; 	   (newline)
+;; 	   (pp sname)
+;; 	   (newline)
+;; 	   (comment "with computation rule")
+;; 	   (newline)
+;; 	   (pp (string-append "c" thm-name "0CompRule"))))))))
 
 ;; In proof-to-soundness-proof it is checked that the proven formula
 ;; is mr-free and c.r.
