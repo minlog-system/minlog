@@ -1,16 +1,16 @@
-;; 2021-02-26.  cont.scm
+;; 2024-07-28.  cont.scm
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (remove-var-name "x" "y" "z")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading cont.scm ...") (newline)
 
@@ -63,6 +63,7 @@
 (add-computation-rules
  "(ContConstr a b h al om mu nu)doml" "a")
 
+(remove-var-name "f")
 (add-var-name "f" (make-alg "cont"))
 
 ;; ContDomlTotal
@@ -1113,41 +1114,47 @@
      Cont f -> 
      f doml<=f domr -> 
      all p 1<f uModCont p -> 
-     RealConv xs x M -> RealConv([n]f(xs n))(f x)([p]M(f uModCont p)))")
+     RealConvLim xs x M -> RealConvLim([n]f(xs n))(f x)([p]M(f uModCont p)))")
 (assume "xs" "x" "M" "f" "fCont" "c<=d" "ompos" "conv")
 (intro 0)
+;; 3-6
 (assume "n")
 (use "ContReal")
 (use "fCont")
 (use "c<=d")
-(use "RealConvElim1" (pt "x") (pt "M"))
+(use "RealConvLimElim1" (pt "x") (pt "M"))
 (use "conv")
+;; 4
 (use "ContReal")
 (use "fCont")
 (use "c<=d")
-(use "RealConvElim2" (pt "xs") (pt "M"))
+(use "RealConvLimElim2" (pt "xs") (pt "M"))
 (use "conv")
+;; 5
 (intro 0)
 (assume "p" "q")
 (assume "pq")
 (ng #t)
 (use "MonElim")
-(use "RealConvElim3" (pt "xs") (pt "x"))
+(use "RealConvLimToMon" (pt "xs") (pt "x"))
 (use "conv")
 (use "ContElim4")
 (use "fCont")
 (use "pq")
+;; 6
+(intro 0)
 (assume "p" "n")
 (assume "Mp")
 (use "ContMod")
 (use "fCont")
 (use "c<=d")
 (use "ompos")
-(use "RealConvElim1" (pt "x") (pt "M"))
+(use "RealConvLimElim1" (pt "x") (pt "M"))
 (use "conv")
-(use "RealConvElim2" (pt "xs") (pt "M"))
+(use "RealConvLimElim2" (pt "xs") (pt "M"))
 (use "conv")
-(use "RealConvElim4" (pt "M"))
+(use "RConvLimElim" (pt "M"))
+(use "RealConvLimToRConvLim")
 (use "conv")
 (use "Mp")
 ;;(cdp)
@@ -1164,12 +1171,12 @@
      all a f a===f0 a -> all x(Real x -> f x===f0 x))")
 (assume
  "f" "f0" "fCont" "fc<=d" "fompos" "f0Cont" "f0c<=d" "f0ompos" "eqQ" "x" "x_r")
-(assert "all x, p, n (Real x -> x mod p<=n -> abs(x seq n + ~x)<<=1#2**p)")
+(assert "all x,p,n(Real x -> x mod p<=n -> abs(x seq n + ~x)<<=1#2**p)")
 (cases)
 (use "RatCauchyConvMod")
 (assume "RealCauchyConv1")
-(use "RealConvEq" (pt "([n] f (x seq n))") (pt "([n] f0 (x seq n))")
- (pt "([p] x mod (f uModCont p))") (pt "([p] x mod (f0 uModCont p))"))
+(use "RealConvLimEq" (pt "([n]f(x seq n))") (pt "([n]f0 (x seq n))")
+ (pt "([p]x mod(f uModCont p))") (pt "([p]x mod(f0 uModCont p))"))
 (assume "n")
 (use "eqQ")
 (inst-with-to
@@ -1182,11 +1189,14 @@
 (autoreal)
 (use "RealToMon")
 (use "x_r")
+;; ?^17:RConvLim([n]x seq n)x(x mod)
+(intro 0)
 (assume "p" "n" "nB")
 (ng #t)
 (use "RealCauchyConv1")
 (use "x_r")
 (use "nB")
+;; 9
 (inst-with-to "ContLim"
  (pt "([n]RealConstr([n0]x seq n)([p] Zero))")
  (pt "x") (pt "x mod") (pt "f0") "f0Cont" "f0c<=d" "f0ompos" "Ass")
@@ -1197,6 +1207,7 @@
 (autoreal)
 (use "RealToMon")
 (use "x_r")
+(intro 0)
 (assume "p" "n" "nB")
 (ng #t)
 (use "RealCauchyConv1")
