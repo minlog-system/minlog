@@ -1,70 +1,68 @@
-;; 2017-12-12.  examples/analysis/JK.scm
+;; 2025-07-28.  examples/analysis/JK.scm
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (remove-var-name "x" "y" "z")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading JK.scm ...") (newline)
 
-;; We define K: int=>int and J: int=>int and such that
-;; (1) for abs k<=6 we have abs(K k)<=1
-;; (2) abs(J k)<=2
-;; (3) k=(K k)*4+(J k).
+;; We define JKTwo: int=>int and JKOne: int=>int and such that
+;; (1) for abs k<=6 we have abs(JKTwo k)<=1
+;; (2) abs(JKOne k)<=2
+;; (3) k=(JKTwo k)*4+(JKOne k).
 
-(add-program-constant "K" (py "int=>int"))
+(add-program-constant "JKTwo" (py "int=>int"))
 (add-computation-rules
- "K p" "lft(PosQR(PosS p)4)"
- "K 0" "0"
- "K(IntN p)" "~lft(PosQR(PosS p)4)")
+ "JKTwo p" "lft(PosQR(PosS p)4)"
+ "JKTwo 0" "0"
+ "JKTwo(IntN p)" "~lft(PosQR(PosS p)4)")
 
-(set-totality-goal "K")
-(use "AllTotalElim")
+(set-totality-goal "JKTwo")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(ng)
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(ng)
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
-(add-program-constant "J" (py "int=>int"))
+(add-program-constant "JKOne" (py "int=>int"))
 (add-computation-rules
- "J p" "IntPred rht(PosQR(PosS p)4)"
- "J 0" "0"
- "J(IntN p)" "IntS~rht(PosQR(PosS p)4)")
+ "JKOne p" "IntPred rht(PosQR(PosS p)4)"
+ "JKOne 0" "0"
+ "JKOne(IntN p)" "IntS~rht(PosQR(PosS p)4)")
 
-(set-totality-goal "J")
-(use "AllTotalElim")
+(set-totality-goal "JKOne")
+(fold-alltotal)
 (cases)
 ;; 3-5
 (assume "p")
-(ng)
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 4
-(use "IntTotalVar")
+(use "TotalVar")
 ;; 5
 (assume "p")
-(ng)
-(use "IntTotalVar")
+(use "TotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; KProp
-(set-goal "all k(abs k<=6 -> abs(K k)<=1)")
+(set-goal "all k(abs k<=6 -> abs(JKTwo k)<=1)")
 (assert "all p(2<=lft(PosQR p 4) -> 2*IntP 4<=p)")
 (assume "p" "2<=Qp4")
 (assert "2*IntP 4<=lft(PosQR p 4)*4+rht(PosQR p 4)")
@@ -180,7 +178,7 @@
 (use "Truth")
 ;; Assertion proved.
 (assume "PosQRPairOneNNeg")
-;; Now we are ready to prove KProp: all k(abs k<=6 -> abs(K k)<=1)")
+;; Now we are ready to prove KProp: all k(abs k<=6 -> abs(JKTwo k)<=1)")
 (cases)
 ;; 11-13
 (assume "p")
@@ -198,10 +196,11 @@
 (use "KPosProp")
 (use "PosQRPairOneNNeg")
 ;; Proof finished.
+;; (cp)
 (save "KProp")
 
 ;; JProp
-(set-goal "all k abs(J k)<=2")
+(set-goal "all k abs(JKOne k)<=2")
 (cases)
 ;; 2-4
 (assume "p")
@@ -240,10 +239,11 @@
 (use "PosQRCorr")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "JProp")
 
 ;; KJProp
-(set-goal "all k k=K k*4+J k")
+(set-goal "all k k=JKTwo k*4+JKOne k")
 (cases)
 ;; 2-4
 (ng)
@@ -267,5 +267,6 @@
 (simp "<-" "PosQRCorr")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "KJProp")
 
