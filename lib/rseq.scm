@@ -1,21 +1,21 @@
-;; 2025-04-02.  rseq.scm.  Based on librseq17.scm leaving out theorems
+;; 2025-07-28.  rseq.scm.  Based on librseq17.scm leaving out theorems
 ;; for reordering finite sums, and NatSum NatProd Gauss tricks
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (libload "rea.scm")
-;; (remove-var-name "k" "i" "j" "ml" "ij")
-;; ;; natpair.scm uses k,i,j as nat variables and ml, ij as pair variable
-;; (libload "natpair.scm")
-;; (libload "rsum.scm")
-
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+(remove-var-name "k" "i" "j" "ml" "ij")
+;; natpair.scm uses k,i,j as nat variables and ml, ij as pair variable
+(libload "natpair.scm")
+(libload "rsum.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")")
@@ -213,19 +213,14 @@
 (add-var-name "ass" (py "nat=>nat=>rat"))
 (add-var-name "Ns" (py "nat=>pos=>nat"))
 
-;; In RealSeqApprox we use cNatPos for the following reason.  Unfolding
-;; NatToPos n is complex: because of the binary structure of pos GRec
-;; is used.  Hence we use cNatPos instead (with NatPos deanimated) and
-;; NatPosExFree : all n cNatPos n=NatToPos n
-
 ;; RealCompleteAux1
 (set-goal "all ass,Ns,xs,bs(
  all n xs n eqd RealConstr(ass n)(Ns n) ->
  all n Real(xs n) ->
- all n bs n=ass n(Ns n(cNatPos n)) ->
+ all n bs n=ass n(Ns n(NatToPos n)) ->
  all n abs(bs n+ ~(xs n))<<=(1#2**n))")
 (assume "ass" "Ns" "xs" "bs" "xsDef" "Rxs" "bsDef" "n")
-(use "RealLeTrans" (pt "RealConstr([n0](1#2**cNatPos n))([p]Zero)"))
+(use "RealLeTrans" (pt "RealConstr([n0](1#2**NatToPos n))([p]Zero)"))
 ;; 3,4
 (simp "xsDef")
 (simp "bsDef")
@@ -233,14 +228,13 @@
 (simp "<-" "xsDef")
 (use "Rxs")
 (use "Truth")
-;; ?^4:(1#2**cNatPos n)<<=(1#2**n)
+;; ?^4:(1#2**NatToPos n)<<=(1#2**n)
 (use "RatLeToRealLe")
 (simp "RatLe0CompRule")
 (simp "IntTimes2RewRule")
 (simp "IntTimes2RewRule")
 (simp "IntLe4CompRule")
 (use "PosLeMonPosExp")
-(simp "NatPosExFree")
 (cases (pt "n"))
 (assume "Useless")
 (use "Truth")
@@ -257,7 +251,7 @@
  all n Real(xs n) ->
  all p,n,m(M p<=n -> M p<=m -> abs(xs n+ ~(xs m))<<=(1#2**p)) ->
  all n xs n eqd RealConstr(ass n)(Ns n) ->
- all n bs n=ass n(Ns n(cNatPos n)) ->
+ all n bs n=ass n(Ns n(NatToPos n)) ->
  all p K p=M(PosS p)max PosS(PosS p) ->
  all p,n,m(K p<=n -> K p<=m -> abs(bs n+ ~(bs m))<<=(1#2**p)))")
 (assume "ass" "Ns" "xs" "M" "bs" "K" "Rxs" "xsCs" "xsDef" "bsDef" "KDef"
@@ -365,7 +359,7 @@
 
 (add-computation-rules
  "RealLim xs M"
- "RealConstr([n](xs n)seq((xs n)mod(cNatPos n)))
+ "RealConstr([n](xs n)seq((xs n)mod(NatToPos n)))
             ([p]M(PosS p)max PosS(PosS p))")
 
 ;; RealLimTotal
@@ -486,8 +480,8 @@
 (assume "xsChar")
 
 ;; Introduce bsDef
-(assert "exl bs all n bs n =ass n(Ns n(cNatPos n))")
-(intro 0 (pt "[n]ass n(Ns n(cNatPos n))"))
+(assert "exl bs all n bs n =ass n(Ns n(NatToPos n))")
+(intro 0 (pt "[n]ass n(Ns n(NatToPos n))"))
 (assume "n1")
 (use "Truth")
 (assume "bsEx")
@@ -575,7 +569,7 @@
 (set-goal "all ass,Ns,xs,M,bs,K,x(
  all n xs n eqd RealConstr(ass n)(Ns n) ->
  RealCauchy xs M ->
- all n bs n=ass n(Ns n(cNatPos n)) ->
+ all n bs n=ass n(Ns n(NatToPos n)) ->
  all q K q=M(PosS q)max PosS(PosS q) ->
  x===RealConstr bs K ->
  all p,n(M p<=n -> abs(xs n+ ~x)<<=(1#2**p)))")
@@ -716,8 +710,8 @@
 (assume "xsChar")
 
 ;; Introduce bsDef
-(assert "exl bs all n bs n =ass n(Ns n(cNatPos n))")
-(intro 0 (pt "[n]ass n(Ns n(cNatPos n))"))
+(assert "exl bs all n bs n =ass n(Ns n(NatToPos n))")
+(intro 0 (pt "[n]ass n(Ns n(NatToPos n))"))
 (assume "n1")
 (use "Truth")
 (assume "bsEx")
