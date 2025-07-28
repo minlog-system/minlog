@@ -1,7 +1,7 @@
-;; 2021-03-04.  ivt.scm
+;; 2025-07-28.  ivt.scm.
 
-;; (load "~/git/minlog/init.scm")
-
+#|
+(load "~/git/minlog/init.scm")
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
@@ -9,8 +9,14 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
+(remove-var-name "k" "i" "j" "ml" "ij")
+;; natpair.scm uses k,i,j as nat variables and ml, ij as pair variable
+(libload "natpair.scm")
+(libload "rsum.scm")
+(libload "rseq.scm")
 (libload "cont.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading ivt.scm ...") (newline)
 
@@ -56,12 +62,12 @@
 (assume "Useless")
 (use "x1<=x3")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ApproxSplitBoole")
 
 (add-sound "ApproxSplitBoole")
 
-;; ok, ApproxSplitBooleSound has been added as a new theorem:
+(pp (nf (theorem-name-to-formula "ApproxSplitBooleSound")))
 
 ;; allnc x,x0,x1,p(
 ;;  Real x -> 
@@ -69,17 +75,18 @@
 ;;  Real x1 -> 
 ;;  RealLt x x0 p -> 
 ;;  (ExLTMR (cterm (boole) (boole -> x1<<=x0) andnc ((boole -> F) -> x<<=x1)))
-;;  (cApproxSplitBoole x x0 x1 p))
+;;  (cApproxSplit x x0 x1 p))
 
-;; with computation rule
+(pp "cApproxSplitBoole0CompRule")
+;; cApproxSplitBoole eqd cApproxSplit
 
-;; cApproxSplitBoole eqd cApproxSplitPos
+;; (cp "ApproxSplitBooleSound")
 
-;; We do not deanimate ApproxSplitBoole since the extracted term is short.
+(deanimate "ApproxSplitBoole")
 
 ;; We first prove an auxiliary lemma IVTAux, for the construction step.
 
-;; First we define a (formally inductive) correctness predicate:
+;; We define a (formally inductive) correctness predicate:
 
 (add-ids
  (list (list "Corr" (make-arity (py "cont") (py "rat") (py "rat") (py "pos"))))
@@ -121,6 +128,7 @@
 (save "CorrElim5")
 
 ;; We also will use a corollary to CorrElim3
+
 ;; CorrElim3Cor
 (set-goal "all f,c,d,p(Corr f c d p -> c<=d)")
 (assume "f" "c" "d" "p" "CorrHyp")
@@ -133,6 +141,7 @@
 (use "CorrElim3" (pt "f"))
 (use "CorrHyp")
 ;; Proof finished.
+;; (cp)
 (save "CorrElim3Cor")
 
 ;; RatTwoTimes
@@ -144,6 +153,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof fnished.
+;; (cp)
 (save "RatTwoTimes")
 
 ;; RatThreeTimes
@@ -155,6 +165,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof fnished.
+;; (cp)
 (save "RatThreeTimes")
 
 ;; (pp "RatLe6RewRule")
@@ -217,6 +228,7 @@
 (simp "RatPlusComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "IVTAux11")
 
 ;; IVTAux1
@@ -264,7 +276,7 @@
 (use-with "CorrElim2" (pt "f") (pt "c") (pt "d") (pt "p") "Corr f c d p")
 (use-with "CorrElim1" (pt "f") (pt "c") (pt "d") (pt "p") "Corr f c d p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTAux1")
 
 ;; IVTAux21
@@ -330,6 +342,7 @@
 (use "LeHyp")
 (use "RatPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "IVTAux21")
 
 ;; IVTAux2
@@ -378,9 +391,10 @@
 (use-with "CorrElim2" (pt "f") (pt "c") (pt "d") (pt "p") "Corr f c d p")
 (use-with "CorrElim1" (pt "f") (pt "c") (pt "d") (pt "p") "Corr f c d p")
 ;; Proof finished.
+;; (cp)
 (save "IVTAux2")
 
-;; Now we prove IVTAux
+;; Now we aim at IVTAux
 
 (add-var-name "cd" (make-yprod (py "rat") (py "rat")))
 
@@ -427,6 +441,7 @@
 (simp "RatPlusComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "LeftEst")
 
 ;; RightEst
@@ -448,6 +463,7 @@
 (simprat "RatEqvPlusMinus")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RightEst")
 
 ;; EstAux
@@ -462,6 +478,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "EstAux")
 
 ;; Est
@@ -485,6 +502,7 @@
 (use "RatPlusComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "Est")
 
 ;; IVTAux
@@ -661,29 +679,6 @@
 (use "Corr f c d p")
 ;; ?^119:(1#2**(2+p))=(1#4)*(1#2**p)
 (simp "<-" "PosExpTwoPosPlus")
-
-;; ;; We even have more generally
-;; ;; PosExpPosPlus
-;; (set-goal "all r,p,q r**(p+q)=r**p*r**q")
-;; (assume "r" "p" "q")
-;; (assert "all n r**(n+q)=r**n*r**q")
-;;  (ind)
-;;  (use "Truth")
-;;  (assume "n" "IH")
-;;  (ng)
-;;  (simp "IH")
-;;  (simp "<-" "PosTimesAssoc")
-;;  (simp "<-" "PosTimesAssoc")
-;;  (simp (pf "r**q*r=r*r**q"))
-;;  (use "Truth")
-;;  (use "PosTimesComm")
-;; ;; Assertion proved.
-;; (assume "Assertion")
-;; (simp "<-" "Assertion")
-;; (simp "<-" "PosToNatPlus")
-;; (use "Truth")
-;; ;; Proof finished.
-
 (ng #t)
 (use "Truth")
 
@@ -764,7 +759,7 @@
 (use-with
  "CorrElim1" (pt "f") (pt "lft cd") (pt "rht cd") (pt "p") "Corr f c d p")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTAux")
 
 (define eterm (proof-to-extracted-term))
@@ -774,7 +769,7 @@
 ;; [f,p,p0,cd]
 ;;  [let cd0
 ;;    ((1#3)*(lft cd+lft cd+rht cd)pair(1#3)*(lft cd+rht cd+rht cd))
-;;    [case (cApproxSplitPos
+;;    [case (cApproxSplitBoole
 ;;           (RealConstr(f approx(lft cd0 max f doml min f domr))
 ;;            ([p1]f uMod(PosS p1)))
 ;;           (RealConstr(f approx(rht cd0 max f doml min f domr))
@@ -787,27 +782,25 @@
 (animate "Id") ;needed for add-sound since let is present
 (add-sound "IVTAux")
 
-;; ok, IVTAuxSound has been added as a new theorem:
+(pp (theorem-name-to-formula "IVTAux"))
 
-;; allnc f,q(
+;; all f,q(
 ;;  Cont f -> 
 ;;  f f doml<<=0 -> 
 ;;  0<<=f f domr -> 
-;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d ->
-;;            RealLt(f c)(f d)(p+q)) -> 
-;;  allnc p,cd(
+;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d -> RealLt(f c)(f d)(p+q)) -> 
+;;  all p,cd(
 ;;   Corr f(lft cd)(rht cd)p -> 
-;;   (ExLTMR (cterm (cd0) 
-;;             Corr f(lft cd0)(rht cd0)(PosS p) andnc 
-;;             lft cd<=lft cd0 andnc 
-;;             rht cd0<=rht cd andnc rht cd0-lft cd0==(2#3)*(rht cd-lft cd)))
-;;   (cIVTAux f q p cd)))
+;;   exl cd1(
+;;    Corr f(lft cd1)(rht cd1)(PosS p) andnc 
+;;    lft cd<=lft cd1 andnc 
+;;    rht cd1<=rht cd andnc rht cd1-lft cd1==(2#3)*(rht cd-lft cd))))
 
-;; with computation rule
+(pp "cIVTAux0CompRule")
 
 ;; cIVTAux eqd
 ;; ([f,p,p0,cd]
-;;   [if (cApproxSplitPos
+;;   [if (cApproxSplitBoole
 ;;         (RealConstr
 ;;          (f approx((1#3)*(lft cd+lft cd+rht cd)max f doml min f domr))
 ;;          ([p1]f uMod(PosS p1)))
@@ -850,13 +843,14 @@
 (use "IVTAuxSound")
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTAuxSoundCor")
 
 (add-var-name "xx" "yy" (py "alpha"))
 (add-var-name "xxs" (py "nat=>alpha"))
 (add-pvar-name "RR" (make-arity (py "nat") (py "alpha")))
 (add-pvar-name "SS" (make-arity (py "nat") (py "alpha") (py "alpha")))
+(remove-var-name "g")
 (add-var-name "g" (py "nat=>alpha=>alpha"))
 
 ;; DC
@@ -928,7 +922,7 @@
 (assume "n1")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "DC")
 
 (define eterm (proof-to-extracted-term))
@@ -938,21 +932,19 @@
 
 (add-sound "DC")
 
-;; ok, DCSound has been added as a new theorem:
+(pp (theorem-name-to-formula "DC"))
 
-;; allnc xx,g(
-;;  RR^ Zero xx -> 
-;;  all n,xx0(RR^ n xx0 -> RR^(Succ n)(g n xx0) andnc SS^ n xx0(g n xx0)) -> 
-;;  (ExLTMR (cterm (xxs) 
-;;            xxs Zero eqd xx andnc 
-;;            all n RR^ n(xxs n) andnc all n SS^ n(xxs n)(xxs(Succ n))))
-;;  ((cDC alpha)xx g))
+;; all xx0,g(
+;;  RR^ Zero xx0 -> 
+;;  all n,xx(RR^ n xx -> RR^(Succ n)(g n xx) andnc SS^ n xx(g n xx)) -> 
+;;  exl xxs(
+;;   xxs Zero eqd xx0 andnc 
+;;   all n RR^ n(xxs n) andnc all n SS^ n(xxs n)(xxs(Succ n))))
 
-;; with computation rule
-
+(pp "cDC0CompRule")
 ;; (cDC alpha)eqd([xx,g,n](Rec nat=>alpha)n xx g)
 
-;; We do not deanimate DC since the extracted term is short.
+(deanimate "DC")
 
 (add-var-name "cds" (py "nat=>rat yprod rat"))
 
@@ -1013,87 +1005,44 @@
 (use "cd0Prop")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTcds")
 
 (define eterm (proof-to-extracted-term)) 
 (define IVTcds-neterm (rename-variables (nt eterm)))
 (pp IVTcds-neterm)
 
-;; [f,p,p0,n]
-;;  (Rec nat=>rat yprod rat)n(f doml pair f domr)
-;;  ([n0]
-;;    cIVTAux f p
-;;    [if (NatEven(p0+n0))
-;;      (SZero
-;;      ((GRecGuard nat pos)([n1]n1)(NatHalf(p0+n0))
-;;       ([n1,(nat=>pos)]
-;;         [if (NatEven n1)
-;;           (SZero((nat=>pos)(NatHalf n1)))
-;;           [if (n1=Succ Zero) 1 (SOne((nat=>pos)(NatHalf n1)))]])
-;;       (NatHalf(p0+n0)<p0+n0)))
-;;      [if (p0+n0=Succ Zero)
-;;       1
-;;       (SOne
-;;       ((GRecGuard nat pos)([n1]n1)(NatHalf(p0+n0))
-;;        ([n1,(nat=>pos)]
-;;          [if (NatEven n1)
-;;            (SZero((nat=>pos)(NatHalf n1)))
-;;            [if (n1=Succ Zero) 1 (SOne((nat=>pos)(NatHalf n1)))]])
-;;        (NatHalf(p0+n0)<p0+n0)))]])
+;; [f,p,p0]
+;;  (cDC rat yprod rat)(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n)))
 
 ;; Might be shortened with cPosSNatToPos, for
 ;; PosSNatToPos
 ;; (set-goal "all p exl p1 p1 eqd PosS(NatToPos p))")
 ;; Postponed.
 
-;; (pp "IVTcds")
-
 (add-sound "IVTcds")
 
-;; ok, IVTcdsSound has been added as a new theorem:
+(pp (theorem-name-to-formula "IVTcds"))
 
-;; allnc f,q,p(
+;; all f,q,p0(
 ;;  Cont f -> 
 ;;  f f doml<<=0 -> 
 ;;  0<<=f f domr -> 
-;;  f doml+(1#2**p)<=f domr -> 
-;;  all c,d,p0(
-;;   f doml<=c -> d<=f domr -> c+(1#2**p0)<=d -> RealLt(f c)(f d)(p0+q)) -> 
-;;  (ExLTMR (cterm (cds) 
-;;            cds Zero eqd(f doml pair f domr) andnc 
-;;            all n Corr f(lft(cds n))(rht(cds n))(NatToPos(p+n)) andnc 
-;;            all n(
-;;             lft(cds n)<=lft(cds(Succ n)) andnc 
-;;             rht(cds(Succ n))<=rht(cds n) andnc 
-;;             rht(cds(Succ n))-lft(cds(Succ n))==
-;;              (2#3)*(rht(cds n)-lft(cds n)))))
-;;  (cIVTcds f q p))
+;;  f doml+(1#2**p0)<=f domr -> 
+;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d -> RealLt(f c)(f d)(p+q)) -> 
+;;  exl cds(
+;;   cds Zero eqd(f doml pair f domr) andnc 
+;;   all n Corr f(lft(cds n))(rht(cds n))(NatToPos(p0+n)) andnc 
+;;   all n(
+;;    lft(cds n)<=lft(cds(Succ n)) andnc 
+;;    rht(cds(Succ n))<=rht(cds n) andnc 
+;;    rht(cds(Succ n))-lft(cds(Succ n))==(2#3)*(rht(cds n)-lft(cds n)))))
 
-;; with computation rule
+(pp "cIVTcds0CompRule")
 
 ;; cIVTcds eqd
-;; ([f,p,p0,n]
-;;   (Rec nat=>rat yprod rat)n(f doml pair f domr)
-;;   ([n0]
-;;     cIVTAux f p
-;;     [if (NatEven(p0+n0))
-;;       (SZero
-;;       ((GRecGuard nat pos)([n1]n1)(NatHalf(p0+n0))
-;;        ([n1,(nat=>pos)]
-;;          [if (NatEven n1)
-;;            (SZero((nat=>pos)(NatHalf n1)))
-;;            [if (n1=Succ Zero) 1 (SOne((nat=>pos)(NatHalf n1)))]])
-;;        (NatHalf(p0+n0)<p0+n0)))
-;;       [if (p0+n0=Succ Zero)
-;;        1
-;;        (SOne
-;;        ((GRecGuard nat pos)([n1]n1)(NatHalf(p0+n0))
-;;         ([n1,(nat=>pos)]
-;;           [if (NatEven n1)
-;;             (SZero((nat=>pos)(NatHalf n1)))
-;;             [if (n1=Succ Zero) 1 (SOne((nat=>pos)(NatHalf n1)))]])
-;;         (NatHalf(p0+n0)<p0+n0)))]]))
+;; ([f,p,p0]
+;;   (cDC rat yprod rat)(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n))))
 
 (deanimate "IVTcds")
 
@@ -1124,7 +1073,7 @@
 (use "IH")
 (use "Hcds")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTLeftIncr")
 
 ;; The corresponding proof of d(n+p)<=dn:
@@ -1140,7 +1089,7 @@
 (use "RatLeTrans" (pt "rht(cds(n+m))"))
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTRightDecr")
 
 ;; IVTDiff
@@ -1156,10 +1105,13 @@
 (assume "n" "IH")
 (simprat "Step")
 (simprat "IH")
-(simprat "RatExpSucc")
+(simp "RatExpSucc")
+(simp "RatTimesAssoc")
+(simp (pf "(2#3)*(2#3)**n=(2#3)**n*(2#3)"))
 (use "Truth")
+(use-with "RatTimesComm" (pt "2#3") (pt "(2#3)**n"))
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTDiff")
 
 ;; Proof that (lft(cds n)) is a Cauchy sequence with modulus 2*(n+p)
@@ -1219,7 +1171,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoThirdExpNatZeroSeq")
 
 (define eterm (proof-to-extracted-term))
@@ -1229,11 +1181,10 @@
 
 (add-sound "TwoThirdExpNatZeroSeq")
 
-;; ok, TwoThirdExpNatZeroSeqSound has been added as a new theorem:
+(pp (theorem-name-to-formula "TwoThirdExpNatZeroSeq"))
+;; all p exl n (2#3)**n<=(1#2**p)
 
-;; allnc p (ExLTMR (cterm (n) (2#3)**n<=(1#2**p)))(cTwoThirdExpNatZeroSeq p)
-
-;; with computation rule
+(pp "cTwoThirdExpNatZeroSeq0CompRule")
 
 ;; cTwoThirdExpNatZeroSeq eqd
 ;; ([p](Rec pos=>nat)p(Succ(Succ Zero))([p0,n]n+n)([p0,n]Succ(Succ(n+n))))
@@ -1250,26 +1201,11 @@
  "TwoThirdExpBd(SZero p)" "NatDouble(TwoThirdExpBd p)"
  "TwoThirdExpBd(SOne p)" "NatDouble(TwoThirdExpBd p)+2")
 
-(set-goal "all p TwoThirdExpBd p=2*p")
-(ind)
-(use "Truth")
-(assume "p" "IHEven")
-(ng)
-(simp "IHEven")
-(use "Truth")
-(assume "p" "IHOdd")
-(ng)
-(simp "IHOdd")
-(use "Truth")
-;; Proof finished.
-
-;; TwoThirdExpBdTotal
 (set-totality-goal "TwoThirdExpBd")
 (fold-alltotal)
 (ind)
-;; Base
-(ng)
-(use "NatTotalVar")
+;; 3-5
+(use "TotalVar")
 ;; 4
 (assume "p" "IH")
 (ng #t)
@@ -1283,7 +1219,22 @@
 (use "NatDoubleTotal")
 (use "IH")
 ;; Proof finished.
+;; (cp)
 (save-totality)
+
+(set-goal "all p TwoThirdExpBd p=2*p")
+(ind)
+(use "Truth")
+(assume "p" "IHEven")
+(ng #t)
+(simp "IHEven")
+(use "Truth")
+(assume "p" "IHOdd")
+(ng #t)
+(simp "IHOdd")
+(use "Truth")
+;; Proof finished.
+;; (cp)
 
 ;; TwoThirdExpNatZeroSeqNc
 (set-goal "all p (2#3)**TwoThirdExpBd p<=(1#2**p)")
@@ -1341,7 +1292,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoThirdExpNatZeroSeqNc")
 
 ;; Later in IVTRealLeft we will need monotonicity of TwoThirdExpBd
@@ -1359,6 +1310,7 @@
 (simp "IH")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "TwoThirdExpBdChar")
 
 ;; TwoThirdExpBdMon
@@ -1370,6 +1322,7 @@
 (simp "PosToNatLe")
 (use "p<=q")
 ;; Proof finished.
+;; (cp)
 (save "TwoThirdExpBdMon")
 
 ;; We will need a general criterion for Cauchyness, in order to avoid
@@ -1399,7 +1352,7 @@
 (use "M p<=m")
 (use "m<=n")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CauchyCrit")
 
 ;; Now the Cauchy modulus.
@@ -1500,7 +1453,7 @@
 (use "Truth")
 (use "TwoThirdExpBdMon")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTRealLeft")
 
 ;; The final goal, split into parts:
@@ -1576,7 +1529,7 @@
 (use "cdsProp1")
 (use "cdsProp5")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTFinalRealLeft")
 
 ;; IVTRealAppLeft probably has many unnecessary hypotheses.
@@ -1631,7 +1584,7 @@
 (use "cdsProp4")
 (use "cdsProp5")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTRealAppLeft")
 
 ;; LeContAppZero
@@ -1753,7 +1706,7 @@
 (use "UBd")
 (use "LBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "LeContAppZero")
 
 ;; We will also need
@@ -1890,7 +1843,7 @@
 (use "UBd")
 (use "LBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "LeZeroContApp")
 
 ;; Similary for rht:
@@ -1967,7 +1920,7 @@
 (use "Truth")
 (use "TwoThirdExpBdMon")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTRealRight")
 
 ;; IVTFinalRealRight
@@ -2041,7 +1994,7 @@
 (use "cdsProp1")
 (use "cdsProp5")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTFinalRealRight")
 
 ;; IVTRealAppRight
@@ -2087,7 +2040,7 @@
 (use "cdsProp4")
 (use "cdsProp5")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTRealAppRight")
 
 ;; IVTFinal
@@ -2370,7 +2323,7 @@
 (use "a <_p b")
 (use "HypSlope")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTFinal")
 
 (define IVTFinal-eterm (proof-to-extracted-term))
@@ -2380,19 +2333,18 @@
 
 (add-sound "IVTFinal")
 
-;; ok, IVTFinalSound has been added as a new theorem:
+(pp (theorem-name-to-formula "IVTFinal"))
 
-;; allnc f,q,p(
+;; all f,q,p(
 ;;  Cont f -> 
 ;;  f f doml<<=0 -> 
 ;;  0<<=f f domr -> 
 ;;  f doml+(1#2**p)<=f domr -> 
 ;;  f domr-f doml<=2**p -> 
-;;  all c,d,p0(
-;;   f doml<=c -> d<=f domr -> c+(1#2**p0)<=d -> RealLt(f c)(f d)(p0+q)) -> 
-;;  (ExLTMR (cterm (x) Real x andnc f x===0))(cIVTFinal f q p))
+;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d -> RealLt(f c)(f d)(p+q)) -> 
+;;  exl x(Real x andnc f x===0))
 
-;; with computation rule
+(pp "cIVTFinal0CompRule")
 
 ;; cIVTFinal eqd
 ;; ([f,p,p0]RealConstr([n]lft(cIVTcds f p p0 n))([p1]TwoThirdExpBd(p1+p0)))
@@ -2400,7 +2352,7 @@
 (deanimate "IVTFinal")
 
 ;; For to extract an approximation of sqrt 2 we prove IVTApprox
-;; This needs RealApprox (in real.scm)
+;; This needs RealApprox (in rea.scm)
 
 ;; IVTApprox
 (set-goal
@@ -2434,7 +2386,7 @@
 (use "IVTFinal" (pt "q") (pt "p"))
 (auto)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IVTApprox")
 
 (define IVTApprox-eterm (proof-to-extracted-term))
@@ -2444,7 +2396,7 @@
 
 (add-sound "IVTApprox")
 
-;; ok, IVTApproxSound has been added as a new theorem:
+(pp (theorem-name-to-formula "IVTApproxSound"))
 
 ;; allnc f,q,p(
 ;;  Cont f -> 
@@ -2466,6 +2418,15 @@
 ;;    (pos=>rat)^))
 ;;  (cIVTApprox f q p))
 
-;; with computation rule
+(deanimate "IVTApprox")
 
-;; cIVTApprox eqd([f,p,p0]cRealApprox(cIVTFinal f p p0))
+;; (dep-tree "IVTApprox")
+
+;; ("IVTApprox"
+;;   ("RealApprox")
+;;   ("IVTFinal"
+;;     ("IVTcds"
+;;       ("DC")
+;;       ("IVTAux"
+;;         ("Id")
+;;         ("ApproxSplitBoole" ("ApproxSplit" ("ApproxSplitPos")))))))
