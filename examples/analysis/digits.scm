@@ -1,4 +1,4 @@
-;; 2022-03-08.  examples/analysis/digits.scm
+;; 2025-07-02.  examples/analysis/digits.scm
 
 ;; Dependency of files
 
@@ -19,21 +19,28 @@
 ;;                           |                            
 ;;                         digits
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading digits.scm ...") (newline)
 
 (remove-var-name "d") ;will be used as variable name for integers
 (add-var-name "d" "e" (py "int"))
+
+(remove-var-name "b") ;will be used as variable name for booleans
+(add-var-name "b" (py "boole"))
+
+;; 1.  Signed digits Sd
+;; ====================
 
 ;; Corresponding to
 ;; (display-alg "int")
@@ -73,7 +80,9 @@
 (assume "s^" "Ts")
 (use "Ts")
 ;; Proof finished
+;; (cp)
 (save "SdTotalVar")
+
 
 ;; SdEqToEqD
 (set-goal "all s1,s2(s1=s2 -> s1 eqd s2)")
@@ -106,6 +115,7 @@
 (assume "Useless")
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "SdEqToEqD")
 
 (add-ids
@@ -124,7 +134,7 @@
 (use "EfEqD")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfSd")
 
 ;; SdBound
@@ -146,23 +156,270 @@
 (use "InitSdSdM")
 (use "InitSdSdR")
 ;; Proof finished.
+;; (cp)
 (save "SdUMinus")
 
 (add-sound "SdUMinus")
-;; ok, SdUMinusSound has been added as a new theorem:
+;; (pp "SdUMinusSound")
+;; allnc d,s^(SdMR d s^ -> SdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
 
-;; allnc d,s^(SdMR d s^ -> SdMR(~d)(cSdUMinus s^))
-
-;; with computation rule
-
-;; cSdUMinus eqd([s][if s SdL SdM SdR])
-
-;; (cdp "SdUMinusSound")
+;; (display-pconst "cSdUMinus")
+;; cSdUMinus
+;;   comprules
+;; 0	cSdUMinus	[s][if s SdL SdM SdR]
 (deanimate "SdUMinus")
 
-;; Corresponding to (display-alg "int") int IntPos: pos=>int IntZero:
-;; int IntNeg: pos=>int we add the algebra sdtwo in the order positive
-;; (RT, RR for 1, 2), zero (MT), negative (LT, LL for -1, -2))
+;; To handle digit calculations without abundant case distinctions we
+;; define (i) an embedding into the integers and (ii) an inductive
+;; predicate SdInj representing the graph of the injection of the
+;; integers a with |a|<=1 into sd.  This predicate is the same as the
+;; realizability predicate SdMR.  However, usage of MR predicates is
+;; restricted to soundness proofs.
+
+(add-program-constant "SdToInt" (py "sd=>int"))
+
+(add-computation-rules
+ "SdToInt SdR" "IntP 1"
+ "SdToInt SdM" "IntZero"
+ "SdToInt SdL" "IntN 1")
+
+(set-totality-goal "SdToInt")
+(fold-alltotal)
+(cases)
+;; 3-5
+(use "TotalVar")
+;; 4
+(use "TotalVar")
+;; 5
+(use "TotalVar")
+;; Prove finished.
+;; (cp)
+(save-totality)
+
+(add-program-constant "IntToSd" (py "int=>sd"))
+
+(add-computation-rules
+ "IntToSd(IntP p)" "SdR"
+ "IntToSd IntZero" "SdM"
+ "IntToSd(IntN p)" "SdL")
+
+(set-totality-goal "IntToSd")
+(fold-alltotal)
+(cases)
+;; 3-5
+(assume "p")
+(use "TotalVar")
+;; 4
+(use "TotalVar")
+;; 5
+(assume "p")
+(use "TotalVar")
+;; Prove finished.
+;; (cp)
+(save-totality)
+
+;; SdToIntToSdId
+(set-goal "all s IntToSd(SdToInt s)=s")
+(cases)
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "SdToIntToSdId")
+(add-rewrite-rule "IntToSd(SdToInt s)" "s")
+
+;; IntToSdToIntId
+(set-goal "all d(abs d<=1 -> SdToInt(IntToSd d)=d)")
+(cases)
+(assume "p" "pBd")
+(ng)
+(simp "pBd")
+(use "Truth")
+(assume "Useless")
+(use "Truth")
+(assume "p" "pBd")
+(ng)
+(simp "pBd")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntToSdToIntId")
+
+;; SdSdToInt
+(set-goal "all s Sd(SdToInt s)")
+(cases)
+(ng #t)
+(use "InitSdSdR")
+(use "InitSdSdM")
+(use "InitSdSdL")
+;; Proof finished.
+;; (cp)
+(save "SdSdToInt")
+
+;; SdToSd
+(set-goal "allnc d(Sd d -> exl s s=IntToSd d)")
+(assume "d" "Sdd")
+(elim "Sdd")
+(intro 0 (pt "SdR"))
+(use "Truth")
+(intro 0 (pt "SdM"))
+(use "Truth")
+(intro 0 (pt "SdL"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "SdToSd")
+
+;; IntTimesSdToSd
+(set-goal "allnc d,e(Sd d -> Sd e -> Sd(d*e))")
+(assume "d" "e" "Sdd" "Sde")
+(elim "Sde")
+(use "Sdd")
+(use "InitSdSdM")
+(elim "Sdd")
+(use "InitSdSdL")
+(use "InitSdSdM")
+(use "InitSdSdR")
+;; Proof finished.
+;; (cp)
+(save "IntTimesSdToSd")
+
+(add-sound "IntTimesSdToSd")
+
+(pp "IntTimesSdToSdSound")
+
+;; allnc d,e,s^(
+;;  SdMR d s^ -> 
+;;  allnc s^0(
+;;   SdMR e s^0 -> 
+;;   SdMR(d*e)((Rec sd=>sd)s^0 s^ SdM((Rec sd=>sd)s^ SdL SdM SdR))))
+
+(display-pconst "cIntTimesSdToSd")
+
+;; cIntTimesSdToSd
+;;   comprules
+;; 0	cIntTimesSdToSd	[s,s0][if s0 s SdM [if s SdL SdM SdR]]
+
+(deanimate "IntTimesSdToSd")
+
+(add-ids (list (list "SdInj" (make-arity (py "int") (py "sd"))))
+	 '("SdInj 1 SdR" "InitSdSdRInj")
+	 '("SdInj 0 SdM" "InitSdSdMInj")
+	 '("SdInj(IntN 1)SdL" "InitSdSdLInj"))
+
+(display-idpc "SdInj")
+;; SdInj	non-computational
+;; 	InitSdSdRInj:	SdInj 1 SdR
+;; 	InitSdSdMInj:	SdInj 0 SdM
+;; 	InitSdSdLInj:	SdInj(IntN 1)SdL
+
+;; EfSdInj
+(set-goal "allnc d^,s^(F -> SdInj d^ s^)")
+(assume "d^" "s^" "Absurd")
+(simp (pf "d^ eqd IntP 1"))
+(simp (pf "s^ eqd SdR"))
+(use "InitSdSdRInj")
+(use "EfEqD")
+(use "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfSdInj")
+
+;; SdInjId
+(set-goal "all d,s(SdInj d s -> SdToInt s=d)")
+(assume "d" "s" "SdInjds")
+(elim "SdInjds")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "SdInjId")
+
+;; SdInjIntToSd
+(set-goal "all d(abs d<=1 -> SdInj d(IntToSd d))")
+(cases)
+(assume "p" "pBd")
+(ng)
+(simp "pBd")
+(use "InitSdSdRInj")
+(assume "Useless")
+(use "InitSdSdMInj")
+(assume "p" "pBd")
+(ng)
+(simp "pBd")
+(use "InitSdSdLInj")
+;; Proof finished.
+;; (cp)
+(save "SdInjIntToSd")
+
+;; SdInjIntro
+(set-goal "allnc d(Sd d -> exl s SdInj d s)")
+(assume "d" "Sdd")
+(elim "Sdd")
+(intro 0 (pt "SdR"))
+(use "InitSdSdRInj")
+(intro 0 (pt "SdM"))
+(use "InitSdSdMInj")
+(intro 0 (pt "SdL"))
+(use "InitSdSdLInj")
+;; Proof finished.
+;; (cp)
+(save "SdInjIntro")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+;; [s]s
+
+(animate "SdInjIntro")
+
+;; SdInjElim
+(set-goal "allnc d all s(SdInj d s -> Sd d)")
+(assume "d")
+(cases)
+;; 3-5
+(assume "SdInjSdRd")
+(inst-with-to "SdInjId" (pt "d") (pt "SdR") "SdInjSdRd" "SdInjIdInst")
+(simp "<-" "SdInjIdInst")
+(use "InitSdSdR")
+;; 4
+(assume "SdInjSdMd")
+(inst-with-to "SdInjId" (pt "d") (pt "SdM") "SdInjSdMd" "SdInjIdInst")
+(simp "<-" "SdInjIdInst")
+(use "InitSdSdM")
+;; 5
+(assume "SdInjSdLd")
+(inst-with-to "SdInjId" (pt "d") (pt "SdL") "SdInjSdLd" "SdInjIdInst")
+(simp "<-" "SdInjIdInst")
+(use "InitSdSdL")
+;; Proof finished.
+;; (cp)
+(save "SdInjElim")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+;; [s]s
+
+(animate "SdInjElim")
+
+;; 2.  Extended signed digits Sdtwo
+;; ================================
+
+;; Corresponding to
+;; (display-alg "int")
+
+;; int
+;; 	IntPos:	pos=>int
+;; 	IntZero:	int
+;; 	IntNeg:	pos=>int
+
+;; we add the algebra sdtwo in the order positive (RT, RR for 1, 2),
+;; zero (MT), negative (LT, LL for -1, -2)
 
 (add-algs "sdtwo"
 	  '("RT" "sdtwo")
@@ -201,6 +458,7 @@
 (assume "t^" "Tt")
 (use "Tt")
 ;; Proof finished
+;; (cp)
 (save "SdtwoTotalVar")
 
 ;; SdtwoEqToEqD
@@ -282,6 +540,7 @@
 (assume "Useless")
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "SdtwoEqToEqD")
 
 (add-ids
@@ -302,7 +561,7 @@
 (use "EfEqD")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfSdtwo")
 
 ;; SdtwoBound
@@ -315,6 +574,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "SdtwoBound")
 
 ;; SdtwoIntUMinus
@@ -327,248 +587,26 @@
 (use "InitSdtwoRT")
 (use "InitSdtwoRR")
 ;; Proof finished.
+;; (cp)
 (save "SdtwoIntUMinus")
 
 (add-sound "SdtwoIntUMinus")
-;; ok, SdtwoIntUMinusSound has been added as a new theorem:
+;; (pp "SdtwoIntUMinusSound")
+;; allnc i,t^(SdtwoMR i t^ -> SdtwoMR(~i)((Rec sdtwo=>sdtwo)t^ LT LL MT RT RR))
 
-;; allnc i,t^(SdtwoMR i t^ -> SdtwoMR(~i)(cSdtwoIntUMinus t^))
+;; (display-pconst "cSdtwoIntUMinus")
+;; cSdtwoIntUMinus
+;;   comprules
+;; 0	cSdtwoIntUMinus	[t][if t LT LL MT RT RR]
 
-;; with computation rule
-
-;; cSdtwoIntUMinus eqd([t][if t LT LL MT RT RR])
-
-;; (cdp "SdtwoIntUMinusSound")
 (deanimate "SdtwoIntUMinus")
 
 ;; To handle digit calculations without abundant case distinctions we
-;; define (i) embeddings into the integers and (ii) inductive predicates
-;; SdInj and SdtwoInj representing the graph of the injections of the
-;; integers a with |a|<=1 (|a|<=2) into sd (sdtwo).  These predicates are
-;; the same as the realizability predicates SdMR and SdtwoMR.  However,
-;; usage of MR predicates is restricted to soundness proofs.
-
-(add-program-constant "SdToInt" (py "sd=>int"))
-
-(add-computation-rules
- "SdToInt SdR" "IntP 1"
- "SdToInt SdM" "IntZero"
- "SdToInt SdL" "IntN 1")
-
-(set-totality-goal "SdToInt")
-(use "AllTotalElim")
-(cases)
-(use "IntTotalVar")
-(use "IntTotalVar")
-(use "IntTotalVar")
-;; Prove finished.
-(save-totality)
-
-(add-program-constant "IntToSd" (py "int=>sd"))
-
-(add-computation-rules
- "IntToSd(IntP p)" "SdR"
- "IntToSd IntZero" "SdM"
- "IntToSd(IntN p)" "SdL")
-
-(set-totality-goal "IntToSd")
-(use "AllTotalElim")
-(cases)
-(assume "p")
-(use "SdTotalVar")
-(use "SdTotalVar")
-(assume "p")
-(use "SdTotalVar")
-;; Prove finished.
-(save-totality)
-
-;; SdToIntToSdId
-(set-goal "all s IntToSd(SdToInt s)=s")
-(cases)
-(use "Truth")
-(use "Truth")
-(use "Truth")
-;; Proof finished.
-(save "SdToIntToSdId")
-(add-rewrite-rule "IntToSd(SdToInt s)" "s")
-
-;; IntToSdToIntId
-(set-goal "all d(abs d<=1 -> SdToInt(IntToSd d)=d)")
-(cases)
-(assume "p" "pBd")
-(ng)
-(simp "pBd")
-(use "Truth")
-(assume "Useless")
-(use "Truth")
-(assume "p" "pBd")
-(ng)
-(simp "pBd")
-(use "Truth")
-;; Proof finished.
-(save "IntToSdToIntId")
-
-;; SdSdToInt
-(set-goal "all s Sd(SdToInt s)")
-(cases)
-(ng #t)
-(use "InitSdSdR")
-(use "InitSdSdM")
-(use "InitSdSdL")
-;; Proof finished.
-;; (cp)
-(save "SdSdToInt")
-
-;; SdToSd
-(set-goal "allnc d(Sd d -> exl s s=IntToSd d)")
-(assume "d" "Sdd")
-(elim "Sdd")
-(intro 0 (pt "SdR"))
-(use "Truth")
-(intro 0 (pt "SdM"))
-(use "Truth")
-(intro 0 (pt "SdL"))
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "SdToSd")
-
-;; IntTimesSdToSd
-(set-goal "allnc d,e(Sd d -> Sd e -> Sd(d*e))")
-(assume "d" "e")
-(elim)
-(elim)
-(use "InitSdSdR")
-(use "InitSdSdM")
-(use "InitSdSdL")
-(elim)
-(use "InitSdSdM")
-(use "InitSdSdM")
-(use "InitSdSdM")
-(elim)
-(use "InitSdSdL")
-(use "InitSdSdM")
-(use "InitSdSdR")
-;; Proof finished.
-(save "IntTimesSdToSd")
-
-(add-sound "IntTimesSdToSd")
-;; ok, IntTimesSdToSdSound has been added as a new theorem:
-
-;; allnc d,e,s^(
-;;  SdMR d s^ -> allnc s^0(SdMR e s^0 -> SdMR(d*e)(cIntTimesSdToSd s^ s^0)))
-
-;; with computation rule
-
-;; cIntTimesSdToSd eqd([s,s0][if s s0 SdM [if s0 SdL SdM SdR]])
-
-;; (cdp "IntTimesSdToSdSound")
-(deanimate "IntTimesSdToSd")
-
-(add-ids (list (list "SdInj" (make-arity (py "int") (py "sd"))))
-	 '("SdInj 1 SdR" "InitSdSdRInj")
-	 '("SdInj 0 SdM" "InitSdSdMInj")
-	 '("SdInj(IntN 1)SdL" "InitSdSdLInj"))
-
-(display-idpc "SdInj")
-;; SdInj	non-computational
-;; 	InitSdSdRInj:	SdInj 1 SdR
-;; 	InitSdSdMInj:	SdInj 0 SdM
-;; 	InitSdSdLInj:	SdInj(IntN 1)SdL
-
-;; EfSdInj
-(set-goal "allnc d^,s^(F -> SdInj d^ s^)")
-(assume "d^" "s^" "Absurd")
-(simp (pf "d^ eqd IntP 1"))
-(simp (pf "s^ eqd SdR"))
-(use "InitSdSdRInj")
-(use "EfEqD")
-(use "Absurd")
-(use "EfEqD")
-(use "Absurd")
-;; Proof finished.
-;; (cdp)
-(save "EfSdInj")
-
-;; SdInjId
-(set-goal "all d,s(SdInj d s -> SdToInt s=d)")
-(assume "d" "s" "SdInjds")
-(elim "SdInjds")
-(use "Truth")
-(use "Truth")
-(use "Truth")
-;; Proof finished.
-(save "SdInjId")
-
-;; SdInjIntToSd
-(set-goal "all d(abs d<=1 -> SdInj d(IntToSd d))")
-(cases)
-(assume "p" "pBd")
-(ng)
-(simp "pBd")
-(use "InitSdSdRInj")
-(assume "Useless")
-(use "InitSdSdMInj")
-(assume "p" "pBd")
-(ng)
-(simp "pBd")
-(use "InitSdSdLInj")
-;; Proof finished.
-;; (cdp)
-(save "SdInjIntToSd")
-
-;; SdInjIntro
-(set-goal "allnc d(Sd d -> exl s SdInj d s)")
-(assume "d" "Sdd")
-(elim "Sdd")
-(intro 0 (pt "SdR"))
-(use "InitSdSdRInj")
-(intro 0 (pt "SdM"))
-(use "InitSdSdMInj")
-(intro 0 (pt "SdL"))
-(use "InitSdSdLInj")
-;; Proof finished.
-;; (cdp)
-(save "SdInjIntro")
-
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [s]s
-
-(animate "SdInjIntro")
-
-;; SdInjElim
-(set-goal "allnc d all s(SdInj d s -> Sd d)")
-(assume "d")
-(cases)
-;; 3-5
-(assume "SdInjSdRd")
-(inst-with-to "SdInjId" (pt "d") (pt "SdR") "SdInjSdRd" "SdInjIdInst")
-(simp "<-" "SdInjIdInst")
-(use "InitSdSdR")
-;; 4
-(assume "SdInjSdMd")
-(inst-with-to "SdInjId" (pt "d") (pt "SdM") "SdInjSdMd" "SdInjIdInst")
-(simp "<-" "SdInjIdInst")
-(use "InitSdSdM")
-;; 5
-(assume "SdInjSdLd")
-(inst-with-to "SdInjId" (pt "d") (pt "SdL") "SdInjSdLd" "SdInjIdInst")
-(simp "<-" "SdInjIdInst")
-(use "InitSdSdL")
-;; Proof finished.
-;; (cdp)
-(save "SdInjElim")
-
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [s]s
-
-(animate "SdInjElim")
-
-;; We do the same for Sdtwo.
+;; define (i) an embedding into the integers and (ii) an inductive
+;; predicate SdtwoInj representing the graph of the injection of the
+;; integers a with |a|<=2 into sdtwo.  This predicate is the same as
+;; the realizability predicate SdtwoMR.  However, usage of MR
+;; predicates is restricted to soundness proofs.
 
 (add-program-constant "SdtwoToInt" (py "sdtwo=>int"))
 
@@ -588,6 +626,7 @@
 (use "IntTotalVar")
 (use "IntTotalVar")
 ;; Prove finished.
+;; (cp)
 (save-totality)
 
 (add-program-constant "PosToSdtwo" (py "pos=>sdtwo"))
@@ -606,6 +645,7 @@
 (assume "p")
 (use "SdtwoTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality) 
 
 (add-program-constant "SdtwoUMinus" (py "sdtwo=>sdtwo"))
@@ -626,6 +666,7 @@
 (use "SdtwoTotalVar")
 (use "SdtwoTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality) 
 
 (add-program-constant "IntToSdtwo" (py "int=>sdtwo"))
@@ -644,6 +685,7 @@
 (assume "p")
 (use "SdtwoTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality) 
 
 ;; SdtwoToIntToSdtwoId
@@ -655,6 +697,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "SdtwoToIntToSdtwoId")
 
 ;; IntToSdtwoToIntId
@@ -695,6 +738,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
+;; (cp)
 (save "IntToSdtwoToIntId")
 
 (add-ids (list (list "SdtwoInj" (make-arity (py "int") (py "sdtwo"))))
@@ -723,7 +767,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfSdtwoInj")
 
 ;; SdtwoInjId
@@ -736,7 +780,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoInjId")
 
 ;; SdtwoInjIntro
@@ -759,7 +803,7 @@
 (intro 0 (pt "LL"))
 (use "InitSdtwoLLInj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoInjIntro")
 
 (define eterm (proof-to-extracted-term))
@@ -799,7 +843,7 @@
 (simp "<-" "SdtwoInjIdInst")
 (use "InitSdtwoLL")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoInjElim")
 
 (define eterm (proof-to-extracted-term))
@@ -848,7 +892,7 @@
 (use "EfSdtwoInj")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoInjIntToSdtwo")
 
 ;; IntPlusSdToSdtwo
@@ -884,7 +928,7 @@
 (simp "SdInjIdInst2")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntPlusSdToSdtwo")
 
 (define eterm (proof-to-extracted-term))
@@ -894,17 +938,25 @@
 ;; [s,s0]IntToSdtwo(SdToInt s+SdToInt s0)
 
 (add-sound "IntPlusSdToSdtwo")
-;; ok, IntPlusSdToSdtwoSound has been added as a new theorem:
+(pp "IntPlusSdToSdtwoSound")
 
 ;; allnc d,e,s^(
 ;;  SdMR d s^ -> 
-;;  allnc s^0(SdMR e s^0 -> SdtwoMR(d+e)(cIntPlusSdToSdtwo s^ s^0)))
+;;  allnc s^0(
+;;   SdMR e s^0 -> 
+;;   SdtwoMR(d+e)
+;;   (([s]
+;;      ([s^1]
+;;        ([s0,(sd=>sdtwo)](sd=>sdtwo)s0)s^1
+;;        ([s0]cSdtwoInjElim(IntToSdtwo(SdToInt s+SdToInt s0))))
+;;      (cSdInjIntro s^0))
+;;    (cSdInjIntro s^))))
 
-;; with computation rule
+(display-pconst "cIntPlusSdToSdtwo")
 
-;; cIntPlusSdToSdtwo eqd([s,s0]IntToSdtwo(SdToInt s+SdToInt s0))
-
-;; (cdp "IntPlusSdToSdtwoSound")
+;; cIntPlusSdToSdtwo
+;;   comprules
+;; 0	cIntPlusSdToSdtwo	[s,s0]IntToSdtwo(SdToInt s+SdToInt s0)
 
 (deanimate "IntPlusSdToSdtwo")
 
@@ -917,7 +969,7 @@
 (use "SdtwoInjId")
 (use "tProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoToSdtwoToIntValue")
 
 (define eterm (proof-to-extracted-term))
@@ -927,7 +979,8 @@
 
 (animate "SdtwoToSdtwoToIntValue")
 
-;; For Gray code we also need proper signed digits
+;; 3.  Proper signed digits Psd
+;; ============================
 
 (add-ids
  (list (list "Psd" (make-arity (py "int")) "boole"))
@@ -944,7 +997,7 @@
 (use "EfEqD")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfPsd")
 
 ;; PsdToAbsOne
@@ -954,6 +1007,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "PsdToAbsOne")
 
 ;; PsdToSd
@@ -963,23 +1017,24 @@
 (use "InitSdSdR")
 (use "InitSdSdL")
 ;; Proof finished.
+;; (cp)
 (save "PsdToSd")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (nt eterm))
 ;; (pp neterm)
-;; [boole0][if boole0 SdR SdL]
+;; [b0][if b0 SdR SdL]
 
 (add-sound "PsdToSd")
-;; ok, PsdToSdSound has been added as a new theorem:
+(pp "PsdToSdSound")
 
-;; allnc d,boole^(PsdMR d boole^ -> SdMR d(cPsdToSd boole^))
+;; allnc d,b^(PsdMR d b^ -> SdMR d((Rec boole=>sd)b^ SdR SdL))
 
-;; with computation rule
+(display-pconst "cPsdToSd")
 
-;; cPsdToSd eqd([boole][if boole SdR SdL])
-
-;; (cdp "PsdToSdSound")
+;; cPsdToSd
+;;   comprules
+;; 0	cPsdToSd	[b][if b SdR SdL]
 
 (deanimate "PsdToSd")
 
@@ -990,24 +1045,23 @@
 (use "InitSdtwoRT")
 (use "InitSdtwoLT")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdToSdtwo")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (nt eterm))
 ;; (pp neterm)
-;; [boole0][if boole0 RT LT]
+;; [b0][if b0 RT LT]
 
 (add-sound "PsdToSdtwo")
-;; ok, PsdToSdtwoSound has been added as a new theorem:
 
-;; allnc d,boole^(PsdMR d boole^ -> SdtwoMR d(cPsdToSdtwo boole^))
+(pp "PsdToSdtwoSound")
+;; allnc d,b^(PsdMR d b^ -> SdtwoMR d((Rec boole=>sdtwo)b^ RT LT))
 
-;; with computation rule
-
-;; cPsdToSdtwo eqd([boole][if boole RT LT])
-
-;; (cdp "PsdToSdtwoSound")
+(display-pconst "cPsdToSdtwo")
+;; cPsdToSdtwo
+;;   comprules
+;; 0	cPsdToSdtwo	[b][if b RT LT]
 
 (deanimate "PsdToSdtwo")
 
@@ -1018,25 +1072,22 @@
 (use "InitPsdFalse")
 (use "InitPsdTrue")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdUMinus")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (nt eterm))
 ;; (pp neterm)
-;; [boole0][if boole0 False True]
+;; [b0][if b0 False True]
 
 (add-sound "PsdUMinus")
-;; > ok, PsdUMinusSound has been added as a new theorem:
+(pp "PsdUMinusSound")
+;; allnc d,b^(PsdMR d b^ -> PsdMR(~d)((Rec boole=>boole)b^ False True))
 
-;; allnc d,boole^(PsdMR d boole^ -> PsdMR(~d)(cPsdUMinus boole^))
-
-;; with computation rule
-
-;; cPsdUMinus eqd([boole][if boole False True])
-;; ok, PsdUMinusSound has been added as a new theorem.
-
-;; (pp "PsdUMinusSound")
+(display-pconst "cPsdUMinus")
+;; cPsdUMinus
+;;   comprules
+;; 0	cPsdUMinus	[b][if b False True]
 
 (deanimate "PsdUMinus")
 
@@ -1059,6 +1110,7 @@
 (use "IntTotalVar")
 (use "IntTotalVar")
 ;; Prove finished.
+;; (cp)
 (save-totality)
 
 (add-program-constant "IntToBoole" (py "int=>boole"))
@@ -1077,6 +1129,7 @@
 (assume "p")
 (use "BooleTotalVar")
 ;; Prove finished.
+;; (cp)
 (save-totality)
 
 ;; BooleToIntToBooleId
@@ -1085,7 +1138,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "BooleToIntToBooleId")
 
 ;; IntToBooleToIntId
@@ -1103,11 +1156,12 @@
 (simp "pProp")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntToBooleToIntId")
 
 (display-idpc "Psd")
-;; Psd
+
+;; Psd	with content of type boole
 ;; 	InitPsdTrue:	Psd 1
 ;; 	InitPsdFalse:	Psd(IntN 1)
 
@@ -1131,7 +1185,7 @@
 (use "EfEqD")
 (use "Absurd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "EfPsdInj")
 
 ;; PsdInjId
@@ -1141,7 +1195,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdInjId")
 
 ;; PsdInjIntro
@@ -1153,18 +1207,18 @@
 (intro 0 (pt "False"))
 (use "InitPsdFalseInj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdInjIntro")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [boole]boole
+;; [b]b
 
 (animate "PsdInjIntro")
 
 ;; PsdInjElim
-(set-goal "allnc d all boole(PsdInj d boole -> Psd d)")
+(set-goal "allnc d all b(PsdInj d b -> Psd d)")
 (assume "d")
 (cases)
 ;; 3,4
@@ -1178,32 +1232,32 @@
 (simp "<-" "PsdInjIdInst")
 (use "InitPsdFalse")
 ;; Proof finished.
-; (cdp)
+; (cp)
 (save "PsdInjElim")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [boole]boole
+;; [b]b
 
 (animate "PsdInjElim")
 
 ;; PsdToBooleToIntValue
-(set-goal "allnc d(Psd d -> exl boole BooleToInt boole=d)")
+(set-goal "allnc d(Psd d -> exl b BooleToInt b=d)")
 (assume "d" "Psdd")
 (inst-with-to "PsdInjIntro" (pt "d") "Psdd" "PsdInjIntroInst")
-(by-assume "PsdInjIntroInst" "boole" "booleProp")
-(intro 0 (pt "boole"))
+(by-assume "PsdInjIntroInst" "b" "booleProp")
+(intro 0 (pt "b"))
 (use "PsdInjId")
 (use "booleProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdToBooleToIntValue")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [boole]boole
+;; [b]b
 
 (animate "PsdToBooleToIntValue")
 
@@ -1222,7 +1276,7 @@
 (simp "pProp")
 (use "InitPsdFalseInj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PsdInjIntToBoole")
 
 ;; IntTimesSdtwoPsdToSdtwo
@@ -1275,136 +1329,260 @@
 (ng)
 (use "InitSdtwoRR")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IntTimesSdtwoPsdToSdtwo")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (nt eterm))
 ;; (pp neterm)
-;; [t0,boole1]
-;;  [if t0
-;;    [if boole1 RT LT]
-;;    [if boole1 RR LL]
-;;    MT
-;;    [if boole1 LT RT]
-;;    [if boole1 LL RR]]
+;; [t0,b1][if t0 [if b1 RT LT] [if b1 RR LL] MT [if b1 LT RT] [if b1 LL RR]]
 
 (add-sound "IntTimesSdtwoPsdToSdtwo")
-;; ok, IntTimesSdtwoPsdToSdtwoSound has been added as a new theorem:
 
+(pp "IntTimesSdtwoPsdToSdtwoSound")
 ;; allnc i,d,t^(
 ;;  SdtwoMR i t^ -> 
-;;  allnc boole^(
-;;   PsdMR d boole^ -> SdtwoMR(i*d)(cIntTimesSdtwoPsdToSdtwo t^ boole^)))
+;;  allnc b^(
+;;   PsdMR d b^ -> 
+;;   SdtwoMR(i*d)
+;;   ((Rec sdtwo=>boole=>sdtwo)t^([b^0](Rec boole=>sdtwo)b^0 RT LT)
+;;    ([b^0](Rec boole=>sdtwo)b^0 RR LL)
+;;    ([b^0](Rec boole=>sdtwo)b^0 MT MT)
+;;    ([b^0](Rec boole=>sdtwo)b^0 LT RT)
+;;    ([b^0](Rec boole=>sdtwo)b^0 LL RR)
+;;    b^)))
 
-;; with computation rule
+(display-pconst "cIntTimesSdtwoPsdToSdtwo")
 
-;; cIntTimesSdtwoPsdToSdtwo eqd
-;; ([t,boole]
-;;[if t [if boole RT LT] [if boole RR LL] MT [if boole LT RT] [if boole LL RR]])
+;; cIntTimesSdtwoPsdToSdtwo
+;;   comprules
+;; 0	cIntTimesSdtwoPsdToSdtwo
+;; [t,b][if t [if b RT LT] [if b RR LL] MT [if b LT RT] [if b LL RR]]
 
-;; (cdp "IntTimesSdtwoPsdToSdtwoSound")
+;; 4.  Doubled signed digits Dsd
+;; =============================
 
-(deanimate "IntTimesSdtwoPsdToSdtwo")
+(add-ids
+ (list (list "Dsd" (make-arity (py "int")) "sd"))
+ '("Dsd(IntPos(SZero 1))" "InitDsdTwo")
+ '("Dsd IntZero" "InitDsdZero")
+ '("Dsd(IntNeg(SZero 1))" "InitDsdMTwo"))
 
-;; RealTimesPsdPsd
-(set-goal "all d,x(Real x -> Psd d -> x*d*d===x)")
-(assert "all d,x(Psd d -> x*d*d=+=x)")
-(assume "d")
-(cases)
-(assume "as" "M" "Psdd")
+(add-mr-ids "Dsd")
+
+;; EfDsd
+(set-goal "allnc d^(F -> Dsd d^)")
+(assume "d^" "Absurd")
+(simp (pf "d^ eqd IntZero"))
+(intro 1)
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfDsd")
+
+;; DsdBound
+(set-goal "allnc d(Dsd d -> abs d<=2)")
+(assume "d" "Dsdd")
+(elim "Dsdd")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "DsdBound")
+
+;; DsdUMinus
+(set-goal "allnc d(Dsd d -> Dsd(~d))")
+(assume "d" "Dsdd")
+(elim "Dsdd")
+(intro 2)
+(intro 1)
+(intro 0)
+;; Proof finished.
+;; (cp)
+(save "DsdUMinus")
+
+(add-sound "DsdUMinus")
+
+(pp "DsdUMinusSound")
+;; allnc d,s^(DsdMR d s^ -> DsdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
+
+(display-pconst "cDsdUMinus")
+
+;; cDsdUMinus
+;;   comprules
+;; 0	cDsdUMinus	[s][if s SdL SdM SdR]
+
+(deanimate "DsdUMinus")
+
+;; IntPlusPsdToDSd
+(set-goal "allnc d,e(Psd d -> Psd e -> Dsd(d+e))")
+(assume "d" "e" "Psdd" "Psde")
 (elim "Psdd")
-;; 5,6
-(use "RealEqSIntro")
-(assume "n")
-(ng)
+(elim "Psde")
+(simp (pf "IntPlus 1 1=2*IntPos 1"))
+(intro 0)
 (use "Truth")
-;; 6
-(use "RealEqSIntro")
-(assume "n")
-(ng)
+(intro 1)
+(elim "Psde")
+(intro 1)
+(simp (pf "IntPlus (IntN 1) (IntN 1)=2*(IntN 1)"))
+(intro 2)
 (use "Truth")
-;; Assertion proved.
-(assume "RealTimesPsdPsdEqS" "d" "x" "Rx" "Psdd")
-(use "RealEqSToEq")
-(autoreal)
-(use "RealTimesPsdPsdEqS")
-(use "Psdd")
 ;; Proof finished.
-;; (cdp)
-(save "RealTimesPsdPsd")
-
-;; IntPlusPsdToSdtwo
-(set-goal "allnc d,e(Psd d -> Psd e -> Sdtwo(d+e))")
-(assume "d" "e")
-(elim)
-(elim)
-(use "InitSdtwoRR")
-(use "InitSdtwoMT")
-(elim)
-(use "InitSdtwoMT")
-(use "InitSdtwoLL")
-;; Proof finished.
-;; (cdp)
-(save "IntPlusPsdToSdtwo")
+;; (cp)
+(save "IntPlusPsdToDsd")
 
 (define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
+(ppc (nt eterm))
 
-;; [boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]]
+;; [b0,b1]
+;;  [case b0
+;;    (True -> [case b1 (True -> SdR) (False -> SdM)])
+;;    (False -> [case b1 (True -> SdM) (False -> SdL)])]
 
-(add-sound "IntPlusPsdToSdtwo")
+(add-program-constant "IntHalf" (py "int=>int"))
+(add-computation-rules
+ "IntHalf (IntPos p)"   "IntPos (PosHalf p)"
+ "IntHalf  IntZero"     "IntZero"
+ "IntHalf (IntNeg p)" "IntNeg (PosHalf p)")
 
-;; ok, IntPlusPsdToSdtwoSound has been added as a new theorem:
-;; allnc d,e,boole^(
-;;  PsdMR d boole^ -> 
-;;  allnc boole^0(
-;;   PsdMR e boole^0 -> SdtwoMR(d+e)(cIntPlusPsdToSdtwo boole^ boole^0)))
-
-;; with computation rule
-
-;; cIntPlusPsdToSdtwo eqd
-;; ([boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]])
-
-;; (cdp "IntPlusPsdToSdtwoSound")
-
-(deanimate "IntPlusPsdToSdtwo")
-
-;; IntTimesPsdToPsd
-(set-goal "allnc d,e(Psd d -> Psd e -> Psd(d*e))")
-(assume "d" "e")
-(elim)
-(elim)
-(use "InitPsdTrue")
-(use "InitPsdFalse")
-(elim)
-(use "InitPsdFalse")
-(use "InitPsdTrue")
+;; IntHalfTotal
+(set-totality-goal "IntHalf")
+(use "AllTotalElim")
+(cases)
+(assume "p")
+(ng #t)
+(use "IntTotalVar")
+(ng #t)
+(intro 1)
+(assume "p")
+(ng #t)
+(use "IntTotalVar")
 ;; Proof finished.
-;; (cdp)
-(save "IntTimesPsdToPsd")
+;; (cp)
+(save-totality)
+
+;; IntHalfDoubleId
+(set-goal "all k(IntHalf(2*k)=k)")
+(cases)
+(cases)
+(ng #t)
+(use "Truth")
+(assume "p")
+(ng #t)
+(use "Truth")
+(assume "p")
+(ng #t)
+(use "Truth")
+(ng #t)
+(use "Truth")
+(assume "p")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntHalfDoubleId")
+
+;; IntHalfDsdToSd
+(set-goal "allnc d(Dsd d -> Sd(IntHalf d) andl d=2*(IntHalf d))")
+(assume "d" "Dsdd")
+(elim "Dsdd")
+(ng #t)
+(split)
+(intro 0)
+(use "Truth")
+(split)
+(intro 1)
+(use "Truth")
+(split)
+(ng #t)
+(intro 2)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntHalfDsdToSd")
 
 (define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
+(pp (nt eterm))
+;; [s0]s0
+(animate "IntHalfDsdToSd")
 
-;; [boole,boole0][if boole boole0 [if boole0 False True]]
-;; Corresponds to IntTimes (under BooleToInt IntToBoole)
+;; IntPlusPsdToEq
+(set-goal "allnc d,e,d0(Psd d -> Psd e -> Psd d0 -> 2*d0=d+e -> d=d0)")
+(assume "d" "e" "d0")
+(elim)
+(elim)
+(elim)
+(strip)
+(auto)
+(elim)
+(strip)
+(auto)
+(elim)
+(elim)
+(strip)
+(auto)
+(elim)
+(strip)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntPlusPsdToEq")
 
-(add-sound "IntTimesPsdToPsd")
-;; ok, IntTimesPsdToPsdSound has been added as a new theorem:
+;; SdToSdtwo
+(set-goal "allnc d(Sd d -> Sdtwo d)")
+(assume "d")
+(elim)
+(intro 0)
+(intro 2)
+(intro 3)
+;; Proof finished.
+;; (cp)
+(save "SdToSdtwo")
 
-;; allnc d,e,boole^(
-;;  PsdMR d boole^ -> 
-;;  allnc boole^0(
-;;   PsdMR e boole^0 -> PsdMR(d*e)(cIntTimesPsdToPsd boole^ boole^0)))
+(define eterm (proof-to-extracted-term))
+;; (pp (nt eterm))
+;; [s0][if s0 RT MT LT]
 
-;; with computation rule
+;; IntPlusSdToDsdPsd
+(set-goal "allnc d,e(Sd d -> Sd e -> Dsd(d+e) ori Psd(d+e))")
+(assume "d" "e" "Sdd" "Sde")
+(elim "Sdd")
+(elim "Sde")
+(intro 0)
+(ng #t)
+(intro 0)
+(intro 1)
+(intro 0)
+(intro 0)
+(intro 1)
+(elim "Sde")
+(intro 1)
+(intro 0)
+(intro 0)
+(intro 1)
+(intro 1)
+(intro 1)
+(elim "Sde")
+(intro 0)
+(intro 1)
+(intro 1)
+(intro 1)
+(intro 0)
+(intro 2)
+;; Proof finished.
+;; (cp)
+(save "IntPlusSdToDsdPsd")
 
-;; cIntTimesPsdToPsd eqd([boole,boole0][if boole boole0 [if boole0 False True]])
+(define eterm (proof-to-extracted-term))
+;; (pp (nt eterm))
 
-;; (cdp "IntTimesPsdToPsdSound")
+;; [s0,s1]
+;;  [if s0
+;;    [if s1 ((InL sd boole)SdR) ((InR boole sd)True) ((InL sd boole)SdM)]
+;;    [if s1 ((InR boole sd)True) ((InL sd boole)SdM) ((InR boole sd)False)]
+;;    [if s1 ((InL sd boole)SdM) ((InR boole sd)False) ((InL sd boole)SdL)]]
 
-(deanimate "IntTimesPsdToPsd")
 
