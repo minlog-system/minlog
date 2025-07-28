@@ -1,4 +1,4 @@
-;; 2025-05-09.  pconst.scm
+;; 2025-06-01.  pconst.scm
 ;; 4. Constants
 ;; ============
 
@@ -535,6 +535,80 @@
 
 (define apc add-program-constant)
 
+(define (add-program-constant-silent name uninst-type . rest)
+  (define (add-program-constant-aux
+	   name uninst-type t-deg token-type arity totality-flag)
+    (if
+     (is-used? name (list uninst-type t-deg token-type arity)
+	       'program-constant)
+     *the-non-printing-object*
+     (cond
+      ((not (string? name))
+       (myerror "add-program-constant" "string expected" name))
+      ((not (type? uninst-type))
+       (myerror "add-program-constant" "type expected" uninst-type))
+      ((not (t-deg? t-deg))
+       (myerror "add-program-constant" "t-degree expected" t-deg))
+      ((not (and (integer? arity)
+		 (not (negative? arity))
+		 (<= arity (length (arrow-form-to-arg-types uninst-type)))))
+       (myerror "add-program-constant" "arity expected" arity))
+      ((not (memq token-type
+		  '(const postfix-op prefix-op binding-op add-op mul-op
+			  rel-op and-op or-op imp-op pair-op)))
+       (myerror "add-program-constant" "token type expected" token-type))
+      (else
+       (let* ((pconst (make-const arity name 'pconst uninst-type empty-subst
+				  t-deg token-type))
+	      (obj
+	       (if (zero? arity)
+		   (nbe-reflect
+		    (nbe-make-termfam
+		     uninst-type
+		     (lambda (k) (make-term-in-const-form pconst))))
+		   (nbe-make-object
+		    uninst-type
+		    (nbe-curry
+		     (lambda objs ;arity many
+		       (let* ((obj1 (nbe-reflect
+				     (nbe-make-termfam
+				      uninst-type
+				      (lambda (k)
+				       (make-term-in-const-form pconst)))))
+			      (val (nbe-object-to-value obj1)))
+			 (apply (nbe-uncurry val arity) objs)))
+		     uninst-type
+		     arity)))))
+	 (set! PROGRAM-CONSTANTS
+	       (cons (list name pconst '() '() (list (list empty-subst obj)))
+		     PROGRAM-CONSTANTS))
+	 (if (null? (type-to-tvars uninst-type))
+	     (add-token name
+			token-type
+			(const-to-token-value pconst))
+	     (add-token name
+			'constscheme
+			pconst)))))))
+  (let ((l (length (arrow-form-to-arg-types uninst-type))))
+    (if
+     (null? rest)
+     (add-program-constant-aux name uninst-type 0 'const l #f)
+     (let ((t-deg (car rest)))
+       (if
+	(null? (cdr rest))
+	(add-program-constant-aux name uninst-type t-deg 'const l #f)
+	(let ((token-type (cadr rest)))
+	  (if
+	   (null? (cddr rest))
+	   (add-program-constant-aux name uninst-type t-deg token-type l #f)
+	   (let ((arity (caddr rest)))
+	     (if
+	      (null? (cdddr rest))
+	      (add-program-constant-aux
+	       name uninst-type t-deg token-type arity #f)
+	      (add-program-constant-aux
+	       name uninst-type t-deg token-type arity (cadddr rest)))))))))))
+
 ;; To make program constants more readable we provide
 ;; add-prefix-display-string add-postfix-display-string
 ;; add-infix-display-string .
@@ -882,6 +956,150 @@
 		 "ok, computation rule " (term-to-string lhs) " -> "
 		 (term-to-string embedded-rhs) " added"))))))))
 
+(define (add-computation-rule-silent x y)
+  (let* ((lhs (if (string? x) (pt x) x))
+	 (rhs (if (string? y) (pt y) y))
+	 (type1 (term-to-type lhs))
+	 (type2 (term-to-type rhs)))
+    (if (not (term-form? lhs))
+	(myerror "add-computation-rule-silent" "term expected" x))
+    (if (not (term-form? rhs))
+	(myerror "add-computation-rule-silent" "term expected" y))
+    (if (not (type-le? type2 type1))
+	(myerror
+	 "add-computation-rule-silent" "unexpected types.  Lhs:"
+	 lhs "with type" type1
+	 "Rhs:" rhs "of type" type2))
+    (let* ((op (term-in-app-form-to-final-op lhs))
+	   (args (term-in-app-form-to-args lhs))
+	   (lhsfree (term-to-free lhs))
+	   (embedded-rhs ((types-to-embedding type2 type1) rhs)))
+      (if (not (and (term-in-const-form? op)
+		    (eq? 'pconst
+			 (const-to-kind (term-in-const-form-to-const op)))))
+	  (myerror "add-computation-rule-silent" "program constant expected" op))
+      (if (and (pair? (const-to-tsubst (term-in-const-form-to-const op)))
+	       (positive? (const-to-object-or-arity
+			   (term-in-const-form-to-const op))))
+	  (myerror "add-computation-rule-silent" "expected type variables are"
+		   (term-in-const-form-to-string
+		    (make-term-in-const-form
+		     (pconst-name-to-pconst
+		      (const-to-name (term-in-const-form-to-const op)))))))
+      (if (not (= (length args) (const-to-object-or-arity
+				 (term-in-const-form-to-const op))))
+	  (myerror "add-computation-rule-silent" "number of args should be"
+		   (const-to-object-or-arity
+		    (term-in-const-form-to-const op))))
+      (do ((l args (cdr l))
+	   (free '() (union (term-to-free (car l)) free)))
+	  ((null? l) #f)
+	(if (not (nbe-constructor-pattern? (car l)))
+	    (myerror "add-computation-rule-silent" "constructor pattern expected"
+		     (car l))
+	    (if (not (null? (intersection free (term-to-free (car l)))))
+		(myerror "add-computation-rule-silent"
+			 "left linear lhs expected" lhs))))
+      (if (not (null? (set-minus (term-to-free rhs) lhsfree)))
+	  (apply myerror
+		 "add-computation-rule-silent" "new free vars in rhs"
+		 (set-minus (term-to-free rhs) lhsfree)))
+      (let* ((pconst (term-in-const-form-to-const op))
+	     (name (const-to-name pconst))
+	     (comprules (pconst-name-to-comprules name))
+	     (rewrules (pconst-name-to-rewrules name))
+	     (arity (const-to-object-or-arity pconst))
+	     (renamed-lhs-and-rhs
+	      (if (zero? arity)
+		  (let* ((lhs-tvars (const-to-tvars pconst))
+			 (new-tvars (map (lambda (x) (new-tvar)) lhs-tvars))
+			 (new-tsubst
+			  (map list lhs-tvars new-tvars)))
+		    (list (term-substitute lhs new-tsubst)
+			  (term-substitute embedded-rhs new-tsubst)))
+		  (let* ((newvars (map (lambda (x) (make-term-in-var-form
+						    (var-to-new-var x)))
+				       lhsfree))
+			 (subst (map list lhsfree newvars)))
+		    (list (term-substitute lhs subst)
+			  (term-substitute embedded-rhs subst)))))
+	     (renamed-lhs (car renamed-lhs-and-rhs))
+	     (renamed-rhs (cadr renamed-lhs-and-rhs)))
+	(for-each ;of comprules
+	 (lambda (cr)
+	   (let ((old-lhs (car cr))
+		 (old-rhs (cadr cr)))
+	     (if
+	      (if (zero? arity)
+		  (let ((tunif (type-unify (term-to-type old-lhs)
+					   (term-to-type renamed-lhs))))
+		    (and tunif
+			 (not (term=? (term-substitute old-rhs tunif)
+				      (term-substitute renamed-rhs tunif)))))
+		  (let ((unif (unify old-lhs renamed-lhs)))
+		    (and unif
+			 (not (term=? (term-substitute old-rhs unif)
+				      (term-substitute renamed-rhs unif))))))
+	      (myerror
+	       "add-computation-rule-silent" lhs "->" rhs
+	       "is in conflict with already existing computation rule"
+	       old-lhs "->" old-rhs))))
+	 comprules)
+	(let*
+	    ((new-comprules
+	      (append
+	       comprules
+	       (list
+		(list
+		 lhs
+		 (term-to-term-with-eta-expanded-if-terms-and-unfolded-simrecs
+		  embedded-rhs)))))
+	     (tsubst-obj-alist (pconst-name-to-inst-objs name))
+	     (external-code (pconst-name-to-external-code name))
+	     (new-tsubst-obj-alist
+	      (if
+	       (zero? arity)
+	       (let* ((internal-tsubst (const-to-tsubst pconst))
+		      (reduced-tsubst-obj-alist
+		       (list-transform-positive
+			   tsubst-obj-alist
+			 (lambda (p)
+			   (not (tsubst-match internal-tsubst (car p)))))))
+		 (cons (list internal-tsubst
+			     (nbe-term-to-object
+			      embedded-rhs (nbe-make-bindings '() '())))
+		       reduced-tsubst-obj-alist))
+					;map nbe-... through tsubst-obj-alist
+	       (map (lambda (x)
+		      (list
+		       (car x)
+		       (if
+			external-code
+			(nbe-pconst-and-tsubst-and-rules-to-object
+			 pconst (car x) new-comprules rewrules external-code)
+			(nbe-pconst-and-tsubst-and-rules-to-object
+			 pconst (car x) new-comprules rewrules))))
+		    tsubst-obj-alist)))
+	     (uninst-pconst (pconst-name-to-pconst name))
+	     (pconsts-except-name
+	      (do ((l PROGRAM-CONSTANTS (cdr l))
+		   (res '() (if (string=? (caar l) name)
+				res
+				(cons (car l) res))))
+		  ((null? l) (reverse res)))))
+	  (set! PROGRAM-CONSTANTS
+		(cons (if external-code
+			  (list name uninst-pconst new-comprules rewrules
+				new-tsubst-obj-alist external-code)
+			  (list name uninst-pconst new-comprules rewrules
+				new-tsubst-obj-alist))
+		      pconsts-except-name))
+	  (let* ((n (length comprules))
+		 (proof (pconst-name-and-number-to-comprule-proof name n))
+		 (thm-name
+		  (string-append name (number-to-string n) "CompRule")))
+	    (add-theorem-silent thm-name proof)))))))
+
 (define (constr-type-to-constr-param-types constr-type)
   (let* ((alg-name (alg-form-to-name
 		    (arrow-form-to-final-val-type constr-type)))
@@ -907,6 +1125,20 @@
     (acr x)))
 
 (define acrs add-computation-rules)
+
+(define (add-computation-rules-silent . x)
+  (if (odd? (length x))
+      (myerror
+       "add-computation-rules-silent" "even number of arguments expected"))
+  (if (null? x)
+      (myerror "add-computation-rules-silent" "arguments expected"))
+  (letrec ((acr (lambda (ts)
+                  (if (< 3 (length ts))
+                      (begin
+                        (add-computation-rule-silent (car ts) (cadr ts))
+                        (acr (cddr ts)))
+                      (add-computation-rule-silent (car ts) (cadr ts))))))
+    (acr x)))
 
 (define (add-rewrite-rule x y . opt-proof)
   (let* ((lhs (if (string? x) (pt x) x))
