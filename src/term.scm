@@ -1,4 +1,4 @@
-;; 2025-04-01.  term.scm
+;; 2025-07-27.  term.scm
 ;; 6. Terms
 ;; ========
 
@@ -2514,41 +2514,43 @@
 	    ((scheme) (myerror "term-to-external-expr" "unknown if (alg)" term))
 	    ((haskell)
              (let* ((test-expr (apply term-to-external-expr
-			              (term-to-beta-eta-nf test) lang module-name
+			              (term-to-beta-eta-nf test) lang
+				      module-name
 			              opt-name-arity-alist))
 	            (constr (alg-name-to-typed-constr-names
 			     (alg-form-to-name type)))
 	            (foreach-constr
-		     (lambda (constr alt)
+		     (lambda (typed-constr-name alt)
 		       (let* ((constr-name
-			       (typed-constr-name-to-name constr))
+			       (typed-constr-name-to-name typed-constr-name))
 			      (constr-name-expr
 			       (apply term-to-haskell-expr
 				      (make-term-in-const-form
 				       (constr-name-to-constr constr-name))
 				      (list module-name)))
                               (alt-expanded
-                               (cond
-                                ((term-in-abst-form? alt) alt)
-                                ((term-in-const-form? alt)
-                                 (let* ((arg-types (list-head
-                                                    (arrow-form-to-arg-types
-                                                     (term-to-type alt))
-                                                    (length
-                                                     (arrow-form-to-arg-types
-                                                      (term-to-type constr)))))
-                                        (args
-                                         (map type-to-new-var arg-types)))
-                                   (apply mk-term-in-abst-form
-                                          (append
-                                            args
-                                            (list
+			       (if (term-in-const-form? alt)
+                                   (let* ((arg-types
+					   (list-head
+                                            (arrow-form-to-arg-types
+					     (term-to-type alt))
+                                            (length
+					     (arrow-form-to-arg-types
+					      (typed-constr-name-to-type
+					       typed-constr-name)))))
+					  (args
+                                           (map type-to-new-var arg-types)))
+                                     (apply mk-term-in-abst-form
+                                            (append
+                                             args
+                                             (list
                                               (apply mk-term-in-app-form
                                                      alt
                                                      (map
-                                                       make-term-in-var-form
-                                                       args)))))))))
-                              (patargs
+                                                      make-term-in-var-form
+                                                      args))))))
+				   alt))
+			      (patargs
 			       (map make-term-in-var-form
                                     (term-in-abst-form-to-vars alt-expanded)))
 			      (lhs (non-null-list-to-app-expr
@@ -2558,10 +2560,55 @@
 					          (apply term-to-haskell-expr x
 						         (list module-name)))
 					        patargs))))
-                              (rhs-term (term-in-abst-form-to-final-kernel alt-expanded))
+                              (rhs-term (term-in-abst-form-to-final-kernel
+					 alt-expanded))
 			      (rhs (apply term-to-haskell-expr rhs-term
                                           (list module-name))))
 		         (string-append lhs " -> " rhs ))))
+		    ;; (foreach-constr
+		     ;; (lambda (constr alt)
+		     ;;   (let* ((constr-name
+		     ;; 	       (typed-constr-name-to-name constr))
+		     ;; 	      (constr-name-expr
+		     ;; 	       (apply term-to-haskell-expr
+		     ;; 		      (make-term-in-const-form
+		     ;; 		       (constr-name-to-constr constr-name))
+		     ;; 		      (list module-name)))
+                     ;;          (alt-expanded
+                     ;;           (cond
+                     ;;            ((term-in-abst-form? alt) alt)
+                     ;;            ((term-in-const-form? alt)
+                     ;;             (let* ((arg-types (list-head
+                     ;;                                (arrow-form-to-arg-types
+                     ;;                                 (term-to-type alt))
+                     ;;                                (length
+                     ;;                                 (arrow-form-to-arg-types
+                     ;;                                  (term-to-type constr)))))
+                     ;;                    (args
+                     ;;                     (map type-to-new-var arg-types)))
+                     ;;               (apply mk-term-in-abst-form
+                     ;;                      (append
+                     ;;                        args
+                     ;;                        (list
+                     ;;                          (apply mk-term-in-app-form
+                     ;;                                 alt
+                     ;;                                 (map
+                     ;;                                   make-term-in-var-form
+                     ;;                                   args)))))))))
+                     ;;          (patargs
+		     ;; 	       (map make-term-in-var-form
+                     ;;                (term-in-abst-form-to-vars alt-expanded)))
+		     ;; 	      (lhs (non-null-list-to-app-expr
+		     ;; 		     'haskell
+		     ;; 		     (cons constr-name-expr
+		     ;; 		           (map (lambda (x)
+		     ;; 			          (apply term-to-haskell-expr x
+		     ;; 				         (list module-name)))
+		     ;; 			        patargs))))
+                     ;;          (rhs-term (term-in-abst-form-to-final-kernel alt-expanded))
+		     ;; 	      (rhs (apply term-to-haskell-expr rhs-term
+                     ;;                      (list module-name))))
+		     ;;     (string-append lhs " -> " rhs ))))
 	            (clauses (map foreach-constr constr alts)))
 
 	       (string-append "(case " test-expr " of\n      { "
@@ -4874,20 +4921,21 @@ intDestr n | n > 0  = Left n
 		      args)))))
 
 (define (rec-op-and-args-to-if-term op args)
-  (define (split dup-indicator vars)
+  (define (one-two-var-lists dup-indicator vars)
     ;; vars has two vars for every #t in dup-indicator and one var for
     ;; every #f.  The result is a list of one or two element lists.
-    ;; (split '(#t #f #t) '(a1 a2 b c1 c2)) -> ((a1 a2) (b) (c1 c2))
+    ;; (one-two-var-lists '(#t #f #t) '(a1 a2 b c1 c2)) ->
+    ;; ((a1 a2) (b) (c1 c2))
     (if (null? dup-indicator)
 	'()
 	(if (car dup-indicator)
 	    (cons (list (car vars) (cadr vars))
-		  (split (cdr dup-indicator) (cddr vars)))
+		  (one-two-var-lists (cdr dup-indicator) (cddr vars)))
 	    (cons (list (car vars))
-		  (split (cdr dup-indicator) (cdr vars))))))
+		  (one-two-var-lists (cdr dup-indicator) (cdr vars))))))
   (let* ((rec-const (term-in-const-form-to-const op))
 	 (rec-arg (car args))
-	 (rest-args (cdr args))
+	 (rest-args (map term-to-simple-outer-eta-expansion (cdr args)))
 	 (uninst-type (const-to-uninst-type rec-const))
 	 (alg-name (alg-form-to-name (arrow-form-to-arg-type uninst-type)))
 	 (simalg-names (alg-name-to-simalg-names alg-name))
@@ -4933,7 +4981,7 @@ intDestr n | n > 0  = Left n
 	 (arg-vars-list (map term-in-abst-form-to-vars rel-step-args))
 	 (arg-kernels (map term-in-abst-form-to-final-kernel rel-step-args))
 	 (var-lists-list ;list of lists of one or two element lists
-	  (map split dup-indicators arg-vars-list))
+	  (map one-two-var-lists dup-indicators arg-vars-list))
 	 (argtype-vars-alists
 	  (map (lambda (arg-types var-lists)
 		 (map list arg-types var-lists))
@@ -5695,12 +5743,12 @@ intDestr n | n > 0  = Left n
 		abstr-applied-alts-list))))
 
 (define (nbe-normalize-term term)
-  (let ((init (normalize-term-pi-with-rec-to-if
-	       (nbe-normalize-term-without-eta
+  (let ((init (nbe-normalize-term-without-eta
+	       (normalize-term-pi-with-rec-to-if
 		(term-to-term-with-eta-expanded-if-terms-and-unfolded-simrecs
 		 term)))))
-    (do ((t init (normalize-term-pi-with-rec-to-if
-		  (nbe-normalize-term-without-eta t))))
+    (do ((t init (nbe-normalize-term-without-eta
+		  (normalize-term-pi-with-rec-to-if t))))
 	((and (term-in-beta-normal-form? t) (term-in-if-normal-form? t))
 	 ;; Change 2019-08-16: (term-in-if-normal-form? t) added
 	 (term-to-eta-nf-with-simplified-simrec-appterms t)))))
