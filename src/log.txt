@@ -1,3 +1,128 @@
+Done in dev branch 2025-07-28
+
+In term.scm
+
+In term-to-external-expr case (term-in-if-form? term) subcase
+((alg-form? type)) foreach-constr and names of arguments changed.
+In rec-op-and-args-to-if-term rest-args are eta expanded.
+(Rec boole yprod nat yprod nat=>nat)(b pair(nat yprod nat))
+generates an error when normalized.  Cure: first normalize (Rec
+alpha yprod beta=>nat) to an if-term. -- This is aready done in
+rec-op-and-args-to-if-term, assuming sufficiently many args (>=2)
+In nbe-normalize-term order of normalize-term-pi-with-rec-to-if and
+nbe-normalize-term-without-eta exchanged.
+
+In axiom.scm
+
+add-theorem-silent save-silent theorem-name-to-formula added.
+
+In pconst.scm
+
+add-program-constant-silent add-computation-rule-silent
+add-computation-rules-silent added.
+
+In proof.scm
+
+In make-proof-in-andd-elim-left-form and
+make-proof-in-andd-elim-right-form usage of the theorems Lft and Rht
+replaced by the corresponding proofs.  This removes unnecessary
+usage of these theorems.  It also makes the commands use and
+use-with applicable for andd premises.  check-proof now also
+accepts theorem names, not only proofs.
+
+check-proof adapted to opt-proof-or-thm-name-and-ignore-deco-flag
+instead of opt-proof-and-ignore-deco-flag
+
+Assume proof has an end-formula A andd B.  We construct a new proof of
+A -> B -> A, using the elim-aconst A andd B -> (A -> B -> A) -> A
+
+In pproof.scm
+
+In x-and-x-list-to-proof-and-new-num-goals-and-maxgoal in case the
+used formula is of all-form or allnc-form it is checked that the used
+term only has free variables from the context
+
+In ets.scm
+
+add-sound changed into a silent version: no comments are displayed.
+In display-animation names with final substring Clause Intro Elim are shown.
+deanimate-all cthm-name-to-cthm-names dep-tree dep-tree-aux added.
+
+In lib/nat.scm
+
+Theorems NatHalfSucc NatNotEvenSuccDouble NatDoubleSuccHalfEven added.
+
+In lib/pos.scm
+
+NatToPos added as pconst.  This replaces cNatPos.
+
+In lib/rat.scm
+
+In the proof of RatTimesInvNat NatPosExFree removed (not needed).
+
+In lib/rea.scm
+
+Adapted to the new silent version of add-sound.  cNatPos replaced by
+NatToPos.  NatPosExFree removed.
+
+In lib/natpair.scm
+
+Message loading natpair.scm ... added.
+
+In lib/rseq.scm
+
+cNatPos replaced by NatToPos.  NatPosExFree removed.
+
+In lib/cont.scm
+
+RealConv renamed into RealConvLim
+
+In examples/analysis/ivt.scm
+
+Comments following add-sound made clearer: display of formulas and of
+computation rules.  Since cNatPos is replaced by NatToPos no more
+appearances of GRec in extracted terms
+
+In examples/analysis/sqrt2.scm
+
+Minor updates
+
+In examples/analysis/digits.scm
+
+Adapted to first part of Nils Koepp's corresponding digits2024.scm.
+Dsd and IntHalf introduced.  Previous version temporarily saved in
+temp/examplesanalysisdigits20230308.scm.  It contains material that
+might be useful elsewhere: SdToInt IntToSd SdtwoToInt PosToSdtwo
+SdTwoUMinus IntToSdtwo BooleToInt IntToBoole
+
+In examples/analysis/sdcode.scm
+
+Usage of the theorems Lft and Rht replaced by the corresponding
+proofs.  This removes unnecessary usage of these theorems.  clft crht
+replaced by lft rht.  Comments following add-sound made clearer:
+display of formulas and of computation rules.
+
+In examples/analysis/JK.scm
+
+J,K renamed into JKOne, JKTwo.  The reason is that K is a variable
+name in rea.scm.  Generally one should not use single letters as
+pconst names.
+
+In examples/analysis/sdavaux.scm
+
+Usage of the theorems Lft and Rht replaced by the corresponding
+proofs.  As a consequence clft crht are replaced by [s,u]s [s,u]u.
+J K replaced by JKOne JKTwo.
+
+In examples/analysis/sdav.scm
+
+Minor changes
+
+In examples/analysis/sdmult.scm
+
+Minor changes
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-05-27
 
 In typ.scm
