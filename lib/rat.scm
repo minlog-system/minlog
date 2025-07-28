@@ -1,4 +1,4 @@
-;; 2025-04-01.  rat.scm.
+;; 2025-07-27.  rat.scm.
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -5345,8 +5345,6 @@
 (assume "n")
 (simp "NatToIntSuccEq")
 (simp "RatTimes0CompRule")
-(simp "<-" "NatPosExFree")
-(ng #t)
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
