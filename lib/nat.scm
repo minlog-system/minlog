@@ -1,19 +1,4 @@
-;; 2025-04-01.  nat.scm
-
-;; NatProdSplit NatProdShift NatNotEqSucc added.  Franziskus Wiesnet's
-;; nat_add.scm included: Theorems NatThirdBinom NatLtPosToLtTimes
-;; NatLtTimesPos NatLeTimesPos NatLtMonTimesLeft NatLtMonTimesRight
-;; NatTimesEqualOneToOne NatPosTimes NatLeNotEqToLt NatLtSuccNotEqToLt
-;; NatTimesProd NatProdShiftZeroDown NatProdOne NatEvenMinus
-;; NatOddTimesToOdd0 NatOddTimesToOdd1 NatHalfLtMonEven NatHalfTimes
-;; NatHalfMinus NatMinusPred NatMinusMinus NatEvenOrOdd EvenNotEqOdd
-;; NatLeToNotLt NatLtMonTimes NatLeMonSquare NatLeMonSquareInv
-;; NatLeSquarePred NatSuccPlusLtTimes NatLeMonHalf NatDoubleToTwoTimes
-;; NatLtZeroNatF NatLtSqrtToSquareLt NatSqrtLeToLeSquare
-;; NatSquareSqrtId NatSqrtBound NatSqrtBoundPred NatSqr NatSqrExFree
-;; added.
-
-;; New variable names are w:boole, ws:nat=>boole
+;; 2025-07-27.  nat.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -6598,6 +6583,30 @@
 ;; (cp)
 (save "NatDoubleHalfOdd")
 
+;; NatDoubleSuccHalfEven
+(set-goal "all n(NatEven n -> NatDouble(Succ(NatHalf n))=Succ(Succ n))")
+(assume "n")
+(ng #t)
+(use "NatDoubleHalfEven")
+;; Proof finished.
+;; (cp)
+(save "NatDoubleSuccHalfEven")
+
+;; NatNotEvenSuccDouble
+(set-goal "all n(NatEven(Succ(NatDouble n)) -> F)")
+(ind)
+;; 2,3
+(ng #t)
+(assume "Absurd")
+(use "Absurd")
+;; 3
+(assume "n" "IH")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatNotEvenSuccDouble")
+
 ;; EvenNotEqOdd
 (set-goal "all m,n(2*m=Succ(2*n) -> F)")
 (ind)
@@ -7146,6 +7155,19 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatHalfLe")
+
+;; We can strengthen NatHalfLe to
+
+;; NatHalfSucc
+(set-goal "all n NatHalf(Succ n)<=n")
+(cases)
+(use "Truth")
+(assume "n")
+(ng)
+(use "NatHalfLe")
+;; Proof finished.
+;; (cp)
+(save "NatHalfSucc")
 
 ;; NatLtZeroHalfEven
 (set-goal "all n(Zero<n -> NatEven n -> Zero<NatHalf n)")
