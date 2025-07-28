@@ -1,7 +1,7 @@
-;; 2021-03-04.  examples/analysis/sdav.scm
+;; 2025-07-28.  sdav.scm
 
+#|
 (load "~/git/minlog/init.scm")
-
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
@@ -9,37 +9,74 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-;; (set! COMMENT-FLAG #t)
-
 (load "~/git/minlog/examples/analysis/digits.scm")
 (load "~/git/minlog/examples/analysis/sdcode.scm")
 (load "~/git/minlog/examples/analysis/JK.scm")
 (load "~/git/minlog/examples/analysis/sdavaux.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Haskell translation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ===================
 
 ;; terms-to-haskell-program (written by Fredrik Nordvall-Forsberg)
 ;; generates a Haskell file (here sdavtest.hs).  To run it, in a
 ;; terminal type ghci sdavtest.hs.  Then in *Main> one can evaluate
 ;; the Haskell functions in sdavtest.hs.  To quit type *Main> :q
 
+;; (dep-tree "CoIAverage")
+
+;; ("CoIAverage"
+;;   ("Id")
+;;   ("CoIAvcToCoI"
+;;     ("Id")
+;;     ("CoIAvcSatCoICl"
+;;       ("CoIAvcSatCoIClAuxJ"
+;;         ("SdtwoInjElim")
+;;         ("SdtwoInjIntro")
+;;         ("SdInjIntro"))
+;;       ("CoIAvcSatCoIClAuxK"
+;;         ("SdInjElim")
+;;         ("SdtwoInjIntro")
+;;         ("SdInjIntro"))
+;;       ("CoIClosure" ("CoIClause"))))
+;;   ("CoIAvToAvc"
+;;     ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;     ("CoIClosure" ("CoIClause"))))
+
+;; Guided by this dependence tree of computationally relevant theorems
+;; we animate them, working from the root CoIAverage upwards.
+
+;; (display-animation)
+(deanimate-all)
+
 '(
-(animate "RealToCoI")
+(animate "CoIAverage")
+
+(animate "Id")
+(animate "CoIAvcToCoI")
+(animate "CoIAvToAvc")
+
+(animate "CoIAvcSatCoICl")
+(animate "IntPlusSdToSdtwo")
+(animate "CoIClosure")
+
+(animate "CoIAvcSatCoIClAuxJ")
+(animate "CoIAvcSatCoIClAuxK")
+(animate "SdtwoInjElim")
+(animate "SdtwoInjIntro")
+(animate "CoIClause")
+
+(animate "SdInjElim")
+(animate "SdInjIntro")
+
+;; We also need
 (animate "RealToCoIAux")
+(animate "RealToCoI")
 (animate "ApproxSplitZeroMinusPtFive")
 (animate "ApproxSplitZeroPtFive")
 (animate "ApproxSplit")
-(animate "Rht")
-(animate "CoIAvToAvc")
-(animate "CoIClosure")
-(animate "CoIAvcToCoI")
-(animate "CoIAvcSatCoICl")
-(animate "CoIAvcSatCoIClAuxK")
-(animate "CoIAvcSatCoIClAuxJ")
-(animate "Lft")
-(animate "IntPlusSdToSdtwo")
+(animate "ApproxSplitPos")
 
 (terms-to-haskell-program
  "~/temp/sdavtest.hs"
@@ -56,21 +93,6 @@
        (list (pt "AiToReal") "aitoreal")
        (list (pt "TakeStr") "takestr")
        (list (pt "ListSdToRat") "listsdtorat")))
-
-(deanimate "RealToCoI")
-(deanimate "RealToCoIAux")
-(deanimate "ApproxSplitZeroMinusPtFive")
-(deanimate "ApproxSplitZeroPtFive")
-(deanimate "ApproxSplit")
-(deanimate "Rht")
-(deanimate "CoIAvToAvc")
-(deanimate "CoIClosure")
-(deanimate "CoIAvcToCoI")
-(deanimate "CoIAvcSatCoICl")
-(deanimate "CoIAvcSatCoIClAuxK")
-(deanimate "CoIAvcSatCoIClAuxJ")
-(deanimate "Lft")
-(deanimate "IntPlusSdToSdtwo")
 )
 
 ;; ghci sdavtest.hs
