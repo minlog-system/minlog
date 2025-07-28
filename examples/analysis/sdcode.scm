@@ -1,25 +1,22 @@
-;; 2021-03-04.  examples/analysis/sdcode.scm
+;; 2025-07-28.  sdcode.scm
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
-
-;; (load "~/git/minlog/examples/analysis/digits.scm")
-
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+(load "~/git/minlog/examples/analysis/digits.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading sdcode.scm ...") (newline)
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Inductive predicate I
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; =====================
 
 ;; str renamed into ai (algebra for I), similar to ag and ah for gray
 ;; code.  Reason: str is a parametrized algebra treated in lib/str.scm
@@ -67,10 +64,11 @@
 (add-totality "ai")
 
 ;; This adds the c.r. predicate TotalAi of type ai with clause
-;; TotalAiC:	allnc s^(TotalSd s^ -> allnc u^(TotalAi u^ -> TotalAi(C s^ u^)))
+;; TotalAiC: allnc s^(TotalSd s^ -> allnc u^(TotalAi u^ -> TotalAi(C s^ u^)))
 
 (add-totalnc "ai")
 (add-co "TotalAi")
+(deanimate "CoTotalAiClause")
 (add-co "TotalAiNc")
 
 (add-mr-ids "TotalAi")
@@ -84,9 +82,8 @@
 (add-mr-ids "I")
 (add-co "IMR")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; General properties of I
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; =======================
 
 ;; By the least-fixed-point (or elimination) axiom I is a fixed point.
 ;; Hence the inverse implication holds as well.
@@ -115,15 +112,40 @@
 (use "Ix1")
 (use "EqHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IClauseInv")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [u][if u (PairConstr sd ai)]
-;; (ppc neterm)
-;; [u][case u (C s u -> s pair u)]
+(add-var-name "su" (py "sd yprod ai"))
+
+(add-sound "IClauseInv")
+
+(pp (nf (theorem-name-to-formula "IClauseInvSound")))
+
+;; allnc x,u^(
+;;  IMR x u^ -> 
+;;  (ExRTMR int
+;;    sd yprod ai
+;;    (cterm (d,su^) 
+;;    (ExRTMR rea
+;;      sd yprod ai
+;;      (cterm (x0,su^0) 
+;;      (AndDMR (cterm (s^) SdMR d s^)
+;;        (cterm (u^0) 
+;;        (AndRMR (cterm () Real x0)
+;;          (cterm (u^1) 
+;;          (AndRMR (cterm () abs x0<<=1)
+;;            (cterm (u^2) 
+;;            (AndLMR (cterm (u^3) IMR x0 u^3) (cterm () x===(1#2)*(x0+d)))u^2))
+;;          u^1))
+;;        u^0))
+;;      su^0))
+;;    su^))
+;;  [if u^ (PairConstr sd ai)])
+
+(pp "cIClauseInv0CompRule")
+;; cIClauseInv eqd([u][if u (PairConstr sd ai)])
+
+(deanimate "IClauseInv")
 
 ;; We now add the companion predicate CoI for I, meant to be the
 ;; greatest-fixed-point of the I clauses.  We also provide GfpCoIMR,
@@ -136,6 +158,33 @@
 ;;  exr d,x0,y(
 ;;   Sd d andd 
 ;;   Real x0 andr abs x0<<=1 andr CoI x0 andl y===(1#2)*(x0+d) andnc x===y))
+
+(deanimate "CoIClause")
+
+;; RealClBound
+(set-goal "allnc d,x(Real x -> Sd d -> abs x<<=1 -> abs((1#2)*(x+d))<<=1)")
+(assume "d" "x" "Rx" "Sdd" "xBd")
+(simpreal "RealAbsTimes")
+(use "RealLeTimesCancelL" (pt "RealConstr([n](2#1))([p]Zero)") (pt "1"))
+(autoreal)
+(use "Truth")
+(simpreal "RealTimesAssoc")
+(ng #t)
+(simpreal "RealOneTimes")
+(use "RealLeTrans" (pt "abs x+RealAbs d"))
+(use "RealLeAbsPlus")
+(autoreal)
+(simpreal (pf "2===RealPlus 1 1"))
+(use "RealLeMonPlusTwo")
+(use "xBd")
+(use "RatLeToRealLe")
+(use "SdBound")
+(use "Sdd")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealClBound")
 
 ;; Preparations for AiCoRecExtNc and GfpCoIMR
 
@@ -157,7 +206,7 @@
 (ng)
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AiCoRecL")
 
 ;; AiCoRecR
@@ -179,16 +228,8 @@
 (use "Assertion")
 (use "InitEqD")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AiCoRecR")
-
-;; For AiCoRecExtNc we apply term-to-pure-extnc-formula to the term
-;; (CoRec gamma=>ai) and the cotype obtained from the type of (CoRec
-;; gamma=>ai) by changing the ag to coag.  Then the conclusion has
-;; CoEqPAiNc with two arguments (CoRec gamma=>ai).  This blocks the
-;; application of coinduction, which needs variable arguments.  We
-;; therefore prove AiCoRecExtNcAux first where this does not happen,
-;; and from it the original goal.
 
 ;; AiCoRecExtNcAux
 (set-goal "allnc f^1,f^2(
@@ -276,7 +317,7 @@
 (use "AiCoRecR")
 (use "Conj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AiCoRecExtNcAux")
 
 (add-var-name "uw" (py "ai ysum gamma"))
@@ -379,7 +420,7 @@
 (use "InitEqD")
 (use "w1=w2")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "AiCoRecExtNc")
 
 (add-pvar-name "X" (make-arity (py "rea")))
@@ -506,8 +547,8 @@
 (drop "x2Prop")
 (assume "ExNcHyp2")
 (by-assume "ExNcHyp2" "y" "yProp")
-(assert "(f^ w^1)eqd clft(f^ w^1)pair crht(f^ w^1) andnc
- SdMR d(clft(f^ w^1)) andnc
+(assert "(f^ w^1)eqd lft(f^ w^1)pair rht(f^ w^1) andnc
+ SdMR d(lft(f^ w^1)) andnc
  (AndRMR (cterm () Real x2)
                             (cterm (uw^0) 
                             (AndRMR (cterm () abs x2<<=1)
@@ -519,22 +560,16 @@
                                 (cterm () y===(1#2)*(x2+d) andnc x1===y))
                               uw^1))
                             uw^0))
-                           (crht(f^ w^1))")
+                           (rht(f^ w^1))")
 (elim "yProp")
 (drop "yProp")
-(assume "s^" "SdMRds" "uw^""AndRMRuw")
+(assume "s^" "SdMRds" "uw^" "AndRMRuw")
 (ng #t)
 (split)
-(simp "STotalToPairClftCrhtEq")
+;; (simp "STotalToPairClftCrhtEq")
 (use "InitEqD")
 (intro 0)
-(split)
-;; Need animation of Lft here
-(animate "Lft")
-(ng #t)
 (use "SdMRds")
-(animate "Rht")
-(ng #t)
 (use "AndRMRuw")
 ;; Assertion proved.
 (drop "yProp")
@@ -550,7 +585,7 @@
                            (cterm (w^) XMR^ x2 w^))
                          uw^1)
                  (cterm () y===(1#2)*(x2+d) andnc x1===y))
-               uw^0))(crht(f^ w^1))")
+               uw^0))(rht(f^ w^1))")
 (elim "AndRMRuw")
 (drop "AndRMRuw")
 (assume "Rx2" "uw^" "AndRMR1uw")
@@ -567,7 +602,7 @@
                            (OrDMR (cterm (u^) CoIMR x2 u^)
                              (cterm (w^) XMR^ x2 w^))
                            uw^0)
-                   (cterm () y===(1#2)*(x2+d) andnc x1===y))(crht(f^ w^1))")
+                   (cterm () y===(1#2)*(x2+d) andnc x1===y))(rht(f^ w^1))")
 (elim "AndRMRcrhtfw1")
 (drop "AndRMRcrhtfw1")
 (assume "x2Bd" "uw^" "AndLMRuw")
@@ -581,7 +616,7 @@
 (inst-with-to "Conj2" 'right "AndLMRcrhtfw1")
 (drop "Conj2")
 (assert "(OrDMR (cterm (u^) CoIMR x2 u^)
-                           (cterm (w^) XMR^ x2 w^))(crht(f^ w^1))
+                           (cterm (w^) XMR^ x2 w^))(rht(f^ w^1))
  andnc
  y===(1#2)*(x2+d) andnc x1===y")
 (elim "AndLMRcrhtfw1")
@@ -599,8 +634,8 @@
 (drop "Conj5")
 (assume "yDef" "x1=y")
 (drop "Conj4")
-(assert "exnc u^(CoIMR x2 u^ andnc crht(f^ w^1)eqd(InL ai gamma)u^)ornc
-         exnc w^(XMR^ x2 w^ andnc crht(f^ w^1)eqd(InR gamma ai)w^)")
+(assert "exnc u^(CoIMR x2 u^ andnc rht(f^ w^1)eqd(InL ai gamma)u^)ornc
+         exnc w^(XMR^ x2 w^ andnc rht(f^ w^1)eqd(InR gamma ai)w^)")
 (elim "OrDMRcrhtfw1")
 (drop "OrDMRcrhtfw1")
 (assume "u^2" "CoIMRx2u2")
@@ -617,11 +652,11 @@
 (split)
 (use "XMRx2w2")
 (use "InitEqD")
-;; 121
+;; 117
 (drop "OrDMRcrhtfw1")
 (assume "Disj")
 (elim "Disj")
-;; 139,140
+;; 135,136
 (drop "Disj")
 (assume "ExHyp1")
 (by-assume "ExHyp1" "u^2" "u2Prop")
@@ -631,7 +666,7 @@
 (intro 0 (pt "d"))
 (intro 0 (pt "x2"))
 (intro 0 (pt "x1"))
-(intro 0 (pt "clft(f^ w^1)"))
+(intro 0 (pt "lft(f^ w^1)"))
 (split)
 (use "SdMRclftfw1")
 (split)
@@ -648,13 +683,11 @@
 (use "yDef")
 (split)
 (use "InitEqD")
-;; (use "RealEqRefl")
-;; (realproof)
 (simp "u1Def")
 (use "AiCoRecL")
 (simp "<-" "u2Prop")
 (use "fw1Pair")
-;; 140
+;; 136
 (drop "Disj")
 (assume "ExHyp1")
 (by-assume "ExHyp1" "w^2" "w2Prop")
@@ -665,7 +698,7 @@
 (intro 0 (pt "d"))
 (intro 0 (pt "x2"))
 (intro 0 (pt "x1"))
-(intro 0 (pt "clft(f^ w^1)"))
+(intro 0 (pt "lft(f^ w^1)"))
 (split)
 (use "SdMRclftfw1")
 (split)
@@ -683,8 +716,6 @@
 (simpreal "x1=y")
 (use "yDef")
 (split)
-;; (use "RealEqRefl")
-;; (realproof)
 (use "InitEqD")
 (simp "u1Def")
 (use "AiCoRecR")
@@ -693,9 +724,6 @@
 ;; Proof finished.
 ;; (cp)
 (save "GfpCoIMR")
-
-(deanimate "Lft")
-(deanimate "Rht")
 
 ;; Similarly we prove ClauseCoIMR
 
@@ -749,23 +777,24 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ClauseCoIMR")
 
 (add-sound "CoIClause")
-;; ok, CoIClauseSound has been added as a new theorem:
+
+(pp "CoIClauseSound")
 
 ;; allnc x,u^(
 ;;  CoIMR x u^ -> 
 ;;  (ExRTMR int
 ;;    sd yprod ai
-;;    (cterm (d,(sd yprod ai)^) 
+;;    (cterm (d,su^) 
 ;;    (ExRTMR rea
 ;;      sd yprod ai
-;;      (cterm (x0,(sd yprod ai)^0) 
+;;      (cterm (x0,su^0) 
 ;;      (ExRTMR rea
 ;;        sd yprod ai
-;;        (cterm (y,(sd yprod ai)^1) 
+;;        (cterm (y,su^1) 
 ;;        (AndDMR (cterm (s^) SdMR d s^)
 ;;          (cterm (u^0) 
 ;;          (AndRMR (cterm () Real x0)
@@ -777,19 +806,17 @@
 ;;              u^2))
 ;;            u^1))
 ;;          u^0))
-;;        (sd yprod ai)^1))
-;;      (sd yprod ai)^0))
-;;    (sd yprod ai)^))
-;;  (cCoIClause u^))
+;;        su^1))
+;;      su^0))
+;;    su^))
+;;  (DesYprod u^))
 
-;; with computation rule
-
+(pp "cCoIClause0CompRule")
 ;; cCoIClause eqd(Destr ai)
 
-;; (cdp "CoIClauseSound")
+;; (cp (theorem-name-to-proof "CoIClauseSound"))
 
-;; Here we do not deanimate CoIClause, since we do not want to use
-;; cCoIClause as an abbreviation.
+(deanimate "CoIClause")
 
 ;; By the greatest-fixed-point (or coinduction) axiom CoI is a fixed
 ;; point.  Hence the inverse implication holds as well.
@@ -820,18 +847,12 @@
 (use "dx2yProp")
 (use "dx2yProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIClauseInv")
 
-(define eterm (proof-to-extracted-term))
-(add-var-name "su" (py "sd yprod ai"))
-(define neterm (rename-variables (nt eterm)))
-(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
-;; (pp nneterm)
-;; [su]C clft su crht su
-
 (add-sound "CoIClauseInv")
-;; ok, CoIClauseInvSound has been added as a new theorem:
+
+(pp (nf (theorem-name-to-formula "CoIClauseInvSound")))
 
 ;; allnc x,su^(
 ;;  (ExRTMR int
@@ -858,18 +879,24 @@
 ;;      su^1))
 ;;    su^0))
 ;;  su^ -> 
-;;  CoIMR x(cCoIClauseInv su^))
+;;  CoIMR x
+;;  ((CoRec sd yprod ai=>ai)su^
+;;   ([su0][if su0 ([s1,u2]s1)]pair(InL ai (sd yprod ai))[if su0 ([s1,u2]u2)])))
 
-;; with computation rule
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
+;; [su]C[if su ([s,u]s)][if su ([s,u]u)]
+
+;; (pp "cCoIClauseInv0CompRule")
 
 ;; cCoIClauseInv eqd
 ;; ([su]
 ;;   (CoRec sd yprod ai=>ai)su
-;;   ([su0]clft su0 pair(InL ai (sd yprod ai))crht su0))
+;;   ([su0][if su0 ([s,u]s)]pair(InL ai (sd yprod ai))[if su0 ([s,u]u)]))
 
-;; (cdp "CoIClauseInvSound") ;takes a while
-;; (cp "CoIClauseInvSound") ;should be used instead
-;; ok, proof is correct.
+;; (cp (theorem-name-to-proof "CoIClauseInvSound"))
 
 (deanimate "CoIClauseInv")
 
@@ -897,33 +924,28 @@
 (use "RealEqToReal0" (pt "(1#2)*(x+d)"))
 (use "EqHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "GenCoI")
 
-(define eterm (proof-to-extracted-term))
-(animate "CoIClauseInv")
-(define neterm (rename-variables (nt eterm)))
-(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
-;; (pp nneterm)
-;; [s,u]C clft(s pair u)crht(s pair u)
-
 (add-sound "GenCoI")
-;; ok, GenCoISound has been added as a new theorem:
+;; (pp (nf (theorem-name-to-formula "GenCoISound")))
 
 ;; allnc d,x,y,s^(
 ;;  SdMR d s^ -> 
 ;;  Real x -> 
 ;;  abs x<<=1 -> 
-;;  allnc u^(CoIMR x u^ -> y===(1#2)*(x+d) -> CoIMR y(cGenCoI s^ u^)))
+;;  allnc u^(
+;;   CoIMR x u^ -> y===(1#2)*(x+d) -> CoIMR y(cCoIClauseInv(s^ pair u^))))
 
-;; with computation rule
+;; (pp "cGenCoI0CompRule")
+;; cGenCoI eqd([s,u]cCoIClauseInv(s pair u))
 
-;; cGenCoI eqd
-;; ([s,u]
-;;   (CoRec sd yprod ai=>ai)(s pair u)
-;;   ([su]clft su pair(InL ai (sd yprod ai))crht su))
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
 
-;; (cdp "GenCoISound")
+;; (cp (theorem-name-to-proof "GenCoISound"))
 
 (deanimate "GenCoI")
 
@@ -942,35 +964,28 @@
 (use "CoIx1")
 (use "EqHyp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IToCoI")
+
+(add-sound "IToCoI")
+
+;; (pp (nf (theorem-name-to-formula "IToCoISound")))
+;; allnc x,u^(IMR x u^ -> CoIMR x((Rec ai=>ai)u^([s0,u1]cGenCoI s0)))
+
+(pp "cIToCoI0CompRule")
+;; cIToCoI eqd([u](Rec ai=>ai)u([s,u0]cGenCoI s))
 
 (define eterm (proof-to-extracted-term))
 (animate "GenCoI")
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
-;; [u](Rec ai=>ai)u([s,u0,u1]C clft(s pair u1)crht(s pair u1))
+;; [s,u]cCoIClauseInv(s pair u)
 (deanimate "GenCoI")
-
-;; This is extensionally equal to the identity on ai.
-
-(add-sound "IToCoI")
-;; ok, IToCoISound has been added as a new theorem:
-
-;; allnc x,u^(IMR x u^ -> CoIMR x(cIToCoI u^))
-
-;; with computation rule
-
-;; cIToCoI eqd([u](Rec ai=>ai)u([s,u0]cGenCoI s))
-
-;; (cdp "IToCoISound")
-
 (deanimate "IToCoI")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Specific properties of I
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ========================
 
 ;; IToReal
 (set-goal "all x(I x -> Real x)")
@@ -981,7 +996,7 @@
 (use "RealEqToReal0" (pt "(1#2)*(x0+d)"))
 (use "dx0Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "IToReal")
 
 ;; RealICompat
@@ -992,26 +1007,20 @@
  "d" "x1" "y1" "Useless1" "Useless2" "Useless3" "Useless4" "Iy" "Useless5")
 (use "Iy")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealICompat")
 
-(define eterm (proof-to-extracted-term))
-;; (pp (rename-variables eterm))
-
-;; [u](Rec ai=>ai)u([s,u0,u1]u1)
-
-;; This is the identity on ai
-
 (add-sound "RealICompat")
-;; ok, RealICompatSound has been added as a new theorem:
+(pp (nf (theorem-name-to-formula "RealICompatSound")))
 
-;; allnc x,y(x===y -> allnc u^(IMR x u^ -> IMR y(cRealICompat u^)))
+;; allnc x,y(
+;;  x===y -> allnc u^(IMR x u^ -> IMR y((Rec ai=>ai)u^([s0,u1,u2]u2))))
 
-;; with computation rule
+;; (pp "cRealICompat0CompRule")
 
 ;; cRealICompat eqd([u](Rec ai=>ai)u([s,u0,u1]u1))
 
-;; (cdp "RealICompatSound")
+;; (cp (theorem-name-to-proof "RealICompatSound"))
 
 (deanimate "RealICompat")
 
@@ -1025,7 +1034,7 @@
 (use "RealEqToReal0" (pt "y"))
 (use "dx1yProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIToReal")
 
 ;; SdBoundReal
@@ -1035,7 +1044,7 @@
 (use "SdBound")
 (use "Sdd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdBoundReal")
 
 ;; CoIToBd
@@ -1102,7 +1111,7 @@
 (use "RealUMinusUMinus")
 (use "RealRat")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIToBd")
 
 ;; CoICompat
@@ -1132,42 +1141,40 @@
 (use "dx1y1Prop")
 (use "x===y")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoICompat")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
-;; [u]C clft DesYprod u crht DesYprod u
-;; This is the identity on ai
 
-(animate "Lft")
-(animate "Rht")
-(define neterm (rename-variables (nt eterm)))
-(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
-;; (pp nneterm)
-;; [u]C[if (DesYprod u) ([s,u0]s)][if (DesYprod u) ([s,u0]u0)]
+;; [u]
+;;  cCoIClauseInv
+;;  ([if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
 
 (add-sound "CoICompat")
-;; ok, CoICompatSound has been added as a new theorem:
 
-;; allnc x,y(x===y -> allnc u^(CoIMR x u^ -> CoIMR y(cCoICompat u^)))
+;; (pp (nf (theorem-name-to-formula "CoICompatSound")))
 
-;; with computation rule
+;; allnc x,y(
+;;  x===y -> 
+;;  allnc u^(
+;;   CoIMR x u^ -> 
+;;   CoIMR y
+;;   (cCoIClauseInv
+;;    ([if (cCoIClause u^) ([s0,u1]s0)]pair[if (cCoIClause u^) ([s0,u1]u1)]))))
+
+;; (pp "cCoICompat0CompRule")
 
 ;; cCoICompat eqd
 ;; ([u]
-;;   (CoRec sd yprod ai=>ai)
-;;   ([if (DesYprod u) ([s,u0]s)]pair[if (DesYprod u) ([s,u0]u0)])
-;;   ([su][if su ([s,u0]s)]pair(InL ai (sd yprod ai))[if su ([s,u0]u0)]))
+;;   cCoIClauseInv
+;;   ([if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)]))
 
-;; (cdp "CoICompatSound") ;takes a while
-;; (cp "CoICompatSound")
+;; (cp (theorem-name-to-proof "CoICompatSound"))
 
 (deanimate "CoICompat")
-(deanimate "Lft")
-(deanimate "Rht")
 
 ;; We provide a simplified variant of CoIClause.
 
@@ -1188,23 +1195,12 @@
 (use "dx1yProp")
 (use "dx1yProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIClosure")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; (Destr ai)
-
-;; Need animation of Lft Rht for (add-sound "CoIClosure")
-(animate "Lft")
-(animate "Rht")
-
-;; (remove-theorem "CoIClosureSound")
-;; (remove-computation-rules-for (pt "cCoIClosure"))
-
 (add-sound "CoIClosure")
-;; ok, CoIClosureSound has been added as a new theorem:
+
+(pp (nf (theorem-name-to-formula "CoIClosureSound")))
 
 ;; allnc x,u^(
 ;;  CoIMR x u^ -> 
@@ -1219,18 +1215,20 @@
 ;;        (AndLMR (cterm (u^1) CoIMR x0 u^1) (cterm () x===(1#2)*(x0+d)))u^0))
 ;;      su^0))
 ;;    su^))
-;;  (cCoIClosure u^))
+;;  ([if (cCoIClause u^) ([s0,u1]s0)]pair[if (cCoIClause u^) ([s0,u1]u1)]))
 
-;; with computation rule
+;; (pp "cCoIClosure0CompRule")
+
+(deanimate "CoIClosure")
+
+
 
 ;; cCoIClosure eqd
-;; ([u][if (DesYprod u) ([s,u0]s)]pair[if (DesYprod u) ([s,u0]u0)])
+;; ([u][if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
 
 ;; (cp "CoIClosureSound")
 
 (deanimate "CoIClosure")
-(deanimate "Lft")
-(deanimate "Rht")
 
 ;; CoIUMinus
 (set-goal "allnc x(CoI(~x) -> CoI x)")
@@ -1278,32 +1276,31 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIUMinus")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (ppc neterm)
-
-;; [u](CoRec ai=>ai)u
-;;  ([u0]
-;;    cSdUMinus clft(cCoIClosure u0)pair InR(cCoICompat crht(cCoIClosure u0)))
-
 (add-sound "CoIUMinus")
-;; ok, CoIUMinusSound has been added as a new theorem:
 
-;; allnc x,u^(CoIMR(~x)u^ -> CoIMR x(cCoIUMinus u^))
+;; (pp (nf (theorem-name-to-formula "CoIUMinusSound")))
 
-;; with computation rule
+;; allnc x,u^(
+;;  CoIMR(~x)u^ -> 
+;;  CoIMR x
+;;  ((CoRec ai=>ai)u^
+;;   ([u0]
+;;     cSdUMinus[if (cCoIClosure u0) ([s1,u2]s1)]pair
+;;     (InR ai ai)(cCoICompat[if (cCoIClosure u0) ([s1,u2]u2)]))))
+
+;; (pp "cCoIUMinus0CompRule")
 
 ;; cCoIUMinus eqd
 ;; ([u]
 ;;   (CoRec ai=>ai)u
 ;;   ([u0]
-;;     cSdUMinus clft(cCoIClosure u0)pair
-;;     (InR ai ai)(cCoICompat crht(cCoIClosure u0))))
+;;     cSdUMinus[if (cCoIClosure u0) ([s,u1]s)]pair
+;;     (InR ai ai)(cCoICompat[if (cCoIClosure u0) ([s,u1]u1)])))
 
-;; (cp "CoIUMinusSound")
+;; (cp (theorem-name-to-proof "CoIUMinusSound"))
 
 (deanimate "CoIUMinus")
 
@@ -1329,35 +1326,27 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIClosureInv")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (ppc neterm)
-;; [s,u]cCoIClauseInv(s pair u)
-
 (add-sound "CoIClosureInv")
-;; ok, CoIClosureInvSound has been added as a new theorem:
+
+;; (pp (nf (theorem-name-to-formula "CoIClosureInvSound")))
 
 ;; allnc d,x,s^(
 ;;  SdMR d s^ -> 
-;;  allnc u^(CoIMR x u^ -> CoIMR((1#2)*(x+d))(cCoIClosureInv s^ u^)))
+;;  allnc u^(CoIMR x u^ -> CoIMR((1#2)*(x+d))(cCoIClauseInv(s^ pair u^))))
 
-;; with computation rule
+;; (pp "cCoIClosureInv0CompRule")
 
-;; cCoIClosureInv eqd
-;; ([s,u]
-;;   (CoRec sd yprod ai=>ai)(s pair u)
-;;   ([su]clft su pair(InL ai (sd yprod ai))crht su))
+;; cCoIClosureInv eqd([s,u]cCoIClauseInv(s pair u))
 
-;; (cp "CoIClosureInvSound")
+;; (cp (theorem-name-to-proof "CoIClosureInvSound"))
 
 (deanimate "CoIClosureInv")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Another specific property of I
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ==============================
 
 ;; For use in the Haskell translation we prove a further specific
 ;; property of CoI.  We prove RealToCoI, based on archive/koepp/CsToStr.scm
@@ -1411,7 +1400,7 @@
 (ng #t)
 (use "p<=q")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoTimesPlusIntReal")
 
 ;; TwoTimesPlusEq
@@ -1426,75 +1415,8 @@
 (assume "n")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "TwoTimesPlusEq")
-
-;; ;; TwoTimesPlusEq
-;; (set-goal "all as,M,i(Real(RealConstr as M) -> 
-;;   RealConstr([n]2*(as n)+i)([p](M(PosS p)))===2*(RealConstr as M) +i)")
-;; (assume "as" "M" "i" "Rx")
-;; (ng #t)
-;; (use "RealEqSToEq")
-;; (use "TwoTimesPlusIntReal")
-;; (use "Rx")
-;; (autoreal)
-;; (assert "Real(2*RealConstr as M +i)")
-;; (autoreal)
-;; (ng #t)
-;; (use "Id")
-;; (ng #t)
-;; (intro 0)
-;; (assume "n")
-;; (ng #t)
-;; (use "Truth")
-;; ;; Proof finished.
-;; ;; (cdp)
-;; (save "TwoTimesPlusEq")
-
-;; (remove-theorem "ApproxSplitSound")
-;; (add-sound "ApproxSplit")
-;; ok, ApproxSplitSound has been added as a new theorem:
-
-;; allnc x,y,z,p(
-;;  Real x -> 
-;;  Real y -> 
-;;  Real z -> 
-;;  RealLt x y p -> 
-;;  (OrUMR (cterm () z<<=y) (cterm () x<<=z))(cApproxSplit x y z p))
-
-;; with computation rule
-
-;; cApproxSplit eqd
-;; ([x,x0,x1,p]
-;;   [if x
-;;     ([as,M]
-;;      [if x0
-;;        ([as0,M0]
-;;         [if x1
-;;           ([as1,M1]
-;;            as1(M1(PosS(PosS p))max M0(PosS(PosS p))max M(PosS(PosS p)))<=
-;;            (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
-;;             as0(M0(PosS(PosS p))max M(PosS(PosS p))))*
-;;            (1#2))])])])
-
-;; (cp "ApproxSplitSound")
-
-(deanimate "ApproxSplit")
-
-;; Normalizing the (huge) soundness proof for ApproxSplit generates an error
-;; npterm-and-var-genavar-alist-and-formula-to-proof
-;; classical equal formulas expected
-
-;; (a+ ~b)*(1#4)== ~((~a+b)*(1#4))  and  T
-
-;; The rational equation on the left is in normal form.  Trace postponed.
-
-;; term-to-external-expr
-;; unknown if (alg)
-;; [if x197810 ((nat=>rat)=>(pos=>nat)=>rea=>pos=>boole)_197809]
-
-;; This indicates that the algebra rea should be added in
-;; term-to-external-expr .  Postponed.
 
 ;; ApproxSplitZeroPtFive
 (set-goal "all x(Real x ->  x<<=(1#2) ori 0<<=x)")
@@ -1504,34 +1426,24 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ApproxSplitZeroPtFive")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-(animate "ApproxSplit")
-(define neterm (rename-variables (nt eterm)))
-;; (ppc neterm)
-;; [x][case x (RealConstr as M -> as(M 3)<=(1#4))]
-(deanimate "ApproxSplit")
-
-;; (remove-theorem "ApproxSplitZeroPtFiveSound")
 (add-sound "ApproxSplitZeroPtFive")
-;; ok, ApproxSplitZeroPtFiveSound has been added as a new theorem:
+
+(pp "ApproxSplitZeroPtFiveSound")
 
 ;; allnc x(
 ;;  Real x -> 
-;;  (OrUMR (cterm () x<<=(1#2)) (cterm () 0<<=x))(cApproxSplitZeroPtFive x))
+;;  (OrUMR (cterm () x<<=(1#2)) (cterm () 0<<=x))(cApproxSplit 0(1#2)x 1))
 
-;; with computation rule
+;; (pp "cApproxSplitZeroPtFive0CompRule")
 
 ;; cApproxSplitZeroPtFive eqd([x]cApproxSplit 0(1#2)x 1)
 
-;; (cp "ApproxSplitZeroPtFiveSound")
+;; (cp (theorem-name-to-proof "ApproxSplitZeroPtFiveSound"))
 
-;; (deanimate "ApproxSplitZeroPtFive")
-;; Leave it animated since the rhs is simple
+(deanimate "ApproxSplitZeroPtFive")
 
 ;; ApproxSplitZeroMinusPtFive
 (set-goal "all x(Real x ->  x<<=0 oru (IntN 1#2)<<=x)")
@@ -1541,32 +1453,25 @@
 (ng #t)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "ApproxSplitZeroMinusPtFive")
 
-(define eterm (proof-to-extracted-term))
-(animate "ApproxSplit")
-(define neterm (rename-variables (nt eterm)))
-;; (ppc neterm)
-;; [x][case x (RealConstr as M -> as(M 3)<=(IntN 1#4))]
-(deanimate "ApproxSplit")
-
 (add-sound "ApproxSplitZeroMinusPtFive")
-;; ok, ApproxSplitZeroMinusPtFiveSound has been added as a new theorem:
+
+;; (pp "ApproxSplitZeroMinusPtFiveSound")
 
 ;; allnc x(
 ;;  Real x -> 
 ;;  (OrUMR (cterm () x<<=0) (cterm () (IntN 1#2)<<=x))
-;;  (cApproxSplitZeroMinusPtFive x))
+;;  (cApproxSplit(IntN 1#2)0 x 1))
 
-;; with computation rule
+;; (pp "cApproxSplitZeroMinusPtFive0CompRule")
 
 ;; cApproxSplitZeroMinusPtFive eqd([x]cApproxSplit(IntN 1#2)0 x 1)
 
-;; (cp "ApproxSplitZeroMinusPtFiveSound")
+;; (cp (theorem-name-to-proof "ApproxSplitZeroMinusPtFiveSound"))
 
-;; (deanimate "ApproxSplitZeroMinusPtFive")
-;; Leave it animated since the rhs is simple
+(deanimate "ApproxSplitZeroMinusPtFive")
 
 ;; RealToCoIAux
 (set-goal "all x(Real x -> abs x<<=1 ->
@@ -1774,7 +1679,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealToCoIAux")
 
 (define eterm (proof-to-extracted-term))
@@ -1791,7 +1696,8 @@
 ;;        (SdR pair RealConstr([n]2*as n+IntN 1)([p]M(PosS p)))]])]
 
 (add-sound "RealToCoIAux")
-;; ok, RealToCoIAuxSound has been added as a new theorem:
+
+;; (pp (nf (theorem-name-to-formula "RealToCoIAuxSound")))
 
 ;; allnc x(
 ;;  Real x -> 
@@ -1800,21 +1706,27 @@
 ;;            (ExLTMR (cterm (y) 
 ;;                      Real y andnc abs y<<=1 andnc x===(1#2)*(y+SdToInt s)))
 ;;            x^0))
-;;  (cRealToCoIAux x))
+;;  [if x
+;;    ([as0,M1]
+;;     [if (cApproxSplit(IntN 1#2)0 x 1)
+;;       (SdL pair RealConstr([n2]2*as0 n2+1)([p2]M1(PosS p2)))
+;;       [if (cApproxSplit 0(1#2)x 1)
+;;        (SdM pair RealConstr([n2]2*as0 n2)([p2]M1(PosS p2)))
+;;        (SdR pair RealConstr([n2]2*as0 n2+IntN 1)([p2]M1(PosS p2)))]])])
 
-;; with computation rule
+;; (pp "cRealToCoIAux0CompRule")
 
 ;; cRealToCoIAux eqd
 ;; ([x]
 ;;   [if x
 ;;     ([as,M]
-;;      [if (cApproxSplit(IntN 1#2)0 x 1)
+;;      [if (cApproxSplitZeroMinusPtFive x)
 ;;        (SdL pair RealConstr([n]2*as n+1)([p]M(PosS p)))
-;;        [if (cApproxSplit 0(1#2)x 1)
+;;        [if (cApproxSplitZeroPtFive x)
 ;;         (SdM pair RealConstr([n]2*as n)([p]M(PosS p)))
 ;;         (SdR pair RealConstr([n]2*as n+IntN 1)([p]M(PosS p)))]])])
 
-;; (cp "RealToCoIAuxSound")
+;; (cp (theorem-name-to-proof "RealToCoIAuxSound"))
 
 (deanimate "RealToCoIAux")
 
@@ -1828,7 +1740,7 @@
 (ng #t)
 (use "InitSdSdLInj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdInjSdToInt")
 
 ;; RealToCoI
@@ -1880,7 +1792,7 @@
 (assume "Ry0")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealToCoI")
 
 (define RealToCoI-eterm (proof-to-extracted-term))
@@ -1893,14 +1805,24 @@
 ;;  ([sx]
 ;;    [case sx
 ;;      (s pair x0 -> 
-;;      [case (cRealToCoIAux x0) (s0 pair x1 -> s pair InR(s0 pair x1))])])
+;;      [case (cRealToCoIAux x0)
+;;        (s0 pair x1 -> cSdInjElim s pair InR(s0 pair x1))])])
 
 (add-sound "RealToCoI")
-;; ok, RealToCoISound has been added as a new theorem:
 
-;; allnc x(Real x -> abs x<<=1 -> CoIMR x(cRealToCoI x))
+;; (pp (nf (theorem-name-to-formula "RealToCoISound")))
 
-;; with computation rule
+;; allnc x(
+;;  Real x -> 
+;;  abs x<<=1 -> 
+;;  CoIMR x
+;;  ((CoRec sd yprod rea=>ai)(cRealToCoIAux x)
+;;   ([sx0]
+;;     [if sx0
+;;       ([s1,x2]
+;;        [if (cRealToCoIAux x2)
+;;          ([s3,x4]cSdInjElim s1 pair(InR (sd yprod rea) ai)(s3 pair x4))])])))
+;; (pp "cRealToCoI0CompRule")
 
 ;; cRealToCoI eqd
 ;; ([x]
@@ -1909,9 +1831,9 @@
 ;;     [if sx
 ;;       ([s,x0]
 ;;        [if (cRealToCoIAux x0)
-;;          ([s0,x1]s pair(InR (sd yprod rea) ai)(s0 pair x1))])]))
+;;          ([s0,x1]cSdInjElim s pair(InR (sd yprod rea) ai)(s0 pair x1))])]))
 
-;; (cp "RealToCoISound")
+;; (cp (theorem-name-to-proof "RealToCoISound"))
 
 (deanimate "RealToCoI")
 
@@ -1927,7 +1849,7 @@
 (use "RealEqRefl")
 (use "RealRat")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatToReal")
 
 (define eterm (proof-to-extracted-term))
@@ -1939,20 +1861,18 @@
 ;; (lambda a ((lambda n a) RealConstr (lambda p Zero)))
 
 (add-sound "RatToReal")
-;; ok, RatToRealSound has been added as a new theorem:
 
-;; allnc a(
-;;  abs a<=1 -> 
-;;  (ExLTMR (cterm (x) Real x andnc abs x<<=1 andnc x===a))(cRatToReal a))
+;; (pp "RatToRealSound")
 
-;; with computation rule
+;; allnc a(abs a<=1 ->
+;; 	    (ExLTMR (cterm (x) Real x andnc abs x<<=1 andnc x===a))a)
 
+;; (pp "cRatToReal0CompRule")
 ;; cRatToReal eqd([a]a)
 
-;; (cp "RatToRealSound")
+;; (cp (theorem-name-to-proof "RatToRealSound"))
 
-;; (deanimate "RatToReal")
-;; Leave it animated because it gives an identity.
+(deanimate "RatToReal")
 
 ;; RatToCoI
 (set-goal "all a(abs a<=1 -> CoI a)")
@@ -1962,7 +1882,7 @@
 (use "RatLeToRealLe")
 (use "aBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RatToCoI")
 
 (define RatToCoI-eterm (proof-to-extracted-term))
@@ -1970,67 +1890,24 @@
 ;; (pp RatToCoI-neterm)
 ;; [a]cRealToCoI a
 
-(animate "RealToCoI")
-(animate "RealToCoIAux")
-(animate "ApproxSplitZeroPtFive")
-(animate "ApproxSplitZeroMinusPtFive")
-(animate "ApproxSplit")
-(define RatToCoI-neterm (rename-variables (nt RatToCoI-eterm)))
-;; (ppc RatToCoI-neterm)
-
-;; [a]
-;;  (CoRec sd yprod rea=>ai)
-;;  [case (a<=(IntN 1#4))
-;;    (True -> SdL pair 2*a+1)
-;;    (False -> 
-;;    [case (a<=(1#4)) (True -> SdM pair 2*a) (False -> SdR pair 2*a+IntN 1)])]
-;;  ([sx]
-;;    [case sx
-;;      (s pair x -> 
-;;      [case x
-;;        (RealConstr as M -> 
-;;        [case x
-;;          (RealConstr as0 M0 -> 
-;;          [case (as0(M0 3)<=(IntN 1#4))
-;;            (True -> 
-;;            s pair InR(SdL pair RealConstr([n]2*as n+1)([p]M(PosS p))))
-;;            (False -> 
-;;            [case x
-;;              (RealConstr as1 M1 -> 
-;;              [case (as1(M1 3)<=(1#4))
-;;                (True -> 
-;;                s pair InR(SdM pair RealConstr([n]2*as n)([p]M(PosS p))))
-;;                (False -> 
-;;                s pair 
-;;                InR(SdR pair
-;; 		       RealConstr([n]2*as n+IntN 1)([p]M(PosS p))))])])])])])])
-
-(deanimate "RealToCoI")
-(deanimate "RealToCoIAux")
-(deanimate "ApproxSplitZeroPtFive")
-(deanimate "ApproxSplitZeroMinusPtFive")
-(deanimate "ApproxSplit")
-
-;; To check which program constants are animated evaluate
-;; (display-animation)
-
 (add-sound "RatToCoI")
-;; ok, RatToCoISound has been added as a new theorem:
 
-;; allnc a(abs a<=1 -> CoIMR a(cRatToCoI a))
+(pp "RatToCoISound")
+;; allnc a(abs a<=1 -> CoIMR a(cRealToCoI a))
 
-;; with computation rule
+(pp "cRatToCoI0CompRule")
 
 ;; cRatToCoI eqd([a]cRealToCoI a)
 
-;; (cdp "RatToCoISound")
+(cp "RatToCoISound")
 
-;; (deanimate "RatToCoI")
-;; Leave it animated since the rhs in simple.
+(deanimate "RatToCoI")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; (display-animation)
+;; '()
+
 ;; Haskell translation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ===================
 
 ;; terms-to-haskell-program (written by Fredrik Nordvall-Forsberg)
 ;; generates a Haskell file (here sdtest.hs).  To run it, in a
@@ -2129,21 +2006,47 @@
  "ListSdToRat(Nil sd)" "0#1"
  "ListSdToRat(s::list sd)" "(1#2)*(ListSdToRat(list sd)+SdToInt s)")
 
+;; We aim at translating the term extracted from a proof of the
+;; computational theorem RatToCoI into a haskell program.
+
 ;; terms-to-haskell-program requires that all auxiliary program
-;; constants cThm have computation rules.  This means that all
-;; c.r. theorems must be animated.
+;; constants cThm in the dependence tree of RatToCoI have computation
+;; rules.  This means that all c.r. theorems must be animated.
+;; We do this in an order determined by the dependence tree: if cThm1
+;; depends on cThm2, then cThm2 must be animated before cThm1.
 
-'(
-(animate "RealToCoI")
-(animate "RealToCoIAux")
-(animate "ApproxSplitZeroMinusPtFive")
-(animate "ApproxSplitZeroPtFive")
+;; (dep-tree "RatToCoI")
+
+;; ("RatToCoI"
+;;   ("RealToCoI"
+;;     ("SdInjElim")
+;;     ("RealToCoIAux"
+;;       ("ApproxSplitZeroPtFive" ("ApproxSplit" ("ApproxSplitPos")))
+;;       ("ApproxSplitZeroMinusPtFive"
+;;         ("ApproxSplit" ("ApproxSplitPos"))))))
+
+;; This dependence tree for RatToCoI contains the information which
+;; computational theorems the proof of RatToCoI hereditarily refers to,
+;; and in which order they should be animated..
+
+(animate "SdInjElim")
+(animate "ApproxSplitPos")
 (animate "ApproxSplit")
+(animate "ApproxSplitZeroPtFive")
+(animate "ApproxSplitZeroMinusPtFive")
+(animate "RealToCoIAux")
+(animate "RealToCoI")
+(animate "RatToCoI")
 
-(terms-to-haskell-program
+;; (display-animation)
+
+'("cRatToCoI" "cRealToCoI" "cRealToCoIAux" "cApproxSplitZeroMinusPtFive"
+  "cApproxSplitZeroPtFive" "cApproxSplit" "cApproxSplitPos"
+  "cSdInjElim")
+
+'(terms-to-haskell-program
  "~/temp/sdtest.hs"
- (list (list RealToCoI-eterm "realtocoi")
-       (list RatToCoI-eterm "rattocoi")
+ (list (list RatToCoI-eterm "rattocoi")
        (list (pt "SdMs") "sdms")
        (list (pt "PtFive") "ptfive")
        (list (pt "MPtFive") "mptfive")
@@ -2155,19 +2058,21 @@
        (list (pt "TakeStr") "takestr")
        (list (pt "ListSdToRat") "listsdtorat")))
 
-(deanimate "RealToCoI")
-(deanimate "RealToCoIAux")
-(deanimate "ApproxSplitZeroMinusPtFive")
-(deanimate "ApproxSplitZeroPtFive")
+;; ok, output written to file ~/temp/sdtest.hs
+
+(deanimate "SdInjElim")
+(deanimate "ApproxSplitPos")
 (deanimate "ApproxSplit")
-)
+(deanimate "ApproxSplitZeroPtFive")
+(deanimate "ApproxSplitZeroMinusPtFive")
+(deanimate "RealToCoIAux")
+(deanimate "RealToCoI")
+(deanimate "RatToCoI")
 
 ;; ghci sdtest.hs
+
 ;; takestr 18 (rattocoi (4 % 7)) 
 ;; [SdR,SdM,SdR,SdL,SdM,SdR,SdL,SdM,SdR,SdL,SdM,SdR,SdL,SdM,SdR,SdL,SdM,SdR]
-
-;; listsdtorat (takestr 18 (rattocoi (4 % 7)))
-;; 149797 % 262144
 
 ;; (exact->inexact 149797/262144)
 ;; 0.5714302062988281
