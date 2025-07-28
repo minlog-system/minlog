@@ -1,4 +1,5 @@
-;; 2025-05-27.  axiom.scm
+;; 2025-07-27.  axiom.scm
+
 ;; 8. Assumption variables and axioms
 ;; ==================================
 ;; To be renamed into avars scheme, with the axioms section transferred
@@ -2719,6 +2720,9 @@
 	(cadr info)
 	(myerror "theorem-name-to-aconst" "theorem name expected" name))))
 
+(define (theorem-name-to-formula name)
+  (aconst-to-formula (theorem-name-to-aconst name)))
+
 (define (theorem-name-to-proof name)
   (let ((info (assoc name THEOREMS)))
     (if info
@@ -2865,6 +2869,68 @@
 		 pconst-name type t-deg 'const 0 (t-deg-one? t-deg))))))))))
 
 (define save add-theorem)
+
+(define (add-theorem-silent string . opt-proof)
+  (if (and (null? opt-proof)
+	   (null? PPROOF-STATE))
+      (myerror
+       "add-theorem-silent"
+       "proof argument or proof under construction expected"))
+  (let ((proof (if (null? opt-proof)
+		   (pproof-state-to-proof)
+		   (car opt-proof))))
+    (if (not (null? (proof-to-free-avars proof)))
+	(apply myerror "unexpected free assumptions"
+	       (proof-to-free-avars proof)))
+    (if
+     (is-used? string '() 'theorem)
+     *the-non-printing-object*
+     (let ((formula (unfold-formula (proof-to-formula proof)))
+	   (nc-viols (nc-violations proof))
+	   (h-deg-viols (h-deg-violations proof)))
+       (if (pair? nc-viols)
+	   (apply myerror "allnc-intro with cvars" nc-viols))
+       (if (pair? h-deg-viols)
+	   (apply myerror "h-deg violations at aconsts" h-deg-viols))
+       (let ((aconst (make-aconst string 'theorem formula empty-subst)))
+	 (set! THEOREMS (cons (list string aconst proof) THEOREMS))
+	 (if
+	  (and (final-substring? "Total" string)
+	       (pconst-name?
+		(substring string 0 (- (string-length string)
+				       (string-length "Total")))))
+	  (let* ((name (substring string 0 (- (string-length string)
+					      (string-length "Total"))))
+		 (pconst (pconst-name-to-pconst name))
+		 (term (make-term-in-const-form pconst))
+		 (t-deg (const-to-t-deg pconst)))
+	    (if
+	     (and (not (formula=? formula (term-to-totality-formula term)))
+		  (not (formula=? formula
+				  (term-to-unfolded-totality-formula term))))
+	     (begin
+	       (remove-theorem string)
+	       (myerror "add-theorem-silent" "formula of theorem" formula
+			"should be equal to the totality formula"
+			(term-to-totality-formula term)
+			"or the unfolded totality formula"
+			(term-to-unfolded-totality-formula term))))
+	    ;; (if (t-deg-one? t-deg)
+	    ;; 	(comment "Warning: pconst " name
+	    ;; 		 " should have been added with t-deg zero"))
+	    (change-t-deg-to-one name))
+					;string not pconstname+Total
+	  (if (not (or (formula-with-mr-predicates? formula)
+		       (formula-of-nulltype? formula)))
+	      (let* ((pconst-name
+		      (theorem-or-global-assumption-name-to-pconst-name
+		       string))
+		     (type (formula-to-et-type formula))
+		     (t-deg (term-to-t-deg (proof-to-extracted-term proof))))
+		(add-program-constant-silent
+		 pconst-name type t-deg 'const 0 (t-deg-one? t-deg))))))))))
+
+(define save-silent add-theorem-silent)
 
 (define (nc-violations proof)
   (if (formula-of-nulltype? (proof-to-formula proof))
