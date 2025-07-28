@@ -1,9 +1,13 @@
-;; 2025-04-01.  natpair.scm
+;; 2025-07-28.  natpair.scm
 
-;; (load "~/git/minlog/init.scm")
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
+
+(display "loading natpair.scm ...") (newline)
 
 (add-var-name "k" "j" "i" (py "nat"))
 (add-var-name "ml" "ij" (py "nat yprod nat"))
