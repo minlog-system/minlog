@@ -1,14 +1,18 @@
-;; 2025-04-01.  rea.scm
+;; 2025-07-28.  rea.scm
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
 ;; (set! COMMENT-FLAG #t)
+|#
+
+;; (display-animation)
+(deanimate-all)
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")")
@@ -1001,38 +1005,6 @@
 
 ;; Every real has an upper bound, that is the reals are Archimedian ordered.
 
-;; 2021-10-15.  NatPos NatPosExfree cNatPosTotal moved to lib/pos.scm
-;; ;; Use cNatPos instead of the pconst NatToPos to block unwanted unfoldings
-
-;; ;; NatPos
-;; (set-goal "all n exl p p=NatToPos n")
-;; (assume "n")
-;; (intro 0 (pt "NatToPos n"))
-;; (use "Truth")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "NatPos")
-
-;; (animate "NatPos")
-
-;; ;; NatPosExFree
-;; (set-goal "all n cNatPos n=NatToPos n")
-;; (assume "n")
-;; (use "Truth")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "NatPosExFree")
-
-;; (deanimate "NatPos")
-
-;; (set-totality-goal "cNatPos")
-;; (fold-alltotal)
-;; (assume "n")
-;; (use "PosTotalVar")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "cNatPosTotal")
-
 ;; 2021-02-05.  
 ;; Use cRBd instead of the pconst RealBd to block unwanted unfoldings
 
@@ -1094,8 +1066,8 @@
 (add-computation-rules
  "(RealConstr as M)*(RealConstr bs N)"
  "RealConstr([n]as n*bs n)
-            ([p]M(PosS(p+cNatPos(cRBd bs N)))max
-                N(PosS(p+cNatPos(cRBd as M))))")
+            ([p]M(PosS(p+NatToPos(cRBd bs N)))max
+                N(PosS(p+NatToPos(cRBd as M))))")
 
 (animate "RBd")
 
@@ -3421,17 +3393,18 @@
 (use "CauchyIntro")
 (ng #t)
 (assume "p" "n" "m" "nBd" "mBd")
+
 (use-with "CauchyElim"
 	  (pt "[n]as n*bs n")
-	  (pt "[p]M(PosS(p+cNatPos(cRBd bs N)))max
-                  N(PosS(p+cNatPos(cRBd as M)))")
+	  (pt "[p]M(PosS(p+NatToPos(cRBd bs N)))max
+                  N(PosS(p+NatToPos(cRBd as M)))")
 	  "?" (pt "p") (pt "n") (pt "m") "?" "?")
 (use "CauchyTimes")
 (use "CasM")
 (use "CbsN")
 (use "MonM")
 (use "MonN")
-;; ?^23:all n abs(as n)<=2**cNatPos(cRBd as M)
+;; ?^23:all n abs(as n)<=2**NatToPos(cRBd as M)
 (assert "Zero<cRBd as M")
 (simp "RBdExFree")
 (use "Truth")
@@ -3439,8 +3412,7 @@
 ;; Assertion proved.
 (assume "xBdPos")
 
-(assert "PosToNat(cNatPos(cRBd as M))=cRBd as M")
-(simp "NatPosExFree")
+(assert "PosToNat(NatToPos(cRBd as M))=cRBd as M")
 (use "PosToNatToPosId")
 (use "xBdPos")
 ;; Assertion proved.
@@ -3448,7 +3420,7 @@
 (simp "EqHyp")
 (use "RealBdProp")
 (use "CasM")
-;; ?^24:all n abs(bs n)<=2**cNatPos(cRBd bs N)
+;; ?^24:all n abs(bs n)<=2**NatToPos(cRBd bs N)
 (assert "Zero<cRBd bs N")
 (simp "RBdExFree")
 (use "Truth")
@@ -3456,8 +3428,7 @@
 ;; Assertion proved.
 (assume "yBdPos")
 
-(assert "PosToNat(cNatPos(cRBd bs N))=cRBd bs N")
-(simp "NatPosExFree")
+(assert "PosToNat(NatToPos(cRBd bs N))=cRBd bs N")
 (use "PosToNatToPosId")
 (use "yBdPos")
 ;; Assertion proved.
@@ -3474,15 +3445,15 @@
 (ng #t)
 (assume "p" "q" "p<=q")
 (use "NatMaxLUB")
-;; 53,54
-(use "NatLeTrans" (pt "M(PosS(q+cNatPos(cRBd bs N)))"))
+;; 51,52
+(use "NatLeTrans" (pt "M(PosS(q+NatToPos(cRBd bs N)))"))
 (use "MonElim")
 (use "MonM")
 (ng #t)
 (use "p<=q")
 (use "NatMaxUB1")
-;; 54
-(use "NatLeTrans" (pt "N(PosS(q+cNatPos(cRBd as M)))"))
+;; 52
+(use "NatLeTrans" (pt "N(PosS(q+NatToPos(cRBd as M)))"))
 (use "MonElim")
 (use "MonN")
 (ng #t)
@@ -5488,7 +5459,7 @@
 (assume "p")
 ;; ?^21:exnc n all n0(n<=n0 -> abs(as n0*cs n0+ ~(bs n0*cs n0))<=(1#2**p))
 (inst-with-to "RealEqChar1"
-              (pt "x") (pt "y") "x=y" (pt "p+cNatPos(cRBd cs K)") "nEx")
+              (pt "x") (pt "y") "x=y" (pt "p+NatToPos(cRBd cs K)") "nEx")
 (by-assume "nEx" "n" "nProp")
 (intro 0 (pt "n"))
 (assume "m" "n<=m")
@@ -5497,11 +5468,11 @@
 	      (pt "as m")(pt "~(bs m)") (pt "cs m"))
 (simp "RatAbsTimes")
 (use "RatLeTrans"
-     (pt "(1#2**(p+cNatPos(cRBd cs K)))*(2**cRBd cs K)"))
+     (pt "(1#2**(p+NatToPos(cRBd cs K)))*(2**cRBd cs K)"))
 (use "RatLeMonTimesTwo")
 (use "Truth")
 (use "Truth")
-;; ?^37:abs(as m+ ~(bs m))<=(1#2**(p+cNatPos(cRBd cs K)))
+;; ?^37:abs(as m+ ~(bs m))<=(1#2**(p+NatToPos(cRBd cs K)))
 (use "RatLeTrans" (pt "abs(x seq m+ ~(y seq m))"))
 ;; 39,40
 (simp "xDef")
@@ -5519,9 +5490,8 @@
 (simp "<-" "lDef")
 (ng #t)
 (simp "<-" "PosExpTwoPosPlus")
-;; ?^56:2**l*2**p<=2**p*2**cNatPos l
-(assert "PosToNat(cNatPos(cRBd cs K))=cRBd cs K")
-(simp "NatPosExFree")
+;; ?^56:2**l*2**p<=2**p*2**NatToPos l
+(assert "PosToNat(NatToPos(cRBd cs K))=cRBd cs K")
 (use "PosToNatToPosId")
 (use "RealBdPos")
 (assume "EqHyp")
@@ -7045,22 +7015,26 @@
 (use "PosLeTrans" (pt "PosS q"))
 (use "Truth")
 (use "Truth")
-;; (cp)
 ;; Proof finished.
+;; (cp)
 (save "RealApprox")
 
-;; (add-sound "RealApprox")
+;; (display-animation)
+;; ()
 
-;; ok, RealApproxSound has been added as a new theorem:
+(add-sound "RealApprox")
+;; (display-animation)
+;; ("cRealApprox")
+
+;; (pp "RealApproxSound")
 
 ;; allnc x,p(
-;;  Real x -> (ExLTMR (cterm (a) abs(a+ ~x)<<=(1#2**p)))(cRealApprox x p))
+;;  Real x -> (ExLTMR (cterm (a) abs(a+ ~x)<<=(1#2**p)))(x seq(x mod p)))
 
-;; with computation rule
-
+(pp "cRealApprox0CompRule")
 ;; cRealApprox eqd([x,p]x seq(x mod p))
 
-;; (deanimate "RealApprox")
+(deanimate "RealApprox")
 
 ;; RealTimesZero
 (set-goal "all x(Real x -> x*0===0)")
@@ -7450,9 +7424,9 @@
 ;; (cp)
 (save "ApproxSplitPos")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
+;; (ppc neterm)
 
 ;; [x,x0,x1,p]
 ;;  [case x
@@ -7466,18 +7440,28 @@
 ;;        (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
 ;;         as0(M0(PosS(PosS p))max M(PosS(PosS p)))))])])]
 
-;; (add-sound "ApproxSplitPos")
+(add-sound "ApproxSplitPos")
 
-;; ok, ApproxSplitPosSound has been added as a new theorem:
+;; (pp (nf (theorem-name-to-formula "ApproxSplitPosSound")))
 
 ;; allnc x,y,z,p(
 ;;  Real x -> 
 ;;  Real y -> 
 ;;  Real z -> 
 ;;  RealPos(y+ ~x)p -> 
-;;  (OrUMR (cterm () z<<=y) (cterm () x<<=z))(cApproxSplitPos x y z p))
+;;  (OrUMR (cterm () z<<=y) (cterm () x<<=z))
+;;  [if x
+;;    ([as0,M1]
+;;     [if y
+;;       ([as2,M3]
+;;        [if z
+;;          ([as4,M5]
+;;           as4(M3(PosS(PosS p))max M1(PosS(PosS p))max M5(PosS(PosS p)))<=
+;;           (1#2)*
+;;           (as0(M3(PosS(PosS p))max M1(PosS(PosS p)))+
+;;            as2(M3(PosS(PosS p))max M1(PosS(PosS p)))))])])])
 
-;; with computation rule
+;; (pp "cApproxSplitPos0CompRule")
 
 ;; cApproxSplitPos eqd
 ;; ([x,x0,x1,p]
@@ -7492,7 +7476,7 @@
 ;;            (as(M0(PosS(PosS p))max M(PosS(PosS p)))+
 ;;             as0(M0(PosS(PosS p))max M(PosS(PosS p)))))])])])
 
-;; (deanimate "ApproxSplitPos")
+(deanimate "ApproxSplitPos")
 
 ;; Instead of RealPos(y+ ~x)p we can also have RealLt x y p.
 
@@ -7620,24 +7604,21 @@
 ;; (cp)
 (save "ApproxSplit")
 
-;; (add-sound "ApproxSplit")
+(add-sound "ApproxSplit")
 
-;; ok, ApproxSplitSound has been added as a new theorem:
+;; (pp (nf (theorem-name-to-formula "ApproxSplitSound")))
 
 ;; allnc x,y,z,p(
 ;;  Real x -> 
 ;;  Real y -> 
 ;;  Real z -> 
 ;;  RealLt x y p -> 
-;;  (OrUMR (cterm () z<<=y) (cterm () x<<=z))(cApproxSplit x y z p))
+;;  (OrUMR (cterm () z<<=y) (cterm () x<<=z))(cApproxSplitPos x y z p))
 
-;; with computation rule
-
+;; (pp "cApproxSplit0CompRule")
 ;; cApproxSplit eqd cApproxSplitPos
 
-;; We do not deanimate ApproxSplit since the extracted term is short.
-
-(animate "ApproxSplit")
+(deanimate "ApproxSplit")
 
 ;; RealAllncTotalIntro
 (set-goal "allnc as,M (Pvar rea)(RealConstr as M) -> allnc x (Pvar rea)x")
@@ -7781,7 +7762,8 @@
 (assume "x" "y" "p" "Rx" "Ry" "x<y")
 (use "RealLePlusCancelL" (pt "~x"))
 (autoreal)
-(use "RealLeCompat" (pt "RealConstr([n]1#2**(PosS p))([p] Zero)") (pt "y + ~x"))
+(use "RealLeCompat"
+ (pt "RealConstr([n]1#2**(PosS p))([p] Zero)") (pt "y + ~x"))
 ;; 7-9
 (simpreal "RealPlusAssoc")
 (simpreal (pf "~x+x===x+ ~x"))
@@ -7900,8 +7882,8 @@
 (save "RealLeTimesCancelR")
 
 ;; RealEqTimesCancelL
-(set-goal
- "all x,y,z,p(Real x -> Real y -> Real z -> RealPos x p -> x*y===x*z -> y===z)")
+(set-goal "all x,y,z,p(
+ Real x -> Real y -> Real z -> RealPos x p -> x*y===x*z -> y===z)")
 (assume "x" "y" "z" "p" "Rx" "Ry" "Rz" "PosHyp" "x*y===x*z")
 (use "RealLeAntiSym")
 (use "RealLeTimesCancelL" (pt "x") (pt "p"))
@@ -7921,8 +7903,8 @@
 (save "RealEqTimesCancelL")
 
 ;; RealEqTimesCancelR
-(set-goal
- "all x,y,z,p(Real x -> Real y -> Real z -> RealPos z p -> x*z===y*z -> x===y)")
+(set-goal "all x,y,z,p(
+ Real x -> Real y -> Real z -> RealPos z p -> x*z===y*z -> x===y)")
 (assume "x" "y" "z" "p" "Rx" "Ry" "Rz" "PosHyp" "x*z===y*z")
 (use "RealEqTimesCancelL" (pt "z") (pt "p"))
 (autoreal)
