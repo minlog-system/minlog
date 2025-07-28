@@ -1,18 +1,8 @@
-;; 2025-04-01.  pos.scm
-
-;; NatLePosToNatToPos added.  Franziskus Wiesnet's pos_add.scm
-;; included.  Theorems NatLePosExpNatF PosEqSym PosLeToNotLt
-;; PosLtMonTimes PosLtPosToLtTimes PosLeTimesPos PosLeNotEqToLt
-;; PosExpTwoSucc PosThirdBinom added.  pconst PosSqare added.
-;; Theorems PosLtMonSquare PosLeMonSquare PosLeMonSquareInv added.
-;; pconst ExBPos added, with if instead of orb (for efficiency).
-;; pconst PosLeast added.
-
-;; 2024-10-12.  pos.scm
+;; 2025-07-27.  pos.scm
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
-;; (load "~/temp/libnat2502.scm")
+;; (libload "nat.scm")
 ;; (set! COMMENT-FLAG #t)
 
 (if (not (assoc "nat" ALGEBRAS))
@@ -710,128 +700,234 @@
 	  (pconst-name-to-pconst "PosToNat"))
 	 (make-term-in-var-form var)))))
 
-;; We define the inverse NatToPos of PosToNat , using GRec
-
-;; (add-program-constant "NatToPosStep" (py "nat=>(nat=>pos)=>pos"))
-
-;; ;; Rules for NatToPosStep
-
-;; (add-computation-rules
-;;  "NatToPosStep n(nat=>pos)"
-;;  "[if (n<=Succ Zero) One
-;;       [if (NatEven n)
-;;  	  (SZero((nat=>pos)(NatHalf n)))
-;; 	  (SOne((nat=>pos)(NatHalf n)))]]")
-
-;; (add-computation-rules
-;;  "NatToPosStep n(nat=>pos)"
-;;  "[if (NatEven n)
-;;       (SZero((nat=>pos)(NatHalf n)))
-;;       [if (n=Succ Zero) One (SOne((nat=>pos)(NatHalf n)))]]")
-
-;; ;; NatToPosStepTotal
-;; (set-totality-goal "NatToPosStep")
-;; (fold-alltotal)
-;; (assume "n")
-;; (fold-alltotal)
-;; (assume "nat=>pos")
-;; (ng #t)
-;; (use "BooleIfTotal")
-;; (use "TotalVar")
-;; (use "TotalVar")
-;; (use "BooleIfTotal")
-;; (use "TotalVar")
-;; (use "TotalVar")
-;; (use "TotalVar")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save-totality)
-
-;; ;; NatToPosStepTotal
-;; (set-totality-goal "NatToPosStep")
-;; (assume "nat^" "Tnat" "(nat=>pos)^" "Th")
-;; (ng #t)
-;; (use "BooleIfTotal")
-;; (use "NatEvenTotal")
-;; (use "Tnat")
-;; (use "TotalPosSZero")
-;; (use "Th")
-;; (use "NatHalfTotal")
-;; (use "Tnat")
-;; (use "BooleIfTotal")
-;; (use "NatEqTotal")
-;; (use "Tnat")
-;; (use "TotalNatSucc")
-;; (use "TotalNatZero")
-;; (use "TotalPosOne")
-;; (use "TotalPosSOne")
-;; (use "Th")
-;; (use "NatHalfTotal")
-;; (use "Tnat")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save-totality)
-
 (add-program-constant "NatToPos" (py "nat=>pos"))
-
-;; Rules for NatToPos
-
 (add-computation-rules
- "NatToPos n"
- "(GRec nat pos)([n]n)n ([n,nat=>pos][if (n<=Succ Zero) One
-    [if (NatEven n)
-	(SZero((nat=>pos)(NatHalf n)))
-	(SOne((nat=>pos)(NatHalf n)))]])")
+ "NatToPos Zero" "1"
+ "NatToPos(Succ Zero)" "1"
+ "NatToPos(Succ(Succ n))"
+ "[if (NatEven n)
+      (SZero(NatToPos(Succ(NatHalf n))))
+      (SOne(NatToPos(Succ(NatHalf n))))]")
 
-;; (add-computation-rules
-;;  "NatToPos n" "(GRec nat pos)([n]n)n NatToPosStep")
+;; Test
+;; (pp (nt (pt "NatToPos 1")))  
+;; (pp (nt (pt "NatToPos 2")))  
+;; (pp (nt (pt "NatToPos 3")))  
+;; (pp (nt (pt "NatToPos 4")))
+;; (pp (nt (pt "NatToPos 5")))
+;; (pp (nt (pt "NatToPos 6")))
+;; (pp (nt (pt "NatToPos 7")))
+;; (pp (nt (pt "NatToPos 8")))
+;; (pp (nt (pt "NatToPos 9")))
 
-;; NatToPosTotal
+;; We prove that NatToPos is total.
+
+;; 2025-05-17
+
+;; (pp "NatHalfLt")
+;; all n(Zero<n -> NatHalf n<n)
+
+;; (pp "CVIndPvar")
+;; (F -> allnc n^ (Pvar nat)n^) -> 
+;; all n(all m(m<n -> (Pvar nat)m) -> (Pvar nat)n) -> all n (Pvar nat)n
+
+;; NatToPosStep
+(set-goal "all n(Zero<n -> all m(m<=Succ n -> TotalPos(NatToPos m)) -> 
+ TotalPos(NatToPos(Succ(Succ n))))")
+(assume "n" "0<n" "Prog")
+(ng #t)
+(cases (pt "NatEven n"))
+;; 4,5
+(assume "En")
+(ng #t)
+(use "TotalPosSZero")
+(use "Prog")
+(ng #t)
+(use "NatHalfLe")
+;; 5
+(assume "On")
+(ng #t)
+(use "TotalPosSOne")
+(use "Prog")
+(ng #t)
+(use "NatHalfLe")
+;; Proof finished.
+;; (cp)
+(save "NatToPosStep")
+
 (set-totality-goal "NatToPos")
 (fold-alltotal)
-(assume "n")
-(ng #t)
-(use "BooleIfTotal")
+(use "CVIndPvar")
+;; 3,4
+(assume "Absurd")
+(assume "n^")
+(use "EfTotalPos")
+(use "Absurd")
+;; 4
+(cases)
+;; 8,9
+(assume "Useless")
 (use "TotalVar")
+;; 9
+(cases)
+;; 11,12
+(assume "Useless")
 (use "TotalVar")
-(use "BooleIfTotal")
+;; 12
+(cases)
+;; 14,15
+(assume "Useless")
 (use "TotalVar")
-(use "TotalVar")
-(use "TotalVar")
+;; 15
+(assume "n" "Prog")
+(use "NatToPosStep")
+(use "Truth")
+(assume "m" "mBd")
+(use "Prog")
+(use "NatLeToLtSucc")
+(use "mBd")
 ;; Proof finished.
 ;; (cp)
 (save-totality)
 
-;; Use cNatPos instead of the pconst NatToPos to block unwanted unfoldings
+;; We now aim at proving that NatToPos and PosToNat are inverse to each other.
 
-;; NatPos
-(set-goal "all n exl p p=NatToPos n")
-(assume "n")
-(intro 0 (pt "NatToPos n"))
+;; (display-pconst "NatToPos" "PosToNat")
+
+;; NatToPos
+;;   comprules
+;; 0	NatToPos Zero	1
+;; 1	NatToPos(Succ Zero)	1
+;; 2	NatToPos(Succ(Succ n))
+;; 	[if (NatEven n)
+;;  (SZero(NatToPos(Succ(NatHalf n))))
+;;  (SOne(NatToPos(Succ(NatHalf n))))]
+;; PosToNat
+;;   comprules
+;; 0	PosToNat 1	Succ Zero
+;; 1	PosToNat(SZero p)	NatDouble(PosToNat p)
+;; 2	PosToNat(SOne p)	Succ(PosToNat(SZero p))
+
+;; NatToPosDouble
+(set-goal "all n(Zero<n ->  NatToPos(NatDouble n)=SZero(NatToPos n))")
+(cases)
+;; 2,3
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(assume "n" "Useless")
+(ng #t)
+(simp "NatHalfDouble")
+(simp "NatEvenDouble")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
-(save "NatPos")
+(save "NatToPosDouble")
 
-(animate "NatPos")
+;; NatToPosSuccDouble
+(set-goal "all n(Zero<n ->  NatToPos(Succ(NatDouble n))=SOne(NatToPos n))")
+(cases)
+;; 2,3
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(assume "n" "Useless")
+(ng #t)
+(simp "NatHalfSuccDouble")
+(simp (pf "NatEven(Succ(NatDouble n)) -> F"))
+(use "Truth")
+(use "NatEvenToOddSucc")
+(use "NatEvenDouble")
+;; Proof finished.
+;; (cp)
+(save "NatToPosSuccDouble")
 
-;; NatPosExFree
-(set-goal "all n cNatPos n=NatToPos n")
-(assume "n")
+;; NatLtZeroPos
+(set-goal "all p Zero<p")
+(ind)
+(use "Truth")
+(ng #t)
+(assume "p" "0<p")
+(use "NatLt0Double")
+(use "0<p")
+(ng #t)
+(strip)
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
-(save "NatPosExFree")
+(save "NatLtZeroPos")
+(save "NatLt0Pos")
 
-(deanimate "NatPos")
-
-(set-totality-goal "cNatPos")
-(fold-alltotal)
-(assume "n")
-(use "PosTotalVar")
+;; NatToPosToNatId
+(set-goal "all p NatToPos(PosToNat p)=p")
+(ind)
+;; 2-4
+(use "Truth")
+;; 3
+(ng #t)
+(assume "p" "IH")
+(simp "NatToPosDouble")
+(use "IH")
+(use "NatLtZeroPos")
+;; 4
+(ng #t)
+(assume "p" "IH")
+(simp "NatToPosSuccDouble")
+(use "IH")
+(use "NatLtZeroPos")
 ;; Proof finished.
 ;; (cp)
-(save "cNatPosTotal")
+(save "NatToPosToNatId")
+
+;; PosToNatToPosIdSucc
+(set-goal "all n PosToNat(NatToPos(Succ n))=Succ n")
+(use "CVInd")
+(ng #t)
+(cases)
+;; 4,5
+(assume "Useless")
+(use "Truth")
+;; 5
+(assume "n" "Prog")
+(ng #t)
+(cases (pt "NatEven n"))
+;; 9,10
+(assume "En")
+(ng #t)
+(simp "Prog")
+;; ?^13:NatDouble(Succ(NatHalf n))=Succ(Succ n)
+(use "NatDoubleSuccHalfEven")
+(use "En")
+(use "NatLeToLtSucc")
+(use "NatHalfLe")
+;; 10
+(assume "On")
+(ng #t)
+(simp "Prog")
+(ng #t)
+(use "NatDoubleHalfOdd")
+(use "On")
+(use "NatLeToLtSucc")
+(use "NatHalfLe")
+;; Proof finished.
+;; (cp)
+(save "PosToNatToPosIdSucc")
+
+;; PosToNatToPosId
+(set-goal "all n(Zero<n -> PosToNat(NatToPos n)=n)")
+(cases)
+;; 2,3
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(assume "n" "Useless")
+(use "PosToNatToPosIdSucc")
+;; Proof finished.
+;; (cp)
+(save "PosToNatToPosId")
 
 ;; Rules for PosPlus
 
@@ -935,22 +1031,6 @@
 ;; Proof finished.
 ;; (cp)
 (save "PosPlusEqP")
-
-;; NatLtZeroPos
-(set-goal "all p Zero<p")
-(ind)
-(use "Truth")
-(ng #t)
-(assume "p" "0<p")
-(use "NatLt0Double")
-(use "0<p")
-(ng #t)
-(strip)
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "NatLtZeroPos")
-(save "NatLt0Pos")
 
 ;; SZeroPosPlus
 (set-goal "all p SZero p=p+p")
@@ -1056,273 +1136,6 @@
 ;; (cp)
 (add-rewrite-rule "p+PosS q" "PosS(p+q)")
 
-;; To prove "all p,q,r p+(q+r)=p+q+r" by
-;; pos-induction seems to be difficult.  Solutions: (1) Using the rules
-;; just proved one can mimic the proof in nat.  This requires
-;; successor-induction for pos, which has to be proven before (see
-;; wwwpublic/seminars/prosemss04/sucind.scm).  (2) Another more general
-;; way out is to transfer the problem to nat via appropriate functions
-;; and then use associativity in nat.  (For an alternative see
-;; examples/ordinals/reflection_numbers_thms.scm)
-
-;; GRecDef
-(set-goal "all (nat=>nat),nat,(nat=>(nat=>pos)=>pos)
-            (GRec nat pos)(nat=>nat)nat(nat=>(nat=>pos)=>pos)=
-            (GRecGuard nat pos)(nat=>nat)nat(nat=>(nat=>pos)=>pos)True")
-(assume "(nat=>nat)" "nat" "(nat=>(nat=>pos)=>pos)")
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "GRecDef")
-
-;; NatToPosEqSZeroNatToPosHalf
-(set-goal "all n(Succ Zero<n -> NatEven n ->
-                   NatToPos n=SZero(NatToPos(NatHalf n)))")
-(assume "n" "1<n" "En")
-(ng #t)
-(assert "n<=Succ Zero -> F")
-(assume "n<=1")
-(assert "Succ Zero<Succ Zero")
-(use "NatLtLeTrans" (pt "n"))
-(use "1<n")
-(use "n<=1")
-(assume "Absurd")
-(use "Absurd")
-(assume "Not1<n")
-(simp "Not1<n")
-(ng #t)
-(simp "En")
-(ng #t)
-(assert "NatHalf n<n")
- (use "NatHalfLt")
- (use "NatLtTrans" (pt "Succ Zero"))
- (use "Truth")
- (use "1<n")
-(assume "NatHalf n<n")
-(simp "NatHalf n<n")
-(ng #t)
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "NatToPosEqSZeroNatToPosHalf")
-
-;; NatToPosEqSOneNatToPosHalf
-(set-goal "all n(Succ Zero<n -> (NatEven n -> F) -> 
-                 NatToPos n=SOne(NatToPos(NatHalf n)))")
-(assume "n" "1<n" "NotEn")
-(ng #t)
-(assert "n<=Succ Zero -> F")
-(assume "n<=1")
-(assert "Succ Zero<Succ Zero")
-(use "NatLtLeTrans" (pt "n"))
-(use "1<n")
-(use "n<=1")
-(assume "Absurd")
-(use "Absurd")
-(assume "NotLen1")
-(simp "NotLen1")
-(ng #t)
-(simp "NotEn")
-(ng #t)
-(assert "NatHalf n<n")
-(use "NatHalfLt")
-(use "NatLtTrans" (pt "Succ Zero"))
-(use "Truth")
-(use "1<n")
-(assume "NatHalf n<n")
-(simp "NatHalf n<n")
-(ng #t)
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "NatToPosEqSOneNatToPosHalf")
-
-;; ;; NatToPosEqSOneNatToPosHalf
-;; (set-goal "all n(Succ Zero<n -> (NatEven n -> F) -> 
-;;                  NatToPos n=SOne(NatToPos(NatHalf n)))")
-;; (assume "n" "1<n" "NotEn")
-;; (ng #t)
-;; (assert "n<=Succ Zero -> F")
-;; (assume "n<=1")
-;; (use "Not1<n")
-;; (assert "n<=Succ Zero -> F")
-;; (assume "n<=1")
-;; (assert "Succ Zero<Succ Zero")
-;; (use "NatLtLeTrans" (pt "n"))
-;; (use "1<n")
-;; (use "n<=1")
-;; (assume "Absurd" "Not1<n")
-;; (use "Absurd")
-;; (search)
-;; (assume "NotLen1")
-;; (simp "NotLen1")
-;; (ng #t)
-;; (simp "NotEn")
-;; (ng #t)
-;; (assert "NatHalf n<n")
-;; (use "NatHalfLt")
-;; (use "NatLtTrans" (pt "Succ Zero"))
-;; (use "Truth")
-;; (use "1<n")
-;; (assume "NatHalf n<n")
-;; (simp "NatHalf n<n")
-;; (ng #t)
-;; (use "Truth")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "NatToPosEqSOneNatToPosHalf")
-
-;; NatHalfSuccEven
-(set-goal "all n(NatEven n -> NatHalf(Succ n)=NatHalf n)")
-(use "CVIndPvar")
-(assume "Absurd")
-(strip)
-(use "EfAtom")
-(use "Absurd")
-(assume "n" "Prog" "En")
-(cases (pt "n"))
-(ng #t)
-(strip)
-(use "Truth")
-(assume "n1" "n=Sn1")
-(cases (pt "n1"))
-(ng #t)
-(assume "n1=0")
-(simphyp-with-to "n=Sn1" "n1=0" "n=1")
-(simphyp-with-to "En" "n=1" "Absurd")
-(use "Absurd")
-(assume "n2" "n1=Sn2")
-(ng #t)
-(use "Prog")
-(simp "n=Sn1")
-(simp "n1=Sn2")
-(use "NatLtTrans" (pt "Succ n2"))
-(use "Truth")
-(use "Truth")
-(simphyp-with-to "En" "n=Sn1" "EnSimp")
-(simphyp-with-to "EnSimp" "n1=Sn2" "EnSimpSimp")
-(use "EnSimpSimp")
-;; Proof finished.
-;; (cp)
-(save "NatHalfSuccEven")
-
-;; PosToNatToPosId
-(set-goal "all n(Zero<n -> PosToNat(NatToPos n)=n)")
-(use "CVIndPvar")
-(assume "Absurd" "n^" "Useless")
-(use "EfAtom")
-(use "Absurd")
-(assume "n" "Prog" "0<n")
-(use "NatLeLtCases" (pt "n") (pt "Succ Zero"))
-;; 7,8
-(assume "n<=1")
-(simp "n<=1")
-(ng #t)
-(use "NatLeAntiSym")
-(use "NatLtToSuccLe")
-(use "0<n")
-(use "n<=1")
-;; 8
-(assume "1<n")
-(cases (pt "NatEven n"))
-;; 16,17
-(assume "En")
-(assert "NatToPos n=SZero(NatToPos(NatHalf n))")
- (use "NatToPosEqSZeroNatToPosHalf")
- (use "1<n")
- (use "En")
-(assume "NatToPos n=SZero(NatToPos(NatHalf n))")
-(simp "NatToPos n=SZero(NatToPos(NatHalf n))")
-(simp "PosToNat1CompRule")
-(simp "Prog")
-(use "NatDoubleHalfEven")
-(use "En")
-(use "NatLtZeroHalfEven")
-(use "0<n")
-(use "En")
-(use "NatHalfLt")
-(use "0<n")
-;; 17
-(assume "NotEn")
-(assert "NatToPos n=SOne(NatToPos(NatHalf n))")
- (use "NatToPosEqSOneNatToPosHalf")
- (use "1<n")
- (use "NotEn")
-(assume "NatToPos n=SOne(NatToPos(NatHalf n))")
-(simp "NatToPos n=SOne(NatToPos(NatHalf n))")
-(simp "PosToNat2CompRule")
-(cases (pt "n"))
-(assume "n=0")
-(use "EfAtom")
-(simphyp-with-to "NotEn" "n=0" "Absurd")
-(use "Absurd")
-(use "Truth")
-(assume "n1" "n=Succ n1")
-(simp "PosToNat1CompRule")
-(assert "NatEven n1")
-(use "NatOddSuccToEven")
-(simp "<-" "n=Succ n1")
-(use "NotEn")
-(assume "En1")
-(simp "NatHalfSuccEven")
-(assert "PosToNat(SZero(NatToPos(NatHalf n1)))=n1")
- (simp "PosToNat1CompRule")
- (simp "Prog")
- (use "NatDoubleHalfEven")
- (use "En1")
- (simphyp-with-to "1<n" "n=Succ n1" "0<n1")
-
- (use "NatLtZeroHalfEven")
- (use "0<n1")
- (use "En1")
- ;; ?^61:NatHalf n1<n
- (simp "n=Succ n1")
- (use "NatHalfLtSucc")
- ;; Assertion proved.
- (assume "PosToNat(SZero(NatToPos(NatHalf n1)))=n1")
-(simp "Prog")
-(simp "NatDoubleHalfEven")
-(use "Truth")
-(use "En1")
-(use "NatLtZeroHalfEven")
-;; ?^75:Zero<n1
-(assert "Succ Zero<Succ n1")
-(simp "<-" "n=Succ n1")
-(use "1<n")
-;; Assertion proved.
-(assume "S0<Sn1")
-(use "S0<Sn1")
-;; 76
-(use "En1")
-(simp "n=Succ n1")
-(use "NatHalfLtSucc")
-(use "En1")
-;; Proof finished.
-;; (cp)
-(save "PosToNatToPosId")
-
-;; NatLePosToNatToPos
-(set-goal "all n,m(n<=m -> n<=PosToNat(NatToPos m))")
-(assume "n")
-(cases)
-;; Cases 1
-(assume "n<=0")
-(use "NatLeTrans" (pt "Zero"))
-;; NatLeTrans 1
-(use "n<=0")
-;; NatLeTrans 2
-(use "Truth")
-;; Cases 2
-(assume "n0" "n<n0")
-(simp "PosToNatToPosId")
-;; PosToNatToPosId 1
-(use "n<n0")
-;; PosToNatToPosId 2
-(use "Truth")
-;; Proof finished
-;; (cp)
-(save "NatLePosToNatToPos")
-
 ;; PosEqSym
 (set-goal "all p,q(p=q -> q=p)")
 (ind)
@@ -1334,6 +1147,7 @@
 (assume "p" 1)
 (cases)
 (auto)
+;; Proof finished.
 ;; (cp)
 (save "PosEqSym")
 
@@ -1346,82 +1160,6 @@
 ;; Proof finished.
 ;; (cp)
 (save "PosEqTrans")
-
-;; NatToPosToNatId
-(set-goal "all p NatToPos(PosToNat p)=p")
-(ind) 
-;; 2-4
-(ng #t)
-(use "Truth")
-;; 3
-(assume "p" "IH")
-(simp "NatToPos0CompRule")
-(assert "NatDouble(PosToNat p)<=Succ Zero -> F")
-(use "NatLeDoubleOne")
-(use "NatLtZeroPos")
-;; Assertion proved.
-(assume "Assertion")
-(simp "Assertion")
-(ng #t)
-(simp "NatEvenDouble")
-(ng #t)
-(simp "NatHalfDouble")
-(use "PosEqTrans" (pt "NatToPos(PosToNat p)"))
-(simp "NatLtDouble")
-;; ?^19:(GRecGuard nat pos)([n]n)(PosToNat p)
-;;      ([n,(nat=>pos)]
-;;        [if (n<=Succ Zero)
-;;          1
-;;          [if (NatEven n)
-;;           (SZero((nat=>pos)(NatHalf n)))
-;;           (SOne((nat=>pos)(NatHalf n)))]])
-;;      True=
-;;      NatToPos(PosToNat p)
-(use "Truth")
-(use "NatLtZeroPos")
-(use "IH")
-;; 4
-(assume "p" "IH")
-(simp "NatToPos0CompRule")
-(ng #t)
-(assert "NatDouble(PosToNat p)=Zero -> F")
-(assume "EqH")
-(assert "Zero<NatDouble(PosToNat p)")
-(use "NatLt0Double")
-(use "NatLtZeroPos")
-(simp "EqH")
-(assume "Absurd")
-(use "Absurd")
-;; Assertion proved.
-(assume "Assertion")
-(simp "Assertion")
-(ng #t)
-(simp "NatEvenToOddSucc")
-(ng #t)
-(simp "NatHalfSuccDouble")
-(assert "p<Succ(NatDouble(PosToNat p))")
-(use "NatLeToLtSucc")
-(use "NatLeDouble")
-;; Asserton proved.
-(assume "LtSucc")
-(simp "LtSucc")
-(use "PosEqTrans" (pt "NatToPos(PosToNat p)"))
-;; ?^44:(GRecGuard nat pos)([n]n)(PosToNat p)
-;;      ([n,(nat=>pos)]
-;;        [if (n<=Succ Zero)
-;;          1
-;;          [if (NatEven n)
-;;           (SZero((nat=>pos)(NatHalf n)))
-;;           (SOne((nat=>pos)(NatHalf n)))]])
-;;      True=
-;;      NatToPos(PosToNat p)
-(use "Truth")
-(use "IH")
-;; ?^36:NatEven(NatDouble(PosToNat p))
-(use "NatEvenDouble")
-;; Proof finished.
-;; (cp)
-(save "NatToPosToNatId")
 
 ;; PosToNatInj
 (set-goal "all p,q(PosToNat p=PosToNat q -> p=q)")
@@ -1474,6 +1212,68 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatLtSuccZeroOdd")
+
+;; NatToPosEqSZeroNatToPosHalf
+(set-goal "all n(Succ Zero<n -> NatEven n ->
+ NatToPos n=SZero(NatToPos(NatHalf n)))")
+(cases)
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+(cases)
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+(assume "n")
+(ng #t)
+(assume "Useless" "En")
+(simp "En")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatToPosEqSZeroNatToPosHalf")
+
+(pp "NatToPos2CompRule")
+;; all n^ 
+;;  NatToPos(Succ(Succ n^))eqd
+;;  [if (NatEven n^)
+;;    (SZero(NatToPos(Succ(NatHalf n^))))
+;;    (SOne(NatToPos(Succ(NatHalf n^))))]
+
+;; NatToPosEqSOneNatToPosHalf
+(set-goal "all n(Succ Zero<n -> (NatEven n -> F) -> 
+                 NatToPos n=SOne(NatToPos(NatHalf n)))")
+(cases)
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(cases)
+;; 6,7
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 7
+(ng #t)
+(assume "n" "Useless" "On")
+(simp "On")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatToPosEqSOneNatToPosHalf")
+
+(pp "NatToPos2CompRule")
+
+;; all n^ 
+;;  NatToPos(Succ(Succ n^))eqd
+;;  [if (NatEven n^)
+;;    (SZero(NatToPos(Succ(NatHalf n^))))
+;;    (SOne(NatToPos(Succ(NatHalf n^))))]
+
+(display-pconst "PosS")
+;; 0	PosS 1	2
+;; 1	PosS(SZero p)	SOne p
+;; 2	PosS(SOne p)	SZero(PosS p)
 
 ;; SuccPosS
 (set-goal "all n(Zero<n -> NatToPos(Succ n)=PosS(NatToPos n))")
@@ -1629,7 +1429,6 @@
 ;; (cp)
 (save "NatToPosPlus")
 
-;; Commutativity of + for pos
 ;; PosPlusComm
 (set-goal "all p,q p+q=q+p")
 (assume "p" "q")
@@ -1659,7 +1458,7 @@
 ;; (cp)
 (save "PosPlusComm")
 
-;; Associativity of + for pos
+;; NatPlusAssoc
 (set-goal "all p,q,r p+(q+r)=p+q+r")
 (assume "p" "q" "r")
 (assert "p+(q+r)=NatToPos(PosToNat(p+(q+r)))")
@@ -1878,7 +1677,6 @@
 (save "PosTimesPlusDistr")
 (add-rewrite-rule "p*(q+r)" "p*q+p*r")
 
-;; Commutativity of * for pos
 ;; PosTimesComm
 (set-goal "all p,q p*q=q*p")
 (assume "p" "q")
@@ -1921,7 +1719,7 @@
 (save "PosTimesPlusDistrLeft")
 (add-rewrite-rule "(p+q)*r" "p*r+q*r")
 
-;; Associativity of * for pos
+;; PosTimesAssoc
 (set-goal "all p,q,r p*(q*r)=p*q*r")
 (assume "p" "q" "r")
 (assert "p*(q*r)=NatToPos(PosToNat(p*(q*r)))")
@@ -1952,6 +1750,7 @@
 (save "PosTimesAssoc")
 (add-rewrite-rule "p*(q*r)" "p*q*r")
 
+;; PosTimesSOne
 (set-goal "all p,q SOne p*q=SZero(p*q)+q")
 (assume "p")
 (ind)
@@ -5579,29 +5378,6 @@
 
 ;; Added 2023-04-16
 
-;;  NatLtZeroPosToNat
-(set-goal "all p Zero<PosToNat p")
-(ind)
-;; 2-4
-(use "Truth")
-;; 3
-(assume "p" "IH")
-(use "NatLtLeTrans" (pt "PosToNat p"))
-(use "IH")
-(simp "PosToNatLe")
-(use "Truth")
-;; 4
-(assume "p" "IH")
-(use "NatLtLeTrans" (pt "PosToNat p"))
-(use "IH")
-(simp "PosToNatLe")
-(use "PosLeTrans" (pt "SZero p"))
-(use "Truth")
-(use "Truth")
-;; Proof finished.
-;; (cp)
-(save "NatLtZeroPosToNat")
-
 ;; PosToNatNotZero
 (set-goal "all p(PosToNat p=Zero -> F)")
 (assume "p" "p=0")
@@ -5612,7 +5388,7 @@
 (assert "PosToNat p<PosToNat p")
 (use "NatLeLtTrans" (pt "Zero"))
 (use "p<=0")
-(use "NatLtZeroPosToNat")
+(use "NatLtZeroPos")
 ;; Assertion proved.
 (assume "Absurd")
 (use "Absurd")
@@ -6156,7 +5932,7 @@
 (use "NatLtDouble")
 ;; ?^29:Zero<q
 ;; This should rewrite to True
-(use "NatLtZeroPosToNat")
+(use "NatLtZeroPos")
 (use "2<=p")
 ;; ?^11:p*SOne q=p*SZero q+p
 (use "Truth")
@@ -6188,17 +5964,6 @@
 ;; Proof finished.
 ;; (cp)
 (save "PosLeMonNatToPos")
-
-;; PosLeMoncNatPos
-(set-goal "all n,m(n<=m -> cNatPos n<=cNatPos m)")
-(assume "n" "m" "n<=m")
-(simp "NatPosExFree")
-(simp "NatPosExFree")
-(use "PosLeMonNatToPos")
-(use "n<=m")
-;; Proof finished.
-;; (cp)
-(save "PosLeMoncNatPos")
 
 ;; NatEvenTwoExp
 (set-goal "all n(Zero<n -> NatEven(PosToNat(2**n)))")
@@ -6491,17 +6256,18 @@
 ;; (cp)
 (save "PosToOddTimesEq")
 
-;; NatToPosDouble
-(set-goal "all n(Zero<n -> SZero(NatToPos n)=NatToPos(NatDouble n))")
-(assume "n" "0<n")
-(simp "<-" "NatDoublePlusEq")
-(simp "NatToPosPlus")
-(use "SZeroPosPlus")
-(use "0<n")
-(use "0<n")
-;; Proof finished.
-;; (cp)
-(save "NatToPosDouble")
+;; Already defined, with reversed equality.
+;; ;; NatToPosDouble
+;; (set-goal "all n(Zero<n -> SZero(NatToPos n)=NatToPos(NatDouble n))")
+;; (assume "n" "0<n")
+;; (simp "<-" "NatDoublePlusEq")
+;; (simp "NatToPosPlus")
+;; (use "SZeroPosPlus")
+;; (use "0<n")
+;; (use "0<n")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatToPosDouble")
 
 ;; PosLogTwoExp
 (set-goal "all n PosLog(2**n)=n")
@@ -6651,17 +6417,6 @@
 ;; (cp)
 (save "NatToPosMax")
 
-;; NatPosMax
-(set-goal "all n,m cNatPos(n max m)=cNatPos n max cNatPos m")
-(assume "n" "m")
-(simp "NatPosExFree")
-(simp "NatPosExFree")
-(simp "NatPosExFree")
-(use "NatToPosMax")
-;; Proof finished.
-;; (cp)
-(save "NatPosMax")
-
 ;; PosLeBoundSharp
 (set-goal "all p(1<p -> exl n(2**Pred n<p andnc p<=2**n))")
 (assume "p" "1<p")
@@ -6749,7 +6504,7 @@
 (add-program-constant "PosF" (py "nat=>pos"))
 (add-computation-rules
  "PosF Zero" "One"
- "PosF(Succ n)" "PosF n*cNatPos(Succ n)")
+ "PosF(Succ n)" "PosF n*NatToPos(Succ n)")
 
 (set-totality-goal "PosF")
 (fold-alltotal)
@@ -6771,7 +6526,6 @@
 (assume "n" "IH")
 (simp "PosF1CompRule")
 (simp "PosToNatTimes")
-(simp "NatPosExFree")
 (simp "PosToNatToPosId")
 (simp "IH")
 (use "Truth")
@@ -6804,10 +6558,9 @@
 (save "NatLeOneNatF")
 
 ;; PosTimesChoosePosF
-(set-goal "all n,m(m<=n -> cNatPos(Choose n m)*PosF(n--m)*PosF m=PosF n)")
+(set-goal "all n,m(m<=n -> NatToPos(Choose n m)*PosF(n--m)*PosF m=PosF n)")
 (assume "n" "m" "m<=n")
 (simp "<-" "NatFToPosF")
-(simp "NatPosExFree")
 (simp "<-" "NatToPosTimes")
 (simp "<-" "NatFToPosF")
 (simp "<-" "NatToPosTimes")
