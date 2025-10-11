@@ -1,4 +1,4 @@
-;; 2020-04-06.  boole.scm
+;; 2025-10-07.  boole.scm
 ;; 7. Formulas and comprehension terms
 ;; ===================================
 
