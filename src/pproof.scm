@@ -1,4 +1,4 @@
-;; 2025-04-02 pproof.scm
+;; 2025-10-07 pproof.scm
 ;; 11. Partial proofs
 ;; ==================
 
@@ -1871,7 +1871,7 @@
        (let ((nc-viols (nc-violations final-proof)))
 	 (if (pair? nc-viols)
 	     (begin
-	       (comment "Warning: nc-intro with cvar(s)")
+	       (comment "Warning: nc-intro with cvar(s) ")
 	       (for-each comment (map (lambda (x)
 					(if (var-form? x)
 					    (var-to-string x)
@@ -2229,73 +2229,41 @@
 	       (else (myerror
 		      "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
 		      "left or right expected" x1))))
+	     ;changed 2025-08-21. total var has a totally-inhabited type
 	     ((or (all-form? used-formula) (allnc-form? used-formula))
 	      (let* ((var (car (quant-form-to-vars used-formula)))
-		     (type1 (var-to-type var))
-		     (t-deg1 (var-to-t-deg var))
-		     (type2 (term-to-type x1))
+		     (type (var-to-type var))
+		     (t-deg (var-to-t-deg var))
+		     (type1 (term-to-type x1))
 		     (free1 (term-to-free x1))
 		     (extra-vars (set-minus free1 (context-to-vars context))))
-		(if
-		 (term-form? x1)
-		 (if
-		  (null? extra-vars)
-		  (if
-		   (type-le? type2 type1)
-		   (if
-		    (not (and (t-deg-one? t-deg1)
-			      (not (synt-total? x1))))
-		    (let ((x2 (if (equal? type1 type2)
-                                  x1
-                                  ((types-to-embedding type2 type1) x1))))
-                      (list (if (all-form? used-formula)
-				(make-proof-in-all-elim-form proof x2)
-				(make-proof-in-allnc-elim-form proof x2))
-			    new-num-goals maxgoal))
-		    (myerror
-		     "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-		     "attempt to apply all-elim to non-total term" x1))
-		   (myerror
-		    "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-		    "types don't fit for all-elim" type1 type2
-		    "originating from all-formula" used-formula
-		    "and use-with argument" x1))
-		  (myerror
-		    "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-		    "variable in the context expected" (car extra-vars)))
-		 (myerror
-		  "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-		  "term expected" x1)))) ;before 2025-06-07 we had
-	     ;; ((or (all-form? used-formula) (allnc-form? used-formula))
-	     ;;  (if
-	     ;;   (term-form? x1)
-	     ;;   (let* ((var (car (quant-form-to-vars used-formula)))
-	     ;; 	      (type1 (var-to-type var))
-	     ;; 	      (t-deg1 (var-to-t-deg var))
-	     ;; 	      (type2 (term-to-type x1)))
-	     ;; 	 (if
-	     ;; 	  (type-le? type2 type1)
-	     ;; 	  (if
-	     ;; 	   (not (and (t-deg-one? t-deg1)
-	     ;; 		     (not (synt-total? x1))))
-	     ;; 	   (let ((x2 (if (equal? type1 type2)
-             ;;                     x1
-             ;;                     ((types-to-embedding type2 type1) x1))))
-             ;;         (list (if (all-form? used-formula)
-	     ;; 		       (make-proof-in-all-elim-form proof x2)
-	     ;; 		       (make-proof-in-allnc-elim-form proof x2))
-	     ;; 		   new-num-goals maxgoal))
-	     ;; 	   (myerror
-	     ;; 	    "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-	     ;; 	    "attempt to apply all-elim to non-total term" x1))
-	     ;; 	  (myerror
-	     ;; 	   "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-	     ;; 	   "types don't fit for all-elim" type1 type2
-	     ;; 	   "originating from all-formula" used-formula
-	     ;; 	   "and use-with argument" x1)))
-	     ;;   (myerror
-	     ;; 	"x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
-	     ;; 	"term expected" x1)))
+		(cond
+		 ((not (term-form? x1))
+		  (myerror "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
+			   "term expected" x1))
+		 ((pair? extra-vars)
+		  (myerror "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
+			   "variable in the context expected" (car extra-vars)))
+		 ((not (type-le? type1 type))
+		  (myerror "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
+			   "types don't fit for all-elim" type1 type
+			   "originating from all-formula" used-formula
+			   "and use-with argument" x1))
+		 ((and (t-deg-one? t-deg) (not (synt-total? x1)))
+		  (myerror "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
+			   "attempt to apply all-elim to non-total term" x1))
+		 ((and (t-deg-one? t-deg) (not (type-to-total-inhab type1)))
+		  (myerror "x-and-x-list-to-proof-and-new-num-goals-and-maxgoal"
+			   "the type" type1
+			   "of the syntactically total term" x1
+			   "should be totally inhabited"))
+		 (else (let ((x2 (if (equal? type type1)
+                                     x1
+                                     ((types-to-embedding type1 type) x1))))
+			 (list (if (all-form? used-formula)
+				   (make-proof-in-all-elim-form proof x2)
+				   (make-proof-in-allnc-elim-form proof x2))
+			       new-num-goals maxgoal))))))
 	     ((atom-form? used-formula)
 	      (cond
 	       ((term=? (make-term-in-const-form
@@ -4259,7 +4227,7 @@
       coind-step-avars
       (list
        (apply
-	mk-proof-in-nc-intro-form
+	mk-proof-in-intro-form
 	(append
 	 aconst-vars
 	 (list
