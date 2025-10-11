@@ -3883,6 +3883,41 @@
 ;; (cp)
 (save "IfOrbEq")
 
+;; ExBNatElim
+(set-goal "all ws,n(ExBNat n ws -> allnc m(m<n -> ws m -> Pvar) -> Pvar)")
+(assume "ws")
+(ind)
+;; 3,4
+(ng #t)
+(assume "Absurd" "AllHyp")
+(use "AllHyp" (pt "Zero"))
+(use "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(simp "IfOrbEq")
+(assume "OrHyp" "AllHyp")
+(use "OrElim" (pt "ExBNat n ws") (pt "ws n"))
+(use "OrHyp")
+(assume "ExbHyp")
+(use "IH")
+(use "ExbHyp")
+(assume "m" "m<n")
+(use "AllHyp")
+(use "NatLtTrans" (pt "n"))
+(use "m<n")
+(use "Truth")
+;; 16
+(assume "ws n")
+(use "AllHyp" (pt "n"))
+(use "Truth")
+(use "ws n")
+;; Proof finished.
+;; (cp)
+(save "ExBNatElim")
+
 ;; Code discarded 2025-09-14.  Now proved without ExBNatElim
 ;; ;; ExBNatToExNc
 ;; (set-goal "all ws,n(ExBNat n ws -> exnc m(m<n andnc ws m))")
