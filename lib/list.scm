@@ -1,9 +1,11 @@
-;; 2024-01-04.  list.scm.
+;; 2025-10-11.  list.scm.
 
-;; (load "~/git/minlog/init.scm")
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(set! COMMENT-FLAG #t)
+|#
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")"))
@@ -203,7 +205,7 @@
 (add-ids
  (list (list "RTotalList" (make-arity (py "list alpha")) "list"))
  '("RTotalList (Nil alpha)" "RTotalListNil")
- '("allnc x^((Pvar alpha)x^ -> allnc xl^(RTotalList xl^ ->
+ '("all x^((Pvar alpha)x^ -> all xl^(RTotalList xl^ ->
     RTotalList(x^ ::xl^)))"
    "RTotalListCons"))
 
@@ -212,16 +214,16 @@
 
 (pp "RTotalListCons")
 
-;; allnc x^(
+;; all x^(
 ;;  (Pvar alpha)x^ -> 
-;;  allnc xl^(
+;;  all xl^(
 ;;   (RTotalList (cterm (x^0) (Pvar alpha)x^0))xl^ -> 
 ;;   (RTotalList (cterm (x^0) (Pvar alpha)x^0))(x^ ::xl^)))
 
 (add-ids
  (list (list "NTotalList" (make-arity (py "list alpha")) "nat"))
  '("NTotalList (Nil alpha)" "NTotalListNil")
- '("allnc x^((Pvar alpha)^ x^ -> allnc xl^(NTotalList xl^ ->
+ '("all x^((Pvar alpha)^ x^ -> all xl^(NTotalList xl^ ->
     NTotalList (x^ ::xl^)))"
    "NTotalListCons"))
 
@@ -230,16 +232,16 @@
 
 (pp "NTotalListCons")
 
-;; allnc x^(
+;; all x^(
 ;;  (Pvar alpha)^ x^ -> 
-;;  allnc xl^(
+;;  all xl^(
 ;;   (NTotalList (cterm (x^0) (Pvar alpha)^ x^0))xl^ -> 
 ;;   (NTotalList (cterm (x^0) (Pvar alpha)^ x^0))(x^ ::xl^)))
 
 (add-ids
  (list (list "RTotalListNc" (make-arity (py "list alpha"))))
  '("RTotalListNc (Nil alpha)" "RTotalListNcNil")
- '("allnc x^((Pvar alpha)^ x^ -> allnc xl^(RTotalListNc xl^ ->
+ '("all x^((Pvar alpha)^ x^ -> all xl^(RTotalListNc xl^ ->
     RTotalListNc(x^ ::xl^)))"
   "RTotalListNcCons"))
  
@@ -248,9 +250,9 @@
 
 (pp "RTotalListNcCons")
 
-;; allnc x^(
+;; all x^(
 ;;  (Pvar alpha)^ x^ -> 
-;;  allnc xl^(
+;;  all xl^(
 ;;   (RTotalListNc (cterm (x^0) (Pvar alpha)^ x^0))xl^ -> 
 ;;   (RTotalListNc (cterm (x^0) (Pvar alpha)^ x^0))(x^ ::xl^)))
 
@@ -269,12 +271,12 @@
 ;; TotalList(Nil alpha)
 
 (pp "TotalListCons")
-;; allnc x^(Total x^ -> allnc xl^(TotalList xl^ -> TotalList(x^ ::xl^)))
+;; all x^(Total x^ -> all xl^(TotalList xl^ -> TotalList(x^ ::xl^)))
 
 (add-ids
  (list (list "ANTotalList" (make-arity (py "list alpha")) "nat"))
  '("ANTotalList(Nil alpha)" "ANTotalListNil")
- '("allnc x^(TotalNc x^ -> allnc xl^(ANTotalList xl^ ->
+ '("all x^(TotalNc x^ -> all xl^(ANTotalList xl^ ->
     ANTotalList(x^ ::xl^)))"
    "ANTotalListCons"))
 
@@ -282,18 +284,18 @@
 ;; ANTotalList(Nil alpha)
 
 (pp "ANTotalListCons")
-;; allnc x^(TotalNc x^ -> allnc xl^(ANTotalList xl^ -> ANTotalList(x^ ::xl^)))
+;; all x^(TotalNc x^ -> all xl^(ANTotalList xl^ -> ANTotalList(x^ ::xl^)))
 
 (add-ids (list (list "STotalList" (make-arity (py "list alpha")) "nat"))
 	 '("STotalList(Nil alpha)" "STotalListNil")
-	 '("allnc x^,xl^(
+	 '("all x^,xl^(
              STotalList xl^ -> STotalList(x^ ::xl^))" "STotalListCons"))
 
 (pp "STotalListNil")
 ;; STotalList(Nil alpha)
 
 (pp "STotalListCons")
-;; allnc x^,xl^(STotalList xl^ -> STotalList(x^ ::xl^))
+;; all x^,xl^(STotalList xl^ -> STotalList(x^ ::xl^))
 
 ;; We could use (RTotalList (cterm (x^) T))xl^ for STotalList xl^.
 ;; However, STotalList is just convenient.
@@ -304,18 +306,18 @@
 ;; TotalListNc(Nil alpha)
 
 (pp "TotalListNcCons")
-;; allnc x^(TotalNc x^ -> allnc xl^(TotalListNc xl^ -> TotalListNc(x^ ::xl^)))
+;; all x^(TotalNc x^ -> all xl^(TotalListNc xl^ -> TotalListNc(x^ ::xl^)))
 
 (add-ids (list (list "STotalListNc" (make-arity (py "list alpha"))))
 	 '("STotalListNc(Nil alpha)" "STotalListNcNil")
-	 '("allnc x^,xl^(STotalListNc xl^ -> STotalListNc(x^ ::xl^))"
+	 '("all x^,xl^(STotalListNc xl^ -> STotalListNc(x^ ::xl^))"
 	   "STotalListNcCons"))
 
 (pp "STotalListNcNil")
 ;; STotalListNc(Nil alpha)
 
 (pp "STotalListNcCons")
-;; allnc x^,xl^(STotalListNc xl^ -> STotalListNc(x^ ::xl^))
+;; all x^,xl^(STotalListNc xl^ -> STotalListNc(x^ ::xl^))
 
 ;; 1-1-2-1.  Definitions
 ;; =====================
@@ -341,7 +343,7 @@
 "CoTotalListNcClause"
 "CoSTotalListNcClause"))
 
-;; allnc xl^(
+;; all xl^(
 ;;  (CoRTotalList (cterm (x^) (Pvar alpha)x^))xl^ -> 
 ;;  xl^ eqd(Nil alpha) orr 
 ;;  exr x^(
@@ -350,7 +352,7 @@
 ;;    (CoRTotalList (cterm (x^0) (Pvar alpha)x^0))xl^0 andl
 ;;    xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  (CoNTotalList (cterm (x^) (Pvar alpha)^ x^))xl^ -> 
 ;;  xl^ eqd(Nil alpha) orr 
 ;;  exr x^(
@@ -359,7 +361,7 @@
 ;;    (CoNTotalList (cterm (x^0) (Pvar alpha)^ x^0))xl^0 andl
 ;;    xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  (CoRTotalListNc (cterm (x^) (Pvar alpha)^ x^))xl^ -> 
 ;;  xl^ eqd(Nil alpha) ornc 
 ;;  exnc x^(
@@ -368,29 +370,29 @@
 ;;    (CoRTotalListNc (cterm (x^0) (Pvar alpha)^ x^0))xl^0 andnc 
 ;;    xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  CoTotalList xl^ -> 
 ;;  xl^ eqd(Nil alpha) orr 
 ;;  exr x^(Total x^ andd exr xl^0(CoTotalList xl^0 andl xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  CoANTotalList xl^ -> 
 ;;  xl^ eqd(Nil alpha) orr 
 ;;  exr x^(
 ;;   TotalNc x^ andr exr xl^0(CoANTotalList xl^0 andl xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  CoSTotalList xl^ -> 
 ;;  xl^ eqd(Nil alpha) orr 
 ;;  exr x^,xl^0(CoSTotalList xl^0 andl xl^ eqd(x^ ::xl^0)))
 
-;; allnc xl^(
+;; all xl^(
 ;;  CoTotalListNc xl^ -> 
 ;;  xl^ eqd(Nil alpha) ornc 
 ;;  exnc x^(
 ;;   TotalNc x^ andnc exnc xl^0(CoTotalListNc xl^0 andnc xl^ eqd(x^ ::xl^0))))
 
-;; allnc xl^(
+;; all xl^(
 ;;  CoSTotalListNc xl^ -> 
 ;;  xl^ eqd(Nil alpha) ornc 
 ;;  exnc x^,xl^0(CoSTotalListNc xl^0 andnc xl^ eqd(x^ ::xl^0)))
@@ -412,14 +414,13 @@
 
 (pp "RTotalListConsMR")
 
-;; allnc x^,gamma^(
-;;  (Pvar alpha gamma)^ x^ gamma^ -> 
-;;  allnc xl^,(list gamma)^0(
-;;   (RTotalListMR (cterm (x^0,gamma^1) (Pvar alpha gamma)^ x^0 gamma^1))xl^
-;;   (list gamma)^0 -> 
-;;   (RTotalListMR (cterm (x^0,gamma^1) (Pvar alpha gamma)^ x^0 gamma^1))
-;;   (x^ ::xl^)
-;;   (gamma^ ::(list gamma)^0)))
+;; all x^,gam^(
+;;  (Pvar alpha gamma)^ x^ gam^ -> 
+;;  all xl^,(list gamma)^(
+;;   (RTotalListMR (cterm (x^0,gam^0) (Pvar alpha gamma)^ x^0 gam^0))xl^
+;;   (list gamma)^ -> 
+;;   (RTotalListMR (cterm (x^0,gam^0) (Pvar alpha gamma)^ x^0 gam^0))(x^ ::xl^)
+;;   (gam^ ::(list gamma)^)))
 
 (add-mr-ids "NTotalList")
 
@@ -428,9 +429,9 @@
 
 (pp "NTotalListConsMR")
 
-;; allnc x^(
+;; all x^(
 ;;  (Pvar alpha)^ x^ -> 
-;;  allnc xl^,n^(
+;;  all xl^,n^(
 ;;   (NTotalListMR (cterm (x^0) (Pvar alpha)^ x^0))xl^ n^ -> 
 ;;   (NTotalListMR (cterm (x^0) (Pvar alpha)^ x^0))(x^ ::xl^)(Succ n^)))
 
@@ -441,9 +442,9 @@
 
 (pp "TotalListConsMR")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  TotalMR x^ x^0 -> 
-;;  allnc xl^,xl^0(TotalListMR xl^ xl^0 -> TotalListMR(x^ ::xl^)(x^0::xl^0)))
+;;  all xl^,xl^0(TotalListMR xl^ xl^0 -> TotalListMR(x^ ::xl^)(x^0::xl^0)))
 
 (add-mr-ids "ANTotalList")
 
@@ -451,9 +452,9 @@
 ;; ANTotalListMR(Nil alpha)0
 
 (pp "ANTotalListConsMR")
-;; allnc x^(
+;; all x^(
 ;;  TotalNc x^ -> 
-;;  allnc xl^,n^(ANTotalListMR xl^ n^ -> ANTotalListMR(x^ ::xl^)(Succ n^)))
+;;  all xl^,n^(ANTotalListMR xl^ n^ -> ANTotalListMR(x^ ::xl^)(Succ n^)))
 
 (add-mr-ids "STotalList")
 
@@ -461,7 +462,7 @@
 ;; STotalListMR(Nil alpha)0
 
 (pp "STotalListConsMR")
-;; allnc x^,xl^,n^(STotalListMR xl^ n^ -> STotalListMR(x^ ::xl^)(Succ n^))
+;; all x^,xl^,n^(STotalListMR xl^ n^ -> STotalListMR(x^ ::xl^)(Succ n^))
 
 ;; 1-2-2-1.  Definitions
 ;; =====================
@@ -476,7 +477,7 @@
 
 (pp "CoRTotalListMRClause")
 
-;; allnc xl^,(list gamma)^(
+;; all xl^,(list gamma)^(
 ;;  (CoRTotalListMR (cterm (x^,gamma^0) (Pvar alpha gamma)^ x^ gamma^0))xl^
 ;;  (list gamma)^ -> 
 ;;  xl^ eqd(Nil alpha) andnc (list gamma)^ eqd(Nil gamma) ornc 
@@ -491,7 +492,7 @@
 
 (pp "CoNTotalListMRClause")
 
-;; allnc xl^,n^(
+;; all xl^,n^(
 ;;  (CoNTotalListMR (cterm (x^) (Pvar alpha)^ x^))xl^ n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^(
@@ -504,7 +505,7 @@
 
 (pp "CoTotalListMRClause")
 
-;; allnc xl^,xl^0(
+;; all xl^,xl^0(
 ;;  CoTotalListMR xl^ xl^0 -> 
 ;;  xl^ eqd(Nil alpha) andnc xl^0 eqd(Nil alpha) ornc 
 ;;  exnc x^,x^0(
@@ -517,7 +518,7 @@
 
 (pp "CoANTotalListMRClause")
 
-;; allnc xl^,n^(
+;; all xl^,n^(
 ;;  CoANTotalListMR xl^ n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^(
@@ -529,7 +530,7 @@
 
 (pp "CoSTotalListMRClause")
 
-;; allnc xl^,n^(
+;; all xl^,n^(
 ;;  CoSTotalListMR xl^ n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^,xl^0,n^0(
@@ -549,8 +550,8 @@
  (list
   (list "REqPList" (make-arity (py "list alpha") (py "list alpha")) "list"))
  '("REqPList(Nil alpha)(Nil alpha)" "REqPListNil")
- '("allnc x^1,x^2((Pvar alpha alpha)x^1 x^2 ->
-    allnc xl^1,xl^2(REqPList xl^1 xl^2 -> REqPList(x^1 ::xl^1)(x^2 ::xl^2)))"
+ '("all x^1,x^2((Pvar alpha alpha)x^1 x^2 ->
+    all xl^1,xl^2(REqPList xl^1 xl^2 -> REqPList(x^1 ::xl^1)(x^2 ::xl^2)))"
    "REqPListCons"))
 
 (pp "REqPListNil")
@@ -558,9 +559,9 @@
 
 (pp "REqPListCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  (Pvar alpha alpha)x^ x^0 -> 
-;;  allnc xl^,xl^0(
+;;  all xl^,xl^0(
 ;;   (REqPList (cterm (x^1,x^2) (Pvar alpha alpha)x^1 x^2))xl^ xl^0 -> 
 ;;   (REqPList (cterm (x^1,x^2) (Pvar alpha alpha)x^1 x^2))
 ;;    (x^ ::xl^)(x^0::xl^0)))
@@ -569,8 +570,8 @@
  (list
   (list "NEqPList" (make-arity (py "list alpha") (py "list alpha")) "nat"))
  '("NEqPList(Nil alpha)(Nil alpha)" "NEqPListNil")
- '("allnc x^1,x^2((Pvar alpha alpha)^ x^1 x^2 ->
-    allnc xl^1,xl^2(NEqPList xl^1 xl^2 -> NEqPList(x^1 ::xl^1)(x^2 ::xl^2)))"
+ '("all x^1,x^2((Pvar alpha alpha)^ x^1 x^2 ->
+    all xl^1,xl^2(NEqPList xl^1 xl^2 -> NEqPList(x^1 ::xl^1)(x^2 ::xl^2)))"
    "NEqPListCons"))
 
 (pp "NEqPListNil")
@@ -578,9 +579,9 @@
 
 (pp "NEqPListCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  (Pvar alpha alpha)^ x^ x^0 -> 
-;;  allnc xl^,xl^0(
+;;  all xl^,xl^0(
 ;;   (NEqPList (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))xl^ xl^0 -> 
 ;;   (NEqPList (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))(x^ ::xl^)
 ;;   (x^0::xl^0)))
@@ -589,8 +590,8 @@
  (list
   (list "REqPListNc" (make-arity (py "list alpha") (py "list alpha"))))
  '("REqPListNc(Nil alpha)(Nil alpha)" "REqPListNcNil")
- '("allnc x^1,x^2((Pvar alpha alpha)^ x^1 x^2 ->
-    allnc xl^1,xl^2(REqPListNc xl^1 xl^2 ->
+ '("all x^1,x^2((Pvar alpha alpha)^ x^1 x^2 ->
+    all xl^1,xl^2(REqPListNc xl^1 xl^2 ->
                     REqPListNc(x^1 ::xl^1)(x^2 ::xl^2)))"
    "REqPListNcCons"))
 
@@ -601,9 +602,9 @@
 
 (pp "REqPListNcCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  (Pvar alpha alpha)^ x^ x^0 -> 
-;;  allnc xl^,xl^0(
+;;  all xl^,xl^0(
 ;;   (REqPListNc (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))xl^ xl^0 -> 
 ;;   (REqPListNc (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))(x^ ::xl^)
 ;;   (x^0::xl^0)))
@@ -624,15 +625,15 @@
 
 (pp "EqPListCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  EqP x^ x^0 -> 
-;;  allnc xl^,xl^0(EqPList xl^ xl^0 -> EqPList(x^ ::xl^)(x^0::xl^0)))
+;;  all xl^,xl^0(EqPList xl^ xl^0 -> EqPList(x^ ::xl^)(x^0::xl^0)))
 
 (add-ids
  (list
   (list "ANEqPList" (make-arity (py "list alpha") (py "list alpha")) "nat"))
  '("ANEqPList(Nil alpha)(Nil alpha)" "ANEqPListNil")
- '("allnc x^1,x^2(EqPNc x^1 x^2 -> allnc xl^1,xl^2(ANEqPList xl^1 xl^2 ->
+ '("all x^1,x^2(EqPNc x^1 x^2 -> all xl^1,xl^2(ANEqPList xl^1 xl^2 ->
     ANEqPList(x^1 ::xl^1)(x^2 ::xl^2)))"
    "ANEqPListCons"))
 
@@ -641,22 +642,22 @@
 
 (pp "ANEqPListCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  EqPNc x^ x^0 -> 
-;;  allnc xl^,xl^0(ANEqPList xl^ xl^0 -> ANEqPList(x^ ::xl^)(x^0::xl^0)))
+;;  all xl^,xl^0(ANEqPList xl^ xl^0 -> ANEqPList(x^ ::xl^)(x^0::xl^0)))
 
 (add-ids
  (list
   (list "SEqPList" (make-arity (py "list alpha") (py "list alpha")) "nat"))
  '("SEqPList(Nil alpha)(Nil alpha)" "SEqPListNil")
- '("allnc x^1,x^2,xl^1,xl^2(
+ '("all x^1,x^2,xl^1,xl^2(
      SEqPList xl^1 xl^2 -> SEqPList(x^1 ::xl^1)(x^2 ::xl^2))" "SEqPListCons"))
 
 (pp "SEqPListNil")
 ;; SEqPList(Nil alpha)(Nil alpha)
 
 (pp "SEqPListCons")
-;; allnc x^,x^0,xl^,xl^0(SEqPList xl^ xl^0 -> SEqPList(x^ ::xl^)(x^0::xl^0))
+;; all x^,x^0,xl^,xl^0(SEqPList xl^ xl^0 -> SEqPList(x^ ::xl^)(x^0::xl^0))
 
 ;; We could use (REqPList (cterm (x^1,x^2) T))xl^1 xl^2 for
 ;;  SEqPList xl^.1 xl^2 
@@ -668,16 +669,16 @@
 
 (pp "EqPListNcCons")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  EqPNc x^ x^0 -> 
-;;  allnc xl^,xl^0(EqPListNc xl^ xl^0 -> EqPListNc(x^ ::xl^)(x^0::xl^0)))
+;;  all xl^,xl^0(EqPListNc xl^ xl^0 -> EqPListNc(x^ ::xl^)(x^0::xl^0)))
 
 
 (add-ids
  (list
   (list "SEqPListNc" (make-arity (py "list alpha") (py "list alpha"))))
  '("SEqPListNc(Nil alpha)(Nil alpha)" "SEqPListNcNil")
- '("allnc x^1,x^2,xl^1,xl^2(
+ '("all x^1,x^2,xl^1,xl^2(
     SEqPListNc xl^1 xl^2 -> SEqPListNc(x^1 ::xl^1)(x^2 ::xl^2))"
    "SEqPListNcCons"))
 
@@ -686,7 +687,7 @@
 
 (pp "SEqPListNcCons")
 
-;; allnc x^,x^0,xl^,xl^0(
+;; all x^,x^0,xl^,xl^0(
 ;;  SEqPListNc xl^ xl^0 -> SEqPListNc(x^ ::xl^)(x^0::xl^0))
 
 ;; 2-1-2-1.  Definitions
@@ -730,9 +731,9 @@
 
 (pp "REqPListConsMR")
 
-;; allnc x^,x^0,alpha700^(
+;; all x^,x^0,alpha700^(
 ;;  (Pvar alpha alpha alpha700)^403 x^ x^0 alpha700^ -> 
-;;  allnc xl^,xl^0,(list alpha700)^0(
+;;  all xl^,xl^0,(list alpha700)^0(
 ;;   (REqPListMR (cterm (x^1,x^2,alpha700^1) 
 ;;                 (Pvar alpha alpha alpha700)^403 x^1 x^2 alpha700^1))
 ;;   xl^ 
@@ -754,9 +755,9 @@
 
 (pp "NEqPListConsMR")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  (Pvar alpha alpha)^ x^ x^0 -> 
-;;  allnc xl^,xl^0,n^(
+;;  all xl^,xl^0,n^(
 ;;   (NEqPListMR (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))xl^ xl^0 n^ -> 
 ;;   (NEqPListMR (cterm (x^1,x^2) (Pvar alpha alpha)^ x^1 x^2))(x^ ::xl^)
 ;;   (x^0::xl^0)
@@ -769,9 +770,9 @@
 
 (pp "EqPListConsMR")
 
-;; allnc x^,x^0,x^1(
+;; all x^,x^0,x^1(
 ;;  EqPMR x^ x^0 x^1 -> 
-;;  allnc xl^,xl^0,xl^1(
+;;  all xl^,xl^0,xl^1(
 ;;   EqPListMR xl^ xl^0 xl^1 -> EqPListMR(x^ ::xl^)(x^0::xl^0)(x^1::xl^1)))
 
 (add-mr-ids "ANEqPList")
@@ -781,9 +782,9 @@
 
 (pp "ANEqPListConsMR")
 
-;; allnc x^,x^0(
+;; all x^,x^0(
 ;;  EqPNc x^ x^0 -> 
-;;  allnc xl^,xl^0,n^(
+;;  all xl^,xl^0,n^(
 ;;   ANEqPListMR xl^ xl^0 n^ -> ANEqPListMR(x^ ::xl^)(x^0::xl^0)(Succ n^)))
 
 (add-mr-ids "SEqPList")
@@ -793,7 +794,7 @@
 
 (pp "SEqPListConsMR")
 
-;; allnc x^,x^0,xl^,xl^0,n^(
+;; all x^,x^0,xl^,xl^0,n^(
 ;;  SEqPListMR xl^ xl^0 n^ -> SEqPListMR(x^ ::xl^)(x^0::xl^0)(Succ n^))
 
 ;; 2-2-2-1.  Definitions
@@ -809,7 +810,7 @@
 
 (pp "CoREqPListMRClause")
 
-;; allnc xl^,xl^0,(list alpha768)^(
+;; all xl^,xl^0,(list alpha768)^(
 ;;  (CoREqPListMR (cterm (x^,x^0,alpha768^0) 
 ;;                  (Pvar alpha alpha alpha768)^404 x^ x^0 alpha768^0))
 ;;  xl^ 
@@ -833,7 +834,7 @@
 
 (pp "CoNEqPListMRClause")
 
-;; allnc xl^,xl^0,n^(
+;; all xl^,xl^0,n^(
 ;;  (CoNEqPListMR (cterm (x^,x^0) (Pvar alpha alpha)^ x^ x^0))xl^ xl^0 n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc xl^0 eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^,x^0(
@@ -847,7 +848,7 @@
 
 (pp "CoEqPListMRClause")
 
-;; allnc xl^,xl^0,xl^1(
+;; all xl^,xl^0,xl^1(
 ;;  CoEqPListMR xl^ xl^0 xl^1 -> 
 ;;  xl^ eqd(Nil alpha) andnc xl^0 eqd(Nil alpha) andnc xl^1 eqd(Nil alpha) ornc 
 ;;  exnc x^,x^0,x^1(
@@ -860,7 +861,7 @@
 
 (pp "CoANEqPListMRClause")
 
-;; allnc xl^,xl^0,n^(
+;; all xl^,xl^0,n^(
 ;;  CoANEqPListMR xl^ xl^0 n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc xl^0 eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^,x^0(
@@ -873,7 +874,7 @@
 
 (pp "CoSEqPListMRClause")
 
-;; allnc xl^,xl^0,n^(
+;; all xl^,xl^0,n^(
 ;;  CoSEqPListMR xl^ xl^0 n^ -> 
 ;;  xl^ eqd(Nil alpha) andnc xl^0 eqd(Nil alpha) andnc n^ eqd 0 ornc 
 ;;  exnc x^,x^0,xl^1,xl^2,n^0(
@@ -922,7 +923,7 @@
 (save "ListNatEqToEqD")
 
 ;; ListNatEqTotal
-(set-goal "allnc nl^1(TotalList nl^1 -> allnc nl^2(TotalList nl^2 ->
+(set-goal "all nl^1(TotalList nl^1 -> all nl^2(TotalList nl^2 ->
  TotalBoole(nl^1 =nl^2)))")
 (assume "nl^1" "Tnl1")
 (elim "Tnl1")
@@ -986,7 +987,7 @@
 (save "ListBooleEqToEqD")
 
 ;; ListBooleEqTotal
-(set-goal "allnc pl^1(TotalList pl^1 -> allnc pl^2(TotalList pl^2 ->
+(set-goal "all pl^1(TotalList pl^1 -> all pl^2(TotalList pl^2 ->
  TotalBoole(pl^1 =pl^2)))")
 (assume "pl^1" "Tpl1")
 (elim "Tpl1")
@@ -1047,7 +1048,7 @@
 ;; [xl](Rec list alpha=>nat)xl 0([x,xl0]Succ)
 
 ;; ListTotalToSTotal
-(set-goal "allnc xl^(TotalList xl^ -> STotalList xl^)")
+(set-goal "all xl^(TotalList xl^ -> STotalList xl^)")
 (assume "xl^" "Txl")
 (elim "Txl")
 ;; 3,4
@@ -1106,8 +1107,8 @@
 
 ;; (pp (rename-variables (term-to-stotality-formula (pt "(ListAppend alpha)"))))
 
-;; allnc xl^(
-;;  STotalList xl^ -> allnc xl^0(STotalList xl^0 -> STotalList(xl^ :+:xl^0)))
+;; all xl^(
+;;  STotalList xl^ -> all xl^0(STotalList xl^0 -> STotalList(xl^ :+:xl^0)))
 
 ;; ListAppendSTotal
 (set-goal
@@ -1140,7 +1141,7 @@
 (save "ListAppendNil")
 
 ;; ListAppendNilPartial
-(set-goal "allnc xl^(STotalList xl^ -> xl^ :+:(Nil alpha)eqd xl^)")
+(set-goal "all xl^(STotalList xl^ -> xl^ :+:(Nil alpha)eqd xl^)")
 (assume "xl^" "STxl")
 (elim "STxl")
 (use "InitEqD")
@@ -1183,8 +1184,8 @@
 
 ;; (pp (rename-variables (term-to-stotality-formula (pt "(ListAppd alpha)"))))
 
-;; allnc xl^(
-;;  STotalList xl^ -> allnc xl^0(STotalList xl^0 -> STotalList(xl^ ++xl^0)))
+;; all xl^(
+;;  STotalList xl^ -> all xl^0(STotalList xl^0 -> STotalList(xl^ ++xl^0)))
 
 ;; ListAppdSTotal
 (set-goal (rename-variables
@@ -1205,7 +1206,7 @@
 ;; because ++ associates to the left.  But we can add the corresponding
 ;; rule:
 
-(set-goal "all xl1 allnc x^2,xl^2 xl1++x^2: ++xl^2 eqd xl1++(x^2::xl^2)")
+(set-goal "all xl1 all x^2,xl^2 xl1++x^2: ++xl^2 eqd xl1++(x^2::xl^2)")
 (ind)
 (assume "x^2" "xl^2")
 (use "InitEqD")
@@ -1234,7 +1235,7 @@
 (add-rewrite-rule "xl++(Nil alpha)" "xl")
 
 ;; ListAppdNilPartial
-(set-goal "allnc xl^(STotalList xl^ -> xl^ ++(Nil alpha)eqd xl^)")
+(set-goal "all xl^(STotalList xl^ -> xl^ ++(Nil alpha)eqd xl^)")
 (assume "xl^" "STxl")
 (elim "STxl")
 (use "InitEqD")
@@ -1261,8 +1262,8 @@
 (save "ListAppdAssoc")
 
 ;; ListAppdAssocPartial
-(set-goal "allnc xl^1(STotalList xl^1 ->
-  allnc xl^2,xl^3 xl^1++(xl^2++xl^3)eqd xl^1++xl^2++xl^3)")
+(set-goal "all xl^1(STotalList xl^1 ->
+  all xl^2,xl^3 xl^1++(xl^2++xl^3)eqd xl^1++xl^2++xl^3)")
 (assume "xl^1" "STxl1")
 (elim "STxl1")
 (assume "xl^2" "xl^3")
@@ -1368,7 +1369,7 @@
 (save "ListLhZeroToEqNil")
 
 ;; ListLhZeroToEqNilPartial
-(set-goal "allnc xl^(STotalList xl^ -> Lh xl^ =0 -> xl^ eqd(Nil alpha))")
+(set-goal "all xl^(STotalList xl^ -> Lh xl^ =0 -> xl^ eqd(Nil alpha))")
 (assume "xl^" "STxl")
 (elim "STxl")
 (assume "Useless")
@@ -1445,7 +1446,7 @@
 
 (add-computation-rules
  "nat thof(Nil alpha)" "(Inhab alpha)"
- "0 thof x::xl1" "x"
+ "Zero thof x::xl1" "x"
  "Succ nat1 thof x::xl1" "nat1 thof xl1")
 
 ;; (pp (nt (pt "0 thof 3::2::1::0:")))
@@ -1461,27 +1462,27 @@
 ;; (pp (nt (pt "(3::2::1::0:)__4")))
 ;; (Inhab nat)
 
-(set-totality-goal "ListProj")
-(assume "n^" "Tn")
-(elim "Tn")
-(assume "xl^" "Txl")
-(elim "Txl")
-(ng #t)
-(use "InhabTotal")
-(assume "x^" "Tx" "xl^1" "Txl1" "IH")
-(ng #t)
-(use "Tx")
-(assume "n^1" "Tn1" "IHn1" "xl^1" "Txl1")
-(elim "Txl1")
-(ng #t)
-(use "InhabTotal")
-(assume "x^" "Tx" "xl^2" "Txl2" "IHxl2")
-(ng #t)
-(use "IHn1")
-(use "Txl2")
-;; Proof finished.
-;; (cp)
-(save-totality)
+;; (set-totality-goal "ListProj")
+;; (assume "n^" "Tn")
+;; (elim "Tn")
+;; (assume "xl^" "Txl")
+;; (elim "Txl")
+;; (ng #t)
+;; (use "InhabTotal") ;does not exist
+;; (assume "x^" "Tx" "xl^1" "Txl1" "IH")
+;; (ng #t)
+;; (use "Tx")
+;; (assume "n^1" "Tn1" "IHn1" "xl^1" "Txl1")
+;; (elim "Txl1")
+;; (ng #t)
+;; (use "InhabTotal") ;does not exist
+;; (assume "x^" "Tx" "xl^2" "Txl2" "IHxl2")
+;; (ng #t)
+;; (use "IHn1")
+;; (use "Txl2")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save-totality)
 
 ;; Since InhabTotal was used, totality of (ListProj tau) requires that
 ;; tau is a closed type with a total inhabitant (e.g. streams of booleans
@@ -1493,16 +1494,16 @@
   (pf "EqPNc(Inhab alpha)(Inhab alpha)")
   (rename-variables (term-to-pure-extnc-formula (pt "(ListProj alpha)")))))
 
-;; EqPNc(Inhab alpha)(Inhab alpha) -> allnc n^,n^0(
+;; EqPNc(Inhab alpha)(Inhab alpha) -> all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc xl^,xl^0(
+;;      all xl^,xl^0(
 ;;       (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))xl^ xl^0 -> 
 ;;       EqPNc(n^ thof xl^)(n^0 thof xl^0)))
 
 (assume "InhabExtNc")
-(assert "allnc xl^,xl^0(
+(assert "all xl^,xl^0(
      (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))xl^ xl^0 -> 
-     allnc n^,n^0(EqPNatNc n^ n^0 -> EqPNc(n^ thof xl^)(n^0 thof xl^0)))")
+     all n^,n^0(EqPNatNc n^ n^0 -> EqPNc(n^ thof xl^)(n^0 thof xl^0)))")
 (assume "xl^1" "xl^2" "xl1=xl2")
 (elim "xl1=xl2")
 ;; 6,7
@@ -1529,36 +1530,54 @@
 ;; (cp)
 (save "ListProjExtNc")	
 
-;; ListProjAppdLeft
-(set-goal "all xl1,n,xl2(n<Lh xl1 -> (n thof(xl1++xl2))eqd(n thof xl1))")
+;; The following only works for totally inhabitant types like nat
+
+;; ListNatProjAppdLeft
+(set-goal "all nl1,n,nl2(n<Lh nl1 -> (n thof(nl1++nl2))eqd(n thof nl1))")
 (ind)
-(assume "n" "xl2" "Absurd")
+(assume "n" "nl2" "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "x1" "xl1" "IHxl1")
+(assume "n1" "nl1" "IHnl1")
 (ng)
 (cases)
 (ng)
 (strip)
 (use "InitEqD")
 (ng)
-(use "IHxl1")
+(use "IHnl1")
 ;; Proof finished.
 ;; (cp)
-(save "ListProjAppdLeft")
+(save "ListNatProjAppdLeft")
 
-;; ListProjAppdRight
-(set-goal "all xl1,xl2,n(n<Lh xl2 -> (Lh xl1+n thof(xl1++xl2))eqd(n thof xl2))")
+;; ListProjAppdLeft
+;; (set-goal "all xl1,n,xl2(n<Lh xl1 -> (n thof(xl1++xl2))eqd(n thof xl1))")
+;; (ind)
+;; (assume "n" "xl2" "Absurd")
+;; (use "EfEqD")
+;; (use "Absurd")
+;; (assume "x1" "xl1" "IHxl1")
+;; (ng)
+;; (cases)
+;; x-and-x-list-to-proof-and-new-num-goals-and-maxgoal
+;; the type
+;; alpha
+;; of the syntactically total term
+;; x1
+;; should be totally inhabited
+
+;; ListNatProjAppdRight
+(set-goal "all nl1,nl2,n(n<Lh nl2 -> (Lh nl1+n thof(nl1++nl2))eqd(n thof nl2))")
 (ind)
 (ng)
 (strip)
 (use "InitEqD")
-(assume "x1" "xl1" "IHxl1")
+(assume "n1" "nl1" "IHnl1")
 (ng)
-(use "IHxl1")
+(use "IHnl1")
 ;; Proof finished.
 ;; (cp)
-(save "ListProjAppdRight")
+(save "ListNatProjAppdRight")
 
 ;; Usage of InhabTotal in the proof of totality of (ListProj tau) can be
 ;; avoided if tau is a closed type with a total inhabitant.  Example:
@@ -1566,12 +1585,12 @@
 (add-program-constant "ListNatProj" (py "nat=>list nat=>nat") t-deg-zero)
 
 (add-computation-rules
- "ListNatProj n(Nil nat)" "0"
- "ListNatProj 0 (n::nl)" "n"
+ "ListNatProj n(Nil nat)" "Zero"
+ "ListNatProj Zero (n::nl)" "n"
  "ListNatProj(Succ n)(n0::nl)" "ListNatProj n nl")
 
 (set-totality-goal "ListNatProj")
-(assert "allnc nl^(TotalList nl^ -> allnc n^(TotalNat n^ -> 
+(assert "all nl^(TotalList nl^ -> all n^(TotalNat n^ -> 
          TotalNat(ListNatProj n^ nl^)))")
 (assume "nl^" "Tnl")
 (elim "Tnl")
@@ -1603,7 +1622,7 @@
 
 (add-computation-rules
  "xs fbar 0" "(Nil alpha)"
- "xs fbar Succ n" "xs 0::([n1]xs(Succ n1))fbar n")
+ "xs fbar Succ n" "xs Zero::([n1]xs(Succ n1))fbar n")
 
 ;; (pp (nt (pt "Succ fbar 4")))
 ;; 1::2::3::4:
@@ -1613,14 +1632,14 @@
 ;; ListFBarTotal
 (set-goal (rename-variables (term-to-totality-formula (pt "(ListFBar alpha)"))))
 
-;; allnc xs^(
-;;      allnc n^(TotalNat n^ -> Total(xs^ n^)) -> 
-;;      allnc n^(TotalNat n^ -> TotalList(xs^ fbar n^)))
+;; all xs^(
+;;      all n^(TotalNat n^ -> Total(xs^ n^)) -> 
+;;      all n^(TotalNat n^ -> TotalList(xs^ fbar n^)))
 
-(assert "allnc n^(
+(assert "all n^(
      TotalNat n^ -> 
-     allnc xs^(
-      allnc n^0(TotalNat n^0 -> Total(xs^ n^0)) -> TotalList(xs^ fbar n^)))")
+     all xs^(
+      all n^0(TotalNat n^0 -> Total(xs^ n^0)) -> TotalList(xs^ fbar n^)))")
 (assume "n^" "Tn")
 (elim "Tn")
 ;; 5,6
@@ -1671,17 +1690,17 @@
 (set-goal
  (rename-variables (term-to-pure-extnc-formula (pt "(ListFBar alpha)"))))
 
-;; allnc xs^,xs^0(
-;;      allnc n^,n^0(EqPNatNc n^ n^0 -> EqPNc(xs^ n^)(xs^0 n^0)) -> 
-;;      allnc n^,n^0(
+;; all xs^,xs^0(
+;;      all n^,n^0(EqPNatNc n^ n^0 -> EqPNc(xs^ n^)(xs^0 n^0)) -> 
+;;      all n^,n^0(
 ;;       EqPNatNc n^ n^0 -> 
 ;;       (REqPListNc (cterm (alpha^,alpha^0) EqPNc alpha^ alpha^0))(xs^ fbar n^)
 ;;       (xs^0 fbar n^0)))
 
-(assert "allnc n^,n^0(
+(assert "all n^,n^0(
      EqPNatNc n^ n^0 -> 
-     allnc xs^,xs^0(
-      allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPNc(xs^ n^1)(xs^0 n^2)) -> 
+     all xs^,xs^0(
+      all n^1,n^2(EqPNatNc n^1 n^2 -> EqPNc(xs^ n^1)(xs^0 n^2)) -> 
       (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))(xs^ fbar n^)
       (xs^0 fbar n^0)))")
 (assume "n^1" "n^2" "n1=n2")
@@ -1715,13 +1734,12 @@
 ;; (cp)
 (save "ListFBarExtNc")
 
-(set-goal "all n allnc xs^ Lh(xs^ fbar n)=n")
+(set-goal "all n,xs^ Lh(xs^ fbar n)=n")
 (ind)
 (assume "xs^")
 (ng #t)
 (use "Truth")
-(assume "n" "IHn")
-(assume "xs^")
+(assume "n" "IHn" "xs^")
 (ng #t)
 (use "IHn")
 ;; Proof finished.
@@ -1734,7 +1752,7 @@
 (add-infix-display-string "ListBar" "bar" 'add-op) ;left associative
 
 (add-computation-rules
- "xl bar 0" "(Nil alpha)"
+ "xl bar Zero" "(Nil alpha)"
  "(Nil alpha)bar(Succ n)" "(Inhab alpha)::(Nil alpha) bar n"
  "(x::xl)bar Succ n" "x::xl bar n")
 
@@ -1748,29 +1766,46 @@
 ;; (pp (nt (pt "(0::1::2::3::4:)bar 7")))
 ;; 0::1::2::3::4::0::0:
 
-(set-totality-goal "ListBar")
-(assume "xl^" "Txl")
-(elim "Txl")
-(assume "n^" "Tn")
-(elim "Tn")
+;; Usage of InhabTotal in the proof of totality of ListBar can be
+;; avoided if the list elements are of a closed type with a total
+;; inhabitant.  Example:
+
+;; (pp (pf "nl bar 0"))
+
+(add-program-constant "ListNatBar" (py "list nat=>nat=>list nat") t-deg-zero)
+
+(add-computation-rules
+ "ListNatBar nl Zero" "(Nil nat)"
+ "ListNatBar(Nil nat)(Succ n0)" "Zero::ListNatBar(Nil nat)n0"
+ "ListNatBar(n::nl)(Succ n0)" "n::(ListNatBar nl n0)")
+
+(set-totality-goal "ListNatBar")
+(assert "all n^(TotalNat n^ -> all nl^(TotalList nl^ -> 
+         TotalList(ListNatBar nl^ n^)))")
+(fold-alltotal)
+(ind)
+(strip)
 (ng #t)
-(use "TotalListNil")
-(assume "n^0" "Tn0" "IHn0")
+(intro 0)
+;; 6
+(assume "n" "IH")
+(fold-alltotal)
+(cases)
+;; 11,12
 (ng #t)
-(use "TotalListCons")
-(use "InhabTotal")
-(use "IHn0")
-;; Step
-(assume "x^" "Tx" "xl^1" "Txl1" "IH" "n^1" "Tn1")
-(elim "Tn1")
-(ng #t)
-(use "TotalListNil")
-(assume "n^2" "Tn2" "Useless")
-(ng #t)
-(use "TotalListCons")
-(use "Tx")
+(intro 1)
+(intro 0)
 (use "IH")
-(use "Tn2")
+(intro 0)
+;; 12
+(assume "n0" "nl")
+(ng #t)
+(intro 1)
+(use "TotalVar")
+(use "IH")
+(use "TotalVar")
+;; Assertion proved.
+(auto)
 ;; Proof finished.
 ;; (cp)
 (save-totality)
@@ -1782,9 +1817,9 @@
   (rename-variables (term-to-pure-extnc-formula (pt "(ListBar alpha)")))))
 
 ;; EqPNc(Inhab alpha)(Inhab alpha) -> 
-;;     allnc xl^,xl^0(
+;;     all xl^,xl^0(
 ;;      (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))xl^ xl^0 -> 
-;;      allnc n^,n^0(
+;;      all n^,n^0(
 ;;       EqPNatNc n^ n^0 -> 
 ;;       (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))(xl^ bar n^)(xl^0 bar n^0)))
 
@@ -1818,7 +1853,92 @@
 ;; (cp)
 (save "ListBarExtNc")
 
-(set-goal "all xl,n Lh(xl bar n)=n")
+(add-program-constant "ListNatLength" (py "list nat=>nat"))
+
+(add-computation-rules
+ "ListNatLength(Nil nat)" "Zero"
+ "ListNatLength(n::nl)" "Succ(ListNatLength nl)")
+
+(set-totality-goal "ListNatLength")
+(fold-alltotal)
+(ind)
+;; 3,4
+(intro 0)
+;; 4
+(assume "n" "nl" "IH")
+(intro 1)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; ListNatLengthZeroToEqNil
+(set-goal "all nl(ListNatLength nl=0 -> nl eqd(Nil nat))")
+(cases)
+(assume "Useless")
+(use "InitEqD")
+(assume "n" "nl" "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "ListNatLengthZeroToEqNil")
+
+;; ListNatLengthZeroToEqNilPartial
+(set-goal "all nl^(STotalList nl^ -> ListNatLength nl^ =0 -> nl^ eqd(Nil nat))")
+(assume "nl^" "STnl")
+(elim "STnl")
+(assume "Useless")
+(use "InitEqD")
+(assume "n^" "nl^1" "STnl1" "IH" "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "ListNatLengthZeroToEqNilPartial")
+
+;; ListNatLengthAppend
+(set-goal
+ "all nl1,nl2 ListNatLength(nl1:+:nl2)=ListNatLength nl1+ListNatLength nl2")
+(ind)
+(assume "nl2")
+(use "Truth")
+(assume "n" "nl1" "IH")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "ListNatLengthAppend")
+
+(add-rewrite-rule "ListNatLength(nl1:+:nl2)"
+		  "ListNatLength nl1+ListNatLength nl2")
+
+;; ListNatLengthAppd
+(set-goal
+ "all nl1,nl2 ListNatLength(nl1++nl2)=ListNatLength nl1+ListNatLength nl2")
+(ind)
+(assume "nl2")
+(use "Truth")
+(assume "n" "nl1" "IH")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "ListNatLengthAppd")
+
+(set-goal "all n all ns^ ListNatLength(ns^ fbar n)=n")
+(ind)
+(assume "ns^")
+(ng #t)
+(use "Truth")
+(assume "n" "IHn")
+(assume "ns^")
+(ng #t)
+(use "IHn")
+;; Proof finished.
+;; (cp)
+
+(add-rewrite-rule "ListNatLength(ns^ fbar n)" "n")
+
+(set-goal "all nl,n ListNatLength(ListNatBar nl n)=n")
 (ind)
 (ind)
 (ng #t)
@@ -1826,35 +1946,35 @@
 (assume "n" "IHn")
 (ng #t)
 (use "IHn")
-(assume "x" "xl" "IHxl")
+(assume "n" "nl" "IHnl")
 (cases)
 (ng #t)
 (use "Truth")
-(assume "n")
+(assume "n0")
 (ng #t)
-(use "IHxl")
+(use "IHnl")
 ;; Proof finished.
 ;; (cp)
-(add-rewrite-rule "Lh(xl bar n)" "n")
+(add-rewrite-rule "ListNatLength(ListNatBar nl n)" "n")
 
 ;; A list of length n+1 can be seen as the result of appending to its
 ;; initial segment of length n its final element.
 
-;; ListBarAppdLast
-(set-goal "all n,xl(Lh xl=Succ n -> (xl bar n)++(n thof xl):eqd xl)")
+;; ListNatBarAppdLast
+(set-goal "all n,nl(ListNatLength nl=Succ n -> (nl bar n)++(n thof nl):eqd nl)")
 (ind)
 ;; Base
 (cases)
 (assume "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "x" "xl" "Lh xl=0")
+(assume "n" "nl" "ListNatLength nl=0")
 (ng #t)
-(assert "xl eqd(Nil alpha)")
- (use "ListLhZeroToEqNil")
- (use "Lh xl=0")
-(assume "xl=Nil")
-(simp "xl=Nil")
+(assert "nl eqd(Nil nat)")
+ (use "ListNatLengthZeroToEqNil")
+ (use "ListNatLength nl=0")
+(assume "nl=Nil")
+(simp "nl=Nil")
 (use "InitEqD")
 ;; Step
 (assume "n" "IHn")
@@ -1862,17 +1982,17 @@
 (assume "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "x" "xl" "Lh xl=Succ n")
+(assume "n0" "nl" "ListNatLength nl=Succ n0")
 (ng #t)
 (simp "IHn")
 (use "InitEqD")
-(use "Lh xl=Succ n")
+(use "ListNatLength nl=Succ n0")
 ;; Proof finished.
 ;; (cp)
-(save "ListBarAppdLast")
+(save "ListNatBarAppdLast")
 
 ;; ListFBarAppdLast
-(set-goal "all n allnc xs^ (xs^ fbar Succ n)eqd(xs^ fbar n)++(xs^ n):")
+(set-goal "all n all xs^ (xs^ fbar Succ n)eqd(xs^ fbar n)++(xs^ n):")
 (ind)
 (assume "xs^")
 (ng #t)
@@ -1914,7 +2034,7 @@
 (save "ListBarFBar")
 
 ;; ListBarFBarPlus
-(set-goal "all n allnc m,xs^((xs^ fbar(n+m))bar n eqd(xs^ fbar n))")
+(set-goal "all n all m,xs^((xs^ fbar(n+m))bar n eqd(xs^ fbar n))")
 (ind)
 (assume "m" "xs^")
 (ng)
@@ -1928,7 +2048,7 @@
 (save "ListBarFBarPlus")
 
 ;; ListProjFBar
-(set-goal "all l,n allnc xs^(n<l -> (n thof xs^ fbar l)eqd xs^ n)")
+(set-goal "all l,n all xs^(n<l -> (n thof xs^ fbar l)eqd xs^ n)")
 (ind)
 ;; 2,3
 (assume "n" "xs^" "Absurd")
@@ -1951,7 +2071,7 @@
 ;; (add-var-name "ns" (py "nat=>nat"))
 
 ;; ListNatProjFBar
-(set-goal "all l,n allnc ns^(n<l -> (ListNatProj n(ns^ fbar l))eqd ns^ n)")
+(set-goal "all l,n all ns^(n<l -> (ListNatProj n(ns^ fbar l))eqd ns^ n)")
 (ind)
 ;; 2,3
 (assume "n" "ns^" "Absurd")
@@ -1978,9 +2098,9 @@
 (add-var-name "zl" (py "list alpha2"))
 
 ;; ListIfTotal
-(set-goal "allnc yl^(TotalList yl^ ->
- allnc z^,psi^(Total z^ ->
- allnc y^,yl^(Total y^ -> TotalList yl^ -> Total(psi^ y^ yl^)) ->
+(set-goal "all yl^(TotalList yl^ ->
+ all z^,psi^(Total z^ ->
+ all y^,yl^(Total y^ -> TotalList yl^ -> Total(psi^ y^ yl^)) ->
  Total[if yl^ z^ psi^]))")
 (assume "yl^" "Tyl" "z^" "psi^" "Tz" "Tpsi")
 (elim "Tyl")
@@ -1995,9 +2115,9 @@
 (save "ListIfTotal")
 
 ;; ListIfSTotal
-(set-goal "allnc yl^(STotalList yl^ ->
- allnc z^,psi^(Total z^ ->
- allnc y^,yl^(STotalList yl^ -> Total(psi^ y^ yl^)) ->
+(set-goal "all yl^(STotalList yl^ ->
+ all z^,psi^(Total z^ ->
+ all y^,yl^(STotalList yl^ -> Total(psi^ y^ yl^)) ->
  Total[if yl^ z^ psi^]))")
 (assume "yl^" "STyl" "z^" "psi^" "Tz" "STpsi")
 (elim "STyl")
@@ -2028,9 +2148,9 @@
 (set-goal
  (rename-variables (term-to-totality-formula (pt "(ListMap alpha1 alpha2)"))))
 
-;; allnc phi^(
-;;      allnc y^(Total y^ -> Total(phi^ y^)) -> 
-;;      allnc yl^(TotalList yl^ -> TotalList(phi^ map yl^)))
+;; all phi^(
+;;      all y^(Total y^ -> Total(phi^ y^)) -> 
+;;      all yl^(TotalList yl^ -> TotalList(phi^ map yl^)))
 
 (assume "phi^" "Tphi" "yl^" "Tyl^")
 (elim "Tyl^")
@@ -2070,9 +2190,9 @@
  (rename-variables (terms-to-eqp-formula (pt "(ListMap alpha1 alpha2)")
 					 (pt "(ListMap alpha1 alpha2)"))))
 
-;; allnc phi^,phi^0(
-;;      allnc y^,y^0(EqP y^ y^0 -> EqP(phi^ y^)(phi^0 y^0)) -> 
-;;      allnc yl^,yl^0(
+;; all phi^,phi^0(
+;;      all y^,y^0(EqP y^ y^0 -> EqP(phi^ y^)(phi^0 y^0)) -> 
+;;      all yl^,yl^0(
 ;;       (REqPList (cterm (y^,y^0) EqP y^ y^0))yl^ yl^0 -> 
 ;;       (REqPList (cterm (z^,z^0) EqP z^ z^0))(phi^ map yl^)(phi^0 map yl^0)))
 
@@ -2111,19 +2231,32 @@
 ;; (cp)
 (save "ListMapSTotal")
 
-;; ListLhMap
-(set-goal "all phi,yl Lh(phi map yl)=Lh yl")
-(assume "phi")
+;; ListNatLengthMap
+(set-goal "all ns,nl ListNatLength(ns map nl)=ListNatLength nl")
+(assume "ns")
 (ind)
+(ng #t)
 (use "Truth")
-(assume "y" "yl" "IH")
+(assume "n" "nl" "IH")
+(ng #t)
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListLhMap")
+(save "ListNatLengthMap")
+
+;; ;; ListLhMap
+;; (set-goal "all phi,yl Lh(phi map yl)=Lh yl")
+;; (assume "phi")
+;; (ind)
+;; (use "Truth")
+;; (assume "y" "yl" "IH")
+;; (use "IH")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListLhMap")
 
 ;; ListLhMapPartial
-(set-goal "allnc phi^,yl^(STotalList yl^ -> Lh(phi^ map yl^)=Lh yl^)")
+(set-goal "all phi^,yl^(STotalList yl^ -> Lh(phi^ map yl^)=Lh yl^)")
 (assume "phi^" "yl^" "STyl")
 (elim "STyl")
 (ng #t)
@@ -2135,22 +2268,22 @@
 ;; (cp)
 (save "ListLhMapPartial")
 
-;; ListMapAppend
-(set-goal "all phi,yl2,yl1 (phi map yl1:+:yl2)eqd(phi map yl1):+:(phi map yl2)")
-(assume "phi" "yl2")
-(ind)
-(ng)
-(use "InitEqD")
-(assume "y" "yl" "IH")
-(ng)
-(simp "IH")
-(use "InitEqD")
-;; Proof finished.
-;; (cp)
-(save "ListMapAppend")
+;; ;; ListMapAppend
+;; (set-goal "all phi,yl2,yl1 (phi map yl1:+:yl2)eqd(phi map yl1):+:(phi map yl2)")
+;; (assume "phi" "yl2")
+;; (ind)
+;; (ng)
+;; (use "InitEqD")
+;; (assume "y" "yl" "IH")
+;; (ng)
+;; (simp "IH")
+;; (use "InitEqD")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListMapAppend")
 
 ;; ListMapAppendPartial
-(set-goal "allnc phi^,yl^2,yl^1(
+(set-goal "all phi^,yl^2,yl^1(
        STotalList yl^1 ->
        (phi^ map yl^1:+:yl^2)eqd(phi^ map yl^1):+:(phi^ map yl^2))")
 (assume "phi^" "yl^2" "yl^1" "STyl1")
@@ -2165,22 +2298,22 @@
 ;; (cp)
 (save "ListMapAppendPartial")
 
-;; ListMapAppd
-(set-goal "all phi,yl2,yl1 (phi map yl1++yl2)eqd(phi map yl1)++(phi map yl2)")
-(assume "phi" "yl2")
-(ind)
-(ng)
-(use "InitEqD")
-(assume "y" "yl" "IH")
-(ng)
-(simp "IH")
-(use "InitEqD")
-;; Proof finished.
-;; (cp)
-(save "ListMapAppd")
+;; ;; ListMapAppd
+;; (set-goal "all phi,yl2,yl1 (phi map yl1++yl2)eqd(phi map yl1)++(phi map yl2)")
+;; (assume "phi" "yl2")
+;; (ind)
+;; (ng)
+;; (use "InitEqD")
+;; (assume "y" "yl" "IH")
+;; (ng)
+;; (simp "IH")
+;; (use "InitEqD")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListMapAppd")
 
 ;; ListMapAppdPartial
-(set-goal "allnc phi^,yl^2,yl^1(
+(set-goal "all phi^,yl^2,yl^1(
        STotalList yl^1 ->
        (phi^ map yl^1++yl^2)eqd(phi^ map yl^1)++(phi^ map yl^2))")
 (assume "phi^" "yl^2" "yl^1" "STyl1")
@@ -2195,31 +2328,52 @@
 ;; (cp)
 (save "ListMapAppdPartial")
 
-;; ListProjMap
-(set-goal "allnc phi^ all yl,n(n<Lh yl ->
- (n thof phi^ map yl)eqd phi^(n thof yl))")
-(assume "phi^")
-(ind)
+;; ;; ListProjMap
+;; (set-goal "all phi^ all yl,n(n<Lh yl ->
+;;  (n thof phi^ map yl)eqd phi^(n thof yl))")
+;; (assume "phi^")
+;; (ind)
+;; (assume "n" "Absurd")
+;; (use "EfEqD")
+;; (use "Absurd")
+;; (assume "y" "yl" "IH")
+;; (cases) ;alpha1 should be totally inhabited
+;; (assume "Useless")
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "n" "n<Lh yl")
+;; (ng #t)
+;; (use "IH")
+;; (use "n<Lh yl")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListProjMap")
+
+;; ListProjMapPartial
+(set-goal "all phi^,yl^(STotalList yl^ -> all n(n<Lh yl^ ->
+ (n thof phi^ map yl^)eqd phi^(n thof yl^)))")
+(assume "phi^" "yl^" "STyl")
+(elim "STyl")
 (assume "n" "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "y" "yl" "IH")
+(assume "y^" "yl^0" "IH")
+(ng #t)
+(assume "AllH")
 (cases)
+(ng #t)
 (assume "Useless")
-(ng #t)
 (use "InitEqD")
-(assume "n" "n<Lh yl")
 (ng #t)
-(use "IH")
-(use "n<Lh yl")
+(use "AllH")
 ;; Proof finished.
 ;; (cp)
-(save "ListProjMap")
+(save "ListProjMapPartial")
 
 (add-var-name "ys" (py "nat=>alpha1"))
 
 ;; ListMapFbar
-(set-goal "allnc phi^ all n allnc ys^(
+(set-goal "all phi^ all n all ys^(
        phi^ map ys^ fbar n)eqd(([n]phi^(ys^ n))fbar n)")
 (assume "phi^")
 (ind)
@@ -2282,11 +2436,11 @@
 
 ;; (pp (rename-variables (term-to-stotality-formula (pt "(Consn alpha)"))))
 
-;; allnc x^(
+;; all x^(
 ;;  Total x^ ->
-;;  allnc n^(
+;;  all n^(
 ;;   TotalNat n^ ->
-;;   allnc xl^(STotalList xl^ -> STotalList((Consn alpha)x^ n^ xl^))))
+;;   all xl^(STotalList xl^ -> STotalList((Consn alpha)x^ n^ xl^))))
 
 ;; ConsnSTotal
 (set-goal (rename-variables (term-to-stotality-formula (pt "(Consn alpha)"))))
@@ -2318,7 +2472,7 @@
 (save "ConsnSTotal")
 
 ;; ListLhConsn
-(set-goal "allnc x^1,xl^(
+(set-goal "all x^1,xl^(
         STotalList xl^ ->
         all n(
          Lh xl^ <=n ->
@@ -2344,7 +2498,7 @@
 (use "Absurd")
 (assume "n" "Lh xl^1 <=n")
 (ng #t)
-(assert "allnc n1,n^2(TotalNat n^2 -> Pred(Succ n1--n^2)eqd n1--n^2)")
+(assert "all n1,n^2(TotalNat n^2 -> Pred(Succ n1--n^2)eqd n1--n^2)")
  (assume "n1")
  (use-with (make-proof-in-aconst-form alltotal-elim-aconst)
 	   (py "nat")
@@ -2365,7 +2519,7 @@
 (save "ListLhConsn")
 
 ;; ListLhConsnAppd
-(set-goal "allnc x^1,xl^(
+(set-goal "all x^1,xl^(
         STotalList xl^ ->
         all n(
          Lh xl^ <=n ->
@@ -2388,7 +2542,7 @@
 (use "Absurd")
 (assume "n" "Lh xl^ <=n")
 (ng #t)
-(assert "all n1 allnc n^2(TotalNat n^2 -> Pred(Succ n1--n^2)eqd n1--n^2)")
+(assert "all n1 all n^2(TotalNat n^2 -> Pred(Succ n1--n^2)eqd n1--n^2)")
  (assume "n1")
  (use-with (make-proof-in-aconst-form alltotal-elim-aconst)
 	   (py "nat")
@@ -2425,10 +2579,10 @@
 ;; AllBListTotal
 (set-goal (rename-variables (term-to-totality-formula (pt "AllBList"))))
 
-;; allnc n^(
+;; all n^(
 ;;      TotalNat n^ -> 
-;;      allnc pltop^(
-;;       allnc pl^(TotalList pl^ -> TotalBoole(pltop^ pl^)) -> 
+;;      all pltop^(
+;;       all pl^(TotalList pl^ -> TotalBoole(pltop^ pl^)) -> 
 ;;       TotalBoole(AllBList n^ pltop^)))
 
 (assume "n^" "Tn")
@@ -2488,10 +2642,10 @@
 (set-goal
  (rename-variables (terms-to-eqp-formula (pt "AllBList") (pt "AllBList"))))
 
-;; allnc n^(
+;; all n^(
 ;;      TotalNat n^ -> 
-;;      allnc pltop^,pltop^0(
-;;       allnc pl^(TotalList pl^ -> EqPBoole(pltop^ pl^)(pltop^0 pl^)) -> 
+;;      all pltop^,pltop^0(
+;;       all pl^(TotalList pl^ -> EqPBoole(pltop^ pl^)(pltop^0 pl^)) -> 
 ;;       EqPBoole(AllBList n^ pltop^)(AllBList n^ pltop^0)))
 
 (assume "n^" "Tn")
@@ -2536,7 +2690,7 @@
 
 ;; AllBListIntro
 (set-goal
- "all n,pltop(allnc pl^(Lh pl^ =n -> pltop pl^) -> AllBList n pltop)")
+ "all n,pltop(all pl^(Lh pl^ =n -> pltop pl^) -> AllBList n pltop)")
 (ind)
 ;; Base
 (assume "pltop" "Hyp")
@@ -2659,7 +2813,7 @@
 (save "ListRevAppd")
 
 ;; ListRevAppdPartial
-(set-goal "allnc xl^1(STotalList xl^1 -> allnc xl^2(STotalList xl^2 ->
+(set-goal "all xl^1(STotalList xl^1 -> all xl^2(STotalList xl^2 ->
                    Rev(xl^1 ++xl^2)eqd Rev xl^2 ++Rev xl^1))")
 (assume "xl^1" "STxl1")
 (elim "STxl1")
@@ -2697,7 +2851,7 @@
 (save "ListRevInvol")
 
 ;; ListRevInvolPartial
-(set-goal "allnc xl^(STotalList xl^ -> Rev(Rev xl^)eqd xl^)")
+(set-goal "all xl^(STotalList xl^ -> Rev(Rev xl^)eqd xl^)")
 (assume "xl^" "STxl")
 (elim "STxl")
 (ng #t)
@@ -2716,59 +2870,59 @@
 ;; (cp)
 (save "ListRevInvolPartial")
 
-;; ListProjRev
-(set-goal "all xl,n(n<Lh xl -> (n thof Rev xl)eqd(Pred(Lh xl--n)thof xl))")
-(assert "all xl,n(n<Lh xl -> (n thof xl)eqd(Pred(Lh xl--n)thof Rev xl))")
+;; ListNatProjRev
+(set-goal "all nl,n(n<Lh nl -> (n thof Rev nl)eqd(Pred(Lh nl--n)thof nl))")
+(assert "all nl,n(n<Lh nl -> (n thof nl)eqd(Pred(Lh nl--n)thof Rev nl))")
  (ind)
  (ng)
  (assume "n" "Absurd")
  (use "InitEqD")
- (assume "x" "xl" "IH")
+ (assume "n" "nl" "IH")
  (ng #t)
- (cases)
+(cases)
  (ng #t)
  (assume "Useless")
- (assert "Lh xl eqd Lh Rev xl+0")
+ (assert "Lh nl eqd Lh Rev nl+0")
   (simp "ListLengthRev")
   (use "InitEqD")
  (assume "EqHyp")
  (simp "EqHyp")
- (simp "ListProjAppdRight")
+ (simp "ListNatProjAppdRight")
  (use "InitEqD")
  (use "Truth")
 ;; Case Succ n
  (ng #t)
- (assume "n" "n<Lh xl")
- (simp "ListProjAppdLeft")
+ (assume "n0" "n0<Lh nl")
+ (simp "ListNatProjAppdLeft")
  (use "IH")
- (use "n<Lh xl")
-;; ?_22:Pred(Lh xl--n)<Lh Rev xl
+ (use "n0<Lh nl")
+;; ?_24:Pred(Lh nl--n0)<Lh Rev nl
  (simp "ListLengthRev")
- (cases (pt "Lh xl"))
- (assume "Lh xl=0")
- (simphyp-with-to "n<Lh xl" "Lh xl=0" "Absurd")
+ (cases (pt "Lh nl"))
+ (assume "Lh nl=0")
+ (simphyp-with-to "n0<Lh nl" "Lh nl=0" "Absurd")
  (use "EfAtom")
  (use "Absurd")
- (assume "n0" "Lh xl=Sn0")
+ (assume "n1" "Lh nl=Sn1")
  (ng #t)
- (use "NatLeLtTrans" (pt "n0"))
+ (use "NatLeLtTrans" (pt "n1"))
  (use "Truth")
  (use "Truth")
-(assume "ListProjRevAux" "xl" "n" "n<Lh xl")
-(inst-with-to "ListProjRevAux" (pt "Rev xl") (pt "n") "Aux")
-(assert "Rev Rev xl eqd xl")
+(assume "ListNatProjRevAux" "nl" "n" "n<Lh nl")
+(inst-with-to "ListNatProjRevAux" (pt "Rev nl") (pt "n") "Aux")
+(assert "Rev Rev nl eqd nl")
  (use "ListRevInvol")
 (assume "Assertion")
 (simphyp-with-to "Aux" "Assertion" "SimpAux")
-(assert "Lh Rev xl eqd Lh xl")
+(assert "Lh Rev nl eqd Lh nl")
  (use "ListLengthRev")
-(assume "Lh Rev xl eqd Lh xl")
-(simphyp-with-to "SimpAux" "Lh Rev xl eqd Lh xl" "SimpSimpAux")
+(assume "Lh Rev nl eqd Lh nl")
+(simphyp-with-to "SimpAux" "Lh Rev nl eqd Lh nl" "SimpSimpAux")
 (use "SimpSimpAux")
-(use "n<Lh xl")
+(use "n<Lh nl")
 ;; Proof finished.
 ;; (cp)
-(save "ListProjRev")
+(save "ListNatProjRev")
 
 ;; ListRevFBarSucc
 (set-goal "all n,xs Rev(xs fbar Succ n)eqd(xs n::Rev(xs fbar n))")
@@ -2790,17 +2944,17 @@
  "Head(Nil alpha)" "(Inhab alpha)"
  "Head(x::xl)" "x")
 
-(set-totality-goal "ListHead")
-(assume "xl^" "Txl")
-(elim "Txl")
-(ng #t)
-(use "InhabTotal")
-(assume "x^" "Tx" "xl^1" "Txl1" "IH")
-(ng #t)
-(use "Tx")
-;; Proof finished.
-;; (cp)
-(save-totality)
+;; (set-totality-goal "ListHead")
+;; (assume "xl^" "Txl")
+;; (elim "Txl")
+;; (ng #t)
+;; (use "InhabTotal") ;does not exist
+;; (assume "x^" "Tx" "xl^1" "Txl1" "IH")
+;; (ng #t)
+;; (use "Tx")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save-totality)
 
 ;; ListHeadExtNc
 (set-goal
@@ -2809,7 +2963,7 @@
   (rename-variables (term-to-pure-extnc-formula (pt "(ListHead alpha)")))))
 
 ;; EqPNc(Inhab alpha)(Inhab alpha) -> 
-;;     allnc xl^,xl^0(
+;;     all xl^,xl^0(
 ;;      (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))xl^ xl^0 -> 
 ;;      EqPNc(Head xl^)(Head xl^0))
 
@@ -2849,7 +3003,7 @@
  (rename-variables
   (term-to-pure-extnc-formula (pt "(ListTail alpha)"))))
 
-;; allnc xl^,xl^0(
+;; all xl^,xl^0(
 ;;      (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))xl^ xl^0 -> 
 ;;      (REqPListNc (cterm (x^,x^0) EqPNc x^ x^0))(Tail xl^)(Tail xl^0))
 
@@ -2885,23 +3039,23 @@
  "Last(Nil alpha)" "(Inhab alpha)"
  "Last(x::xl)" "[if (Lh xl=0) x (Last xl)]")
 
-(set-totality-goal "ListLast")
-(assume "xl^" "Txl")
-(elim "Txl")
-(ng #t)
-(use "InhabTotal")
-(assume "x^" "Tx" "xl^1" "Txl1" "IH")
-(ng #t)
-(use "BooleIfTotal")
-(use "NatEqTotal")
-(use "ListLengthTotal")
-(use "Txl1")
-(use "TotalNatZero")
-(use "Tx")
-(use "IH")
-;; Proof finished.
-;; (cp)
-(save-totality)
+;; (set-totality-goal "ListLast")
+;; (assume "xl^" "Txl")
+;; (elim "Txl")
+;; (ng #t)
+;; (use "InhabTotal") ;does not exist
+;; (assume "x^" "Tx" "xl^1" "Txl1" "IH")
+;; (ng #t)
+;; (use "BooleIfTotal")
+;; (use "NatEqTotal")
+;; (use "ListLengthTotal")
+;; (use "Txl1")
+;; (use "TotalNatZero")
+;; (use "Tx")
+;; (use "IH")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save-totality)
 
 (add-program-constant "ListMain" (py "list alpha=>list alpha") t-deg-zero)
 (add-prefix-display-string "ListMain" "Main")
@@ -3124,7 +3278,7 @@
 
 ;; ListAppdInitRestPartial
 (set-goal
- "all n allnc xl^(STotalList xl^ -> xl^ eqd n init xl^ ++(n rest xl^))")
+ "all n all xl^(STotalList xl^ -> xl^ eqd n init xl^ ++(n rest xl^))")
 (ind)
 (ng)
 (assume "xl^" "STxl")
@@ -3146,7 +3300,7 @@
 (save "ListAppdInitRestPartial")
 
 ;; ListLhAppdSinglePartial
-(set-goal "allnc xl^,x^(STotalList xl^ -> Lh(xl^ ++x^ :)eqd Succ Lh xl^)")
+(set-goal "all xl^,x^(STotalList xl^ -> Lh(xl^ ++x^ :)eqd Succ Lh xl^)")
 (assume "xl^" "x^" "STxl")
 (elim "STxl")
 (ng)
@@ -3160,7 +3314,7 @@
 (save "ListLhAppdSinglePartial")
 
 ;; ListLhRevPartial
-(set-goal "allnc xl^(STotalList xl^ -> Lh(Rev xl^)eqd Lh xl^)")
+(set-goal "all xl^(STotalList xl^ -> Lh(Rev xl^)eqd Lh xl^)")
 (assume "xl^" "STxl")
 (elim "STxl")
 (use "InitEqD")
@@ -3176,7 +3330,7 @@
 (save "ListLhRevPartial")
 
 ;; ListLhAppdPartial
-(set-goal "allnc xl^1(STotalList xl^1 -> allnc xl^2(STotalList xl^2 ->
+(set-goal "all xl^1(STotalList xl^1 -> all xl^2(STotalList xl^2 ->
  Lh(xl^1++xl^2) eqd Lh xl^1+Lh xl^2))")
 (assume "xl^1" "STxl1")
 (elim "STxl1")
@@ -3223,7 +3377,7 @@
 (add-rewrite-rule "Lh xl init xl" "xl")
 
 ;; ListInitLhPartial
-(set-goal "allnc xl^(STotalList xl^ -> Lh xl^ init xl^ eqd xl^)")
+(set-goal "all xl^(STotalList xl^ -> Lh xl^ init xl^ eqd xl^)")
 (assume "xl^" "STxl")
 (elim "STxl")
 (ng)
@@ -3250,41 +3404,100 @@
 (save "ListRestLh")
 (add-rewrite-rule "Lh xl rest xl" "(Nil alpha)")
 
-;; ListLhInit
-(set-goal "all xl,n(n<=Lh xl -> Lh(n init xl)=n)")
-(ind)
-(ng)
+;; ListLhInitPartial
+(set-goal "all xl^(STotalList xl^ -> all n(n<=Lh xl^ -> Lh(n init xl^)eqd n))")
+(assume "xl^" "STxl")
+(elim "STxl")
+(ng #t)
 (assume "n" "n=0")
 (simp "n=0")
-(use "Truth")
-(assume "x" "xl" "IHxl")
-(ng)
+(ng #t)
+(use "InitEqD")
+;; 4
+(assume "x^" "xl^1" "STxl1")
+(ng #t)
+(assume "AllHyp")
 (cases)
-(ng)
+(ng #t)
 (assume "Useless")
-(use "Useless")
-(use "IHxl")
+(use "InitEqD")
+;; 13
+(ng #t)
+(assume "n" "LeH")
+(simp "AllHyp")
+(use "InitEqD")
+(use "LeH")
 ;; Proof finished.
 ;; (cp)
-(save "ListLhInit")
+(save "ListLhInitPartial")
 
-;; ListLhRest
-(set-goal "all xl,n(n<=Lh xl -> Lh(n rest xl)=Lh xl--n)")
-(ind)
-(ng)
-(assume "n" "n=0")
-(simp "n=0")
-(use "Truth")
-(assume "x" "xl" "IHxl")
-(ng)
+;; ;; ListLhInit
+;; (set-goal "all xl,n(n<=Lh xl -> Lh(n init xl)=n)")
+;; (ind)
+;; (ng)
+;; (assume "n" "n=0")
+;; (simp "n=0")
+;; (use "Truth")
+;; (assume "x" "xl" "IHxl")
+;; (ng)
+;; (cases)
+;; (ng)
+;; (assume "Useless")
+;; (use "Useless")
+;; (use "IHxl")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListLhInit")
+
+;; ListLhRestPartial
+(set-goal "all xl^(STotalList xl^ ->
+ all n(n<=Lh xl^ -> Lh(n rest xl^)+n eqd Lh xl^))")
+(assume "xl^" "STxl")
+(elim "STxl")
+(ng #t)
 (cases)
-(ng)
+(ng #t)
 (assume "Useless")
-(use "Useless")
-(use "IHxl")
+(use "InitEqD")
+;; 7
+(assume "n" "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; 4
+(assume "x^" "xl^1" "STxl1")
+(ng #t)
+(assume "AllHyp")
+(cases)
+(ng #t)
+(assume "Useless")
+(use "InitEqD")
+;; 16
+(ng #t)
+(assume "n" "LeH")
+(simp "AllHyp")
+(use "InitEqD")
+(use "LeH")
 ;; Proof finished.
 ;; (cp)
-(save "ListLhRest")
+(save "ListLhRestPartial")
+
+;; ;; ListLhRest
+;; (set-goal "all xl,n(n<=Lh xl -> Lh(n rest xl)=Lh xl--n)")
+;; (ind)
+;; (ng)
+;; (assume "n" "n=0")
+;; (simp "n=0")
+;; (use "Truth")
+;; (assume "x" "xl" "IHxl")
+;; (ng)
+;; (cases)
+;; (ng)
+;; (assume "Useless")
+;; (use "Useless")
+;; (use "IHxl")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListLhRest")
 
 ;; ListInitAppd
 (set-goal "all xl1,xl2 Lh xl1 init(xl1++xl2) eqd xl1")
@@ -3301,7 +3514,7 @@
 (save "ListInitAppd")
 
 ;; ListInitAppdPartial
-(set-goal "allnc xl^1,xl^2(
+(set-goal "all xl^1,xl^2(
  STotalList xl^1 -> Lh xl^1 init(xl^1++xl^2) eqd xl^1)")
 (assume "xl^1" "xl^2" "Txl1")
 (elim "Txl1")
@@ -3339,8 +3552,8 @@
 (save "ListInitAppdGen")
 
 ;; ListInitPlusAppdPartial
-(set-goal "all n allnc xl^1(STotalList xl^1 ->
- allnc xl^2((n+Lh xl^1)init(xl^1 ++xl^2)eqd xl^1++(n init xl^2)))")
+(set-goal "all n all xl^1(STotalList xl^1 ->
+ all xl^2((n+Lh xl^1)init(xl^1 ++xl^2)eqd xl^1++(n init xl^2)))")
 (assume "n" "xl^1" "STxl1")
 (elim "STxl1")
 (ng)
@@ -3357,7 +3570,7 @@
 
 ;; ListInitPlusAppd
 (set-goal
- "all n allnc xl1,xl^2 (n+Lh xl1)init(xl1 ++xl^2)eqd xl1++(n init xl^2)")
+ "all n all xl1,xl^2 (n+Lh xl1)init(xl1 ++xl^2)eqd xl1++(n init xl^2)")
 (assume "n" "xl1" "xl^2")
 (use "ListInitPlusAppdPartial")
 (use "ListSTotalVar")
@@ -3380,7 +3593,7 @@
 (save "ListRestAppd")
 
 ;; ListRestAppdPartial
-(set-goal "allnc xl^1,xl^2(
+(set-goal "all xl^1,xl^2(
  STotalList xl^1 -> Lh xl^1 rest(xl^1++xl^2) eqd xl^2)")
 (assume "xl^1" "xl^2" "Txl1")
 (elim "Txl1")
@@ -3396,7 +3609,7 @@
 
 ;; ListRestAppdGen
 (set-goal
- "allnc n^ all xl1 allnc xl^2 (n^ +Lh xl1)rest(xl1++xl^2) eqd n^ rest xl^2")
+ "all n^ all xl1 all xl^2 (n^ +Lh xl1)rest(xl1++xl^2) eqd n^ rest xl^2")
 (assume "n^")
 (ind)
 (ng)
@@ -3409,83 +3622,83 @@
 ;; (cp)
 (save "ListRestAppdGen")
 
-;; ListLhInitRestEq
-(set-goal "all xl(NatEven Lh xl ->
- Lh(NatHalf Lh xl init xl)=
- Lh(NatHalf Lh xl rest xl))")
-(assume "xl" "Exl")
-(simp "ListLhInit")
-(simp "ListLhRest")
-(use "NatPlusCancelR" (pt "NatHalf Lh xl"))
-(simp "NatMinusPlusEq")
-(simp "NatDoublePlusEq")
-(use "NatDoubleHalfEven")
-(use "Exl")
-(use "NatHalfLe")
-(use "NatHalfLe")
-(use "NatHalfLe")
-;; Proof finished.
-;; (cp)
-(save "ListLhInitRestEq")
+;; ;; ListLhInitRestEq
+;; (set-goal "all xl(NatEven Lh xl ->
+;;  Lh(NatHalf Lh xl init xl)=
+;;  Lh(NatHalf Lh xl rest xl))")
+;; (assume "xl" "Exl")
+;; (simp "ListLhInitPartial")
+;; (simp "ListLhRestPartial") ;no simplification possible
+;; (use "NatPlusCancelR" (pt "NatHalf Lh xl"))
+;; (simp "NatMinusPlusEq")
+;; (simp "NatDoublePlusEq")
+;; (use "NatDoubleHalfEven")
+;; (use "Exl")
+;; (use "NatHalfLe")
+;; (use "NatHalfLe")
+;; (use "NatHalfLe")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ListLhInitRestEq")
 
-;; ListProjRest
-(set-goal "all xl,n,m(n thof m rest xl)eqd(n+m thof xl)")
-(ind)
-(ind)
-(cases)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(use "InitEqD")
-(assume "n" "IHn")
-(cases)
-(ng #t)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(use "InitEqD")
-;; 3
-(assume "x")
-(ind)
-(ng #t)
-(assume "AllH")
-(ind)
-(cases)
-(ng #t)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(use "AllH")
-(assume "n" "IHn")
-(cases)
-(ng #t)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(use "AllH")
-;; 18
-(assume "x0" "xl0" "IH" "AllH")
-(ind)
-(cases)
-(ng #t)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(simp "AllH")
-(use "InitEqD")
-;; 36
-(assume "n" "IHn")
-(cases)
-(ng #t)
-(use "InitEqD")
-(assume "m")
-(ng #t)
-(simp "AllH")
-(ng #t)
-(use "InitEqD")
-;; Proof finiwshed.
-;; (cp)
-(save "ListProjRest")
+;; ;; ListProjRest
+;; (set-goal "all xl,n,m(n thof m rest xl)eqd(n+m thof xl)")
+;; (ind)
+;; (ind)
+;; (cases)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "n" "IHn")
+;; (cases)
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (use "InitEqD")
+;; ;; 3
+;; (assume "x")
+;; (ind) ;the type of x should be totally inhabited.
+;; (ng #t)
+;; (assume "AllH")
+;; (ind)
+;; (cases)
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (use "AllH")
+;; (assume "n" "IHn")
+;; (cases)
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (use "AllH")
+;; ;; 18
+;; (assume "x0" "xl0" "IH" "AllH")
+;; (ind)
+;; (cases)
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (simp "AllH")
+;; (use "InitEqD")
+;; ;; 36
+;; (assume "n" "IHn")
+;; (cases)
+;; (ng #t)
+;; (use "InitEqD")
+;; (assume "m")
+;; (ng #t)
+;; (simp "AllH")
+;; (ng #t)
+;; (use "InitEqD")
+;; ;; Proof finiwshed.
+;; ;; (cp)
+;; (save "ListProjRest")
 
 ;; Now ListFilter
 
@@ -3502,9 +3715,9 @@
 (set-goal
  (rename-variables (term-to-totality-formula (pt "(ListFilter alpha)"))))
 
-;; allnc xtop^(
-;;      allnc x^(Total x^ -> TotalBoole(xtop^ x^)) -> 
-;;      allnc xl^(TotalList xl^ -> TotalList(xtop^ filter xl^)))
+;; all xtop^(
+;;      all x^(Total x^ -> TotalBoole(xtop^ x^)) -> 
+;;      all xl^(TotalList xl^ -> TotalList(xtop^ filter xl^)))
 
 (assume "xtop^" "Txtop" "xl^" "Txl")
 (elim "Txl")
@@ -3548,11 +3761,11 @@
 
 ;; BooleIfREqPList
 (set-goal
- "allnc p^1,p^2(
+ "all p^1,p^2(
      EqPBoole p^1 p^2 -> 
-     allnc xl^11,xl^21(
+     all xl^11,xl^21(
       (REqPList (cterm (x^1,x^2) (Pvar alpha alpha)x^1 x^2))xl^11 xl^21 -> 
-      allnc xl^12,xl^22(
+      all xl^12,xl^22(
        (REqPList (cterm (x^1,x^2) (Pvar alpha alpha)x^1 x^2))xl^12 xl^22 -> 
        (REqPList (cterm (x^1,x^2) (Pvar alpha alpha)x^1 x^2))
        [if p^1 xl^11 xl^12]
@@ -3574,9 +3787,9 @@
 	   (terms-to-eqp-formula
 	    (pt "(ListFilter alpha)") (pt "(ListFilter alpha)"))))
 
-;; allnc xtop^,xtop^0(
-;;      allnc x^,x^0(EqP x^ x^0 -> EqPBoole(xtop^ x^)(xtop^0 x^0)) -> 
-;;      allnc xl^,xl^0(
+;; all xtop^,xtop^0(
+;;      all x^,x^0(EqP x^ x^0 -> EqPBoole(xtop^ x^)(xtop^0 x^0)) -> 
+;;      all xl^,xl^0(
 ;;       (REqPList (cterm (x^,x^0) EqP x^ x^0))xl^ xl^0 -> 
 ;;       (REqPList (cterm (x^,x^0) EqP x^ x^0))(xtop^ filter xl^)
 ;;       (xtop^0 filter xl^0)))
@@ -3636,15 +3849,15 @@
 ;; FoldLTotal
 (set-totality-goal "Foldl")
 
-;; allnc fst^(
-;;      allnc y^(Total y^ -> allnc z^(Total z^ -> Total(fst^ y^ z^))) -> 
-;;      allnc y^(
+;; all fst^(
+;;      all y^(Total y^ -> all z^(Total z^ -> Total(fst^ y^ z^))) -> 
+;;      all y^(
 ;;       Total y^ -> 
-;;       allnc zl^(TotalList zl^ -> Total((Foldl alpha1 alpha2)fst^ y^ zl^))))
+;;       all zl^(TotalList zl^ -> Total((Foldl alpha1 alpha2)fst^ y^ zl^))))
 
 (assume "fst^" "Tfst")
-(assert "allnc zl^(TotalList zl^ ->
- allnc y^(Total y^ -> Total((Foldl alpha1 alpha2)fst^ y^ zl^)))")
+(assert "all zl^(TotalList zl^ ->
+ all y^(Total y^ -> Total((Foldl alpha1 alpha2)fst^ y^ zl^)))")
 (assume "zl^" "Tzl")
 (elim "Tzl")
 ;; 6,7
@@ -3686,21 +3899,21 @@
  (rename-variables (terms-to-eqp-formula (pt "(Foldl alpha1 alpha2)")
 					 (pt "(Foldl alpha1 alpha2)"))))
 
-;; allnc fst^,fst^0(
-;;      allnc y^,y^0(
+;; all fst^,fst^0(
+;;      all y^,y^0(
 ;;       EqP y^ y^0 -> 
-;;       allnc z^,z^0(EqP z^ z^0 -> EqP(fst^ y^ z^)(fst^0 y^0 z^0))) -> 
-;;      allnc y^,y^0(
+;;       all z^,z^0(EqP z^ z^0 -> EqP(fst^ y^ z^)(fst^0 y^0 z^0))) -> 
+;;      all y^,y^0(
 ;;       EqP y^ y^0 -> 
-;;       allnc zl^,zl^0(
+;;       all zl^,zl^0(
 ;;        (REqPList (cterm (z^,z^0) EqP z^ z^0))zl^ zl^0 -> 
 ;;        EqP((Foldl alpha1 alpha2)fst^ y^ zl^)
 ;;        ((Foldl alpha1 alpha2)fst^0 y^0 zl^0))))
 
 (assume "fst^1" "fst^2" "EqPfst1fst2")
-(assert "allnc zl^,zl^0(
+(assert "all zl^,zl^0(
      (REqPList (cterm (z^,z^0) EqP z^ z^0))zl^ zl^0 -> 
-     allnc y^,y^0(
+     all y^,y^0(
       EqP y^ y^0 -> 
       EqP((Foldl alpha1 alpha2)fst^1 y^ zl^)
       ((Foldl alpha1 alpha2)fst^2 y^0 zl^0)))")
@@ -3749,16 +3962,16 @@
 ;; FoldRTotal
 (set-totality-goal "Foldr")
 
-;; allnc snd^(
-;;      allnc y^(Total y^ -> allnc z^(Total z^ -> Total(snd^ y^ z^))) -> 
-;;      allnc z^(
+;; all snd^(
+;;      all y^(Total y^ -> all z^(Total z^ -> Total(snd^ y^ z^))) -> 
+;;      all z^(
 ;;       Total z^ -> 
-;;       allnc yl^(TotalList yl^ -> Total((Foldr alpha1 alpha2)snd^ z^ yl^))))
+;;       all yl^(TotalList yl^ -> Total((Foldr alpha1 alpha2)snd^ z^ yl^))))
 
 (assume "snd^" "Tsnd")
-(assert "allnc yl^(
+(assert "all yl^(
      TotalList yl^ -> 
-     allnc z^(Total z^ -> Total((Foldr alpha1 alpha2)snd^ z^ yl^)))")
+     all z^(Total z^ -> Total((Foldr alpha1 alpha2)snd^ z^ yl^)))")
 (assume "yl^" "Tyl")
 (elim "Tyl")
 ;; 6,7
@@ -3805,21 +4018,21 @@
  (rename-variables (terms-to-eqp-formula (pt "(Foldr alpha1 alpha2)")
 					 (pt "(Foldr alpha1 alpha2)"))))
 
-;; allnc snd^,snd^0(
-;;      allnc y^,y^0(
+;; all snd^,snd^0(
+;;      all y^,y^0(
 ;;       EqP y^ y^0 -> 
-;;       allnc z^,z^0(EqP z^ z^0 -> EqP(snd^ y^ z^)(snd^0 y^0 z^0))) -> 
-;;      allnc z^,z^0(
+;;       all z^,z^0(EqP z^ z^0 -> EqP(snd^ y^ z^)(snd^0 y^0 z^0))) -> 
+;;      all z^,z^0(
 ;;       EqP z^ z^0 -> 
-;;       allnc yl^,yl^0(
+;;       all yl^,yl^0(
 ;;        (REqPList (cterm (y^,y^0) EqP y^ y^0))yl^ yl^0 -> 
 ;;        EqP((Foldr alpha1 alpha2)snd^ z^ yl^)
 ;;        ((Foldr alpha1 alpha2)snd^0 z^0 yl^0))))
 
 (assume "snd^1" "snd^2" "EqPsnd1snd2")
-(assert "allnc yl^,yl^0(
+(assert "all yl^,yl^0(
      (REqPList (cterm (y^,y^0) EqP y^ y^0))yl^ yl^0 -> 
-     allnc z^,z^0(
+     all z^,z^0(
       EqP z^ z^0 -> 
       EqP((Foldr alpha1 alpha2)snd^1 z^ yl^)
       ((Foldr alpha1 alpha2)snd^2 z^0 yl^0)))")
@@ -3976,8 +4189,9 @@
 ;; Added 2021-06-14
 
 ;; To approximate Riemann integrable functions we use equidistant
-;; partitions whose length is a power of two, denoted EL xl below.
-;; For rational arguments we can view them as step functions.
+;; partitions whose length is a power of two.  For rational arguments
+;; we can view them as step functions.  To deal with lists of objects
+;; of an arbitrary type alpha we need STotalList.
 
 ;; A basic operation for step functions is refining them by doubling
 ;; each argument.
@@ -3989,29 +4203,58 @@
  "Ref(Nil alpha)" "(Nil alpha)"
  "Ref(x::xl)" "x::x::Ref xl")
 
-(set-totality-goal "ListRef")
-(fold-alltotal)
-(ind)
-(use "TotalVar")
-(assume "x" "xl" "IH")
-(ng)
-(use "TotalListCons")
-(use "TotalVar")
-(use "TotalListCons")
-(use "TotalVar")
-(use "IH")
-;; Proof finished.
-;; (cp)
-(save-totality)
+;; (set-totality-goal "ListRef")
+;; (fold-alltotal)
+;; (ind)
+;; (use "TotalVar")
+;; (assume "x" "xl" "IH")
+;; (ng)
+;; (use "TotalListCons")
+;; (use "TotalVar") ;type of x needs to be totally inhabited
+;; (use "TotalListCons")
+;; (use "TotalVar")
+;; (use "IH")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save-totality)
 
-;; ListLhRef
-(set-goal "all xl Lh(Ref xl)=NatDouble Lh xl")
+;; ListRefSTotal
+(set-goal "all xl^(STotalList xl^ -> STotalList(Ref xl^))")
+(assume "xl^" "STxl")
+(elim "STxl")
+;; 3,4
+(ng #t)
+(intro 0)
+;; 4
+(assume "x^" "xl^0" "STxl0" "IH")
+(intro 1)
+(intro 1)
+(use "IH")
+;; Proof finshed.
+;; (cp)
+(save "ListRefSTotal")
+
+(set-goal "all xl STotalList xl")
 (ind)
 ;; 2,3
-(use "Truth")
+(intro 0)
 ;; 3
-(assume "x" "xl" "IH")
-(ng)
+(assume "x" "xl" "STxl")
+(intro 1)
+(use "STxl")
+;; Proof finished.
+;; (cp)
+(save "STotalListVar")
+
+;; ListLhRef
+(set-goal "all xl^(STotalList xl^ ->  Lh(Ref xl^)=NatDouble Lh xl^)")
+(assume "xl^" "STxl")
+(elim "STxl")
+;; 3,4
+(ng #t)
+(use "Truth")
+(assume "x^" "xl^0" "STxl0" "IH")
+(ng #t)
 (use "IH")
 ;; Proof finished.
 ;; (cp)
@@ -4024,27 +4267,47 @@
  "Zero rf xl" "xl"
  "Succ n rf xl" "Ref(n rf xl)")
 
-;; (add-computation-rules
-;;  "Zero rf xl" "xl"
-;;  "Succ n rf(Nil alpha)" "(Nil alpha)"
-;;  "Succ n rf(x::xl)" "x::x::(n rf xl)")
-
-(set-totality-goal "ListItRef")
-(fold-alltotal)
+(set-goal "all xl^(STotalList xl^ -> all n STotalList(n rf xl^))")
+(assume "xl^" "STxl")
 (ind)
-(fold-alltotal)
-(assume "xl")
-(use "TotalVar")
+;; 3,4
+(ng #t)
+(use "STxl")
+;; 4
 (assume "n" "IH")
-(fold-alltotal)
-(assume "xl")
-(ng)
-(use "ListRefTotal")
+(ng #t)
+(use "ListRefSTotal")
 (use "IH")
-(use "TotalVar")
 ;; Proof finished.
-;; (cp)
-(save-totality)
+(cp)
+
+(define eterm (proof-to-extracted-term))
+(define neterm (nt eterm))
+(pp neterm)
+
+;; [n0,n1](Rec nat=>nat)n1 n0([n2,n3](Rec nat=>nat)n3 0([n4,n5]Succ(Succ n5)))
+
+(set-goal "all n,xl^(STotalList xl^ -> STotalList(n rf xl^))")
+(ind)
+;; 2,3
+(ng #t)
+(search)
+;; 3
+(assume "n" "IH" "xl^" "STxl")
+(ng #t)
+(use "ListRefSTotal")
+(use "IH")
+(use "STxl")
+;; Proof finished.
+(cp)
+
+(define eterm (proof-to-extracted-term))
+(define neterm (nt eterm))
+(pp neterm)
+
+;; [n0]
+;;  (Rec nat=>nat=>nat)n0([n2]n2)
+;;  ([n2,ns3,n4](Rec nat=>nat)(ns3 n4)0([n5,n6]Succ(Succ n6)))
 
 (set-goal "all n(n rf(Nil alpha))eqd(Nil alpha)")
 (ind)
@@ -4102,16 +4365,71 @@
 ;; (cp)
 (save "ListItRefComm")
 
-;; Added 2021-09-14
-;; ListLtLhRef
-(set-goal "all xl(Zero<Lh xl -> Lh xl<Lh Ref xl)")
-(assume "xl" "0<Lx")
-(simp "ListLhRef")
-(use "NatLtDouble")
-(use "0<Lx")
+;; ;; ListLtLhRef
+;; (set-goal "all xl(Zero<Lh xl -> Lh xl<Lh Ref xl)")
+;; (assume "xl" "0<Lx")
+;; (simp "ListLhRef")
+;; (use "NatLtDouble")
+;; (use "0<Lx")
+;; (use "STotalListVar")
+;; ;; Proof finished.
+;; ;; (cp)
+;; ;; degrees of totality do not fit for variable
+;; ;; n19126
+;; ;; and term
+;; ;; Lh Ref xl
+
+;; This problem can be overcome by considering lists of objects of a
+;; totally inhabited type.  We do this for nat here.  Similarly it can
+;; be done for rat.  Then Riemann integrable functions can be defined.
+
+(add-program-constant "ListNatRef" (py "list nat=>list nat"))
+(add-prefix-display-string "ListNatRef" "RefNat")
+
+(add-computation-rules
+ "RefNat(Nil nat)" "(Nil nat)"
+ "RefNat(n::nl)" "n::n::RefNat nl")
+
+(set-totality-goal "ListNatRef")
+(fold-alltotal)
+(ind)
+;; 3,4
+(ng #t)
+(intro 0)
+;; 4
+(assume "n" "nl" "IH")
+(ng #t)
+(intro 1)
+(use "TotalVar")
+(intro 1)
+(use "TotalVar")
+(use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListLtLhRef")
+(save-totality)
+
+;; ListNatLhRef
+(set-goal "all nl ListNatLength RefNat nl=NatDouble(ListNatLength nl)")
+(ind)
+(ng #t)
+(use "Truth")
+(assume "n" "nl" "IH")
+(ng #t)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "ListNatLhRef")
+
+;; ListNatLtLhRef
+(set-goal "all nl(Zero<ListNatLength nl ->
+ ListNatLength nl<ListNatLength(RefNat nl))")
+(assume "nl" "0<Lnl")
+(simp "ListNatLhRef")
+(use "NatLtDouble")
+(use "0<Lnl")
+;; Proof finished.
+;; (cp)
+(save "ListNatLtLhRef")
 
 ;; (display-default-varnames)
 
@@ -4128,21 +4446,23 @@
 ;; yl: 	list alpha1
 ;; y: 	alpha1
 ;; psi: 	alpha1=>list alpha1=>alpha2
-;; ns: 	nat=>nat
 ;; pl: 	list boole
 ;; p: 	boole
 ;; nl: 	list nat
 ;; xs: 	nat=>alpha
 ;; xl: 	list alpha
 ;; x: 	alpha
+;; ngam: 	nat ysum gamma
+;; gam: 	gamma
+;; ns: 	nat=>nat
+;; ws: 	nat=>boole
 ;; n: 	nat
 
-(remove-var-name "x" "xl" "xs" "nl" "p" "pl" "psi" "y" "yl" "z" "zl" "phi" "ys"
-		 "pltop" "xll" "xtop" "fst" "snd" "nll")
+(remove-var-name "nll" "snd" "fst" "xtop" "xll" "pltop" "ys" "phi"
+"zl" "z" "yl" "y" "psi" "pl" "p" "nl" "xs" "xl" "x" "ngam" "gam")
 
 ;; (display-default-varnames)
 
 ;; ns: 	nat=>nat
-;; ps: 	nat=>boole
+;; ws: 	nat=>boole
 ;; n: 	nat
-
