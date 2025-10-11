@@ -1,4 +1,4 @@
-;; 2025-07-27.  axiom.scm
+;; 2025-10-11.  axiom.scm
 
 ;; 8. Assumption variables and axioms
 ;; ==================================
@@ -752,10 +752,10 @@
 		  "ExRTotalRev" "ExNcTotalRev" ;obsolete
 		  "Constr-Total" "Constr-Total-Args" ;obsolete
 		  "Total-Pair" "Total-Proj"
-		  "AllTotalIntro" "AllTotalIntroSound"
-		  "AllTotalElim" "AllTotalElimSound"
-		  "AllncTotalIntro" "AllncTotalIntroSound"
-		  "AllncTotalElim" "AllncTotalElimSound"
+		  "AllTotalIntro" "AllTotalIntroSound" ;obsolete
+		  "AllTotalElim" "AllTotalElimSound" ;obsolete
+		  "AllncTotalIntro" "AllncTotalIntroSound" ;obsolete
+		  "AllncTotalElim" "AllncTotalElimSound" ;obsolete
 		  "InvarEx" "InvarAll"
 		  ;; "MRIntro" "MRIntroSound"
 		  ;; "MRElim" "MRElimSound"
@@ -772,7 +772,15 @@
 		   "=-to-E-"
 		   "E-to-Total-"
 		   "SE-to-E-"
-		   "Total-to-E-"))))))
+		   "Total-to-E-")))
+	       (or (string<=? "AllTotalIntro" name)
+		   (string<=? "AllTotalElim" name)
+		   (string<=? "AllTotalNcIntro" name)
+		   (string<=? "AllTotalNcElim" name)
+		   (string<=? "AllTotalIntroSound" name)
+		   (string<=? "AllTotalElimSound" name)
+		   (string<=? "AllTotalNcIntroSound" name)
+		   (string<=? "AllTotalNcElimSound" name)))))
 	(myerror "check-aconst" "axiom expected" name))
     (if (and (eq? kind 'theorem)
 	     (not (assoc name THEOREMS)))
@@ -990,7 +998,7 @@
 	 (=-fla (make-= varterm1 varterm2))
 	 (e-fla (make-e varterm1))
 	 (formula-of-=-to-e-1-aconst
-	  (mk-allnc var1 var2 (mk-imp =-fla e-fla)))
+	  (mk-all var1 var2 (mk-imp =-fla e-fla)))
 	 (aconst-name (string-append "=-to-E-" (type-to-string finalg))))
     (make-aconst aconst-name 'axiom formula-of-=-to-e-1-aconst empty-subst)))
 
@@ -1003,7 +1011,7 @@
 	 (=-fla (make-= varterm1 varterm2))
 	 (e-fla (make-e varterm2))
 	 (formula-of-=-to-e-2-aconst
-	  (mk-allnc var1 var2 (mk-imp =-fla e-fla)))
+	  (mk-all var1 var2 (mk-imp =-fla e-fla)))
 	 (aconst-name (string-append "=-to-E-" (type-to-string finalg))))
     (make-aconst aconst-name 'axiom formula-of-=-to-e-2-aconst empty-subst)))
 
@@ -1033,7 +1041,7 @@
 	 (se-fla (make-se varterm))
 	 (e-fla (make-e varterm))
 	 (formula-of-se-to-e-aconst
-	  (mk-allnc var (mk-imp se-fla e-fla)))
+	  (mk-all var (mk-imp se-fla e-fla)))
 	 (aconst-name (string-append "SE-to-E-" (type-to-string finalg))))
     (make-aconst aconst-name 'axiom formula-of-se-to-e-aconst empty-subst)))
 
@@ -1044,7 +1052,7 @@
 	 (total-fla (make-total varterm))
 	 (e-fla (make-e varterm))
 	 (formula-of-total-to-e-aconst
-	  (mk-allnc var (mk-imp total-fla e-fla)))
+	  (mk-all var (mk-imp total-fla e-fla)))
 	 (aconst-name (string-append "Total-to-E-" (type-to-string finalg))))
     (make-aconst aconst-name 'axiom formula-of-total-to-e-aconst empty-subst)))
 
@@ -1059,7 +1067,7 @@
 	 (total-fla (make-total varterm))
 	 (stotal-fla (make-stotal varterm))
 	 (formula-of-total-to-stotal-aconst
-	  (mk-allnc var (mk-imp total-fla stotal-fla)))
+	  (mk-all var (mk-imp total-fla stotal-fla)))
 	 (aconst-name (string-append "Total-to-STotal-" (type-to-string alg))))
     (make-aconst
      aconst-name 'axiom formula-of-total-to-stotal-aconst empty-subst)))
@@ -1074,16 +1082,15 @@
 	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
 	 (alltotal-fla
 	  (mk-all vartotal (make-predicate-formula pvar vartotalterm)))
-	 (allnc-fla
-	  (mk-allnc var (mk-imp (make-total varterm)
-				(make-predicate-formula pvar varterm))))
-	 (formula-of-alltotal-intro-aconst (mk-imp allnc-fla alltotal-fla)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-total varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (formula-of-alltotal-intro-aconst (mk-imp all-fla alltotal-fla)))
     (make-aconst "AllTotalIntro"
 		 'axiom formula-of-alltotal-intro-aconst empty-subst)))
 
 ;; (pp (aconst-to-formula alltotal-intro-aconst))
-;; allnc alpha^(Total alpha^ -> (Pvar alpha)alpha^) ->
-;; all alpha (Pvar alpha)alpha
+;; all alpha^(Total alpha^ -> (Pvar alpha)alpha^) -> all alpha (Pvar alpha)alpha
 
 (define alltotal-elim-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -1095,16 +1102,15 @@
 	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
 	 (alltotal-fla
 	  (mk-all vartotal (make-predicate-formula pvar vartotalterm)))
-	 (allnc-fla
-	  (mk-allnc var (mk-imp (make-total varterm)
-				(make-predicate-formula pvar varterm))))
-	 (formula-of-alltotal-elim-aconst (mk-imp alltotal-fla allnc-fla)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-total varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (formula-of-alltotal-elim-aconst (mk-imp alltotal-fla all-fla)))
     (make-aconst "AllTotalElim"
 		 'axiom formula-of-alltotal-elim-aconst empty-subst)))
 
 ;; (pp (aconst-to-formula alltotal-elim-aconst))
-;; all alpha (Pvar alpha)alpha ->
-;; allnc alpha^(Total alpha^ -> (Pvar alpha)alpha^)
+;; all alpha (Pvar alpha)alpha -> all alpha^(Total alpha^ -> (Pvar alpha)alpha^)
 
 (define allnctotal-intro-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -1116,16 +1122,16 @@
 	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
 	 (allnctotal-fla
 	  (mk-allnc vartotal (make-predicate-formula pvar vartotalterm)))
-	 (allnc-impnc-fla
-	  (mk-allnc var (mk-imp (make-totalnc varterm)
-				(make-predicate-formula pvar varterm))))
+	 (all-impnc-fla
+	  (mk-all var (mk-imp (make-totalnc varterm)
+			      (make-predicate-formula pvar varterm))))
 	 (formula-of-allnctotal-intro-aconst
-	  (mk-imp allnc-impnc-fla allnctotal-fla)))
+	  (mk-imp all-impnc-fla allnctotal-fla)))
     (make-aconst "AllncTotalIntro"
 		 'axiom formula-of-allnctotal-intro-aconst empty-subst)))
 
 ;; (pp (aconst-to-formula allnctotal-intro-aconst))
-;; allnc alpha^(TotalNc alpha^ -> (Pvar alpha)alpha^) ->
+;; all alpha^(TotalNc alpha^ -> (Pvar alpha)alpha^) -> 
 ;; allnc alpha (Pvar alpha)alpha
 
 (define allnctotal-elim-aconst
@@ -1138,17 +1144,17 @@
 	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
 	 (allnctotal-fla
 	  (mk-allnc vartotal (make-predicate-formula pvar vartotalterm)))
-	 (allnc-impnc-fla
-	  (mk-allnc var (mk-imp (make-totalnc varterm)
-				(make-predicate-formula pvar varterm))))
+	 (all-impnc-fla
+	  (mk-all var (mk-imp (make-totalnc varterm)
+			      (make-predicate-formula pvar varterm))))
 	 (formula-of-allnctotal-elim-aconst
-	  (mk-imp allnctotal-fla allnc-impnc-fla)))
+	  (mk-imp allnctotal-fla all-impnc-fla)))
     (make-aconst "AllncTotalElim"
 		 'axiom formula-of-allnctotal-elim-aconst empty-subst)))
 
 ;; (pp (aconst-to-formula allnctotal-elim-aconst))
-;; allnc alpha (Pvar alpha)alpha ->
-;; allnc alpha^(TotalNc alpha^ -> (Pvar alpha)alpha^)
+;; allnc alpha (Pvar alpha)alpha -> 
+;; all alpha^(TotalNc alpha^ -> (Pvar alpha)alpha^)
 
 ;; Now for induction.  We define a procedure that takes all-formulas
 ;; and returns the corresponding induction axiom.
@@ -2472,7 +2478,7 @@
 		      (else (myerror "and-ex-fla-to-shortened-fla"
 				     "unexpected formula" fla))))))
 	       (apply
-		mk-allnc
+		mk-all
 		(append
 		 vars (list (make-imp
 			     (apply make-predicate-formula
@@ -2547,7 +2553,7 @@
 				(myerror "ord, orl or ornc form expected"
 					 disj)))))
 		   (apply
-		    mk-allnc
+		    mk-all
 		    (append vars (list (make-imp right-disjunct str-concl))))))
 	       prelim-subst-sorted-shortened-coclauses))
 	 (uninst-gfp-formulas
@@ -2609,7 +2615,7 @@
 	 ;; (coeqpncfla (make-coeqpnc varterm2 varterm1))
 	 (eqdfla (make-eqd varterm1 varterm2))
 	 (formula-of-coeqpnc-to-eqd-aconst
-	  (mk-allnc var1 var2 (make-imp coeqpncfla eqdfla))))
+	  (mk-all var1 var2 (make-imp coeqpncfla eqdfla))))
     (make-aconst "Bisim" ;CoEqPAlgNcToEqD
 		 'axiom formula-of-coeqpnc-to-eqd-aconst empty-subst)))
 
@@ -2618,7 +2624,7 @@
 	 (x (car vars))
 	 (y (cadr vars))
 	 (fla (cterm-to-formula bisim-cterm)))
-    (mk-allnc x y (make-imp fla (make-eqd (make-term-in-var-form x)
+    (mk-all x y (make-imp fla (make-eqd (make-term-in-var-form x)
 					  (make-term-in-var-form y))))))
 
 (define (check-bisim-cterm x)
@@ -2795,7 +2801,7 @@
 	      ((null? l) (reverse res)))))
     (const-substitute pconst (compose-substitutions tsubst new-tsubst) #f)))
 
-(define (add-theorem string . opt-proof)
+(define (add-theorem str . opt-proof)
   (if (and (null? opt-proof)
 	   (null? PPROOF-STATE))
       (myerror
@@ -2807,21 +2813,21 @@
 	(apply myerror "unexpected free assumptions"
 	       (proof-to-free-avars proof)))
     (if
-     (is-used? string '() 'theorem)
+     (is-used? str '() 'theorem)
      *the-non-printing-object*
      (let ((formula (unfold-formula (proof-to-formula proof)))
 	   (nc-viols (nc-violations proof))
 	   (h-deg-viols (h-deg-violations proof)))
        (if (pair? nc-viols)
-	   (apply myerror "allnc-intro with cvars" nc-viols))
+	   (apply myerror "allnc-intro with cvars " nc-viols))
        (if (pair? h-deg-viols)
 	   (apply myerror "h-deg violations at aconsts" h-deg-viols))
-       (let ((aconst (make-aconst string 'theorem formula empty-subst)))
-	 (set! THEOREMS (cons (list string aconst proof) THEOREMS))
-	 (if (not (member string (list "Id" "If")))
-	     (comment "ok, " string " has been added as a new theorem."))
-	 (if (and (final-substring? "Sound" string)
-		  (let* ((name (substring string 0 (- (string-length string)
+       (let ((aconst (make-aconst str 'theorem formula empty-subst)))
+	 (set! THEOREMS (cons (list str aconst proof) THEOREMS))
+	 (if (not (member str (list "Id" "If")))
+	     (comment "ok, " str " has been added as a new theorem."))
+	 (if (and (final-substring? "Sound" str)
+		  (let* ((name (substring str 0 (- (string-length str)
 						      (string-length "Sound"))))
 			 (orig-proof (theorem-name-to-proof name)))
 		    (not (classical-formula=?
@@ -2833,11 +2839,11 @@
 	      "Check equality of proven formula with the soundness formula."
 	      "Try animation of lemmas L (add a computation rule for cL)."))
 	 (if
-	  (and (final-substring? "Total" string)
+	  (and (final-substring? "Total" str)
 	       (pconst-name?
-		(substring string 0 (- (string-length string)
+		(substring str 0 (- (string-length str)
 				       (string-length "Total")))))
-	  (let* ((name (substring string 0 (- (string-length string)
+	  (let* ((name (substring str 0 (- (string-length str)
 					      (string-length "Total"))))
 		 (pconst (pconst-name-to-pconst name))
 		 (term (make-term-in-const-form pconst))
@@ -2847,7 +2853,7 @@
 		  (not (formula=? formula
 				  (term-to-unfolded-totality-formula term))))
 	     (begin
-	       (remove-theorem string)
+	       (remove-theorem str)
 	       (myerror "add-theorem" "formula of theorem" formula
 			"should be equal to the totality formula"
 			(term-to-totality-formula term)
@@ -2857,12 +2863,12 @@
 	    ;; 	(comment "Warning: pconst " name
 	    ;; 		 " should have been added with t-deg zero"))
 	    (change-t-deg-to-one name))
-					;string not pconstname+Total
+					;str not pconstname+Total
 	  (if (not (or (formula-with-mr-predicates? formula)
 		       (formula-of-nulltype? formula)))
 	      (let* ((pconst-name
 		      (theorem-or-global-assumption-name-to-pconst-name
-		       string))
+		       str))
 		     (type (formula-to-et-type formula))
 		     (t-deg (term-to-t-deg (proof-to-extracted-term proof))))
 		(add-program-constant
@@ -3415,4 +3421,83 @@
 		      (newline) (newline))
 		    shortened-relevant-gas)))))
 
+;; Added 2025-10-07.
+
+(define boole-alltotal-intro-aconst
+  (let* ((type (make-alg "boole"))
+	 (vartotal (make-var type -1 t-deg-one ""))
+	 (var (make-var type -1 t-deg-zero ""))
+	 (vartotalterm (make-term-in-var-form vartotal))
+	 (varterm (make-term-in-var-form var))
+	 (pvar (make-pvar (make-arity type) -1 h-deg-zero n-deg-zero ""))
+	 (alltotal-fla
+	   (mk-all vartotal (make-predicate-formula pvar vartotalterm)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-total varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (fla (mk-imp all-fla alltotal-fla)))
+    (make-aconst "AllTotalIntroBoole" 'axiom fla empty-subst)))
+
+;; (pp (aconst-to-formula boole-alltotal-intro-aconst))
+;; all boole^(TotalBoole boole^ -> (Pvar boole)boole^) -> 
+;; all boole (Pvar boole)boole
+
+(define boole-alltotal-elim-aconst
+  (let* ((type (make-alg "boole"))
+	 (vartotal (make-var type -1 t-deg-one ""))
+	 (var (make-var type -1 t-deg-zero ""))
+	 (vartotalterm (make-term-in-var-form vartotal))
+	 (varterm (make-term-in-var-form var))
+	 (pvar (make-pvar (make-arity type) -1 h-deg-zero n-deg-zero ""))
+	 (alltotal-fla
+	   (mk-all vartotal (make-predicate-formula pvar vartotalterm)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-total varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (fla (mk-imp alltotal-fla all-fla)))
+    (make-aconst "AllTotalElimBoole" 'axiom fla empty-subst)))
+
+;; (pp (aconst-to-formula boole-alltotal-elim-aconst))
+;; all boole (Pvar boole)boole -> 
+;; all boole^(TotalBoole boole^ -> (Pvar boole)boole^)
+
+(define boole-allnctotal-intro-aconst
+  (let* ((type (make-alg "boole"))
+	 (vartotal (make-var type -1 t-deg-one ""))
+	 (var (make-var type -1 t-deg-zero ""))
+	 (vartotalterm (make-term-in-var-form vartotal))
+	 (varterm (make-term-in-var-form var))
+	 (pvar (make-pvar (make-arity type) -1 h-deg-zero n-deg-zero ""))
+	 (allnctotal-fla
+	   (mk-allnc vartotal (make-predicate-formula pvar vartotalterm)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-totalnc varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (fla (mk-imp all-fla allnctotal-fla)))
+    (make-aconst "AllNcTotalIntroBoole" 'axiom fla empty-subst)))
+
+;; (pp (aconst-to-formula boole-allnctotal-intro-aconst))
+;; all boole^(TotalBooleNc boole^ -> (Pvar boole)boole^) -> 
+;; allnc boole (Pvar boole)boole
+
+(define boole-allnctotal-elim-aconst
+  (let* ((type (make-alg "boole"))
+	 (vartotal (make-var type -1 t-deg-one ""))
+	 (var (make-var type -1 t-deg-zero ""))
+	 (vartotalterm (make-term-in-var-form vartotal))
+	 (varterm (make-term-in-var-form var))
+	 (pvar (make-pvar (make-arity type) -1 h-deg-zero n-deg-zero ""))
+	 (allnctotal-fla
+	   (mk-allnc vartotal (make-predicate-formula pvar vartotalterm)))
+	 (all-fla
+	  (mk-all var (mk-imp (make-totalnc varterm)
+			      (make-predicate-formula pvar varterm))))
+	 (fla (mk-imp allnctotal-fla all-fla)))
+    (make-aconst "AllNcTotalElimBoole" 'axiom fla empty-subst)))
+
+;; (pp (aconst-to-formula boole-allnctotal-elim-aconst))
+;; allnc boole (Pvar boole)boole -> 
+;; all boole^(TotalBooleNc boole^ -> (Pvar boole)boole^)
+
+;; End of additions 2025-10-07.
 
