@@ -1,4 +1,6 @@
-;; 2025-05-27.  int.scm
+;; 2025-10-03.  int.scm
+
+;; PosQRCorr reproved: PairConstrOneTwo needs totally inhabited types.
 
 ;; (load "~/git/minlog/init.scm")
 ;; (set! COMMENT-FLAG #f)
@@ -224,11 +226,11 @@
 (save "IntEqToEqD")
 
 ;; IntIfTotal
-(set-goal "allnc k^(TotalInt k^ ->
- allnc alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
+(set-goal "all k^(TotalInt k^ ->
+ all alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
  Total alpha^ ->
- allnc p^(TotalPos p^ -> Total((pos=>alpha)^1 p^)) ->
- allnc p^(TotalPos p^ -> Total((pos=>alpha)^2 p^)) ->
+ all p^(TotalPos p^ -> Total((pos=>alpha)^1 p^)) ->
+ all p^(TotalPos p^ -> Total((pos=>alpha)^2 p^)) ->
  Total[if k^ (pos=>alpha)^1 alpha^ (pos=>alpha)^2]))")
 (assume "k^" "Tk" "alpha^" "(pos=>alpha)^1" "(pos=>alpha)^2"
 	"Talpha" "Tf1" "Tf2")
@@ -250,7 +252,7 @@
 ;; properties of EqPInt.  There are collected here.
 
 ;; EqPIntToTotalLeft
-(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> TotalInt k^)")
+(set-goal "all k^,k^0(EqPInt k^ k^0 -> TotalInt k^)")
 (assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
@@ -270,7 +272,7 @@
 (save "EqPIntToTotalLeft")
 
 ;; EqPIntToTotalRight
-(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> TotalInt k^0)")
+(set-goal "all k^,k^0(EqPInt k^ k^0 -> TotalInt k^0)")
 (assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
@@ -290,7 +292,7 @@
 (save "EqPIntToTotalRight")
 
 ;; EqPIntToEqD
-(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> k^ eqd k^0)")
+(set-goal "all k^,k^0(EqPInt k^ k^0 -> k^ eqd k^0)")
 (assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 ;; 3-5
@@ -312,7 +314,7 @@
 (save "EqPIntToEqD")
 
 ;; EqPIntRefl
-(set-goal "allnc k^(TotalInt k^ -> EqPInt k^ k^)")
+(set-goal "all k^(TotalInt k^ -> EqPInt k^ k^)")
 (assume "k^" "Tk")
 (elim "Tk")
 ;; 3-5
@@ -332,7 +334,7 @@
 (save "EqPIntRefl")
 
 ;; EqPIntSym
-(set-goal "allnc k^,k^0(EqPInt k^ k^0 -> EqPInt k^0 k^)")
+(set-goal "all k^,k^0(EqPInt k^ k^0 -> EqPInt k^0 k^)")
 (assume "k^" "k^0" "EqPkj")
 (elim "EqPkj")
 (assume "p^" "q^" "EqPpq")
@@ -524,8 +526,8 @@
 ;; ==========================
 
 ;; IntEqTotal
-(set-goal "allnc k^(
- TotalInt k^ -> allnc k^0(TotalInt k^0 -> TotalBoole(k^ =k^0)))")
+(set-goal "all k^(
+ TotalInt k^ -> all k^0(TotalInt k^0 -> TotalBoole(k^ =k^0)))")
 (assume "k^" "Tk")
 (elim "Tk")
 ;; 3-5
@@ -620,7 +622,7 @@
 (elim "Tn")
 ;; ?_3:TotalInt Zero
 (use "TotalIntIntZero")
-;; ?_4:allnc nat^(TotalNat nat^ -> TotalInt nat^ -> TotalInt(Succ nat^))
+;; ?_4:all nat^(TotalNat nat^ -> TotalInt nat^ -> TotalInt(Succ nat^))
 (assume "m^" "Tm" "IH")
 (ng #t)
 ;; ?_6:TotalInt(IntS m^)
@@ -6119,7 +6121,7 @@
 ;; 10
 (assume "p" "IH" "q" "k" "k0")
 (ng #t)
-(assert "all kj kj=(lft kj pair rht kj)") ;Use PairConstrOneTwo instead
+(assert "all kj kj=(lft kj pair rht kj)")
  (cases)
  (ng #t)
  (strip)
@@ -6401,11 +6403,30 @@
      0<=rht(PosQR p q) andnc rht(PosQR p q)<q)")
 (assume "p" "q")
 (use "PosQRCorrAux")
-(simp "PairConstrOneTwo")
+(assert "all kj kj=(lft kj pair rht kj)") ;Use PairConstrOneTwo instead
+ (cases)
+ (ng #t)
+ (strip)
+ (use "Truth")
+(assume "Assertion")
+(simp "Assertion")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
 (save "PosQRCorr")
+
+;; Code discarded 2025-10-03.  PairConstrOneTwo needs totally inhabited types
+;; ;; PosQRCorr
+;; (set-goal "all p,q(
+;;      p=lft(PosQR p q)*q+rht(PosQR p q) andnc 
+;;      0<=rht(PosQR p q) andnc rht(PosQR p q)<q)")
+;; (assume "p" "q")
+;; (use "PosQRCorrAux")
+;; (simp "PairConstrOneTwo")
+;; (use "Truth")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PosQRCorr")
 
 ;; Added 2020-08-28
 
