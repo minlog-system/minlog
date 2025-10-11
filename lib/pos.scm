@@ -1,9 +1,11 @@
-;; 2025-07-27.  pos.scm
+;; 2025-10-11.  pos.scm
 
-;; (load "~/git/minlog/init.scm")
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(set! COMMENT-FLAG #t)
+|#
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")"))
@@ -126,11 +128,11 @@
 (save "PosEqToEqD")
 
 ;; PosIfTotal
-(set-goal "allnc p^(TotalPos p^ ->
- allnc alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
+(set-goal "all p^(TotalPos p^ ->
+ all alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
  Total alpha^ ->
- allnc p^1(TotalPos p^1 -> Total((pos=>alpha)^1 p^1)) ->
- allnc p^1(TotalPos p^1 -> Total((pos=>alpha)^2 p^1)) ->
+ all p^1(TotalPos p^1 -> Total((pos=>alpha)^1 p^1)) ->
+ all p^1(TotalPos p^1 -> Total((pos=>alpha)^2 p^1)) ->
  Total[if p^ alpha^ (pos=>alpha)^1 (pos=>alpha)^2]))")
 (assume "p^" "Tp" "alpha^" "(pos=>alpha)^1" "(pos=>alpha)^2"
 	"Talpha" "Tf1" "Tf2")
@@ -152,7 +154,7 @@
 ;; properties of EqPPos.  There are collected here.
 
 ;; EqPPosRefl
-(set-goal "allnc p^(TotalPos p^ -> EqPPos p^ p^)")
+(set-goal "all p^(TotalPos p^ -> EqPPos p^ p^)")
 (assume "p^" "Tp")
 (elim "Tp")
 (use "EqPPosOne")
@@ -165,7 +167,7 @@
 (save "EqPPosRefl")
 
 ;; EqPPosToTotalLeft
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> TotalPos p^)")
+(set-goal "all p^,q^(EqPPos p^ q^ -> TotalPos p^)")
 (assume "p^" "q^" "EqPpq")
 (elim "EqPpq")
 ;; 3-5
@@ -183,7 +185,7 @@
 (save "EqPPosToTotalLeft")
 
 ;; EqPPosToTotalRight
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> TotalPos q^)")
+(set-goal "all p^,q^(EqPPos p^ q^ -> TotalPos q^)")
 (assume "p^" "q^" "EqPpq")
 (elim "EqPpq")
 ;; 3-5
@@ -201,7 +203,7 @@
 (save "EqPPosToTotalRight")
 
 ;; EqPPosToEqD
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> p^ eqd q^)")
+(set-goal "all p^,q^(EqPPos p^ q^ -> p^ eqd q^)")
 (assume "p^" "q^" "EqPpq")
 (elim "EqPpq")
 ;; 3-5
@@ -219,7 +221,7 @@
 (save "EqPPosToEqD")
 
 ;; EqPPosSym
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> EqPPos q^ p^)")
+(set-goal "all p^,q^(EqPPos p^ q^ -> EqPPos q^ p^)")
 (assume "p^" "q^" "EqPpq")
 (elim "EqPpq")
 (use "EqPPosOne")
@@ -239,7 +241,7 @@
 (set-goal (rename-variables (term-to-totality-formula (pt "(Rec pos=>alpha)"))))
 (assume "p^" "Tp" "alpha^" "Talpha" "f^1" "Tf1" "f^2" "Tf2")
 (elim "Tp") 
-;;3-5
+;; 3-5
 (ng #t)
 (use "Talpha")
 ;; 4
@@ -480,7 +482,7 @@
 ;; BooleEqTotal is proved in ets.scm.  NatEqTotal is proved in nat.scm
 
 ;; EfTotalPos
-(set-goal "allnc p^(F -> TotalPos p^)")
+(set-goal "all p^(F -> TotalPos p^)")
 (assume "p^" "Absurd")
 (simp (pf "p^ eqd 1"))
 (use "TotalVar")
@@ -491,8 +493,8 @@
 (save "EfTotalPos")
 
 ;; PosEqTotal
-(set-goal "allnc p^(
- TotalPos p^ -> allnc q^(TotalPos q^ -> TotalBoole(p^ =q^)))")
+(set-goal "all p^(
+ TotalPos p^ -> all q^(TotalPos q^ -> TotalBoole(p^ =q^)))")
 (assume "p^" "Tp")
 (elim "Tp")
 (assume "q^" "Tq")
@@ -540,13 +542,13 @@
 (ng #t)
 (use "TotalPosSZero")
 (use "TotalPosOne")
-;; ?_4:allnc p^(
+;; ?_4:all p^(
 ;;      TotalPos p^ -> TotalPos(PosS p^) -> TotalPos(PosS(SZero p^)))
 (assume "q^" "Tq" "TSq")
 (ng #t)
 (use "TotalPosSOne")
 (use "Tq")
-;; ?_5:allnc p^(
+;; ?_5:all p^(
 ;;      TotalPos p^ -> TotalPos(PosS p^) -> TotalPos(PosS(SOne p^)))
 (assume "q^" "Tq" "TSq")
 (ng #t)
@@ -557,7 +559,7 @@
 (save-totality)
 
 ;; PosSEqP
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> EqPPos(PosS p^)(PosS q^))")
+(set-goal "all p^,q^(EqPPos p^ q^ -> EqPPos(PosS p^)(PosS q^))")
 (assume "p^" "q^" "EqPpq")
 (simp "<-" (pf "p^ eqd q^"))
 (use "EqPPosRefl")
@@ -587,21 +589,21 @@
 ;; ?_3:TotalPos(PosPred 1)
 (ng #t)
 (use "TotalPosOne")
-;; allnc p^(TotalPos p^ -> TotalPos(PosPred p^) -> TotalPos(PosPred(SZero p^)))
+;; all p^(TotalPos p^ -> TotalPos(PosPred p^) -> TotalPos(PosPred(SZero p^)))
 (assume "q^" "Tq" "TPq")
 (ng #t)
 (elim "Tq")
 ;; ?_9:TotalPos(PosPred 2)
 (ng #t)
 (use "TotalPosOne")
-;; ?_10:allnc p^(
+;; ?_10:all p^(
 ;;       TotalPos p^ -> 
 ;;       TotalPos(PosPred(SZero p^)) -> TotalPos(PosPred(SZero(SZero p^))))
 (assume "q^0" "Tq0" "TPSZq0")
 (ng #t)
 (use "TotalPosSOne")
 (use "TPSZq0")
-;; ?_11:allnc p^(
+;; ?_11:all p^(
 ;;       TotalPos p^ -> 
 ;;       TotalPos(PosPred(SZero p^)) -> TotalPos(PosPred(SZero(SOne p^))))
 (assume "q^1" "Tq1" "TPSZq1")
@@ -609,7 +611,7 @@
 (use "TotalPosSOne")
 (use "TotalPosSZero")
 (use "Tq1")
-;; allnc p^(TotalPos p^ -> TotalPos(PosPred p^) -> TotalPos(PosPred(SOne p^)))
+;; all p^(TotalPos p^ -> TotalPos(PosPred p^) -> TotalPos(PosPred(SOne p^)))
 (assume "q^" "Tq" "TPq")
 (ng #t)
 (use "TotalPosSZero")
@@ -619,7 +621,7 @@
 (save-totality)
 
 ;; PosPredEqP
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> EqPPos(PosPred p^)(PosPred q^))")
+(set-goal "all p^,q^(EqPPos p^ q^ -> EqPPos(PosPred p^)(PosPred q^))")
 (assume "p^" "q^" "EqPpq")
 (simp "<-" (pf "p^ eqd q^"))
 (use "EqPPosRefl")
@@ -647,13 +649,13 @@
 ;; ?_3:TotalPos(PosHalf 1)
 (ng #t)
 (use "TotalPosOne")
-;; ?_4:allnc p^(
+;; ?_4:all p^(
 ;;      TotalPos p^ ->
 ;;      TotalPos(PosHalf p^) -> TotalPos(PosHalf(SZero p^)))
 (assume "q^" "Tq" "THq")
 (ng #t)
 (use "Tq")
-;; ?_5:allnc p^(
+;; ?_5:all p^(
 ;;      TotalPos p^ ->
 ;;      TotalPos(PosHalf p^) -> TotalPos(PosHalf(SOne p^)))
 (assume "q^" "Tq" "THq")
@@ -728,7 +730,7 @@
 ;; all n(Zero<n -> NatHalf n<n)
 
 ;; (pp "CVIndPvar")
-;; (F -> allnc n^ (Pvar nat)n^) -> 
+;; (F -> all n^ (Pvar nat)n^) -> 
 ;; all n(all m(m<n -> (Pvar nat)m) -> (Pvar nat)n) -> all n (Pvar nat)n
 
 ;; NatToPosStep
@@ -760,7 +762,7 @@
 (use "CVIndPvar")
 ;; 3,4
 (assume "Absurd")
-(assume "n^")
+(assume "n")
 (use "EfTotalPos")
 (use "Absurd")
 ;; 4
@@ -789,6 +791,41 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; NatToPosTotalNatNc
+(set-goal "all n(TotalNatNc n -> TotalPosNc(NatToPos n))")
+(assume "n" "Tn")
+(use "CVIndPvarNc")
+;; 3,4
+(assume "Absurd" "n0")
+(use "EfTotalPos")
+(use "Absurd")
+;; 4
+(cases)
+;; 8,9
+(assume "Useless")
+(use "TotalVar")
+;; 9
+(cases)
+;; 10,11
+(assume "Useless")
+(use "TotalVar")
+;; 11
+(cases)
+;; 13,14
+(assume "Useless")
+(use "TotalVar")
+;; 14
+(assume "n0" "Prog")
+(use "NatToPosStep")
+(use "Truth")
+(assume "n1" "n1Bd")
+(use "Prog")
+(use "NatLeToLtSucc")
+(use "n1Bd")
+;; Proof finished.
+;; (cp)
+(save "NatToPosTotalNatNc")
 
 ;; We now aim at proving that NatToPos and PosToNat are inverse to each other.
 
@@ -820,6 +857,7 @@
 (ng #t)
 (simp "NatHalfDouble")
 (simp "NatEvenDouble")
+(ng #t)
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
@@ -929,6 +967,37 @@
 ;; (cp)
 (save "PosToNatToPosId")
 
+;; Use cNatPos instead of the pconst NatToPos to block unwanted unfoldings
+
+;; NatPos
+(set-goal "all n exl p p=NatToPos n")
+(assume "n")
+(intro 0 (pt "NatToPos n"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatPos")
+
+(animate "NatPos")
+
+;; NatPosExFree
+(set-goal "all n cNatPos n=NatToPos n")
+(assume "n")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatPosExFree")
+
+(deanimate "NatPos")
+
+(set-totality-goal "cNatPos")
+(fold-alltotal)
+(assume "n")
+(use "PosTotalVar")
+;; Proof finished.
+;; (cp)
+(save "cNatPosTotal")
+
 ;; Rules for PosPlus
 
 (add-computation-rules
@@ -945,7 +1014,7 @@
 (assume "p^" "Tp")
 (elim "Tp")
 
-;; ?_3:allnc p^(TotalPos p^ -> TotalPos(1+p^))
+;; ?_3:all p^(TotalPos p^ -> TotalPos(1+p^))
 (assume "q^" "Tq")
 (elim "Tq")
 (ng #t)
@@ -962,10 +1031,10 @@
 (use "TotalPosSZero")
 (use "PosSTotal")
 (use "Tq1")
-;; ?_4:allnc p^(
+;; ?_4:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(p^ +p^0)) -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(SZero p^ +p^0)))
+;;      all p^0(TotalPos p^0 -> TotalPos(p^ +p^0)) -> 
+;;      all p^0(TotalPos p^0 -> TotalPos(SZero p^ +p^0)))
 (assume "q^" "Tq" "IHq" "q^1" "Tq1")
 (elim "Tq1")
 (ng #t)
@@ -983,10 +1052,10 @@
 (use "TotalPosSOne")
 (use "IHq")
 (use "Tq2")
-;; ?_5:allnc p^(
+;; ?_5:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(p^ +p^0)) -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(SOne p^ +p^0)))
+;;      all p^0(TotalPos p^0 -> TotalPos(p^ +p^0)) -> 
+;;      all p^0(TotalPos p^0 -> TotalPos(SOne p^ +p^0)))
 (assume "q^" "Tq" "IHq" "q^1" "Tq1")
 (elim "Tq1")
 (ng #t)
@@ -1011,7 +1080,7 @@
 (save-totality)
 
 ;; PosPlusEqP
-(set-goal "allnc p^1,q^1(EqPPos p^1 q^1 -> allnc p^2,q^2(EqPPos p^2 q^2 ->
+(set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
  EqPPos(p^1+p^2)(q^1+q^2)))")
 (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
 (simp "<-" (pf "p^1 eqd q^1"))
@@ -1568,7 +1637,7 @@
 (save-totality)
 
 ;; PosTimesEqP
-(set-goal "allnc p^1,q^1(EqPPos p^1 q^1 -> allnc p^2,q^2(EqPPos p^2 q^2 ->
+(set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
  EqPPos(p^1*p^2)(q^1*q^2)))")
 (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
 (simp "<-" (pf "p^1 eqd q^1"))
@@ -1838,7 +1907,7 @@
  "SOne p<=SOne q" "p<=q")
 
 ;; PosLtPosLeTotalLemma
-(set-goal "allnc p^(TotalPos p^ -> allnc q^(TotalPos q^ ->
+(set-goal "all p^(TotalPos p^ -> all q^(TotalPos q^ ->
  TotalBoole(p^ <q^) andd TotalBoole(p^ <=q^)))")
 (assume "p^" "Tp")
 (elim "Tp")
@@ -1858,10 +1927,10 @@
 
 (ng #t)
 (use "TotalBooleTrue")
-;; ?_4:allnc p^(
+;; ?_4:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc q^(TotalPos q^ -> TotalBoole(p^ <q^) andd TotalBoole(p^ <=q^)) -> 
-;;      allnc q^(
+;;      all q^(TotalPos q^ -> TotalBoole(p^ <q^) andd TotalBoole(p^ <=q^)) -> 
+;;      all q^(
 ;;      TotalPos q^ -> TotalBoole(SZero p^ <q^) andd TotalBoole(SZero p^ <=q^)))
 (assume "p^1" "Tp1" "IHp1" "q^" "Tq")
 (elim "Tq")
@@ -1897,10 +1966,10 @@
 (elim "AndHyp")
 (assume "Hyp1" "Hyp2")
 (use "Hyp2")
-;; ?_5:allnc p^(
+;; ?_5:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc q^(TotalPos q^ -> TotalBoole(p^ <q^) andd TotalBoole(p^ <=q^)) -> 
-;;      allnc q^(
+;;      all q^(TotalPos q^ -> TotalBoole(p^ <q^) andd TotalBoole(p^ <=q^)) -> 
+;;      all q^(
 ;;       TotalPos q^ -> TotalBoole(SOne p^ <q^) andd TotalBoole(SOne p^ <=q^)))
 (assume "p^1" "Tp1" "IHp1" "q^" "Tq")
 (elim "Tq")
@@ -3435,23 +3504,41 @@
 
 ;; PosLeCases
 (set-goal "all p,q(p<=q -> (p<q -> Pvar) -> (p=q -> Pvar) -> Pvar)")
-(assume "p" "q" "p<=q" "LtHyp" "EqHyp")
-(use "NatLeCases" (pt "PosToNat p") (pt "PosToNat q") "?" "?" "?")
-;; 3-5
-(simp "PosToNatLe")
+(assume "p" "q" "p<=q")
+(cases (pt "p<q"))
+;; Case p<q
+(assume "p<p" "THyp" "FHyp")
+(use-with "THyp" "Truth")
+;; Case p<q -> F
+(assume "p<q -> F" "THyp" "FHyp")
+(use "FHyp")
+(use "PosLeAntiSym")
 (use "p<=q")
-;; 4
-(simp "PosToNatLt")
-(use "LtHyp")
-;; 5
-(assume "EqPosToNatHyp")
-(use "EqHyp")
-(simp "<-" "NatToPosToNatId")
-(simp "EqPosToNatHyp")
-(use "NatToPosToNatId")
+(use "PosNotLtToLe")
+(use "p<q -> F")
 ;; Proof finished.
-;; (cp)
+(cp)
 (save "PosLeCases")
+
+;; ;; PosLeCases
+;; (set-goal "all p,q(p<=q -> (p<q -> Pvar) -> (p=q -> Pvar) -> Pvar)")
+;; (assume "p" "q" "p<=q" "LtHyp" "EqHyp")
+;; (use "NatLeCases" (pt "PosToNat p") (pt "PosToNat q") "?" "?" "?")
+;; ;; 3-5
+;; (simp "PosToNatLe")
+;; (use "p<=q")
+;; ;; 4
+;; (simp "PosToNatLt")
+;; (use "LtHyp")
+;; ;; 5
+;; (assume "EqPosToNatHyp") ;Warning: nc-intro with cvar(s) boole20681 boole20682
+;; (use "EqHyp")
+;; (simp "<-" "NatToPosToNatId")
+;; (simp "EqPosToNatHyp")
+;; (use "NatToPosToNatId")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PosLeCases")
 
 ;; PosLeMonPred
 (set-goal "all p,q(p<=q -> PosPred p<=PosPred q)")
@@ -3510,7 +3597,7 @@
 (assume "p^" "Tp")
 (elim "Tp")
 
-;; ?_3:allnc p^(TotalPos p^ -> TotalPos(1--p^))
+;; ?_3:all p^(TotalPos p^ -> TotalPos(1--p^))
 (assume "q^" "Tq")
 (elim "Tq")
 (ng #t)
@@ -3523,10 +3610,10 @@
 (assume "q^1" "Tq1" "Useless")
 (ng #t)
 (use "TotalPosOne")
-;; ?_4:allnc p^(
+;; ?_4:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(p^ --p^0)) -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(SZero p^ --p^0)))
+;;      all p^0(TotalPos p^0 -> TotalPos(p^ --p^0)) -> 
+;;      all p^0(TotalPos p^0 -> TotalPos(SZero p^ --p^0)))
 (assume "q^" "Tq" "IHq" "q^1" "Tq1")
 (elim "Tq1")
 (ng #t)
@@ -3546,10 +3633,10 @@
 (use "TotalPosSZero")
 (use "IHq")
 (use "Tq2")
-;; ?_5:allnc p^(
+;; ?_5:all p^(
 ;;      TotalPos p^ -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(p^ --p^0)) -> 
-;;      allnc p^0(TotalPos p^0 -> TotalPos(SOne p^ --p^0)))
+;;      all p^0(TotalPos p^0 -> TotalPos(p^ --p^0)) -> 
+;;      all p^0(TotalPos p^0 -> TotalPos(SOne p^ --p^0)))
 (assume "q^" "Tq" "IHq" "q^1" "Tq1")
 (elim "Tq1")
 (ng #t)
@@ -5032,7 +5119,7 @@
 ;; Succ(Succ(Succ Zero))
 
 ;; PosLogEqP
-(set-goal "allnc p^,q^(EqPPos p^ q^ -> EqPNat(PosLog p^)(PosLog q^))")
+(set-goal "all p^,q^(EqPPos p^ q^ -> EqPNat(PosLog p^)(PosLog q^))")
 (assume "p^" "q^" "EqPpq")
 (elim "EqPpq")
 ;; 3-5
@@ -6962,7 +7049,7 @@
 (save "ExBPosIntro")
 
 ;; ExBPosElim
-(set-goal "all p,wf(ExBPos p wf -> allnc q(q<=p -> wf q -> Pvar) -> Pvar)")
+(set-goal "all p,wf(ExBPos p wf -> all q(q<=p -> wf q -> Pvar) -> Pvar)")
 (ind)
 (strip)
 (ng)
@@ -7755,4 +7842,3 @@
 (save "PosSqrExFree")
 
 (deanimate "PosSqr")
-
