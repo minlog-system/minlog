@@ -5465,6 +5465,29 @@
 
 ;; Added 2023-04-16
 
+;; NatLtZeroPosToNat
+(set-goal "all p Zero<PosToNat p")
+(ind)
+;; 2-4
+(use "Truth")
+;; 3
+(assume "p" "IH")
+(use "NatLtLeTrans" (pt "PosToNat p"))
+(use "IH")
+(simp "PosToNatLe")
+(use "Truth")
+;; 4
+(assume "p" "IH")
+(use "NatLtLeTrans" (pt "PosToNat p"))
+(use "IH")
+(simp "PosToNatLe")
+(use "PosLeTrans" (pt "SZero p"))
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatLtZeroPosToNat")
+
 ;; PosToNatNotZero
 (set-goal "all p(PosToNat p=Zero -> F)")
 (assume "p" "p=0")
