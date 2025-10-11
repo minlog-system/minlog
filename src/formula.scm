@@ -1,4 +1,4 @@
-;; 2022-05-02.  formula.scm
+;; 2025-10-08.  formula.scm
 ;; 7. Formulas and comprehension terms
 ;; ===================================
 
@@ -2515,19 +2515,14 @@
 		   ((string=? "EqPNc" (predconst-to-name pred))
 		    (terms-to-pure-eqpnc-formula (car args) (cadr args)))
 		   ((string=? "CoEqP" (predconst-to-name pred))
-		    (terms-to-pure-eqp-formula
-		     (car args) (cadr args)
-		     (type-to-cotype (term-to-type (car args)))))
+		    (terms-to-pure-coeqp-formula (car args) (cadr args)))
 		   ((string=? "CoEqPNc" (predconst-to-name pred))
-		    (terms-to-pure-eqpnc-formula
-		     (car args) (cadr args)
-		     (type-to-cotype (term-to-type (car args)))))
+		    (terms-to-pure-coeqpnc-formula (car args) (cadr args)))
 		   ((string=? "EqPMR" (predconst-to-name pred))
-		    (apply terms-to-pure-mr-eqp-formula args))
+		    (apply terms-to-pure-mr-coeqp-formula args))
 		   ((string=? "CoEqPMR" (predconst-to-name pred))
-		    (terms-to-pure-mr-eqp-formula
-		     (car args) (cadr args) (caddr args)
-		     (type-to-cotype (term-to-type (car args)))))
+		    (terms-to-pure-mr-coeqp-formula
+		     (car args) (cadr args) (caddr args)))
 		   (else formula)))
 	    ;; ((string=? "EqPMR" (predconst-to-name pred))
 	    ;;  (apply terms-to-mr-eqp-formula args))
