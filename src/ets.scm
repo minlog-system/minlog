@@ -1,4 +1,11 @@
-;; 2025-07-27.  ets.scm
+;; 2025-10-07.  ets.scm
+
+#|
+(load "~/git/minlog/init.scm")
+(load "~/temp/changesallnctoall.scm")
+(set! COMMENT-FLAG #f)
+|#
+
 ;; 16. Extracted terms
 ;; ===================
 
@@ -311,106 +318,106 @@
 		(list-transform-positive relevant-types-and-cterm-types
 		  (lambda (t) (not (nulltype? t)))))))))))
 
-(define (formula-to-cotype formula)
-  (case (tag formula)
-    ((atom) (make-tconst "nulltype"))
-    ((predicate)
-     (let ((pred (predicate-form-to-predicate formula)))
-       (cond ((pvar-form? pred)
-	      (if (pvar-with-positive-content? pred)
-		  (PVAR-TO-TVAR pred)
-		  (make-tconst "nulltype")))
-	     ((predconst-form? pred)
-	      (if (member (predconst-to-name pred)
-			  (list "Total" "CoTotal" "EqP" "CoEqP"))
-		  (car (arity-to-types (predconst-to-arity pred)))
-		  (make-tconst "nulltype")))
-	     ((idpredconst-form? pred) (idpredconst-to-cotype pred))
-	     (else (myerror
-		    "formula-to-cotype" "predicate expected" pred)))))
-    ((imp)
-     (make-arrow-et
-      (formula-to-cotype (imp-form-to-premise formula))
-      (formula-to-cotype (imp-form-to-conclusion formula))))
-    ((impnc)
-     (formula-to-cotype (impnc-form-to-conclusion formula)))
-    ((and)
-     (make-star-et
-      (formula-to-cotype (and-form-to-left formula))
-      (formula-to-cotype (and-form-to-right formula))))
-    ((all)
-     (make-arrow-et
-      (var-to-type (all-form-to-var formula))
-      (formula-to-cotype (all-form-to-kernel formula))))
-    ((ex) (make-star-et
-	   (var-to-type (ex-form-to-var formula))
-	   (formula-to-cotype (ex-form-to-kernel formula))))
-    ((allnc)
-     (formula-to-cotype (allnc-form-to-kernel formula)))
-    ((exca excl excu)
-     (formula-to-cotype (unfold-formula formula)))
-    (else (myerror "formula-to-cotype" "formula expected" formula))))
+;; (define (formula-to-cotype formula)
+;;   (case (tag formula)
+;;     ((atom) (make-tconst "nulltype"))
+;;     ((predicate)
+;;      (let ((pred (predicate-form-to-predicate formula)))
+;;        (cond ((pvar-form? pred)
+;; 	      (if (pvar-with-positive-content? pred)
+;; 		  (PVAR-TO-TVAR pred)
+;; 		  (make-tconst "nulltype")))
+;; 	     ((predconst-form? pred)
+;; 	      (if (member (predconst-to-name pred)
+;; 			  (list "Total" "CoTotal" "EqP" "CoEqP"))
+;; 		  (car (arity-to-types (predconst-to-arity pred)))
+;; 		  (make-tconst "nulltype")))
+;; 	     ((idpredconst-form? pred) (idpredconst-to-cotype pred))
+;; 	     (else (myerror
+;; 		    "formula-to-cotype" "predicate expected" pred)))))
+;;     ((imp)
+;;      (make-arrow-et
+;;       (formula-to-cotype (imp-form-to-premise formula))
+;;       (formula-to-cotype (imp-form-to-conclusion formula))))
+;;     ((impnc)
+;;      (formula-to-cotype (impnc-form-to-conclusion formula)))
+;;     ((and)
+;;      (make-star-et
+;;       (formula-to-cotype (and-form-to-left formula))
+;;       (formula-to-cotype (and-form-to-right formula))))
+;;     ((all)
+;;      (make-arrow-et
+;;       (var-to-type (all-form-to-var formula))
+;;       (formula-to-cotype (all-form-to-kernel formula))))
+;;     ((ex) (make-star-et
+;; 	   (var-to-type (ex-form-to-var formula))
+;; 	   (formula-to-cotype (ex-form-to-kernel formula))))
+;;     ((allnc)
+;;      (formula-to-cotype (allnc-form-to-kernel formula)))
+;;     ((exca excl excu)
+;;      (formula-to-cotype (unfold-formula formula)))
+;;     (else (myerror "formula-to-cotype" "formula expected" formula))))
 
-(define (idpredconst-to-cotype idpc)
-  (let* ((name (idpredconst-to-name idpc))
-	 (opt-alg-name (idpredconst-name-to-opt-alg-name name)))
-    (if
-     (null? opt-alg-name)
-     (make-tconst "nulltype")
-     (let* ((string (car opt-alg-name))
-	    (types (idpredconst-to-types idpc))
-	    (cterms (idpredconst-to-cterms idpc))
-	    (tvars (idpredconst-name-to-tvars name))
-	    (idpc-pvars (idpredconst-name-to-pvars name))
-	    (param-pvars (idpredconst-name-to-param-pvars name))
-	    (names (idpredconst-name-to-simidpc-names name))
-	    (clauses-with-names
-	     (apply append (map idpredconst-name-to-clauses-with-names names)))
-	    (clauses (map car clauses-with-names))
-	    (cotypes (map formula-to-cotype clauses))
-	    (idpc-tvars (map PVAR-TO-TVAR idpc-pvars))
-	    (co-tvars (set-minus (apply union (map type-to-tvars cotypes))
-				 idpc-tvars))
-	    (relevant-types (do ((l1 tvars (cdr l1))
-				 (l2 types (cdr l2))
-				 (res '() (let ((tvar (car l1))
-						(type (car l2)))
-					    (if (member tvar co-tvars)
-						(cons type res)
-						res))))
-				((null? l2) (reverse res))))
-	    (relevant-cterm-cotypes
-	     (do ((l1 param-pvars (cdr l1))
-		  (l2 cterms (cdr l2))
-		  (res '() (let* ((pvar (car l1))
-				  (cterm (car l2))
-				  (formula (cterm-to-formula cterm))
-				  (cterm-cotype
-				   (formula-to-cotype formula)))
-			     (if (and (pvar-with-positive-content? pvar)
-				      (member (PVAR-TO-TVAR pvar) co-tvars))
-				 (cons cterm-cotype res)
-				 res))))
-		 ((null? l1) (reverse res))))
-	    (relevant-types-and-cterm-cotypes
-	     (append relevant-types relevant-cterm-cotypes))
-	    (nc-indicator (append (make-list (length relevant-types) #f)
-				  (map nulltype? relevant-cterm-cotypes)))
-	    (new-alg-name (alg-name-and-nc-indicator-to-alg-name
-			   string nc-indicator)))
-       (cond
-	((string=? "nulltype" new-alg-name) (make-tconst "nulltype"))
-	((string=? "identity" new-alg-name)
-	 (car (list-transform-positive relevant-types-and-cterm-cotypes
-		(lambda (t) (not (nulltype? t))))))
-	(else ;proper alg name
-	 (apply make-alg
-		(if (and (assoc name COIDS)
-			 (alg-name-to-recursive? string))
-		    (string-append "co" new-alg-name)
-		    new-alg-name)
-		(list-transform-positive relevant-types-and-cterm-cotypes
-		  (lambda (t) (not (nulltype? t)))))))))))
+;; (define (idpredconst-to-cotype idpc)
+;;   (let* ((name (idpredconst-to-name idpc))
+;; 	 (opt-alg-name (idpredconst-name-to-opt-alg-name name)))
+;;     (if
+;;      (null? opt-alg-name)
+;;      (make-tconst "nulltype")
+;;      (let* ((string (car opt-alg-name))
+;; 	    (types (idpredconst-to-types idpc))
+;; 	    (cterms (idpredconst-to-cterms idpc))
+;; 	    (tvars (idpredconst-name-to-tvars name))
+;; 	    (idpc-pvars (idpredconst-name-to-pvars name))
+;; 	    (param-pvars (idpredconst-name-to-param-pvars name))
+;; 	    (names (idpredconst-name-to-simidpc-names name))
+;; 	    (clauses-with-names
+;; 	     (apply append (map idpredconst-name-to-clauses-with-names names)))
+;; 	    (clauses (map car clauses-with-names))
+;; 	    (cotypes (map formula-to-cotype clauses))
+;; 	    (idpc-tvars (map PVAR-TO-TVAR idpc-pvars))
+;; 	    (co-tvars (set-minus (apply union (map type-to-tvars cotypes))
+;; 				 idpc-tvars))
+;; 	    (relevant-types (do ((l1 tvars (cdr l1))
+;; 				 (l2 types (cdr l2))
+;; 				 (res '() (let ((tvar (car l1))
+;; 						(type (car l2)))
+;; 					    (if (member tvar co-tvars)
+;; 						(cons type res)
+;; 						res))))
+;; 				((null? l2) (reverse res))))
+;; 	    (relevant-cterm-cotypes
+;; 	     (do ((l1 param-pvars (cdr l1))
+;; 		  (l2 cterms (cdr l2))
+;; 		  (res '() (let* ((pvar (car l1))
+;; 				  (cterm (car l2))
+;; 				  (formula (cterm-to-formula cterm))
+;; 				  (cterm-cotype
+;; 				   (formula-to-cotype formula)))
+;; 			     (if (and (pvar-with-positive-content? pvar)
+;; 				      (member (PVAR-TO-TVAR pvar) co-tvars))
+;; 				 (cons cterm-cotype res)
+;; 				 res))))
+;; 		 ((null? l1) (reverse res))))
+;; 	    (relevant-types-and-cterm-cotypes
+;; 	     (append relevant-types relevant-cterm-cotypes))
+;; 	    (nc-indicator (append (make-list (length relevant-types) #f)
+;; 				  (map nulltype? relevant-cterm-cotypes)))
+;; 	    (new-alg-name (alg-name-and-nc-indicator-to-alg-name
+;; 			   string nc-indicator)))
+;;        (cond
+;; 	((string=? "nulltype" new-alg-name) (make-tconst "nulltype"))
+;; 	((string=? "identity" new-alg-name)
+;; 	 (car (list-transform-positive relevant-types-and-cterm-cotypes
+;; 		(lambda (t) (not (nulltype? t))))))
+;; 	(else ;proper alg name
+;; 	 (apply make-alg
+;; 		(if (and (assoc name COIDS)
+;; 			 (alg-name-to-recursive? string))
+;; 		    (string-append "co" new-alg-name)
+;; 		    new-alg-name)
+;; 		(list-transform-positive relevant-types-and-cterm-cotypes
+;; 		  (lambda (t) (not (nulltype? t)))))))))))
 
 (define ALG-NAME-AND-NC-INDICATOR-TO-ALG-NAME-ALIST '())
 
@@ -875,17 +882,36 @@
     ((proof-in-all-intro-form)
      (let ((var (proof-in-all-intro-form-to-var proof))
 	   (kernel (proof-in-all-intro-form-to-kernel proof)))
-       (make-term-in-abst-form
-	var (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag))))
+       (if (t-deg-zero? (var-to-t-deg var))
+	   (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)
+	   (make-term-in-abst-form
+	    var
+	    (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))))
     ((proof-in-all-elim-form)
-     (let ((op (proof-in-all-elim-form-to-op proof))
-	   (arg (proof-in-all-elim-form-to-arg proof)))
-       (make-term-in-app-form
-	(proof-to-extracted-term-aux op avar-to-var unfold-let-flag) arg)))
-    ((proof-in-allnc-intro-form)
+     (let* ((op (proof-in-all-elim-form-to-op proof))
+	    (arg (proof-in-all-elim-form-to-arg proof))
+	    (all-fla (proof-to-formula op))
+	    (t-deg (var-to-t-deg (all-form-to-var all-fla)))
+	    (eterm-op
+	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
+       (if (t-deg-zero? t-deg)
+	   eterm-op
+	   (make-term-in-app-form eterm-op arg))))
+    ;; ((proof-in-all-elim-form)
+    ;;  (let* ((op (proof-in-all-elim-form-to-op proof))
+    ;; 	    (arg (proof-in-all-elim-form-to-arg proof))
+    ;; 	    (eterm-op
+    ;; 	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag))
+    ;; 	    (all-fla (proof-to-formula op))
+    ;; 	    (var (all-form-to-var all-fla))
+    ;; 	    (t-deg (var-to-t-deg var)))
+    ;;    (if (t-deg-zero? t-deg)
+    ;; 	   eterm-op
+    ;; 	   (make-term-in-app-form eterm-op arg))))
+    ((proof-in-allnc-intro-form) ;obsolete
      (let ((kernel (proof-in-allnc-intro-form-to-kernel proof)))
        (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))
-    ((proof-in-allnc-elim-form)
+    ((proof-in-allnc-elim-form) ;obsolete
      (let ((op (proof-in-allnc-elim-form-to-op proof)))
        (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
     (else (myerror "proof-to-extracted-term-aux"
@@ -1060,7 +1086,7 @@
       (apply ex-formula-and-concl-to-ex-elim-et (aconst-to-repro-data aconst)))
      ((member name '("ExTotalIntro" "ExTotalElim"
 		     "ExDTotalIntro" "ExLTotalIntro" "ExRTotalIntro"
-		     ;; "ExDTotalElim" "ExLTotalElim" "ExRTotalElim"
+		     "ExDTotalElim" "ExLTotalElim" "ExRTotalElim"
 		     "AllTotalIntro" "AllTotalElim"
 		     "AllncTotalIntro" "AllncTotalElim"))
       (let* ((imp-fla (aconst-to-inst-formula aconst))
@@ -1094,7 +1120,7 @@
 	  (psubst (list-transform-positive tpsubst
 		    (lambda (x) (pvar-form? (car x))))))
      (cond
-      ((string=? "InhabTotal" thm-name)
+      ((string=? "InhabTotal" thm-name) ;obsolete
        (let ((formula (aconst-to-formula aconst))) ;Total(Inhab rho)
 	 (car (predicate-form-to-args formula))))
       ((member thm-name (list "AllTotalIntro" "AllTotalElim"
@@ -1599,13 +1625,13 @@
 (set! COMMENT-FLAG #f)
 
 (add-ids (list (list "EqD" (make-arity (py "alpha") (py "alpha"))))
-	 '("allnc alpha^ EqD alpha^ alpha^" "InitEqD"))
+	 '("all alpha^ EqD alpha^ alpha^" "InitEqD"))
 
 (add-ids (list (list "ExR" (make-arity) "identity"))
-	 '("allnc alpha^((Pvar alpha)alpha^ -> ExR)" "InitExR"))
+	 '("all alpha^((Pvar alpha)alpha^ -> ExR)" "InitExR"))
 
 (add-ids (list (list "ExNc" (make-arity)))
-	 '("allnc alpha^((Pvar alpha)^alpha^ -> ExNc)" "InitExNc"))
+	 '("all alpha^((Pvar alpha)^alpha^ -> ExNc)" "InitExNc"))
 
 (add-ids (list (list "ExDT" (make-arity) "yprod")) ;obsolete
 	 '("all alpha((Pvar alpha)alpha -> ExDT)" "InitExDT"))
@@ -1674,8 +1700,8 @@
 (add-reqpnc "yprod")
 
 ;; PairConstrExtNc
-(set-goal "allnc alpha1^1,alpha1^2(EqPNc alpha1^1 alpha1^2 ->
- allnc alpha2^1,alpha2^2(EqPNc alpha2^1 alpha2^2 ->
+(set-goal "all alpha1^1,alpha1^2(EqPNc alpha1^1 alpha1^2 ->
+ all alpha2^1,alpha2^2(EqPNc alpha2^1 alpha2^2 ->
  (REqPYprodNc
     (cterm (alpha1^3,alpha1^4) EqPNc alpha1^3 alpha1^4)
     (cterm (alpha2^3,alpha2^4) EqPNc alpha2^3 alpha2^4))
@@ -1686,18 +1712,22 @@
 ;; (cp)
 (save "PairConstrExtNc")
 
+(define (term-to-pure-extnc-formula term)
+  (terms-to-pure-eqpnc-formula term term))
+
 ;; YprodRecExtNc
 (set-goal (rename-variables (term-to-pure-extnc-formula
  			     (pt "(Rec alpha1 yprod alpha2=>beta)"))))
-;; allnc (alpha1 yprod alpha2)^,(alpha1 yprod alpha2)^0(
+
+;; all (alpha1 yprod alpha2)^,(alpha1 yprod alpha2)^0(
 ;;      (REqPYprodNc (cterm (alpha1^1,alpha1^2) EqPNc alpha1^1 alpha1^2)
 ;;        (cterm (alpha2^1,alpha2^2) EqPNc alpha2^1 alpha2^2))
 ;;      (alpha1 yprod alpha2)^
 ;;      (alpha1 yprod alpha2)^0 -> 
-;;      allnc (alpha1=>alpha2=>beta)^1,(alpha1=>alpha2=>beta)^2(
-;;       allnc alpha1^3,alpha1^4(
+;;      all (alpha1=>alpha2=>beta)^1,(alpha1=>alpha2=>beta)^2(
+;;       all alpha1^3,alpha1^4(
 ;;        EqPNc alpha1^3 alpha1^4 -> 
-;;        allnc alpha2^5,alpha2^6(
+;;        all alpha2^5,alpha2^6(
 ;;         EqPNc alpha2^5 alpha2^6 -> 
 ;;         EqPNc((alpha1=>alpha2=>beta)^1 alpha1^3 alpha2^5)
 ;;         ((alpha1=>alpha2=>beta)^2 alpha1^4 alpha2^6))) -> 
@@ -1706,14 +1736,14 @@
 ;;        (alpha1=>alpha2=>beta)^1)
 ;;       ((Rec alpha1 yprod alpha2=>beta)(alpha1 yprod alpha2)^0
 ;;        (alpha1=>alpha2=>beta)^2)))
-(assert "allnc (alpha1=>alpha2=>beta)^,(alpha1=>alpha2=>beta)^0(
+(assert "all (alpha1=>alpha2=>beta)^,(alpha1=>alpha2=>beta)^0(
      allnc alpha1^1,alpha1^2(
       EqPNc alpha1^1 alpha1^2 -> 
-      allnc alpha2^3,alpha2^4(
+      all alpha2^3,alpha2^4(
        EqPNc alpha2^3 alpha2^4 -> 
        EqPNc((alpha1=>alpha2=>beta)^ alpha1^1 alpha2^3)
        ((alpha1=>alpha2=>beta)^0 alpha1^2 alpha2^4))) -> 
-     allnc (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
+     all (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
       (REqPYprodNc (cterm (alpha1^3,alpha1^4) EqPNc alpha1^3 alpha1^4)
         (cterm (alpha2^3,alpha2^4) EqPNc alpha2^3 alpha2^4))
       (alpha1 yprod alpha2)^1
@@ -1740,6 +1770,7 @@
 (save "YprodRecExtNc")
 
 (add-totality "yprod")
+(add-totalnc "yprod")
 (add-rtotality "yprod")
 (add-rtotalnc "yprod")
 
@@ -1749,7 +1780,7 @@
 (add-reqpnc "ysum")
 
 ;; InLExtNc
-(set-goal "allnc alpha1^,alpha1^0(
+(set-goal "all alpha1^,alpha1^0(
  EqPNc alpha1^ alpha1^0 -> 
  (REqPYsumNc (cterm (alpha1^1,alpha1^2) EqPNc alpha1^1 alpha1^2)
    (cterm (alpha2^1,alpha2^2) EqPNc alpha2^1 alpha2^2))
@@ -1761,7 +1792,7 @@
 (save "InLExtNc")
 
 ;; InRExtNc
-(set-goal "allnc alpha2^,alpha2^0(
+(set-goal "all alpha2^,alpha2^0(
  EqPNc alpha2^ alpha2^0 -> 
  (REqPYsumNc (cterm (alpha1^1,alpha1^2) EqPNc alpha1^1 alpha1^2)
    (cterm (alpha2^1,alpha2^2) EqPNc alpha2^1 alpha2^2))
@@ -1779,17 +1810,17 @@
 ;; YsumRecExtNc
 (set-goal (rename-variables (term-to-pure-extnc-formula
 			     (pt "(Rec alpha1 ysum alpha2=>beta)"))))
-;; allnc (alpha1 ysum alpha2)^,(alpha1 ysum alpha2)^0(
+;; all (alpha1 ysum alpha2)^,(alpha1 ysum alpha2)^0(
 ;;      (REqPYsumNc (cterm (alpha1^1,alpha1^2) EqPNc alpha1^1 alpha1^2)
 ;;        (cterm (alpha2^1,alpha2^2) EqPNc alpha2^1 alpha2^2))
 ;;      (alpha1 ysum alpha2)^
 ;;      (alpha1 ysum alpha2)^0 -> 
-;;      allnc (alpha1=>beta)^1,(alpha1=>beta)^2(
-;;       allnc alpha1^3,alpha1^4(
+;;      all (alpha1=>beta)^1,(alpha1=>beta)^2(
+;;       all alpha1^3,alpha1^4(
 ;;        EqPNc alpha1^3 alpha1^4 -> 
 ;;        EqPNc((alpha1=>beta)^1 alpha1^3)((alpha1=>beta)^2 alpha1^4)) -> 
-;;       allnc (alpha2=>beta)^3,(alpha2=>beta)^4(
-;;        allnc alpha2^5,alpha2^6(
+;;       all (alpha2=>beta)^3,(alpha2=>beta)^4(
+;;        all alpha2^5,alpha2^6(
 ;;         EqPNc alpha2^5 alpha2^6 -> 
 ;;         EqPNc((alpha2=>beta)^3 alpha2^5)((alpha2=>beta)^4 alpha2^6)) -> 
 ;;        EqPNc
@@ -1797,15 +1828,16 @@
 ;;         (alpha2=>beta)^3)
 ;;        ((Rec alpha1 ysum alpha2=>beta)(alpha1 ysum alpha2)^0(alpha1=>beta)^2
 ;;         (alpha2=>beta)^4))))
-(assert "allnc (alpha1=>beta)^,(alpha1=>beta)^0(
-     allnc alpha1^1,alpha1^2(
+
+(assert "all (alpha1=>beta)^,(alpha1=>beta)^0(
+     all alpha1^1,alpha1^2(
       EqPNc alpha1^1 alpha1^2 -> 
       EqPNc((alpha1=>beta)^ alpha1^1)((alpha1=>beta)^0 alpha1^2)) -> 
-     allnc (alpha2=>beta)^1,(alpha2=>beta)^2(
-      allnc alpha2^3,alpha2^4(
+     all (alpha2=>beta)^1,(alpha2=>beta)^2(
+      all alpha2^3,alpha2^4(
        EqPNc alpha2^3 alpha2^4 -> 
        EqPNc((alpha2=>beta)^1 alpha2^3)((alpha2=>beta)^2 alpha2^4)) -> 
-      allnc (alpha1 ysum alpha2)^3,(alpha1 ysum alpha2)^4(
+      all (alpha1 ysum alpha2)^3,(alpha1 ysum alpha2)^4(
        (REqPYsumNc (cterm (alpha1^5,alpha1^6) EqPNc alpha1^5 alpha1^6)
          (cterm (alpha2^5,alpha2^6) EqPNc alpha2^5 alpha2^6))
        (alpha1 ysum alpha2)^3
@@ -1894,7 +1926,7 @@
 
 (define atom-to-eqd-true-aconst
   (make-aconst "AtomToEqDTrue" 'axiom
-	       (pf "allnc boole^(boole^ -> boole^ eqd True)")
+	       (pf "all boole^(boole^ -> boole^ eqd True)")
 	       empty-subst))
 
 (add-theorem "AtomToEqDTrue"
@@ -1902,7 +1934,7 @@
 
 (define eqd-true-to-atom-aconst
   (make-aconst "EqDTrueToAtom" 'axiom
-	       (pf "allnc boole^(boole^ eqd True -> boole^)")
+	       (pf "all boole^(boole^ eqd True -> boole^)")
 	       empty-subst))
 
 (add-theorem "EqDTrueToAtom"
@@ -2304,6 +2336,135 @@
 ;; THEOREMS when loading init.  This can be done only here, because for
 ;; add-theorem we need formula-to-et-type.
 
+;; We need to (re)define proof-to-extracted-term-aux here to correctly
+;; extract a term from eqd-compat-proof .
+
+(define (proof-to-extracted-term-aux proof avar-to-var unfold-let-flag)
+  (case (tag proof)
+    ((proof-in-avar-form)
+     (make-term-in-var-form
+      (avar-to-var (proof-in-avar-form-to-avar proof))))
+    ((proof-in-aconst-form)
+     (let ((aconst (proof-in-aconst-form-to-aconst proof)))
+       (case (aconst-to-kind aconst)
+	 ((axiom) (axiom-to-extracted-term aconst))
+	 ((theorem) (theorem-to-extracted-term aconst unfold-let-flag))
+	 ((global-assumption)
+	  (global-assumption-to-extracted-term aconst avar-to-var))
+	 (else (myerror "proof-to-extracted-term-aux"
+			"unknown kind of aconst"
+			(aconst-to-kind aconst))))))
+    ((proof-in-imp-intro-form)
+     (let* ((avar (proof-in-imp-intro-form-to-avar proof))
+	    (kernel (proof-in-imp-intro-form-to-kernel proof))
+	    (kernel-term (proof-to-extracted-term-aux
+			  kernel avar-to-var unfold-let-flag)))
+       (if (formula-of-nulltype? (avar-to-formula avar))
+	   kernel-term
+	   (make-term-in-abst-form (avar-to-var avar) kernel-term))))
+    ((proof-in-imp-elim-form)
+     (let* ((op (proof-in-imp-elim-form-to-op proof))
+	    (arg (proof-in-imp-elim-form-to-arg proof))
+	    (arg-fla (proof-to-formula arg))
+	    (op-term (proof-to-extracted-term-aux
+		      op avar-to-var unfold-let-flag)))
+       (if (formula-with-mr-predicates? arg-fla)
+	   (myerror "proof-to-extracted-term-aux"
+		    "mr-free formula expected" arg-fla))
+       (if (formula-of-nulltype? arg-fla)
+	   op-term
+	   (make-term-in-app-form
+	    op-term (proof-to-extracted-term-aux
+		     arg avar-to-var unfold-let-flag)))))
+    ((proof-in-impnc-intro-form) ;obsolete
+     (proof-to-extracted-term-aux
+      (proof-in-impnc-intro-form-to-kernel proof)
+      avar-to-var unfold-let-flag))
+    ((proof-in-impnc-elim-form) ;obsolete
+     (proof-to-extracted-term-aux
+      (proof-in-impnc-elim-form-to-op proof) avar-to-var unfold-let-flag))
+    ((proof-in-and-intro-form)
+     (let* ((left (proof-in-and-intro-form-to-left proof))
+	    (right (proof-in-and-intro-form-to-right proof))
+	    (left-fla (proof-to-formula left))
+	    (right-fla (proof-to-formula right)))
+       (if (formula-of-nulltype? left-fla)
+	   (proof-to-extracted-term-aux right avar-to-var unfold-let-flag)
+	   (if (formula-of-nulltype? right-fla)
+	       (proof-to-extracted-term-aux
+		left avar-to-var unfold-let-flag)
+	       (make-term-in-pair-form
+		(proof-to-extracted-term-aux
+		 left avar-to-var unfold-let-flag)
+		(proof-to-extracted-term-aux
+		 right avar-to-var unfold-let-flag))))))
+    ((proof-in-and-elim-left-form)
+     (let* ((kernel (proof-in-and-elim-left-form-to-kernel proof))
+	    (kernel-fla (proof-to-formula kernel))
+	    (left-fla (and-form-to-left kernel-fla))
+	    (right-fla (and-form-to-right kernel-fla)))
+       (if (formula-with-mr-predicates? right-fla)
+	   (myerror "proof-to-extracted-term-aux"
+		    "mr-free formula expected" right-fla))
+       (let ((kernel-term (proof-to-extracted-term-aux
+			   kernel avar-to-var unfold-let-flag)))
+	 (if (or (formula-of-nulltype? left-fla)
+		 (formula-of-nulltype? right-fla))
+	     kernel-term
+	     (make-term-in-lcomp-form kernel-term)))))
+    ((proof-in-and-elim-right-form)
+     (let* ((kernel (proof-in-and-elim-right-form-to-kernel proof))
+	    (kernel-fla (proof-to-formula kernel))
+	    (left-fla (and-form-to-left kernel-fla))
+	    (right-fla (and-form-to-right kernel-fla)))
+       (if (formula-with-mr-predicates? left-fla)
+	   (myerror "proof-to-extracted-term-aux"
+		    "mr-free formula expected" left-fla))
+       (let ((kernel-term (proof-to-extracted-term-aux
+			   kernel avar-to-var unfold-let-flag)))
+	 (if (or (formula-of-nulltype? left-fla)
+		 (formula-of-nulltype? right-fla))
+	     kernel-term
+	     (make-term-in-rcomp-form kernel-term)))))
+    ((proof-in-all-intro-form)
+     (let ((var (proof-in-all-intro-form-to-var proof))
+	   (kernel (proof-in-all-intro-form-to-kernel proof)))
+       (if (t-deg-zero? (var-to-t-deg var))
+	   (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)
+	   (make-term-in-abst-form
+	    var
+	    (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))))
+    ((proof-in-all-elim-form)
+     (let* ((op (proof-in-all-elim-form-to-op proof))
+	    (arg (proof-in-all-elim-form-to-arg proof))
+	    (all-fla (proof-to-formula op))
+	    (t-deg (var-to-t-deg (all-form-to-var all-fla)))
+	    ;; (t-deg (all-form-to-t-deg all-fla))
+	    (eterm-op
+	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
+       (if (t-deg-zero? t-deg)
+	   eterm-op
+	   (make-term-in-app-form eterm-op arg))))
+    ;; ((proof-in-all-elim-form)
+    ;;  (let* ((op (proof-in-all-elim-form-to-op proof))
+    ;; 	    (arg (proof-in-all-elim-form-to-arg proof))
+    ;; 	    (eterm-op
+    ;; 	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag))
+    ;; 	    (all-fla (proof-to-formula op))
+    ;; 	    (var (all-form-to-var all-fla))
+    ;; 	    (t-deg (var-to-t-deg var)))
+    ;;    (if (t-deg-zero? t-deg)
+    ;; 	   eterm-op
+    ;; 	   (make-term-in-app-form eterm-op arg))))
+    ((proof-in-allnc-intro-form) ;obsolete
+     (let ((kernel (proof-in-allnc-intro-form-to-kernel proof)))
+       (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))
+    ((proof-in-allnc-elim-form) ;obsolete
+     (let ((op (proof-in-allnc-elim-form-to-op proof)))
+       (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
+    (else (myerror "proof-to-extracted-term-aux"
+		   "proof tag expected" (tag proof)))))
+
 (define eqd-compat-proof
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
 	 (name (default-var-name tvar))
@@ -2325,7 +2486,7 @@
 		   (make-proof-in-aconst-form aconst)
 		   varterm1 varterm2
 		   (make-proof-in-avar-form u)
-		   (make-proof-in-allnc-intro-form
+		   (make-proof-in-all-intro-form
 		    var1 (make-proof-in-imp-intro-form
 			  u1 (make-proof-in-avar-form u1))))))))
 
@@ -2410,7 +2571,7 @@
 		(nf (proof-to-formula elim-proof))
 		(proof-in-imp-elim-form-to-op elim-proof)
 		(proof-in-imp-elim-form-to-arg elim-proof))))
-    (mk-proof-in-nc-intro-form-without-impnc
+    (mk-proof-in-intro-form
      falsity-avar var1 var2 elim-proof-with-normalized-formula)))
 
 (add-theorem "EfEqD" efeqd-proof)
@@ -2437,8 +2598,7 @@
 	   (make-proof-in-aconst-form eqd-true-to-atom-aconst)
 	   (make-term-in-var-form var)
 	   elim-proof1)))
-    (mk-proof-in-nc-intro-form-without-impnc
-     falsity-avar var elim-proof2)))
+    (mk-proof-in-intro-form  falsity-avar var elim-proof2)))
 
 (add-theorem "EfAtom" ef-atom-proof)
 (add-theorem "EfqAtom" ef-atom-proof) ;obsolete.  Kept for backwards compatib.
@@ -2453,6 +2613,7 @@
 (assume "Absurd")
 (use "Absurd")
 ;; Proof finished.
+;; (cp)
 (save "StabAtom")
 
 ;; StabImp
@@ -2467,13 +2628,15 @@
 (use "P1ImpP2")
 (use "P1")
 ;; Proof finished.
+;; (cp)
 (save "StabImp")
 
 ;; StabAll
 (set-goal
- "all alpha((((Pvar alpha)^ alpha -> F) -> F) -> (Pvar alpha)^ alpha) ->
- ((all alpha(Pvar alpha)^ alpha -> F) -> F) -> all alpha(Pvar alpha)^ alpha")
-(assume "StabHyp" "NotNotAll" "alpha")
+ "all alpha^((((Pvar alpha)^ alpha^ -> F) -> F) -> (Pvar alpha)^ alpha^) ->
+ ((all alpha^(Pvar alpha)^ alpha^ -> F) -> F) ->
+ all alpha^(Pvar alpha)^ alpha^")
+(assume "StabHyp" "NotNotAll" "alpha^")
 (use "StabHyp")
 (assume "NotP")
 (use "NotNotAll")
@@ -2481,14 +2644,32 @@
 (use "NotP")
 (use "AllP")
 ;; Proof finished.
+;; (cp)
 (save "StabAll")
+ 
+;; For totally inhabited types we can use total variables.  Example:
+
+;; StabAllBoole
+(set-goal
+ "all boole((((Pvar boole)^ boole -> F) -> F) -> (Pvar boole)^ boole) ->
+ ((all boole(Pvar boole)^ boole -> F) -> F) -> all boole(Pvar boole)^ boole")
+(assume "StabHyp" "NotNotAll" "boole")
+(use "StabHyp")
+(assume "NotP")
+(use "NotNotAll")
+(assume "AllP")
+(use "NotP")
+(use "AllP")
+;; Proof finished.
+;; (cp)
+(save "StabAllBoole")
  
 ;; StabAllImp
 (set-goal
- "all alpha((((Pvar alpha)^2 alpha -> F) -> F) -> (Pvar alpha)^2 alpha) ->
- ((all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha) -> F) -> F) ->
- all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha)")
-(assume "StabHyp" "NotNotAllImp" "alpha" "P1a")
+ "all alpha^((((Pvar alpha)^2 alpha^ -> F) -> F) -> (Pvar alpha)^2 alpha^) ->
+ ((all alpha^((Pvar alpha)^1 alpha^ -> (Pvar alpha)^2 alpha^) -> F) -> F) ->
+ all alpha^((Pvar alpha)^1 alpha^ -> (Pvar alpha)^2 alpha^)")
+(assume "StabHyp" "NotNotAllImp" "alpha^" "P1a")
 (use "StabHyp")
 (assume "NotP2a")
 (use "NotNotAllImp")
@@ -2497,7 +2678,25 @@
 (use "AllImp")
 (use "P1a")
 ;; Proof finished.
+;; (cp)
 (save "StabAllImp")
+
+;; StabAllImpBoole
+(set-goal
+ "all boole((((Pvar boole)^2 boole -> F) -> F) -> (Pvar boole)^2 boole) ->
+ ((all boole((Pvar boole)^1 boole -> (Pvar boole)^2 boole) -> F) -> F) ->
+ all boole((Pvar boole)^1 boole -> (Pvar boole)^2 boole)")
+(assume "StabHyp" "NotNotAllImp" "boole" "P1a")
+(use "StabHyp")
+(assume "NotP2a")
+(use "NotNotAllImp")
+(assume "AllImp")
+(use "NotP2a")
+(use "AllImp")
+(use "P1a")
+;; Proof finished.
+;; (cp)
+(save "StabAllImpBoole")
 
 ;; AtomEquivToEq
 (set-goal
@@ -2519,6 +2718,7 @@
 (elim "IdHyp")
 (use "InitEqD")
 ; Proof finished.
+;; (cp)
 (save "EqDSym")
 
 ;; "EqDTrans"
@@ -2530,6 +2730,7 @@
 (elim "IdHyp2")
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "EqDTrans")
 
 ;; extotal-elim-aconst and extotal-intro-aconst can be added only here,
@@ -2578,6 +2779,11 @@
 (add-theorem "ExTotalIntro" (make-proof-in-aconst-form extotal-intro-aconst))
 (add-theorem "ExTotalElim" (make-proof-in-aconst-form extotal-elim-aconst))
 
+(pp "ExTotalIntro")
+;; exr alpha^(Total alpha^ & (Pvar alpha)alpha^) -> ex alpha (Pvar alpha)alpha
+(pp "ExTotalElim")
+;; ex alpha (Pvar alpha)alpha -> exr alpha^(Total alpha^ & (Pvar alpha)alpha^)
+
 (define exdtotal-intro-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
 	 (name (default-var-name tvar))
@@ -2595,7 +2801,35 @@
     (make-aconst "ExDTotalIntro"
 		 'axiom formula-of-exdtotal-intro-aconst empty-subst)))
 
+(define exdtotal-elim-aconst
+  (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+	 (name (default-var-name tvar))
+	 (var (make-var tvar -1 1 name))
+	 (varpartial (make-var tvar -1 t-deg-zero name))
+	 (varterm (make-term-in-var-form var))
+	 (varpartialterm (make-term-in-var-form varpartial))
+	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
+	 (exd-fla (mk-exd var (make-predicate-formula pvar varterm)))
+	 (expartial-fla
+	  (mk-exr varpartial
+		  (mk-andd (make-total varpartialterm)
+			   (make-predicate-formula pvar varpartialterm))))
+	 (formula-of-exdtotal-elim-aconst (mk-imp exd-fla expartial-fla)))
+    (make-aconst "ExDTotalElim"
+		 'axiom formula-of-exdtotal-elim-aconst empty-subst)))
+
 (add-theorem "ExDTotalIntro" (make-proof-in-aconst-form exdtotal-intro-aconst))
+(add-theorem "ExDTotalElim" (make-proof-in-aconst-form exdtotal-elim-aconst))
+
+(pp "ExDTotalIntro")
+
+;; exr alpha^(Total alpha^ andd (Pvar alpha)alpha^) -> 
+;; exd alpha (Pvar alpha)alpha
+
+(pp "ExDTotalElim")
+
+;; exd alpha (Pvar alpha)alpha -> 
+;; exr alpha^(Total alpha^ andd (Pvar alpha)alpha^)
 
 (define exltotal-intro-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -2614,7 +2848,35 @@
     (make-aconst "ExLTotalIntro"
 		 'axiom formula-of-exltotal-intro-aconst empty-subst)))
 
+(define exltotal-elim-aconst
+  (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+	 (name (default-var-name tvar))
+	 (var (make-var tvar -1 1 name))
+	 (varpartial (make-var tvar -1 t-deg-zero name))
+	 (varterm (make-term-in-var-form var))
+	 (varpartialterm (make-term-in-var-form varpartial))
+	 (pvar (make-pvar (make-arity tvar) -1 h-deg-one n-deg-one ""))
+	 (exl-fla (mk-exl var (make-predicate-formula pvar varterm)))
+	 (expartial-fla
+	  (mk-exr varpartial
+		  (mk-andl (make-total varpartialterm)
+			   (make-predicate-formula pvar varpartialterm))))
+	 (formula-of-exltotal-elim-aconst (mk-imp exl-fla expartial-fla)))
+    (make-aconst "ExLTotalElim"
+		 'axiom formula-of-exltotal-elim-aconst empty-subst)))
+
 (add-theorem "ExLTotalIntro" (make-proof-in-aconst-form exltotal-intro-aconst))
+(add-theorem "ExLTotalElim" (make-proof-in-aconst-form exltotal-elim-aconst))
+
+(pp "ExLTotalIntro")
+
+;; exr alpha^(Total alpha^ andl (Pvar alpha)^' alpha^) -> 
+;; exl alpha (Pvar alpha)^' alpha
+
+(pp "ExLTotalElim")
+
+;; exl alpha (Pvar alpha)^' alpha -> 
+;; exr alpha^(Total alpha^ andl (Pvar alpha)^' alpha^)
 
 (define exrtotal-intro-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -2633,7 +2895,35 @@
     (make-aconst "ExRTotalIntro"
 		 'axiom formula-of-exrtotal-intro-aconst empty-subst)))
 
+(define exrtotal-elim-aconst
+  (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+	 (name (default-var-name tvar))
+	 (var (make-var tvar -1 1 name))
+	 (varpartial (make-var tvar -1 t-deg-zero name))
+	 (varterm (make-term-in-var-form var))
+	 (varpartialterm (make-term-in-var-form varpartial))
+	 (pvar (make-pvar (make-arity tvar) -1 h-deg-zero n-deg-zero ""))
+	 (exr-fla (mk-exr var (make-predicate-formula pvar varterm)))
+	 (expartial-fla
+	  (mk-exr varpartial
+		  (mk-andr (make-totalnc varpartialterm)
+			   (make-predicate-formula pvar varpartialterm))))
+	 (formula-of-exrtotal-elim-aconst (mk-imp exr-fla expartial-fla)))
+    (make-aconst "ExRTotalElim"
+		 'axiom formula-of-exrtotal-elim-aconst empty-subst)))
+
 (add-theorem "ExRTotalIntro" (make-proof-in-aconst-form exrtotal-intro-aconst))
+(add-theorem "ExRTotalElim" (make-proof-in-aconst-form exrtotal-elim-aconst))
+
+(pp "ExRTotalIntro")
+
+;; exr alpha^(TotalNc alpha^ andr (Pvar alpha)alpha^) -> 
+;; exr alpha (Pvar alpha)alpha
+
+(pp "ExRTotalElim")
+
+;; exr alpha (Pvar alpha)alpha -> 
+;; exr alpha^(TotalNc alpha^ andr (Pvar alpha)alpha^)
 
 (define exnctotal-intro-aconst
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -2652,31 +2942,57 @@
     (make-aconst "ExNcTotalIntro"
 		 'axiom formula-of-exnctotal-intro-aconst empty-subst)))
 
+(define exnctotal-elim-aconst
+  (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+	 (name (default-var-name tvar))
+	 (var (make-var tvar -1 1 name))
+	 (varpartial (make-var tvar -1 t-deg-zero name))
+	 (varterm (make-term-in-var-form var))
+	 (varpartialterm (make-term-in-var-form varpartial))
+	 (pvar (make-pvar (make-arity tvar) -1 h-deg-one n-deg-one ""))
+	 (exnc-fla (mk-exnc var (make-predicate-formula pvar varterm)))
+	 (expartial-fla
+	  (mk-exnc varpartial
+		  (mk-andnc (make-totalnc varpartialterm)
+			    (make-predicate-formula pvar varpartialterm))))
+	 (formula-of-exnctotal-elim-aconst (mk-imp exnc-fla expartial-fla)))
+    (make-aconst "ExNcTotalElim"
+		 'axiom formula-of-exnctotal-elim-aconst empty-subst)))
+
 (add-theorem "ExNcTotalIntro"
 	     (make-proof-in-aconst-form exnctotal-intro-aconst))
+(add-theorem "ExNcTotalElim"
+	     (make-proof-in-aconst-form exnctotal-elim-aconst))
 
-;; (pp (aconst-to-formula exdtotal-intro-aconst))
-;; (pp (aconst-to-formula exltotal-intro-aconst))
-;; (pp (aconst-to-formula exrtotal-intro-aconst))
-;; (pp (aconst-to-formula exnctotal-intro-aconst))
+(pp "ExNcTotalIntro")
 
-(define inhabtotal-aconst ;obsolete
-  (let ((formula-of-inhab-total-aconst
-	 (make-total (make-term-in-const-form
-		      (pconst-name-to-pconst "Inhab")))))
-    (make-aconst
-     "InhabTotal" 'axiom formula-of-inhab-total-aconst empty-subst)))
+;; exnc alpha^(TotalNc alpha^ andnc (Pvar alpha)^' alpha^) -> 
+;; exnc alpha (Pvar alpha)^' alpha
 
-(add-theorem "InhabTotal" (make-proof-in-aconst-form inhabtotal-aconst))
+(pp "ExNcTotalElim")
 
-(define inhabtotalmr-aconst ;obsolete
-  (let* ((inhab-term (make-term-in-const-form (pconst-name-to-pconst "Inhab")))
-	 (formula-of-inhab-totalmr-aconst
-	  (make-totalmr inhab-term inhab-term)))
-    (make-aconst
-     "InhabTotalMR" 'axiom formula-of-inhab-totalmr-aconst empty-subst)))
+;; exnc alpha (Pvar alpha)^' alpha -> 
+;; exnc alpha^(TotalNc alpha^ andnc (Pvar alpha)^' alpha^)
 
-(add-theorem "InhabTotalMR" (make-proof-in-aconst-form inhabtotalmr-aconst))
+;; The following commented out code is obsolete.
+
+;; (define inhabtotal-aconst ;obsolete
+;;   (let ((formula-of-inhab-total-aconst
+;; 	 (make-total (make-term-in-const-form
+;; 		      (pconst-name-to-pconst "Inhab")))))
+;;     (make-aconst
+;;      "InhabTotal" 'axiom formula-of-inhab-total-aconst empty-subst)))
+
+;; (add-theorem "InhabTotal" (make-proof-in-aconst-form inhabtotal-aconst))
+
+;; (define inhabtotalmr-aconst ;obsolete
+;;   (let* ((inhab-term (make-term-in-const-form (pconst-name-to-pconst "Inhab")))
+;; 	 (formula-of-inhab-totalmr-aconst
+;; 	  (make-totalmr inhab-term inhab-term)))
+;;     (make-aconst
+;;      "InhabTotalMR" 'axiom formula-of-inhab-totalmr-aconst empty-subst)))
+
+;; (add-theorem "InhabTotalMR" (make-proof-in-aconst-form inhabtotalmr-aconst))
 
 (define and-const-total-proof
   (let* ((bvar1 (make-var (make-alg "boole") 1 0 ""))
@@ -2694,9 +3010,9 @@
 	 (intro-aconst (number-and-idpredconst-to-intro-aconst 1 totalb-idpc))
 	 (u1 (formula-to-new-avar totalb-fla1 "u"))
 	 (u2 (formula-to-new-avar totalb-fla2 "u")))
-    (make-proof-in-allnc-intro-form
+    (make-proof-in-all-intro-form
      bvar1 (make-proof-in-imp-intro-form
-	    u1 (make-proof-in-allnc-intro-form
+	    u1 (make-proof-in-all-intro-form
 		bvar2 (make-proof-in-imp-intro-form
 		       u2 (mk-proof-in-elim-form
 			   (make-proof-in-aconst-form aconst)
@@ -2704,6 +3020,12 @@
 			   (make-proof-in-avar-form u1)
 			   (make-proof-in-avar-form u2)
 			   (make-proof-in-aconst-form intro-aconst))))))))
+
+;; (pp (proof-to-formula and-const-total-proof))
+
+;; all boole^1(
+;;  TotalBoole boole^1 -> 
+;;  all boole^2(TotalBoole boole^2 -> TotalBoole(boole^1 andb boole^2)))
 
 (add-theorem "AndConstTotal" and-const-total-proof)
 
@@ -2732,10 +3054,16 @@
 		      (make-proof-in-aconst-form elim-aconst)
 		      bvarterm1 bvarterm2
 		      (make-proof-in-avar-form u1) intro-proof1 intro-proof2)))
-    (mk-proof-in-nc-intro-form
+    (mk-proof-in-intro-form
      bvar1 (mk-proof-in-intro-form
-	    u1 (mk-proof-in-nc-intro-form
+	    u1 (mk-proof-in-intro-form
 		bvar2 elim-proof)))))
+
+;; (pp (proof-to-formula imp-const-total-proof))
+
+;; all boole^1(
+;;  TotalBoole boole^1 -> 
+;;  all boole^2(TotalBoole boole^2 -> TotalBoole(boole^1 impb boole^2)))
 
 (add-theorem "ImpConstTotal" imp-const-total-proof)
 
@@ -2764,10 +3092,16 @@
 		      (make-proof-in-aconst-form elim-aconst)
 		      bvarterm1 bvarterm2
 		      (make-proof-in-avar-form u1) intro-proof1 intro-proof2)))
-    (mk-proof-in-nc-intro-form
+    (mk-proof-in-intro-form
      bvar1 (mk-proof-in-intro-form
-	    u1 (mk-proof-in-nc-intro-form
+	    u1 (mk-proof-in-intro-form
 		bvar2 elim-proof)))))
+
+;; (pp (proof-to-formula or-const-total-proof))
+
+;; all boole^1(
+;;  TotalBoole boole^1 -> 
+;;  all boole^2(TotalBoole boole^2 -> TotalBoole(boole^1 orb boole^2)))
 
 (add-theorem "OrConstTotal" or-const-total-proof)
 
@@ -2791,13 +3125,17 @@
 	    (number-and-idpredconst-to-intro-aconst 1 totalb-idpc))
 	   (make-proof-in-aconst-form
 	    (number-and-idpredconst-to-intro-aconst 0 totalb-idpc)))))
-    (mk-proof-in-nc-intro-form
+    (mk-proof-in-intro-form
      bvar (mk-proof-in-intro-form u1 elim-proof))))
+
+;; (pp (proof-to-formula neg-const-total-proof))
+
+;; all boole^1(TotalBoole boole^1 -> TotalBoole(negb boole^1))
 
 (add-theorem "NegConstTotal" neg-const-total-proof)
 
 ;; AndConstEqP
-(set-goal "allnc boole^1,boole^2,boole^3,boole^4(
+(set-goal "all boole^1,boole^2,boole^3,boole^4(
      EqPBoole boole^1 boole^2 -> 
      EqPBoole boole^3 boole^4 -> 
      EqPBoole(boole^1 andb boole^3)(boole^2 andb boole^4))")
@@ -2810,10 +3148,11 @@
 (ng #t)
 (use "EqPBooleFalse")
 ;; Proof finished.
+;; (cp)
 (save "AndConstEqP")
 
 ;; ImpConstEqP
-(set-goal "allnc boole^1,boole^2,boole^3,boole^4(
+(set-goal "all boole^1,boole^2,boole^3,boole^4(
      EqPBoole boole^1 boole^2 -> 
      EqPBoole boole^3 boole^4 -> 
      EqPBoole(boole^1 impb boole^3)(boole^2 impb boole^4))")
@@ -2826,10 +3165,11 @@
 (ng #t)
 (use "EqPBooleTrue")
 ;; Proof finished.
+;; (cp)
 (save "ImpConstEqP")
 
 ;; OrConstEqP
-(set-goal "allnc boole^1,boole^2,boole^3,boole^4(
+(set-goal "all boole^1,boole^2,boole^3,boole^4(
      EqPBoole boole^1 boole^2 -> 
      EqPBoole boole^3 boole^4 -> 
      EqPBoole(boole^1 orb boole^3)(boole^2 orb boole^4))")
@@ -2842,10 +3182,11 @@
 (ng #t)
 (use "EqPp3p4")
 ;; Proof finished.
+;; (cp)
 (save "OrConstEqP")
 
 ;; NegConstEqP
-(set-goal "allnc boole^1,boole^2(EqPBoole boole^1 boole^2 ->
+(set-goal "all boole^1,boole^2(EqPBoole boole^1 boole^2 ->
      EqPBoole(negb boole^1)(negb boole^2))")
 (assume "boole^1" "boole^2" "EqPp1p2")
 (elim "EqPp1p2")
@@ -2856,6 +3197,7 @@
 (ng #t)
 (use "EqPBooleTrue")
 ;; Proof finished.
+;; (cp)
 (save "NegConstEqP")
 
 (define boole-if-total-proof
@@ -2877,9 +3219,9 @@
 	 (u (formula-to-new-avar totalb-fla "u"))
 	 (u1 (formula-to-new-avar total-fla1 "u"))
 	 (u2 (formula-to-new-avar total-fla2 "u")))
-    (make-proof-in-allnc-intro-form
+    (make-proof-in-all-intro-form
      bvar (make-proof-in-imp-intro-form
-	   u (mk-proof-in-nc-intro-form
+	   u (mk-proof-in-intro-form
 	      var1 var2 (mk-proof-in-intro-form
 			 u1 u2 (mk-proof-in-elim-form
 				(make-proof-in-aconst-form aconst)
@@ -2887,6 +3229,13 @@
 				(make-proof-in-avar-form u)
 				(make-proof-in-avar-form u1)
 				(make-proof-in-avar-form u2))))))))
+
+;; (pp (proof-to-formula boole-if-total-proof))
+
+;; all boole^(
+;;  TotalBoole boole^ -> 
+;;  all alpha^1,alpha^2(
+;;   Total alpha^1 -> Total alpha^2 -> Total[if boole^ alpha^1 alpha^2]))
 
 (add-theorem "BooleIfTotal" boole-if-total-proof)
 
@@ -2908,7 +3257,7 @@
 				    bvarterm2))
 	 (totaleq-fla-false (make-predicate-formula totalb-idpc eq-term-false))
 	 (imp-fla (make-imp totalb-fla1
-			    (make-allnc
+			    (make-all
 			     bvar2 (make-imp totalb-fla2 totaleq-fla))))
 	 (aconst (imp-formulas-to-elim-aconst imp-fla))
 	 (imp-fla-true (make-imp totalb-fla2 totaleq-fla-true))
@@ -2922,7 +3271,7 @@
 	 (u1 (formula-to-new-avar totalb-fla1))
 	 (u2 (formula-to-new-avar totalb-fla2))
 	 (proof-true
-	  (make-proof-in-allnc-intro-form
+	  (make-proof-in-all-intro-form
 	   bvar2 (make-proof-in-imp-intro-form
 		  u2 (mk-proof-in-elim-form
 		      (make-proof-in-aconst-form aconst-true)
@@ -2930,19 +3279,25 @@
 		      (make-proof-in-aconst-form intro-aconst-true)
 		      (make-proof-in-aconst-form intro-aconst-false)))))
 	 (proof-false
-	  (make-proof-in-allnc-intro-form
+	  (make-proof-in-all-intro-form
 	   bvar2 (make-proof-in-imp-intro-form
 		  u2 (mk-proof-in-elim-form
 		      (make-proof-in-aconst-form aconst-false)
 		      bvarterm2 (make-proof-in-avar-form u2)
 		      (make-proof-in-aconst-form intro-aconst-false)
 		      (make-proof-in-aconst-form intro-aconst-true))))))
-    (make-proof-in-allnc-intro-form
+    (make-proof-in-all-intro-form
      bvar1 (make-proof-in-imp-intro-form
 	    u1 (mk-proof-in-elim-form
 		(make-proof-in-aconst-form aconst)
 		bvarterm1 (make-proof-in-avar-form u1)
 		proof-true proof-false)))))
+
+;; (pp (proof-to-formula boole-eq-total-proof))
+
+;; all boole^1(
+;;  TotalBoole boole^1 -> 
+;;  all boole^2(TotalBoole boole^2 -> TotalBoole(boole^1=boole^2)))
 
 (add-theorem "BooleEqTotal" boole-eq-total-proof)
 
@@ -2962,9 +3317,12 @@
 	(make-subst
 	 (make-pvar (make-arity '(tvar -1 "alpha")) -1 h-deg-zero n-deg-zero "")
 	 (make-cterm boolevar total-boole-formula)))))
-     (make-proof-in-allnc-intro-form
+     (make-proof-in-all-intro-form
       boolevar (make-proof-in-imp-intro-form
 		avar (make-proof-in-avar-form avar))))))
+
+;; (pp (proof-to-formula boole-total-var-proof))
+;; all boole907 TotalBoole boole907
 
 (add-theorem "BooleTotalVar" boole-total-var-proof)
 
@@ -2990,9 +3348,12 @@
 	(make-subst
 	 (make-pvar (make-arity '(tvar -1 "alpha")) -1 h-deg-zero n-deg-zero "")
 	 (make-cterm yprodvar total-yprod-formula)))))
-     (make-proof-in-allnc-intro-form
+     (make-proof-in-all-intro-form
       yprodvar (make-proof-in-imp-intro-form
 		avar (make-proof-in-avar-form avar))))))
+
+(pp (proof-to-formula yprod-total-var-proof))
+;; all (alpha1 yprod alpha2)_917 TotalYprod(alpha1 yprod alpha2)_917
 
 (add-theorem "YprodTotalVar" yprod-total-var-proof)
 
@@ -3018,9 +3379,12 @@
 	(make-subst
 	 (make-pvar (make-arity '(tvar -1 "alpha")) -1 h-deg-zero n-deg-zero "")
 	 (make-cterm ysumvar total-ysum-formula)))))
-     (make-proof-in-allnc-intro-form
+     (make-proof-in-all-intro-form
       ysumvar (make-proof-in-imp-intro-form
 		avar (make-proof-in-avar-form avar))))))
+
+(pp (proof-to-formula ysum-total-var-proof))
+;; all (alpha1 ysum alpha2)_927 TotalYsum(alpha1 ysum alpha2)_927
 
 (add-theorem "YsumTotalVar" ysum-total-var-proof)
 
@@ -3031,6 +3395,7 @@
 (assume "Hyp1" "Hyp2")
 (use "Hyp1")
 ;; Proof finished.
+;; (cp)
 (save "Lft")
 
 ;; Rht
@@ -3040,6 +3405,7 @@
 (assume "Hyp1" "Hyp2")
 (use "Hyp2")
 ;; Proof finished.
+;; (cp)
 (save "Rht")
 
 ;; To avoid / shorten (cLft pos pos)(p pair q) we introduce a prefix
@@ -3100,7 +3466,7 @@
        #f)))
 
 ;; TotalToPairLftRhtEq
-(set-goal "allnc (alpha1 yprod alpha2)^(
+(set-goal "all (alpha1 yprod alpha2)^(
  TotalYprod(alpha1 yprod alpha2)^ -> 
  lft(alpha1 yprod alpha2)^ pair rht(alpha1 yprod alpha2)^ eqd 
  (alpha1 yprod alpha2)^)")
@@ -3110,13 +3476,14 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "TotalToPairLftRhtEq")
 
 (animate "Lft")
 (animate "Rht")
 
 ;; TotalToPairClftCrhtEq
-(set-goal "allnc (alpha1 yprod alpha2)^(
+(set-goal "all (alpha1 yprod alpha2)^(
  TotalYprod(alpha1 yprod alpha2)^ -> 
  clft(alpha1 yprod alpha2)^ pair crht(alpha1 yprod alpha2)^ eqd 
  (alpha1 yprod alpha2)^)")
@@ -3126,14 +3493,15 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "TotalToPairClftCrhtEq")
 
 (add-ids
  (list (list "STotalYprod" (make-arity (py "alpha1 yprod alpha2"))))
- '("allnc alpha1^,alpha2^ STotalYprod(alpha1^ pair alpha2^)" "InitSTotalYprod"))
+ '("all alpha1^,alpha2^ STotalYprod(alpha1^ pair alpha2^)" "InitSTotalYprod"))
 
 ;; STotalToPairLftRhtEq
-(set-goal "allnc (alpha1 yprod alpha2)^(
+(set-goal "all (alpha1 yprod alpha2)^(
  STotalYprod(alpha1 yprod alpha2)^ -> 
  lft(alpha1 yprod alpha2)^ pair rht(alpha1 yprod alpha2)^ eqd 
  (alpha1 yprod alpha2)^)")
@@ -3143,10 +3511,11 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "STotalToPairLftRhtEq")
 
 ;; STotalToPairClftCrhtEq
-(set-goal "allnc (alpha1 yprod alpha2)^(
+(set-goal "all (alpha1 yprod alpha2)^(
  STotalYprod(alpha1 yprod alpha2)^ -> 
  clft(alpha1 yprod alpha2)^ pair crht(alpha1 yprod alpha2)^ eqd 
  (alpha1 yprod alpha2)^)")
@@ -3156,6 +3525,7 @@
 (strip)
 (use "InitEqD")
 ;; Proof finished.
+;; (cp)
 (save "STotalToPairClftCrhtEq")
 
 (deanimate "Lft")
@@ -3163,22 +3533,22 @@
 
 (add-ids
  (list (list "STotalYsum" (make-arity (py "alpha1 ysum alpha2")) "boole"))
- '("allnc alpha1^ STotalYsum((InL alpha1 alpha2)alpha1^)" "STotalYsumInL")
- '("allnc alpha2^ STotalYsum((InR alpha2 alpha1)alpha2^)" "STotalYsumInR"))
+ '("all alpha1^ STotalYsum((InL alpha1 alpha2)alpha1^)" "STotalYsumInL")
+ '("all alpha2^ STotalYsum((InR alpha2 alpha1)alpha2^)" "STotalYsumInR"))
 
 (add-ids
  (list (list "STotalYsumNc" (make-arity (py "alpha1 ysum alpha2"))))
- '("allnc alpha1^ STotalYsumNc((InL alpha1 alpha2)alpha1^)" "STotalYsumNcInL")
- '("allnc alpha2^ STotalYsumNc((InR alpha2 alpha1)alpha2^)" "STotalYsumNcInR"))
+ '("all alpha1^ STotalYsumNc((InL alpha1 alpha2)alpha1^)" "STotalYsumNcInL")
+ '("all alpha2^ STotalYsumNc((InR alpha2 alpha1)alpha2^)" "STotalYsumNcInR"))
 
 (add-ids
  (list
   (list "SEqPYsum" (make-arity (py "alpha1 ysum alpha2")
 			       (py "alpha1 ysum alpha2")) "boole"))
- '("allnc alpha1^,alpha1^0(
+ '("all alpha1^,alpha1^0(
      SEqPYsum((InL alpha1 alpha2)alpha1^)((InL alpha1 alpha2)alpha1^0))"
    "SEqPYsumInL")
- '("allnc alpha2^,alpha2^0(
+ '("all alpha2^,alpha2^0(
      SEqPYsum((InR alpha2 alpha1)alpha2^)((InR alpha2 alpha1)alpha2^0))"
    "SEqPYsumInR"))
 
@@ -3186,10 +3556,10 @@
  (list
   (list "SEqPYsumNc" (make-arity (py "alpha1 ysum alpha2")
 			         (py "alpha1 ysum alpha2"))))
- '("allnc alpha1^,alpha1^0(
+ '("all alpha1^,alpha1^0(
      SEqPYsumNc((InL alpha1 alpha2)alpha1^)((InL alpha1 alpha2)alpha1^0))"
    "SEqPYsumNcInL")
- '("allnc alpha2^,alpha2^0(
+ '("all alpha2^,alpha2^0(
      SEqPYsumNc((InR alpha2 alpha1)alpha2^)((InR alpha2 alpha1)alpha2^0))"
    "SEqPYsumNcInR"))
 
@@ -3203,9 +3573,9 @@
 
 ;; BooleIfEqPNc
 (set-goal
-"allnc boole^1,boole^2(EqPBooleNc boole^1 boole^2 ->
- allnc alpha^11,alpha^21(EqPNc alpha^11 alpha^21 ->
- allnc alpha^12,alpha^22(EqPNc alpha^12 alpha^22 ->
+"all boole^1,boole^2(EqPBooleNc boole^1 boole^2 ->
+ all alpha^11,alpha^21(EqPNc alpha^11 alpha^21 ->
+ all alpha^12,alpha^22(EqPNc alpha^12 alpha^22 ->
  EqPNc[if boole^1 alpha^11 alpha^12][if boole^2 alpha^21 alpha^22])))")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
@@ -3226,9 +3596,9 @@
 
 ;; BooleIfEqP
 (set-goal
-"allnc boole^1,boole^2(EqPBoole boole^1 boole^2 ->
- allnc alpha^11,alpha^21(EqP alpha^11 alpha^21 ->
- allnc alpha^12,alpha^22(EqP alpha^12 alpha^22 ->
+"all boole^1,boole^2(EqPBoole boole^1 boole^2 ->
+ all alpha^11,alpha^21(EqP alpha^11 alpha^21 ->
+ all alpha^12,alpha^22(EqP alpha^12 alpha^22 ->
  EqP[if boole^1 alpha^11 alpha^12][if boole^2 alpha^21 alpha^22])))")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
@@ -3241,7 +3611,7 @@
 ;; its arguments are in TotalBoole
 
 ;; EqPBooleToTotalLeft
-(set-goal "allnc boole^1,boole^2(EqPBoole boole^1 boole^2 ->
+(set-goal "all boole^1,boole^2(EqPBoole boole^1 boole^2 ->
  TotalBoole boole^1)")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
@@ -3252,7 +3622,7 @@
 (save "EqPBooleToTotalLeft")
 
 ;; EqPBooleToTotalRight
-(set-goal "allnc boole^1,boole^2(EqPBoole boole^1 boole^2 ->
+(set-goal "all boole^1,boole^2(EqPBoole boole^1 boole^2 ->
  TotalBoole boole^2)")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
@@ -3263,7 +3633,7 @@
 (save "EqPBooleToTotalRight")
 
 ;; EqPBooleRefl
-(set-goal "allnc boole^(TotalBoole boole^ -> EqPBoole boole^ boole^)")
+(set-goal "all boole^(TotalBoole boole^ -> EqPBoole boole^ boole^)")
 (assume "boole^" "Tb")
 (elim "Tb")
 (use "EqPBooleTrue")
@@ -3273,7 +3643,7 @@
 (save "EqPBooleRefl")
 
 ;; EqPBooleNcRefl
-(set-goal "allnc boole^(TotalBooleNc boole^ -> EqPBooleNc boole^ boole^)")
+(set-goal "all boole^(TotalBooleNc boole^ -> EqPBooleNc boole^ boole^)")
 (assume "boole^" "Tb")
 (elim "Tb")
 (use "EqPBooleNcTrue")
@@ -3284,7 +3654,7 @@
 
 ;; EqPBooleSym
 (set-goal
- "allnc boole^1,boole^2(EqPBoole boole^1 boole^2 -> EqPBoole boole^2 boole^1)")
+ "all boole^1,boole^2(EqPBoole boole^1 boole^2 -> EqPBoole boole^2 boole^1)")
 (assume "boole^1" "boole^2" "EqPp1p2")
 (elim "EqPp1p2")
 (use "EqPBooleTrue")
@@ -3294,8 +3664,8 @@
 (save "EqPBooleSym")
 
 ;; EqPBooleTrans
-(set-goal "allnc boole^1,boole^2(
- EqPBoole boole^1 boole^2 -> allnc boole^3(EqPBoole boole^2 boole^3 ->
+(set-goal "all boole^1,boole^2(
+ EqPBoole boole^1 boole^2 -> all boole^3(EqPBoole boole^2 boole^3 ->
  EqPBoole boole^1 boole^3))")
 (assume "boole^1" "boole^2" "EqPp1p2")
 (elim "EqPp1p2")
@@ -3309,7 +3679,7 @@
 
 ;; EqPBooleNcToTotalNcLeft
 (set-goal
- "allnc boole^1,boole^2(EqPBooleNc boole^1 boole^2 -> TotalBooleNc boole^1)")
+ "all boole^1,boole^2(EqPBooleNc boole^1 boole^2 -> TotalBooleNc boole^1)")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
 (use "TotalBooleNcTrue")
@@ -3320,7 +3690,7 @@
 
 ;; EqPBooleNcToTotalNcRight
 (set-goal
- "allnc boole^1,boole^2(EqPBooleNc boole^1 boole^2 -> TotalBooleNc boole^2)")
+ "all boole^1,boole^2(EqPBooleNc boole^1 boole^2 -> TotalBooleNc boole^2)")
 (assume "boole^1" "boole^2" "EqPb1b2")
 (elim "EqPb1b2")
 (use "TotalBooleNcTrue")
@@ -3333,7 +3703,7 @@
 ;; coincide.  This follows from
 
 ;; EqPBooleToEqD
-(set-goal "allnc boole^1,boole^2(
+(set-goal "all boole^1,boole^2(
  EqPBoole boole^1 boole^2 -> boole^1 eqd boole^2)")
 (assume "boole^1" "boole^2" "EqPHyp")
 (elim "EqPHyp")
@@ -3344,7 +3714,7 @@
 (save "EqPBooleToEqD")
 
 ;; EqPBooleNcToEqD
-(set-goal "allnc boole^1,boole^2(
+(set-goal "all boole^1,boole^2(
  EqPBooleNc boole^1 boole^2 -> boole^1 eqd boole^2)")
 (assume "boole^1" "boole^2" "EqPNcHyp")
 (elim "EqPNcHyp")
@@ -3355,8 +3725,8 @@
 (save "EqPBooleNcToEqD")
 
 ;; BooleEqToEqPNc
-(set-goal "allnc boole^1(TotalBooleNc boole^1 ->
- allnc boole^2(TotalBooleNc boole^2 -> boole^1=boole^2 ->
+(set-goal "all boole^1(TotalBooleNc boole^1 ->
+ all boole^2(TotalBooleNc boole^2 -> boole^1=boole^2 ->
  EqPBooleNc boole^1 boole^2))")
 (assume "boole^1" "Tb1")
 (elim "Tb1")
@@ -3411,22 +3781,22 @@
 ;; (cp)
 (save "FalseEqDTrueToEqD")
 
-;; PairConstrOneTwo
-(set-goal "all (alpha yprod beta)
- (lft (alpha yprod beta) pair rht (alpha yprod beta))eqd(alpha yprod beta)")
-(cases)
-(assume "alpha" "beta")
-(use "InitEqD")
-;; Proof finished.
-;; (cp)
-(save "PairConstrOneTwo")
+;; ;; PairConstrOneTwo
+;; (set-goal "all (alpha yprod beta)
+;;  (lft (alpha yprod beta) pair rht(alpha yprod beta))eqd(alpha yprod beta)")
+;; (cases)
+;; (assume "alpha" "beta")
+;; (use "InitEqD")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PairConstrOneTwo")
 
 ;; Code revived 2018-08-19
 ;; PairOneTotal
 (set-goal
  (rename-variables
   (nf (term-to-totality-formula
-       (pt "[(alpha1 yprod alpha2)]lft (alpha1 yprod alpha2)")))))
+       (pt "[(alpha1 yprod alpha2)]lft(alpha1 yprod alpha2)")))))
 (assume "(alpha1 yprod alpha2)^" "Txy")
 (elim "Txy")
 (assume "alpha1^" "Tx")
@@ -3441,7 +3811,7 @@
 (set-goal
  (rename-variables
   (nf (term-to-totality-formula
-       (pt "[(alpha1 yprod alpha2)]rht (alpha1 yprod alpha2)")))))
+       (pt "[(alpha1 yprod alpha2)]rht(alpha1 yprod alpha2)")))))
 (assume "(alpha1 yprod alpha2)^" "Txy")
 (elim "Txy")
 (assume "alpha1^" "Tx")
@@ -3453,7 +3823,7 @@
 (save "PairTwoTotal")
 
 ;; EqPYprodPairOne
-(set-goal "allnc (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
+(set-goal "all (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
  EqPYprod(alpha1 yprod alpha2)^1 (alpha1 yprod alpha2)^2 ->
  EqP(lft(alpha1 yprod alpha2)^1)(lft(alpha1 yprod alpha2)^2))")
 (assume "(alpha1 yprod alpha2)^1" "(alpha1 yprod alpha2)^2" "EqPxy1xy2")
@@ -3465,7 +3835,7 @@
 (save "EqPYprodPairOne")
 
 ;; EqPYprodPairTwo
-(set-goal "allnc (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
+(set-goal "all (alpha1 yprod alpha2)^1,(alpha1 yprod alpha2)^2(
  EqPYprod(alpha1 yprod alpha2)^1 (alpha1 yprod alpha2)^2 ->
  EqP(rht(alpha1 yprod alpha2)^1)(rht(alpha1 yprod alpha2)^2))")
 (assume "(alpha1 yprod alpha2)^1" "(alpha1 yprod alpha2)^2" "EqPxy1xy2")
@@ -3477,9 +3847,9 @@
 (save "EqPYprodPairTwo")
 
 ;; YprodIfTotal
-(set-goal "allnc (alpha yprod beta)^(TotalYprod (alpha yprod beta)^ ->
- allnc (alpha=>beta=>gamma)^(
-  allnc alpha^(Total alpha^ -> allnc beta^(Total beta^ -> 
+(set-goal "all (alpha yprod beta)^(TotalYprod (alpha yprod beta)^ ->
+ all (alpha=>beta=>gamma)^(
+  all alpha^(Total alpha^ -> all beta^(Total beta^ -> 
                Total((alpha=>beta=>gamma)^ alpha^ beta^))) ->
  Total[if ((alpha yprod beta)^) (alpha=>beta=>gamma)^]))")
 (assume "(alpha yprod beta)^" "Txy" "(alpha=>beta=>gamma)^" "Tf")
@@ -3509,7 +3879,7 @@
 
 ;; TotalBooleMRToEqD
 (set-goal
- "allnc boole^,boole^1(TotalBooleMR boole^1 boole^ -> boole^ eqd boole^1)")
+ "all boole^,boole^1(TotalBooleMR boole^1 boole^ -> boole^ eqd boole^1)")
 (assume "boole^" "boole^1" "TMRHyp")
 (elim "TMRHyp")
 ;; 3,4
@@ -3522,7 +3892,7 @@
 
 ;; TotalBooleMRToTotalBooleNc
 (set-goal
- "allnc boole^,boole^1(TotalBooleMR boole^1 boole^ -> TotalBooleNc boole^)")
+ "all boole^,boole^1(TotalBooleMR boole^1 boole^ -> TotalBooleNc boole^)")
 (assume "boole^" "boole^1" "TMRHyp")
 (elim "TMRHyp")
 ;; 3,4
@@ -3534,7 +3904,7 @@
 (save "TotalBooleMRToTotalBooleNc")
 
 ;; TotalBooleToTotalBooleMR
-(set-goal "allnc boole^(TotalBoole boole^ -> TotalBooleMR boole^ boole^)")
+(set-goal "all boole^(TotalBoole boole^ -> TotalBooleMR boole^ boole^)")
 (assume "boole^" "Tb")
 (elim "Tb")
 ;; 3,4
@@ -3546,7 +3916,7 @@
 (save "TotalBooleToTotalBooleMR")
 
 ;; TotalBooleToTotalBooleNc
-(set-goal "allnc boole^(TotalBoole boole^ -> TotalBooleNc boole^)")
+(set-goal "all boole^(TotalBoole boole^ -> TotalBooleNc boole^)")
 (assume "boole^" "Tb")
 (use "Tb")
 ;; Proof finished.
@@ -3554,7 +3924,7 @@
 (save "TotalBooleToTotalBooleNc")
 
 ;; EqPToEqPNc
-(set-goal "allnc alpha^1,alpha^2(EqP alpha^1 alpha^2 -> EqPNc alpha^1 alpha^2)")
+(set-goal "all alpha^1,alpha^2(EqP alpha^1 alpha^2 -> EqPNc alpha^1 alpha^2)")
 (assume "alpha^1" "alpha^2" "EqPx1x2")
 (use "EqPx1x2")
 ;; Proof finished.
@@ -3573,7 +3943,6 @@
 ;; 	     (make-proof-in-aconst-form totalmr-to-totalnc-aconst))
 
 (set! COMMENT-FLAG #t)
-
 ;; We now aim at giving an internal proof of soundness.
 
 ;; make-pvar-to-mr-pvar returns a procedure associating to pvar an
@@ -4123,53 +4492,54 @@
 			    (map make-term-in-var-form vars)
 			    (list mr-prog-proof)))))))))))
 
-(define (type-to-inhabtotal-mr-proof type)
-  (let* ((uninst-formula (aconst-to-uninst-formula inhabtotalmr-aconst))
-	 (arg (car (predicate-form-to-args uninst-formula)))
-	 (mr-tvar (term-to-type arg)))
-    (cond
-     ((tvar-form? type)
-      (make-proof-in-aconst-form
-       (aconst-substitute inhabtotalmr-aconst (make-subst mr-tvar type))))
-     ((alg-form? type)
-      (let* ((inhab (type-to-canonical-inhabitant type))
-	     (inhab-const (term-in-const-form-to-const inhab))
-	     (constr-name (const-to-name inhab-const))
-	     (alg-name (alg-form-to-name type))
-	     (char-list (string->list alg-name))
-	     (capitalized-alg-name
-	      (list->string
-	       (cons (char-upcase (car char-list)) (cdr char-list))))
-	     (clause-name
-	      (string-append "Total" capitalized-alg-name constr-name "MR"))
-	     (info (assoc clause-name THEOREMS)))
-	(if info
-	    (let ((theorem (cadr info))
-		  (tsubst (make-subst mr-tvar type)))
-	      (make-proof-in-aconst-form (aconst-substitute theorem tsubst)))
-	    (myerror "type-to-inhabtotal-mr-proof"
-		     "theorem name expected" clause-name))))
-     ((arrow-form? type)
-      (let* ((arg-type (arrow-form-to-arg-type type))
-	     (val-type (arrow-form-to-val-type type))
-	     (var (type-to-new-partial-var arg-type))
-	     (real-var (type-to-new-partial-var arg-type))
-	     (var-term (make-term-in-var-form var))
-	     (real-var-term (make-term-in-var-form real-var))
-	     (total-formula (make-total var-term))
-	     (mr-prem (real-and-formula-to-mr-formula-aux
-		       real-var-term total-formula))
-	     (u (formula-to-new-avar mr-prem))
-	     (prev (type-to-inhabtotal-mr-proof val-type)))
-	(mk-proof-in-nc-intro-form var real-var u prev)))
-     ((star-form? type)
-      (let* ((left (star-form-to-left-type type))
-	     (right (star-form-to-right-type type))
-	     (prev-left (type-to-inhabtotal-mr-proof left))
-	     (prev-right (type-to-inhabtotal-mr-proof right)))
-	(make-proof-in-and-intro-form prev-left prev-right)))
-     (else "type-to-inhabtotal-mr-proof"
-	   "type of tvar-, alg-, arrow- or star-form expected" type))))
+;; obsolete
+;; (define (type-to-inhabtotal-mr-proof type)
+;;   (let* ((uninst-formula (aconst-to-uninst-formula inhabtotalmr-aconst))
+;; 	 (arg (car (predicate-form-to-args uninst-formula)))
+;; 	 (mr-tvar (term-to-type arg)))
+;;     (cond
+;;      ((tvar-form? type)
+;;       (make-proof-in-aconst-form
+;;        (aconst-substitute inhabtotalmr-aconst (make-subst mr-tvar type))))
+;;      ((alg-form? type)
+;;       (let* ((inhab (type-to-canonical-inhabitant type))
+;; 	     (inhab-const (term-in-const-form-to-const inhab))
+;; 	     (constr-name (const-to-name inhab-const))
+;; 	     (alg-name (alg-form-to-name type))
+;; 	     (char-list (string->list alg-name))
+;; 	     (capitalized-alg-name
+;; 	      (list->string
+;; 	       (cons (char-upcase (car char-list)) (cdr char-list))))
+;; 	     (clause-name
+;; 	      (string-append "Total" capitalized-alg-name constr-name "MR"))
+;; 	     (info (assoc clause-name THEOREMS)))
+;; 	(if info
+;; 	    (let ((theorem (cadr info))
+;; 		  (tsubst (make-subst mr-tvar type)))
+;; 	      (make-proof-in-aconst-form (aconst-substitute theorem tsubst)))
+;; 	    (myerror "type-to-inhabtotal-mr-proof"
+;; 		     "theorem name expected" clause-name))))
+;;      ((arrow-form? type)
+;;       (let* ((arg-type (arrow-form-to-arg-type type))
+;; 	     (val-type (arrow-form-to-val-type type))
+;; 	     (var (type-to-new-partial-var arg-type))
+;; 	     (real-var (type-to-new-partial-var arg-type))
+;; 	     (var-term (make-term-in-var-form var))
+;; 	     (real-var-term (make-term-in-var-form real-var))
+;; 	     (total-formula (make-total var-term))
+;; 	     (mr-prem (real-and-formula-to-mr-formula-aux
+;; 		       real-var-term total-formula))
+;; 	     (u (formula-to-new-avar mr-prem))
+;; 	     (prev (type-to-inhabtotal-mr-proof val-type)))
+;; 	(mk-proof-in-nc-intro-form var real-var u prev)))
+;;      ((star-form? type)
+;;       (let* ((left (star-form-to-left-type type))
+;; 	     (right (star-form-to-right-type type))
+;; 	     (prev-left (type-to-inhabtotal-mr-proof left))
+;; 	     (prev-right (type-to-inhabtotal-mr-proof right)))
+;; 	(make-proof-in-and-intro-form prev-left prev-right)))
+;;      (else "type-to-inhabtotal-mr-proof"
+;; 	   "type of tvar-, alg-, arrow- or star-form expected" type))))
 
 (define (ex-formula-to-ex-intro-mr-proof ex-formula)
   (let* ((free (formula-to-free ex-formula))
@@ -7278,7 +7648,7 @@
   (make-aconst
    "TotalMRToEqD"
    'axiom
-   (pf "allnc alpha^1,alpha^2(TotalMR alpha^1 alpha^2 ->
+   (pf "all alpha^1,alpha^2(TotalMR alpha^1 alpha^2 ->
         exnc alpha(alpha eqd alpha^1 andnc alpha eqd alpha^2))")
    empty-subst))
 
@@ -7289,7 +7659,7 @@
   (make-aconst
    "TotalNcToTotalMR"
    'axiom
-   (pf "allnc alpha^(TotalNc alpha^ -> TotalMR alpha^ alpha^)")
+   (pf "all alpha^(TotalNc alpha^ -> TotalMR alpha^ alpha^)")
    empty-subst))
 
 (add-theorem "TotalNcToTotalMR"
@@ -7304,68 +7674,119 @@
 ;; (cp)
 (save "TotalVar")
 
-;; ExDTotalElim
-(set-goal "exd alpha (Pvar alpha)alpha -> 
-           exr alpha^(Total alpha^ andd (Pvar alpha)alpha^)")
-(assume "ExHyp")
-(by-assume "ExHyp" "alpha" "alphaProp")
-(intro 0 (pt "alpha"))
-(split)
+;; TotalVarBoole
+(set-goal "all boole TotalBoole boole")
+(assume "boole")
 (use "TotalVar")
-(use "alphaProp")
 ;; Proof finished.
 ;; (cp)
-(save "ExDTotalElim")
+(save "TotalVarBoole")
 
-;; (pp (rename-variables (nt (proof-to-extracted-term))))
+(pp "TotalYprodPairConstr")
+
+;; all alpha1^(
+;;  Total alpha1^ -> 
+;;  all alpha2^0(Total alpha2^0 -> TotalYprod(alpha1^ pair alpha2^0)))
+
+;; TotalPairTrueDummy
+(set-goal "TotalYprod(True pair Dummy)")
+(use "TotalYprodPairConstr")
+(intro 0)
+(intro 0)
+;; Proof finished.
+;; (cp)
+(save "TotalPairTrueDummy")
+
+;; TotalVarYprodBooleUnit
+(set-goal "all (boole yprod unit) TotalYprod(boole yprod unit)")
+(assume "(boole yprod unit)")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save "TotalVarYprodBooleUnit")
+
+;; ;; TotalVarYprodBooleUnit
+;; (set-goal "all (boole yprod unit) TotalYprod(boole yprod unit)")
+;; (assume "(boole yprod unit)")
+;; (use "TotalVar")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "TotalVarYprodBooleUnit")
+
+;; ;; ExDTotalElim
+;; (set-goal "exd alpha (Pvar alpha)alpha -> 
+;;            exr alpha^(Total alpha^ andd (Pvar alpha)alpha^)")
+;; (assume "ExHyp")
+;; (by-assume "ExHyp" "alpha" "alphaProp")
+;; (intro 0 (pt "alpha"))
+;; (split)
+;; (use "TotalVar")
+;; (use "alphaProp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExDTotalElim")
+
+;; (pp (rename-variables
+;;      (nt (proof-to-extracted-term
+;; 	  (theorem-name-to-proof "ExDTotalElim")))))
+
 ;; [(alpha yprod gamma)](alpha yprod gamma)
 
-;; ExLTotalElim
-(set-goal "exl alpha (Pvar alpha)^ alpha -> 
-           exr alpha^(Total alpha^ andl (Pvar alpha)^ alpha^)")
-(assume "ExHyp")
-(by-assume "ExHyp" "alpha" "alphaProp")
-(intro 0 (pt "alpha"))
-(split)
-(use "TotalVar")
-(use "alphaProp")
-;; Proof finished.
-;; (cp)
-(save "ExLTotalElim")
+;; ;; ExLTotalElim
+;; (set-goal "exl alpha (Pvar alpha)^ alpha -> 
+;;            exr alpha^(Total alpha^ andl (Pvar alpha)^ alpha^)")
+;; (assume "ExHyp")
+;; (by-assume "ExHyp" "alpha" "alphaProp")
+;; (intro 0 (pt "alpha"))
+;; (split)
+;; (use "TotalVar")
+;; (use "alphaProp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExLTotalElim")
 
-;; (pp (rename-variables (nt (proof-to-extracted-term))))
+;; (pp (rename-variables
+;;      (nt (proof-to-extracted-term
+;; 	  (theorem-name-to-proof "ExLTotalElim")))))
+
 ;; [alpha]alpha
 
-;; ExRTotalElim
-(set-goal "exr alpha (Pvar alpha)alpha -> 
-           exr alpha^(TotalNc alpha^ andr (Pvar alpha)alpha^)")
-(assume "ExHyp")
-(by-assume "ExHyp" "alpha" "alphaProp")
-(intro 0 (pt "alpha"))
-(split)
-(use "TotalVar")
-(use "alphaProp")
-;; Proof finished.
-;; (cp)
-(save "ExRTotalElim")
+;; ;; ExRTotalElim
+;; (set-goal "exr alpha (Pvar alpha)alpha -> 
+;;            exr alpha^(TotalNc alpha^ andr (Pvar alpha)alpha^)")
+;; (assume "ExHyp")
+;; (by-assume "ExHyp" "alpha" "alphaProp")
+;; (intro 0 (pt "alpha"))
+;; (split)
+;; (use "TotalVar")
+;; (use "alphaProp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExRTotalElim")
+
+;; (pp (rename-variables
+;;      (nt (proof-to-extracted-term
+;; 	  (theorem-name-to-proof "ExRTotalElim")))))
+
+;; [gamma]gamma
 
 ;; ExNcTotalElim
-(set-goal "exnc alpha (Pvar alpha)alpha -> 
-           exnc alpha^(Total alpha^ andnc (Pvar alpha)alpha^)")
-(assume "ExHyp")
-(by-assume "ExHyp" "alpha" "alphaProp")
-(intro 0 (pt "alpha"))
-(split)
-(use "TotalVar")
-(use "alphaProp")
-;; Proof finished.
-;; (cp)
-(save "ExNcTotalElim")
+;; (set-goal "exnc alpha (Pvar alpha)alpha -> 
+;;            exnc alpha^(Total alpha^ andnc (Pvar alpha)alpha^)")
+;; (assume "ExHyp")
+;; (by-assume "ExHyp" "alpha" "alphaProp")
+;; (intro 0 (pt "alpha"))
+;; (split)
+;; (use "TotalVar")
+;; (use "alphaProp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExNcTotalElim")
 
 ;; ExRMRIntro is exactly InitExRMR.  The converse is proved via elim:
 
 ;; ExRMRElim
-(set-goal "allnc gamma^((ExRMR alpha gamma
+(set-goal "all gamma^((ExRMR alpha gamma
   (cterm (alpha^1,gamma^0) (Pvar alpha gamma)^ alpha^1 gamma^0))
   gamma^ ->
   exnc alpha^ (Pvar alpha gamma)^ alpha^ gamma^)")
@@ -7381,7 +7802,7 @@
 ;; Same for ExDT ExLT ExRT
 
 ;; ExDTMRElim
-(set-goal "allnc (alpha yprod gamma)^(
+(set-goal "all (alpha yprod gamma)^(
      (ExDTMR (cterm (alpha,gamma^) (Pvar alpha gamma)^ alpha gamma^))
      (alpha yprod gamma)^ -> 
      (Pvar alpha gamma)^(lft(alpha yprod gamma)^)
@@ -7396,38 +7817,38 @@
 ;; (cp)
 (save "ExDTMRElim")
 
-;; ExLTMRElim
-(set-goal "allnc alpha((ExLTMR (cterm (alpha) (Pvar alpha)^ alpha))alpha ->
- (Pvar alpha)^ alpha)")
-(assume "alpha" "ExLTMRHyp")
-(elim "ExLTMRHyp")
-(assume "alpha_1" "Palpha1")
-(use "Palpha1")
-;; Proof finished.
-;; (cp)
-(save "ExLTMRElim")
+;; ;; ExLTMRElim
+;; (set-goal "all alpha((ExLTMR (cterm (alpha) (Pvar alpha)^ alpha))alpha ->
+;;  (Pvar alpha)^ alpha)")
+;; (assume "alpha" "ExLTMRHyp")
+;; (elim "ExLTMRHyp")
+;; (assume "alpha_1" "Palpha1")
+;; (use "Palpha1")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExLTMRElim")
 
 ;; ExRTMRElim
-(set-goal "allnc alpha,gamma^((ExRTMR alpha
-  gamma
-  (cterm (alpha_1,gamma^0) (Pvar alpha gamma)^ alpha_1 gamma^0))
-  gamma^ ->
-  exnc alpha (Pvar alpha gamma)^ alpha gamma^)")
-(assume "alpha" "gamma^" "ExRTMRHyp")
-(elim "ExRTMRHyp")
-(assume "alpha_1" "gamma^1" "PHyp")
-(intro 0 (pt "alpha_1"))
-(use "PHyp")
-;; Proof finished.
-;; (cp)
-(save "ExRTMRElim")
+;; (set-goal "all alpha,gamma^((ExRTMR alpha
+;;   gamma
+;;   (cterm (alpha_1,gamma^0) (Pvar alpha gamma)^ alpha_1 gamma^0))
+;;   gamma^ ->
+;;   exnc alpha (Pvar alpha gamma)^ alpha gamma^)")
+;; (assume "alpha" "gamma^" "ExRTMRHyp")
+;; (elim "ExRTMRHyp")
+;; (assume "alpha_1" "gamma^1" "PHyp")
+;; (intro 0 (pt "alpha_1"))
+;; (use "PHyp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExRTMRElim")
 
 ;; Same for conjunction
 
 ;; AndDMRIntro is exactly InitAndDMR.  The converse is proved via elim:
 
 ;; AndDMRElim
-(set-goal "allnc (beta1 yprod beta2)^(
+(set-goal "all (beta1 yprod beta2)^(
      (AndDMR (cterm (beta1^1) (Pvar beta1)^ beta1^1)
        (cterm (beta2^1) (Pvar beta2)^ beta2^1))
      (beta1 yprod beta2)^ -> 
@@ -7449,7 +7870,7 @@
 (save "AndDMRElim")
 
 ;; AndLMRElim
-(set-goal "allnc beta1^(
+(set-goal "all beta1^(
  (AndLMR (cterm (beta1^0) (Pvar beta1)^ beta1^0) (cterm () Pvar^2))beta1^ ->
  (Pvar beta1)^ beta1^ andnc Pvar^2)")
 (assume "beta1^" "AndLMRHyp")
@@ -7463,7 +7884,7 @@
 (save "AndLMRElim")
 
 ;; AndRMRElim
-(set-goal "allnc beta2^(
+(set-goal "all beta2^(
  (AndRMR (cterm () Pvar^1) (cterm (beta2^0) (Pvar beta2)^ beta2^0))beta2^ ->
   Pvar^1 andnc (Pvar beta2)^ beta2^)")
 (assume "beta2^" "AndRMRHyp")
@@ -7477,7 +7898,7 @@
 (save "AndRMRElim")
 
 ;; OrDMRElim
-(set-goal "allnc (beta1 ysum beta2)^(
+(set-goal "all (beta1 ysum beta2)^(
  (OrDMR (cterm (beta1^0) (Pvar beta1)^ beta1^0)
         (cterm (beta2^0) (Pvar beta2)^ beta2^0))(beta1 ysum beta2)^ ->
  exnc beta1^((Pvar beta1)^ beta1^ andnc
@@ -7506,7 +7927,7 @@
 (save "OrDMRElim")
 
 ;; OrLMRElim
-(set-goal "allnc (beta1 ysumu)^(
+(set-goal "all (beta1 ysumu)^(
  (OrLMR (cterm (beta1^0) (Pvar beta1)^ beta1^0) (cterm () Pvar^))
  (beta1 ysumu)^ ->
  exnc beta1^((Pvar beta1)^ beta1^ andnc (beta1 ysumu)^ eqd Inl beta1^) ornc
@@ -7531,7 +7952,7 @@
 (save "OrLMRElim")
 
 ;; OrRMRElim
-(set-goal "allnc (uysum beta2)^(
+(set-goal "all (uysum beta2)^(
  (OrRMR (cterm () Pvar^) (cterm (beta2^0) (Pvar beta2)^ beta2^0))
   (uysum beta2)^ ->
  (Pvar^ andnc (uysum beta2)^ eqd(DummyL beta2)) ornc
@@ -7555,7 +7976,7 @@
 (save "OrRMRElim")
 
 ;; OrUMRElim
-(set-goal "allnc boole^(
+(set-goal "all boole^(
  (OrUMR (cterm () Pvar^1) (cterm () Pvar^2))boole^ ->
  Pvar^1 andnc boole^ eqd True ornc Pvar^2 andnc boole^ eqd False)")
 (assume "boole^" "OrUMRHyp")
@@ -7872,16 +8293,16 @@
 ;; (cp)
 (save "BooleEqToAeqRight")
 
-;; NotExToAllNot
-(set-goal "(exnc alpha (Pvar alpha)^ alpha -> F) -> 
-allnc alpha((Pvar alpha)^ alpha -> F)")
-(assume "NotEx" "alpha" "Px")
-(use "NotEx")
-(intro 0 (pt "alpha"))
-(use "Px")
-;; Proof finished.
-;; (cp)
-(save "NotExToAllNot")
+;; ;; NotExToAllNot
+;; (set-goal "(exnc alpha (Pvar alpha)^ alpha -> F) -> 
+;; allnc alpha((Pvar alpha)^ alpha -> F)")
+;; (assume "NotEx" "alpha" "Px")
+;; (use "NotEx")
+;; (intro 0 (pt "alpha"))
+;; (use "Px")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NotExToAllNot")
 
 ;; AllNotToNotEx
 (set-goal "allnc alpha((Pvar alpha)^ alpha -> F) ->
@@ -7990,7 +8411,9 @@ allnc alpha((Pvar alpha)^ alpha -> F)")
 ;; TotalApp
 (set-goal "all (alpha=>beta)^,alpha^(
  Total(alpha=>beta)^ -> Total alpha^ -> Total((alpha=>beta)^ alpha^))")
-(search)
+(assume "(alpha=>beta)^" "alpha^" "AllH" "TH")
+(use "AllH")
+(use "TH")
 ;; Proof finished.
 ;; (cp)
 (save "TotalApp")
