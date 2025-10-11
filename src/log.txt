@@ -1,3 +1,138 @@
+Done locally in dev branch 2025-10-11
+
+In typ.scm
+
+We simultaneously define alg-to-total-inhab and type-to-total-inhab .
+An algebra has a total inhabitant if it has a constructor type without
+recursive argument types and whose parameter argument types all have a
+total inhabitant.  Auxiliary functions are type-to-subtypes
+type-to-proper-subtypes type-recursive?
+
+In boole.scm
+
+boole-alltotal-intro-aconst boole-alltotal-elim-aconst
+boole-allnctotal-intro-aconst boole-allnctotal-elim-aconst added.
+
+In psym.scm
+
+cotype-to-eqp-cterm
+cotype-to-eqpnc-cterm
+cotype-to-ext-cterm
+cotype-to-extnc-cterm
+cotype-to-pure-eqp-cterm
+cotype-to-pure-eqpnc-cterm
+cotype-to-pure-mr-eqp-cterm
+
+replaced by type-to-eqp-cterm etc.
+
+mk-allnc replaced by mk-all and cotype removed in the definitions of
+term-and-alist-to-totalnc-formula
+terms-and-alist-to-eqp-formula
+terms-and-alist-to-eqpnc-formula
+terms-to-eqp-formula
+terms-and-alist-to-coeqp-formula
+terms-and-alist-to-eqpnc-formula
+terms-to-eqpnc-formula
+term-to-ext-formula
+term-to-extnc-formula
+terms-to-pure-eqp-formula
+terms-to-pure-eqpnc-formula
+term-to-pure-extnc-formula
+terms-to-pure-mr-eqp-formula
+
+In clause-to-exand-formula case (all-allnc-form? fla) cond key
+(allnc-form? fla) replaced by
+(or (allnc-form? fla) (t-deg-zero? (var-to-t-deg var)))
+
+In real-and-formula-to-mr-formula-aux and
+real-and-formula-to-mr-formula-for-mr-clauses (allnc) case changed:
+(or (allnc-form? fla) (t-deg-zero? (var-to-t-deg var)))
+
+In add-co and term-to-stotality-formula mk-allnc replaced by mk-all
+
+Added terms-to-pure-coeqp-formula , term-to-pure-coext-formula
+terms-to-pure-coeqpnc-formula , term-to-pure-coextnc-formula
+
+In term-and-alist-to-totality-formula case (arrow-form type) allnc x^
+variable replaced by all x^.
+
+In formula.scm
+
+Need both terms-to-pure-eqp-formula and terms-to-pure-coeqp-formula
+and terms-to-pure-mr-eqp-formula and terms-to-pure-mr-coeqp-formula
+in unfold-formula
+
+In axiom.scm
+mk-allnc replaced by mk-all in
+finalg-to-=-to-e-1-aconst
+finalg-to-=-to-e-2-aconst
+finalg-to-se-to-e-aconst
+finalg-to-total-to-e-aconst
+alg-to-total-to-stotal-aconst
+finalg-to-bisim-aconst
+bisim-cterm-to-formula-of-bisim-aconst
+
+In ets.scm
+
+In proof-to-extracted-term-aux case all-intro subcase t-deg-zero the
+variable is not abstracted.  add-co corrected: min-t-deg is zero if no
+total variables are free in the arguments.  Example: CoTotalBoole.  In
+term-to-stotality-formula and real-and-formula-to-mr-formula case
+arrow-form make-allnc replaced by make-all
+
+In proof.scm
+
+In check-proof-aux cases proof-in-all-elim-form? proof-in-allnc-elim-form?
+error message totally inhabited types expected in the free variables of
+removed.  Reason: theorems all u A(u) with u total after a type substitution
+can only be applied to total terms.  This means that the type used must
+be totally inhabited.
+
+In pproof.scm
+
+In x-and-x-list-to-proof-and-new-num-goals-and-maxgoal in case
+(or (all-form? used-formula) (allnc-form? used-formula)) it is now
+checked that if the quantified variable is of t-deg-one then its type
+is totally inhabited.
+
+In imp-formulas-to-coind-proof mk-proof-in-nc-intro-form replaced by
+mk-proof in-intro-form .
+
+In use-with-intern in an error message a space introduced after cvar(s)
+
+In doc/ref.tex
+
+Parentheses added in Section 2.1 Generalities for substitution.  Reason:
+\typeTo and \to have the same display symbol.
+
+In lib/nat.scm
+
+ExBNatElim removed.  Instead: ExBNatToExNc ExNcToExBNat
+c.r. versions of EqPBoole EqPNat removed.  Only n.c. versions kept:
+NatNatBooleTotalToExtNc NatNatNatTotalToExtNc NatLeastUpExtNc
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In lib/list.scm
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In lib/pos.scm
+PosQRCorr reproved: PairConstrOneTwo needs totally inhabited types.
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In lib/int.scm
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In lib/rat.scm
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In lib/rea.scm
+MonStab CauchyStab RealStab RealNNegStab RealLeStab added.
+make-allnc, mk-allnc replaced by make-all, mk-all
+
+In examples/analysis/eser.scm
+Minor changes
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-07-28
 
 In term.scm
@@ -526,6 +661,7 @@ minus sign was thrown away.
 
 In formula.scm
 
+In unfold-formula cases CoEqP CoEqPNc CoEqPMR type argument removed.
 In beta-pi-eta-normalize-formula term-to-beta-pi-eta-nf instead of
 nt used
 
