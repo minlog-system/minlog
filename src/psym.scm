@@ -1,4 +1,4 @@
-;; 2022-05-24.  psym.scm
+;; 2025-10-10.  psym.scm
 ;; 5. Predicates
 ;; =============
 
@@ -2061,128 +2061,131 @@
 ;; (real-and-formula-to-mr-formula 'eps (pf "Pvar"))
 
 (define (real-and-formula-to-mr-formula-aux real formula)
-  (case (tag formula)
-    ((atom) formula) ;should be obsolete once all calls with 'eps are removed
-    ((predicate)
-     (let ((pred (predicate-form-to-predicate formula))
-	   (args (predicate-form-to-args formula)))
-       (cond
-	((pvar-form? pred)
-	 (if (pvar-with-positive-content? pred)
-	     (apply make-predicate-formula
-		    (PVAR-TO-MR-PVAR pred)
-		    (append args (list real)))
-	     formula))
-	((predconst-form? pred)
-	 (cond
-	  ((string=? "Total" (predconst-to-name pred))
-	   (let* ((arg (car args))
-		  (type (term-to-type arg)))
-	     (cond ((tvar-form? type)
-		    ;; (make-andnc (make-totalnc arg) (make-coeqpnc real arg)))
-		    (make-totalmr arg real))
-		   ((or (alg-form? type)
-			(arrow-form? type)
-			(star-form? type))
-		    (real-and-formula-to-mr-formula-aux
-		     real (unfold-formula formula)))
-		   (else (myerror
-			  "real-and-formula-to-mr-formula-aux"
-			  "type of tvar-, alg-, arrow- or star-form expected"
-			  type)))))
-	  ((string=? "CoTotal" (predconst-to-name pred))
-	   (let* ((arg (car args))
-		  (type (term-to-type arg)))
-	     (cond ((tvar-form? type)
-		    ;; (make-andnc (make-cototalnc arg) (make-coeqpnc real arg))
-		    (make-cototalmr real arg))
-		   ((or (alg-form? type)
-			(arrow-form? type)
-			(star-form? type))
-		    (real-and-formula-to-mr-formula-aux
-		     real (unfold-formula formula)))
-		   (else (myerror
-			  "real-and-formula-to-mr-formula-aux"
-			  "type of tvar-, alg-, arrow- or star-form expected"
-			  type)))))
-	  ((string=? "EqP" (predconst-to-name pred))
-	   (let* ((arg1 (car args))
-		  (arg2 (cadr args))
-		  (type (term-to-type arg1)))
-	     (cond ((tvar-form? type) ;; (make-andnc (make-eqpnc arg1 arg2)
-				      ;; 	     (make-coeqpnc real arg1)))
-		    (make-eqpmr arg1 arg2 real))
-		   ((or (alg-form? type)
-			(arrow-form? type)
-			(star-form? type))
-		    (real-and-formula-to-mr-formula-aux
-		     real (unfold-formula formula)))
-		   (else (myerror
-			  "real-and-formula-to-mr-formula-aux"
-			  "type of tvar-, alg-, arrow- or star-form expected"
-			  type)))))
-	  ((string=? "CoEqP" (predconst-to-name pred))
-	   (let* ((arg1 (car args))
-		  (arg2 (cadr args))
-		  (type (term-to-type arg1)))
-	     (cond ((tvar-form? type) ;; (make-andnc (make-coeqpnc arg1 arg2)
-				      ;; 	     (make-coeqpnc real arg1)))
-		    (make-coeqpmr arg1 arg2 real))
-		   ((or (alg-form? type)
-			(arrow-form? type)
-			(star-form? type))
-		    (real-and-formula-to-mr-formula-aux
-		     real (unfold-formula formula)))
-		   (else (myerror
-			  "real-and-formula-to-mr-formula-aux"
-			  "type of tvar-, alg-, arrow- or star-form expected"
-			  type)))))
+  (cond
+   ((formula-of-nulltype? formula)
+    (myerror "real-and-formula-to-mr-formula-aux"
+	      "c.r. formula expected"
+	      formula))
+   ((predicate-form? formula)
+    (let ((pred (predicate-form-to-predicate formula))
+	  (args (predicate-form-to-args formula)))
+      (cond
+       ((pvar-form? pred)
+	(if (pvar-with-positive-content? pred)
+	    (apply make-predicate-formula
+		   (PVAR-TO-MR-PVAR pred)
+		   (append args (list real)))
+	    formula))
+       ((predconst-form? pred)
+	(cond
+	 ((string=? "Total" (predconst-to-name pred))
+	  (let* ((arg (car args))
+		 (type (term-to-type arg)))
+	    (cond ((tvar-form? type)
+		   ;; (make-andnc (make-totalnc arg) (make-coeqpnc real arg)))
+		   (make-totalmr arg real))
+		  ((or (alg-form? type)
+		       (arrow-form? type)
+		       (star-form? type))
+		   (real-and-formula-to-mr-formula-aux
+		    real (unfold-formula formula)))
+		  (else (myerror
+			 "real-and-formula-to-mr-formula-aux"
+			 "type of tvar-, alg-, arrow- or star-form expected"
+			 type)))))
+	 ((string=? "CoTotal" (predconst-to-name pred))
+	  (let* ((arg (car args))
+		 (type (term-to-type arg)))
+	    (cond ((tvar-form? type)
+		   ;; (make-andnc (make-cototalnc arg) (make-coeqpnc real arg))
+		   (make-cototalmr real arg))
+		  ((or (alg-form? type)
+		       (arrow-form? type)
+		       (star-form? type))
+		   (real-and-formula-to-mr-formula-aux
+		    real (unfold-formula formula)))
+		  (else (myerror
+			 "real-and-formula-to-mr-formula-aux"
+			 "type of tvar-, alg-, arrow- or star-form expected"
+			 type)))))
+	 ((string=? "EqP" (predconst-to-name pred))
+	  (let* ((arg1 (car args))
+		 (arg2 (cadr args))
+		 (type (term-to-type arg1)))
+	    (cond ((tvar-form? type) ;; (make-andnc (make-eqpnc arg1 arg2)
+		   ;; 	     (make-coeqpnc real arg1)))
+		   (make-eqpmr arg1 arg2 real))
+		  ((or (alg-form? type)
+		       (arrow-form? type)
+		       (star-form? type))
+		   (real-and-formula-to-mr-formula-aux
+		    real (unfold-formula formula)))
+		  (else (myerror
+			 "real-and-formula-to-mr-formula-aux"
+			 "type of tvar-, alg-, arrow- or star-form expected"
+			 type)))))
+	 ((string=? "CoEqP" (predconst-to-name pred))
+	  (let* ((arg1 (car args))
+		 (arg2 (cadr args))
+		 (type (term-to-type arg1)))
+	    (cond ((tvar-form? type) ;; (make-andnc (make-coeqpnc arg1 arg2)
+		   ;; 	     (make-coeqpnc real arg1)))
+		   (make-coeqpmr arg1 arg2 real))
+		  ((or (alg-form? type)
+		       (arrow-form? type)
+		       (star-form? type))
+		   (real-and-formula-to-mr-formula-aux
+		    real (unfold-formula formula)))
+		  (else (myerror
+			 "real-and-formula-to-mr-formula-aux"
+			 "type of tvar-, alg-, arrow- or star-form expected"
+			 type)))))
 					;Code discarded 2019-08-19
-	  ;; ((string=? "Ext" (predconst-to-name pred))
-	  ;;  (let* ((arg (car args))
-	  ;; 	  (type (term-to-type arg)))
-	  ;;    (cond ((tvar-form? type)
-	  ;; 	    ;; (make-andnc (make-extnc arg) (make-coeqpnc real arg)))
-	  ;; 	    (make-extmr arg real))
-	  ;; 	   ((or (alg-form? type)
-	  ;; 		(arrow-form? type)
-	  ;; 		(star-form? type))
-	  ;; 	    (real-and-formula-to-mr-formula-aux
-	  ;; 	     real (unfold-formula formula)))
-	  ;; 	   (else (myerror
-	  ;; 		  "real-and-formula-to-mr-formula-aux"
-	  ;; 		  "type of tvar-, alg-, arrow- or star-form expected"
-	  ;; 		  type)))))
-	  ;; ((string=? "CoExt" (predconst-to-name pred))
-	  ;;  (let* ((arg (car args))
-	  ;; 	  (type (term-to-type arg)))
-	  ;;    (cond ((tvar-form? type)
-	  ;; 	    ;; (make-andnc (make-coextnc arg) (make-coeqpnc real arg))
-	  ;; 	    (make-coextmr arg real))
-	  ;; 	   ((or (alg-form? type)
-	  ;; 		(arrow-form? type)
-	  ;; 		(star-form? type))
-	  ;; 	    (real-and-formula-to-mr-formula-aux
-	  ;; 	     real (unfold-formula formula)))
-	  ;; 	   (else (myerror
-	  ;; 		  "real-and-formula-to-mr-formula-aux"
-	  ;; 		  "type of tvar-, alg-, arrow- or star-form expected"
-	  ;; 		  type)))))
-	  (else formula)))
-	((idpredconst-form? pred)
-	 (let* ((idpc-name (idpredconst-to-name pred))
-		(opt-alg-name (idpredconst-name-to-opt-alg-name idpc-name))
-		(alg-name (if (pair? opt-alg-name) ;c.r.idpc
-			      (car opt-alg-name)
-			      (myerror "real-and-formula-to-mr-formula-aux"
-				       "alg name expected for idpredconst"
-				       formula))))
-	   (apply make-predicate-formula
-		  (idpredconst-to-mr-idpredconst pred)
-		  (append args (list real)))))
-	(else ;witnessing idpc like "EvenMR".  Obsolete, since MR-flas are n.c.
-	 formula))))
-    ((imp)
+	 ;; ((string=? "Ext" (predconst-to-name pred))
+	 ;;  (let* ((arg (car args))
+	 ;; 	  (type (term-to-type arg)))
+	 ;;    (cond ((tvar-form? type)
+	 ;; 	    ;; (make-andnc (make-extnc arg) (make-coeqpnc real arg)))
+	 ;; 	    (make-extmr arg real))
+	 ;; 	   ((or (alg-form? type)
+	 ;; 		(arrow-form? type)
+	 ;; 		(star-form? type))
+	 ;; 	    (real-and-formula-to-mr-formula-aux
+	 ;; 	     real (unfold-formula formula)))
+	 ;; 	   (else (myerror
+	 ;; 		  "real-and-formula-to-mr-formula-aux"
+	 ;; 		  "type of tvar-, alg-, arrow- or star-form expected"
+	 ;; 		  type)))))
+	 ;; ((string=? "CoExt" (predconst-to-name pred))
+	 ;;  (let* ((arg (car args))
+	 ;; 	  (type (term-to-type arg)))
+	 ;;    (cond ((tvar-form? type)
+	 ;; 	    ;; (make-andnc (make-coextnc arg) (make-coeqpnc real arg))
+	 ;; 	    (make-coextmr arg real))
+	 ;; 	   ((or (alg-form? type)
+	 ;; 		(arrow-form? type)
+	 ;; 		(star-form? type))
+	 ;; 	    (real-and-formula-to-mr-formula-aux
+	 ;; 	     real (unfold-formula formula)))
+	 ;; 	   (else (myerror
+	 ;; 		  "real-and-formula-to-mr-formula-aux"
+	 ;; 		  "type of tvar-, alg-, arrow- or star-form expected"
+	 ;; 		  type)))))
+	 (else formula)))
+       ((idpredconst-form? pred)
+	(let* ((idpc-name (idpredconst-to-name pred))
+	       (opt-alg-name (idpredconst-name-to-opt-alg-name idpc-name))
+	       (alg-name (if (pair? opt-alg-name) ;c.r.idpc
+			     (car opt-alg-name)
+			     (myerror "real-and-formula-to-mr-formula-aux"
+				      "alg name expected for idpredconst"
+				      formula))))
+	  (apply make-predicate-formula
+		 (idpredconst-to-mr-idpredconst pred)
+		 (append args (list real)))))
+       (else ;witnessing idpc like "EvenMR".  Obsolete, since MR-flas are n.c.
+	formula))))
+   ((imp-form? formula)
      (let* ((prem (imp-form-to-premise formula))
 	    (type1 (formula-to-et-type prem))
 	    (concl (imp-form-to-conclusion formula)))
@@ -2194,12 +2197,12 @@
 		  (prev-prem (real-and-formula-to-mr-formula-aux varterm prem))
 		  (prev-concl (real-and-formula-to-mr-formula-aux
 			       appterm concl)))
-	     (make-allnc var (make-imp prev-prem prev-concl))))))
-    ((impnc)
+	     (make-all var (make-imp prev-prem prev-concl))))))
+   ((impnc-form? formula)
      (let ((prem (imp-form-to-premise formula))
 	   (concl (imp-form-to-conclusion formula)))
        (make-imp prem (real-and-formula-to-mr-formula-aux real concl))))
-    ((and)
+   ((and-form? formula)
      (let ((left (and-form-to-left formula))
 	   (right (and-form-to-right formula)))
        (cond
@@ -2212,39 +2215,45 @@
 	       (term2 (make-term-in-rcomp-form real)))
 	   (make-and (real-and-formula-to-mr-formula-aux term1 left)
 		     (real-and-formula-to-mr-formula-aux term2 right)))))))
-    ((all)
+   ((or (allnc-form? formula)
+	 (and (all-form? formula)
+	      (t-deg-zero? (var-to-t-deg (allnc-form-to-var formula)))))
+    (let* ((var (all-allnc-form-to-var formula))
+	   (kernel (all-allnc-form-to-kernel formula))
+	   (type (formula-to-et-type kernel)))
+      (if (nulltype? type)
+	  (myerror "real-and-formula-to-mr-formula-aux"
+		   "c.r. formula expected" kernel)
+	  (make-all var (real-and-formula-to-mr-formula-aux real kernel)))))
+   ((all-form? formula)
      (let* ((var (all-form-to-var formula))
 	    (kernel (all-form-to-kernel formula))
 	    (varterm (make-term-in-var-form var))
 	    (appterm (make-term-in-app-form real varterm)))
-       (make-allnc var (real-and-formula-to-mr-formula-aux appterm kernel))))
-    ((allnc)
-     (let ((var (allnc-form-to-var formula))
-	   (kernel (allnc-form-to-kernel formula)))
-       (make-allnc var (real-and-formula-to-mr-formula-aux real kernel))))
-    ((ex)
-     (let ((var (ex-form-to-var formula))
-	   (kernel (ex-form-to-kernel formula)))
-       (if (formula-of-nulltype? kernel)
-	   (formula-subst kernel var real)
-	   (let ((term1 (make-term-in-lcomp-form real))
-		 (term2 (make-term-in-rcomp-form real)))
-	     (real-and-formula-to-mr-formula-aux
-	      term2 (formula-subst kernel var term1))))))
-    ((exca excl excu)
-     (real-and-formula-to-mr-formula-aux real (unfold-formula formula)))
-    (else (myerror "real-and-formula-to-mr-formula-aux" "formula expected"
-		   formula))))
+       (make-all var (real-and-formula-to-mr-formula-aux appterm kernel))))
+   ((ex-form? formula)
+    (let ((var (ex-form-to-var formula))
+	  (kernel (ex-form-to-kernel formula)))
+      (if (formula-of-nulltype? kernel)
+	  (formula-subst kernel var real)
+	  (let ((term1 (make-term-in-lcomp-form real))
+		(term2 (make-term-in-rcomp-form real)))
+	    (real-and-formula-to-mr-formula-aux
+	     term2 (formula-subst kernel var term1))))))
+   ((or (exca-form? formula) (excl-form? formula) (excu-form? formula))
+    (real-and-formula-to-mr-formula-aux real (unfold-formula formula)))
+   (else (myerror "real-and-formula-to-mr-formula-aux" "formula expected"
+		  formula))))
 
 (define (real-and-formula-to-mr-formula-for-mr-clauses
 	 real formula mr-et-tvars idpc-pvars pvar-to-mr-pvar)
-  (case (tag formula)
-    ((atom)
-     (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
+  (cond
+   ((formula-of-nulltype? formula)
+    (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
 	      "c.r. formula expected"
 	      formula))
-    ((predicate)
-     (let ((pred (predicate-form-to-predicate formula))
+   ((predicate-form? formula)
+    (let ((pred (predicate-form-to-predicate formula))
 	   (args (predicate-form-to-args formula)))
        (cond
 	((pvar-form? pred)
@@ -2293,7 +2302,7 @@
 			"c.r. idpredconst expected" formula))))
 	(else (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
 		       "c.r. predicate expected" formula)))))
-    ((imp)
+    ((imp-form? formula)
      (let* ((prem (imp-form-to-premise formula))
 	    (concl (imp-form-to-conclusion formula)))
        (if (formula-of-nulltype? prem)
@@ -2305,13 +2314,13 @@
 		  (var (type-to-new-partial-var type1))
 		  (varterm (make-term-in-var-form var))
 		  (appterm (make-term-in-app-form real varterm)))
-	     (make-allnc
+	     (make-all
 	      var (make-imp
 		   (real-and-formula-to-mr-formula-for-mr-clauses
 		    varterm prem mr-et-tvars idpc-pvars pvar-to-mr-pvar)
 		   (real-and-formula-to-mr-formula-for-mr-clauses
 		    appterm concl mr-et-tvars idpc-pvars pvar-to-mr-pvar)))))))
-    ((impnc)
+    ((impnc-form? formula)
      (let* ((prem (impnc-form-to-premise formula))
 	    (concl (impnc-form-to-conclusion formula)))
        (if
@@ -2327,13 +2336,13 @@
 	      (make-imp prem
 			(real-and-formula-to-mr-formula-for-mr-clauses
 			 real concl mr-et-tvars idpc-pvars pvar-to-mr-pvar))
-	      (make-allnc
+	      (make-all
 	       var (make-imp
 		    (real-and-formula-to-mr-formula-for-mr-clauses
 		     varterm prem mr-et-tvars idpc-pvars pvar-to-mr-pvar)
 		    (real-and-formula-to-mr-formula-for-mr-clauses
 		     real concl mr-et-tvars idpc-pvars pvar-to-mr-pvar))))))))
-    ((and)
+    ((and-form? formula)
      (let* ((left (and-form-to-left formula))
 	    (type1 (formula-to-et-type-for-mr-clauses
 		    left mr-et-tvars idpc-pvars pvar-to-mr-pvar))
@@ -2358,7 +2367,20 @@
 		      term2 right mr-et-tvars idpc-pvars pvar-to-mr-pvar))))
 	(else (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
 		       "c.r. conjunction expected" formula)))))
-    ((all)
+    ((or (allnc-form? formula)
+	 (and (all-form? formula)
+	      (t-deg-zero? (var-to-t-deg (allnc-form-to-var formula)))))
+     (let* ((var (all-allnc-form-to-var formula))
+	    (kernel (all-allnc-form-to-kernel formula))
+	    (type (formula-to-et-type-for-mr-clauses
+		   kernel mr-et-tvars idpc-pvars pvar-to-mr-pvar)))
+       (if (nulltype? type)
+	   (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
+		    "c.r. allnc formula expected" formula)
+	   (make-all var (real-and-formula-to-mr-formula-for-mr-clauses
+			  real kernel
+			  mr-et-tvars idpc-pvars pvar-to-mr-pvar)))))
+    ((all-form? formula)
      (let* ((var (all-form-to-var formula))
 	    (kernel (all-form-to-kernel formula))
 	    (type (formula-to-et-type-for-mr-clauses
@@ -2368,21 +2390,10 @@
 		    "c.r. all formula expected" formula)
 	   (let* ((varterm (make-term-in-var-form var))
 		  (appterm (make-term-in-app-form real varterm)))
-	     (make-allnc var (real-and-formula-to-mr-formula-for-mr-clauses
-			    appterm kernel
-			    mr-et-tvars idpc-pvars pvar-to-mr-pvar))))))
-    ((allnc)
-     (let* ((var (allnc-form-to-var formula))
-	    (kernel (allnc-form-to-kernel formula))
-	    (type (formula-to-et-type-for-mr-clauses
-		   kernel mr-et-tvars idpc-pvars pvar-to-mr-pvar)))
-       (if (nulltype? type)
-	   (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
-		    "c.r. allnc formula expected" formula)
-	   (make-allnc var (real-and-formula-to-mr-formula-for-mr-clauses
-			  real kernel
-			  mr-et-tvars idpc-pvars pvar-to-mr-pvar)))))
-    ((ex)
+	     (make-all var (real-and-formula-to-mr-formula-for-mr-clauses
+			      appterm kernel
+			      mr-et-tvars idpc-pvars pvar-to-mr-pvar))))))
+    ((ex-form? formula)
      (let* ((var (ex-form-to-var formula))
 	    (kernel (ex-form-to-kernel formula))
 	    (type (formula-to-et-type-for-mr-clauses
@@ -2394,7 +2405,7 @@
 	     (real-and-formula-to-mr-formula-for-mr-clauses
 	      term2 (formula-subst kernel var term1)
 	      mr-et-tvars idpc-pvars pvar-to-mr-pvar)))))
-    ((exca excl excu)
+    ((or (exca-form? formula) (excl-form? formula) (excu-form? formula))
      (real-and-formula-to-mr-formula-for-mr-clauses
       real (unfold-formula formula) mr-et-tvars idpc-pvars pvar-to-mr-pvar))
     (else (myerror "real-and-formula-to-mr-formula-for-mr-clauses"
@@ -2684,7 +2695,8 @@
 			   varterm type-to-pred-alist))
 	     (val-formula (term-and-alist-to-totality-formula
 			   appterm type-to-pred-alist)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left (if (term-in-pair-form? term)
 		      (term-in-pair-form-to-left term)
@@ -2922,7 +2934,7 @@
 	     (appterm (make-term-in-app-form term varterm))
 	     (arg-formula (term-to-stotality-formula varterm))
 	     (val-formula (term-to-stotality-formula appterm)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
      ((star-form? type) ;obsolete.  Use yprod
       (let ((left (if (term-in-pair-form? term)
 		      (term-in-pair-form-to-left term)
@@ -3227,7 +3239,7 @@
 			   varterm type-to-pred-alist))
 	     (val-formula (term-and-alist-to-totalnc-formula
 			   appterm type-to-pred-alist)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left (if (term-in-pair-form? term)
 		      (term-in-pair-form-to-left term)
@@ -3542,7 +3554,7 @@
 			   varterm1 varterm2 type-to-pred-alist))
      	     (val-formula (terms-and-alist-to-eqp-formula
 			   appterm1 appterm2 type-to-pred-alist)))
-     	(mk-allnc var1 var2 (make-imp arg-formula val-formula))))
+     	(mk-all var1 var2 (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left1 (if (term-in-pair-form? term1)
 		       (term-in-pair-form-to-left term1)
@@ -3628,24 +3640,17 @@
 ;;      (else (myerror "terms-and-alist-to-eqp-formula" "type expected" type
 ;; 		    "of term" term1)))))
 
-(define (terms-to-eqp-formula term1 term2 . opt-cotype)
-  (let* ((type (term-to-type term1))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+(define (terms-to-eqp-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
       ((tvar) (make-eqp term1 term2))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
-	  ;; (null? (type-to-tvars cotype))
+	  ;; (null? (type-to-tvars type))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoEqP" "EqP")
-				 (string-capitalize-first alg-name)))
+		  (string-append "EqP" (string-capitalize-first alg-name)))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -3655,11 +3660,9 @@
 	    (make-predicate-formula idpc term1 term2))
 					;else alg name with tvars
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoREqP" "REqP")
-				 (string-capitalize-first alg-name)))
-		 (cotypes (alg-form-to-types cotype))
-		 (types (map cotype-to-type cotypes))
-		 (prev-cterms (map cotype-to-eqp-cterm cotypes))
+		  (string-append "REqP" (string-capitalize-first alg-name)))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-eqp-cterm types))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -3668,9 +3671,8 @@
 				 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term1 term2)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-	      (arg-type (cotype-to-type arg-cotype)))
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (val-type (arrow-form-to-val-type type)))
 	 (if
 	  (and (= 0 (type-to-level arg-type)) (null? (type-to-tvars arg-type)))
 	  (let* ((var (type-to-new-partial-var arg-type))
@@ -3679,13 +3681,11 @@
 		 (prem
 		  (if
 		   (pair? (alg-form-to-types arg-type))
-		   (if (equal? arg-type arg-cotype)
-		       (unfold-formula (make-total varterm))
-		       (unfold-formula (make-cototal varterm)))
+		   (unfold-formula (make-total varterm))
 		   (let*
 		       ((idpc-name
 			 (string-append
-			  (if (equal? arg-type arg-cotype) "Total" "CoTotal")
+			  "Total"
 			  (string-capitalize-first alg-name)))
 			(idpc
 			 (if
@@ -3698,40 +3698,33 @@
 		 (appterm1 (make-term-in-app-form term1 varterm))
 		 (appterm2 (make-term-in-app-form term2 varterm))
 		 (prev-concl
-		  (terms-to-eqp-formula appterm1 appterm2 val-cotype)))
-	    (make-allnc var (make-imp prem prev-concl)))
+		  (terms-to-eqp-formula appterm1 appterm2)))
+	    (make-all var (make-imp prem prev-concl)))
 	  (let* ((var1 (type-to-new-partial-var arg-type))
 		 (varterm1 (make-term-in-var-form var1))
 		 (appterm1 (make-term-in-app-form term1 varterm1))
 		 (var2 (type-to-new-partial-var arg-type))
 		 (varterm2 (make-term-in-var-form var2))
 		 (appterm2 (make-term-in-app-form term2 varterm2))
-		 (prev-prem (terms-to-eqp-formula
-			     varterm1 varterm2 arg-cotype))
-		 (prev-concl (terms-to-eqp-formula
-			      appterm1 appterm2 val-cotype)))
-	    (mk-allnc var1 var2 (make-imp prev-prem prev-concl))))))
+		 (prev-prem (terms-to-eqp-formula varterm1 varterm2))
+		 (prev-concl (terms-to-eqp-formula appterm1 appterm2)))
+	    (mk-all var1 var2 (make-imp prev-prem prev-concl))))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term1 (make-term-in-lcomp-form term1))
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
 	      (right-term1 (make-term-in-rcomp-form term1))
 	      (left-term2 (make-term-in-lcomp-form term2))
 	      (right-term2 (make-term-in-rcomp-form term2))
-	      (prev-left (terms-to-eqp-formula
-			  left-term1 left-term2 left-cotype))
-	      (prev-right (terms-to-eqp-formula
-			   right-term1 right-term2 right-cotype)))
+	      (prev-left (terms-to-eqp-formula left-term1 left-term2))
+	      (prev-right (terms-to-eqp-formula right-term1 right-term2)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "terms-to-eqp-formula" "cotype expected" cotype)))))
+      (else (myerror "terms-to-eqp-formula" "type expected" type)))))
 
-(define (cotype-to-eqp-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var1 (type-to-new-partial-var type))
+(define (type-to-eqp-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
 	 (varterm1 (make-term-in-var-form var1))
 	 (var2 (type-to-new-partial-var type))
 	 (varterm2 (make-term-in-var-form var2))
-	 (fla (terms-to-eqp-formula varterm1 varterm2 cotype)))
+	 (fla (terms-to-eqp-formula varterm1 varterm2)))
     (make-cterm var1 var2 fla)))
 
 ;; Similarly we will need (in unfold-formula) terms-to-coeqp-formula
@@ -3796,7 +3789,7 @@
 	     (val-formula
 	      (terms-and-alist-to-coeqp-formula
 	       appterm1 appterm2 type-to-pred-alist)))
-	(mk-allnc var1 var2 (make-imp arg-formula val-formula))))
+	(mk-all var1 var2 (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left1 (if (term-in-pair-form? term1)
 		       (term-in-pair-form-to-left term1)
@@ -4008,7 +4001,7 @@
 			   varterm1 varterm2 type-to-pred-alist))
      	     (val-formula (terms-and-alist-to-eqpnc-formula
 			   appterm1 appterm2 type-to-pred-alist)))
-     	(mk-allnc var1 var2 (make-imp arg-formula val-formula))))
+     	(mk-all var1 var2 (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left1 (if (term-in-pair-form? term1)
 		       (term-in-pair-form-to-left term1)
@@ -4094,24 +4087,16 @@
 ;;      (else (myerror "terms-and-alist-to-eqpnc-formula" "type expected" type
 ;; 		    "of term" term1)))))
 
-(define (terms-to-eqpnc-formula term1 term2 . opt-cotype)
-  (let* ((type (term-to-type term1))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+(define (terms-to-eqpnc-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
       ((tvar) (make-eqpnc term1 term2))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
-	  ;; (null? (type-to-tvars cotype))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoEqP" "EqP")
-				 (string-capitalize-first alg-name) "Nc"))
+		  (string-append "EqP" (string-capitalize-first alg-name) "Nc"))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4121,11 +4106,10 @@
 	    (make-predicate-formula idpc term1 term2))
 					;else alg name with tvars
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoREqP" "REqP")
+		  (string-append "REqP"
 				 (string-capitalize-first alg-name) "Nc"))
-		 (cotypes (alg-form-to-types cotype))
-		 (types (map cotype-to-type cotypes))
-		 (prev-cterms (map cotype-to-eqp-cterm cotypes))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-eqp-cterm types))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4134,9 +4118,8 @@
 				 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term1 term2)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-	      (arg-type (cotype-to-type arg-cotype))
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (val-type (arrow-form-to-val-type type))
 	      (var1 (type-to-new-partial-var arg-type))
 	      (varterm1 (make-term-in-var-form var1))
 	      (appterm1 (make-term-in-app-form term1 varterm1)))
@@ -4144,9 +4127,8 @@
 	  (and (= (type-to-level arg-type) 0) (null? (type-to-tvars arg-type)))
 	  (let* ((alg-name (alg-form-to-name arg-type))
 		 (idpc-name
-		  (string-append
-		   (if (equal? arg-type arg-cotype) "Total" "CoTotal")
-		   (string-capitalize-first alg-name) "Nc"))
+		  (string-append "Total"
+				 (string-capitalize-first alg-name) "Nc"))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4155,38 +4137,30 @@
 				 "unknown idpredconst name" idpc-name)))
 		 (prem (make-predicate-formula idpc varterm1))
 		 (appterm2 (make-term-in-app-form term2 varterm1))
-		 (prev-concl (terms-to-eqpnc-formula
-			      appterm1 appterm2 val-cotype)))
+		 (prev-concl (terms-to-eqpnc-formula appterm1 appterm2)))
 	    (make-allnc var1 (make-imp prem prev-concl)))
 	  (let* ((var2 (type-to-new-partial-var arg-type))
 		 (varterm2 (make-term-in-var-form var2))
 		 (appterm2 (make-term-in-app-form term2 varterm2))
-		 (prev-prem (terms-to-eqpnc-formula
-			     varterm1 varterm2 arg-cotype))
-		 (prev-concl (terms-to-eqpnc-formula
-			      appterm1 appterm2 val-cotype)))
-	    (mk-allnc var1 var2 (make-imp prev-prem prev-concl))))))
+		 (prev-prem (terms-to-eqpnc-formula varterm1 varterm2))
+		 (prev-concl (terms-to-eqpnc-formula appterm1 appterm2)))
+	    (mk-all var1 var2 (make-imp prev-prem prev-concl))))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term1 (make-term-in-lcomp-form term1))
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
 	      (right-term1 (make-term-in-rcomp-form term1))
 	      (left-term2 (make-term-in-lcomp-form term2))
 	      (right-term2 (make-term-in-rcomp-form term2))
-	      (prev-left (terms-to-eqpnc-formula
-			  left-term1 left-term2 left-cotype))
-	      (prev-right (terms-to-eqpnc-formula
-			  right-term1 right-term2 right-cotype)))
+	      (prev-left (terms-to-eqpnc-formula left-term1 left-term2))
+	      (prev-right (terms-to-eqpnc-formula right-term1 right-term2)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "terms-to-eqpnc-formula" "cotype expected" cotype)))))
+      (else (myerror "terms-to-eqpnc-formula" "type expected" type)))))
 
-(define (cotype-to-eqpnc-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var1 (type-to-new-partial-var type))
+(define (type-to-eqpnc-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
 	 (varterm1 (make-term-in-var-form var1))
 	 (var2 (type-to-new-partial-var type))
 	 (varterm2 (make-term-in-var-form var2))
-	 (fla (terms-to-eqpnc-formula varterm1 varterm2 cotype)))
+	 (fla (terms-to-eqpnc-formula varterm1 varterm2)))
     (make-cterm var1 var2 fla)))
 
 ;; Similarly we will need (in unfold-formula) terms-to-coeqpnc-formula
@@ -4377,23 +4351,16 @@
 (define (alg-name-to-reqpnc-idpredconst-name alg-name)
   (string-append "REqP" (string-capitalize-first alg-name) "Nc"))
 
-(define (term-to-ext-formula term . opt-cotype)
-  (let* ((type (term-to-type term))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+(define (term-to-ext-formula term)
+  (let ((type (term-to-type term)))
+    (case (tag type)
       ((tvar) (make-ext term))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoTotal" "Total")
-				 (string-capitalize-first alg-name)))
+		  (string-append "Total" (string-capitalize-first alg-name)))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4403,15 +4370,14 @@
 	    (make-predicate-formula idpc term))
 					;else alg name with tvars
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoRTotal" "RTotal")
+		  (string-append "RTotal"
 				 (string-capitalize-first alg-name)))
-		 (cotypes (alg-form-to-types cotype))
-		 (types (map cotype-to-type cotypes))
+		 (types (alg-form-to-types type))
 		 (vars (map type-to-new-partial-var types))
 		 (varterms (map make-term-in-var-form vars))
-		 (flas (map (lambda (varterm cotype)
-			      (term-to-ext-formula varterm cotype)) ;rec call
-			    varterms cotypes))
+		 (flas (map (lambda (varterm)
+			      (term-to-ext-formula varterm)) ;rec call
+			    varterms))
 		 (prev-cterms (map (lambda (var fla) (make-cterm var fla))
 				   vars flas))
 		 (idpc (if
@@ -4422,27 +4388,17 @@
 				 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-       	      (arg-type (cotype-to-type arg-cotype)))
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (val-type (arrow-form-to-val-type type)))
 	 (cond
 	  ((and (= 0 (type-to-level arg-type)) (null? (type-to-tvars arg-type)))
-	   (if ;arg-cotype is co-free
-	    (equal? arg-cotype arg-type)
-	    (let* ((var (type-to-new-var arg-type))
-		   (varterm (make-term-in-var-form var))
-		   (appterm (make-term-in-app-form term varterm))
-		   (prev-concl (term-to-ext-formula appterm val-cotype)))
-	      (make-all var prev-concl))
-	    (let* ((var (type-to-new-partial-var arg-type))
-		   (varterm (make-term-in-var-form var))
-		   (prev-prem (term-to-ext-formula varterm arg-cotype))
-		   (appterm (make-term-in-app-form term varterm))
-		   (prev-concl (term-to-ext-formula appterm val-cotype)))
-	      (make-allnc var (make-imp prev-prem prev-concl)))))
+	   (let* ((var (type-to-new-var arg-type))
+		  (varterm (make-term-in-var-form var))
+		  (appterm (make-term-in-app-form term varterm))
+		  (prev-concl (term-to-ext-formula appterm)))
+	     (make-all var prev-concl)))
 	  ((and (= 1 (type-to-level arg-type))
-		(null? (type-to-tvars arg-type))
-		(equal? arg-cotype arg-type))
+		(null? (type-to-tvars arg-type)))
 	   (let* ((arg-argtypes (arrow-form-to-arg-types arg-type))
 		  (vars (map type-to-new-var arg-argtypes))
 		  (varterms (map make-term-in-var-form vars))
@@ -4458,54 +4414,44 @@
 			       (append vars (list (make-= var1-appterm
 							  var2-appterm)))))
 		  (prev-concl (terms-to-eqp-formula
-			       appterm1 appterm2 val-cotype)))
+			       appterm1 appterm2 val-type)))
 	     (make-all var1 (make-allnc var2 (make-imp prem prev-concl)))))
 	  (else
-	   (let* ((val-type (cotype-to-type val-cotype))
-		  (var1 (type-to-new-partial-var arg-type))
+	   (let* ((var1 (type-to-new-partial-var arg-type))
 		  (varterm1 (make-term-in-var-form var1))
 		  (appterm1 (make-term-in-app-form term varterm1))
 		  (var2 (type-to-new-partial-var arg-type))
 		  (varterm2 (make-term-in-var-form var2))
 		  (appterm2 (make-term-in-app-form term varterm2))
 		  (prev-prem (terms-to-eqp-formula
-			      varterm1 varterm2 arg-cotype))
+			      varterm1 varterm2 arg-type))
 		  (prev-concl (terms-to-eqp-formula
-			       appterm1 appterm2 val-cotype)))
-	     (mk-allnc var1 var2 (make-imp prev-prem prev-concl)))))))
+			       appterm1 appterm2 val-type)))
+	     (mk-all var1 var2 (make-imp prev-prem prev-concl)))))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term (make-term-in-lcomp-form term))
+       (let* ((left-term (make-term-in-lcomp-form term))
 	      (right-term (make-term-in-rcomp-form term))
-	      (prev-left (term-to-ext-formula left-term left-cotype))
-	      (prev-right (term-to-ext-formula right-term right-cotype)))
+	      (prev-left (term-to-ext-formula left-term))
+	      (prev-right (term-to-ext-formula right-term)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "term-to-ext-formula" "cotype expected" cotype)))))
+      (else (myerror "term-to-ext-formula" "type expected" type)))))
 
-(define (cotype-to-ext-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var (type-to-new-partial-var type))
+(define (type-to-ext-cterm type)
+  (let* ((var (type-to-new-partial-var type))
 	 (varterm (make-term-in-var-form var))
-	 (fla (term-to-ext-formula varterm cotype)))
+	 (fla (term-to-ext-formula varterm)))
     (make-cterm var fla)))
 
-(define (term-to-extnc-formula term . opt-cotype)
-  (let* ((type (term-to-type term))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+(define (term-to-extnc-formula term)
+  (let ((type (term-to-type term)))
+    (case (tag type)
       ((tvar) (make-extnc term))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let ((alg-name (alg-form-to-name type)))
 	 (cond
 	  ((null? (alg-name-to-tvars alg-name))
 	   (let* ((idpc-name
-		   (string-append (if (coalg-name? name) "CoTotal" "Total")
+		   (string-append "Total"
 				  (string-capitalize-first alg-name)
 				  "Nc"))
 		  (idpc (if
@@ -4515,14 +4461,12 @@
 			 (myerror "term-to-extnc-formula"
 				  "unknown idpredconst name" idpc-name))))
 	     (make-predicate-formula idpc term)))
-	  ((= (type-to-level cotype) 0)
+	  ((= (type-to-level type) 0)
 	   (let* ((idpc-name (string-append
-			      (if (coalg-name? name) "CoRTotal" "RTotal")
-			      (string-capitalize-first alg-name)
+			      "RTotal" (string-capitalize-first alg-name)
 			      "Nc"))
-		  (cotypes (alg-form-to-types cotype))
-		  (types (map cotype-to-type cotypes))
-		  (prev-cterms (map cotype-to-extnc-cterm cotypes))
+		  (types (alg-form-to-types type))
+		  (prev-cterms (map type-to-extnc-cterm types))
 		  (idpc (if
 			 (assoc idpc-name IDS)
 			 (idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4530,57 +4474,46 @@
 			 (myerror "term-to-extnc-formula"
 				  "unknown idpredconst name" idpc-name))))
 	     (make-predicate-formula idpc term)))
-	  (else (terms-to-eqp-formula term term cotype)))))
+	  (else (terms-to-eqp-formula term term)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-       	      (arg-type (cotype-to-type arg-cotype)))
+       (let ((arg-type (arrow-form-to-arg-type type)))
 	 (if
 	  (alg-form? arg-type)
 	  (let* ((var (type-to-new-partial-var arg-type))
 		 (varterm (make-term-in-var-form var))
 		 (appterm (make-term-in-app-form term varterm))
-		 (prev-prem (term-to-extnc-formula varterm arg-cotype))
-		 (val-cotype (arrow-form-to-val-type cotype))
-		 (prev-concl (term-to-extnc-formula appterm val-cotype)))
-	    (mk-allnc var (make-imp prev-prem prev-concl)))
-	  (terms-to-eqp-formula term term cotype))))
+		 (prev-prem (term-to-extnc-formula varterm))
+		 (prev-concl (term-to-extnc-formula appterm)))
+	    (mk-all var (make-imp prev-prem prev-concl)))
+	  (terms-to-eqp-formula term term))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term (make-term-in-lcomp-form term))
+       (let* ((left-term (make-term-in-lcomp-form term))
 	      (right-term (make-term-in-rcomp-form term))
-	      (prev-left (term-to-extnc-formula left-term left-cotype))
-	      (prev-right (term-to-extnc-formula right-term right-cotype)))
+	      (prev-left (term-to-extnc-formula left-term))
+	      (prev-right (term-to-extnc-formula right-term)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "term-to-extnc-formula" "cotype expected" cotype)))))
+      (else (myerror "term-to-extnc-formula" "type expected" type)))))
 
-(define (cotype-to-extnc-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var (type-to-new-partial-var type))
+(define (type-to-extnc-cterm type)
+  (let* ((var (type-to-new-partial-var type))
 	 (varterm (make-term-in-var-form var))
-	 (fla (term-to-extnc-formula varterm cotype)))
+	 (fla (term-to-extnc-formula varterm type)))
     (make-cterm var fla)))
 
 ;; 2020-05-29.  terms-to-pure-eqp-formula , term-to-pure-ext-formula
 ;; terms-to-pure-eqpnc-formula , term-to-pure-extnc-formula
 ;; added, with no use of totality predicates.
 
-(define (terms-to-pure-eqp-formula term1 term2 . opt-cotype)
-  (let* ((type (term-to-type term1))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+(define (terms-to-pure-eqp-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
       ((tvar) (make-eqp term1 term2))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoEqP" "EqP")
+		  (string-append "EqP"
 				 (string-capitalize-first alg-name)))
 		 (idpc (if
 			(assoc idpc-name IDS)
@@ -4591,11 +4524,9 @@
 	    (make-predicate-formula idpc term1 term2))
 					;else alg name with tvars
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoREqP" "REqP")
-				 (string-capitalize-first alg-name)))
-		 (cotypes (alg-form-to-types cotype))
-		 (types (map cotype-to-type cotypes))
-		 (prev-cterms (map cotype-to-pure-eqp-cterm cotypes))
+		  (string-append "REqP" (string-capitalize-first alg-name)))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-pure-eqp-cterm types))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4604,64 +4535,52 @@
 				 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term1 term2)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-	      (arg-type (cotype-to-type arg-cotype))
+       (let* ((arg-type (arrow-form-to-arg-type type))
 	      (var1 (type-to-new-partial-var arg-type))
 	      (varterm1 (make-term-in-var-form var1))
 	      (appterm1 (make-term-in-app-form term1 varterm1))
 	      (var2 (type-to-new-partial-var arg-type))
 	      (varterm2 (make-term-in-var-form var2))
 	      (appterm2 (make-term-in-app-form term2 varterm2))
-	      (prev-prem (terms-to-pure-eqp-formula
-			  varterm1 varterm2 arg-cotype))
-	      (prev-concl (terms-to-pure-eqp-formula
-			   appterm1 appterm2 val-cotype)))
-	 (mk-allnc var1 var2 (make-imp prev-prem prev-concl))))
+	      (prev-prem (terms-to-pure-eqp-formula varterm1 varterm2))
+	      (prev-concl (terms-to-pure-eqp-formula appterm1 appterm2)))
+	 (mk-all var1 var2 (make-imp prev-prem prev-concl))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term1 (make-term-in-lcomp-form term1))
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
 	      (right-term1 (make-term-in-rcomp-form term1))
 	      (left-term2 (make-term-in-lcomp-form term2))
 	      (right-term2 (make-term-in-rcomp-form term2))
-	      (prev-left (terms-to-pure-eqp-formula
-			  left-term1 left-term2 left-cotype))
-	      (prev-right (terms-to-pure-eqp-formula
-			   right-term1 right-term2 right-cotype)))
+	      (prev-left (terms-to-pure-eqp-formula left-term1 left-term2))
+	      (prev-right (terms-to-pure-eqp-formula right-term1 right-term2)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "terms-to-pure-eqp-formula" "cotype expected" cotype)))))
+      (else (myerror "terms-to-pure-eqp-formula" "type expected" type)))))
 
-(define (cotype-to-pure-eqp-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var1 (type-to-new-partial-var type))
+(define (type-to-pure-eqp-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
 	 (varterm1 (make-term-in-var-form var1))
 	 (var2 (type-to-new-partial-var type))
 	 (varterm2 (make-term-in-var-form var2))
-	 (fla (terms-to-pure-eqp-formula varterm1 varterm2 cotype)))
+	 (fla (terms-to-pure-eqp-formula varterm1 varterm2)))
     (make-cterm var1 var2 fla)))
 
-(define (term-to-pure-ext-formula term . opt-cotype)
-  (if (pair? opt-cotype)
-      (terms-to-pure-eqp-formula term term (car opt-cotype))
-      (terms-to-pure-eqp-formula term term)))
+(define (term-to-pure-ext-formula term)
+  (terms-to-pure-eqp-formula term term))
 
-(define (terms-to-pure-eqpnc-formula term1 term2 . opt-cotype)
-  (let* ((type (term-to-type term1))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
-    (case (tag cotype)
+;; (define (term-to-pure-ext-formula term . opt-cotype)
+;;   (if (pair? opt-cotype)
+;;       (terms-to-pure-eqp-formula term term (car opt-cotype))
+;;       (terms-to-pure-eqp-formula term term)))
+
+(define (terms-to-pure-eqpnc-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
       ((tvar) (make-eqpnc term1 term2))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let* ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoEqP" "EqP")
+		  (string-append "EqP"
 				 (string-capitalize-first alg-name)
 				 "Nc"))
 		 (idpc (if
@@ -4673,12 +4592,11 @@
 	    (make-predicate-formula idpc term1 term2))
 					;else alg name with tvars
 	  (let* ((idpc-name ;Code discarded 2020-07-02
-	  	  (string-append (if (coalg-name? name) "CoREqP" "REqP")
+	  	  (string-append "REqP"
 	  			 (string-capitalize-first alg-name)
 	  			 "Nc"))
-	  	 (cotypes (alg-form-to-types cotype))
-	  	 (types (map cotype-to-type cotypes))
-	  	 (prev-cterms (map cotype-to-pure-eqpnc-cterm cotypes))
+	  	 (types (alg-form-to-types type))
+	  	 (prev-cterms (map type-to-pure-eqpnc-cterm types))
 	  	 (idpc (if
 	  		(assoc idpc-name IDS)
 	  		(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4687,53 +4605,52 @@
 	  			 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term1 term2)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-	      (arg-type (cotype-to-type arg-cotype)))
-	 (let* ((var1 (type-to-new-partial-var arg-type))
-		(varterm1 (make-term-in-var-form var1))
-		(appterm1 (make-term-in-app-form term1 varterm1))
-		(var2 (type-to-new-partial-var arg-type))
-		(varterm2 (make-term-in-var-form var2))
-		(appterm2 (make-term-in-app-form term2 varterm2))
-		(prev-prem (terms-to-pure-eqpnc-formula
-			    varterm1 varterm2 arg-cotype))
-		(prev-concl (terms-to-pure-eqpnc-formula
-			     appterm1 appterm2 val-cotype)))
-	   (mk-allnc var1 var2 (make-imp prev-prem prev-concl)))))
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (var1 (type-to-new-partial-var arg-type))
+	      (varterm1 (make-term-in-var-form var1))
+	      (appterm1 (make-term-in-app-form term1 varterm1))
+	      (var2 (type-to-new-partial-var arg-type))
+	      (varterm2 (make-term-in-var-form var2))
+	      (appterm2 (make-term-in-app-form term2 varterm2))
+	      (prev-prem (terms-to-pure-eqpnc-formula varterm1 varterm2))
+	      (prev-concl (terms-to-pure-eqpnc-formula appterm1 appterm2)))
+	 (mk-all var1 var2 (make-imp prev-prem prev-concl))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
+       (let* ((left-type (star-form-to-left-type type))
+	      (right-type (star-form-to-right-type type))
 	      (left-term1 (make-term-in-lcomp-form term1))
 	      (right-term1 (make-term-in-rcomp-form term1))
 	      (left-term2 (make-term-in-lcomp-form term2))
 	      (right-term2 (make-term-in-rcomp-form term2))
 	      (prev-left (terms-to-pure-eqpnc-formula
-			  left-term1 left-term2 left-cotype))
+			  left-term1 left-term2))
 	      (prev-right (terms-to-pure-eqpnc-formula
-			   right-term1 right-term2 right-cotype)))
+			   right-term1 right-term2)))
 	 (make-and prev-left prev-right)))
-      (else (myerror "terms-to-pure-eqpnc-formula" "cotype expected" cotype)))))
+      (else (myerror "terms-to-pure-eqpnc-formula" "type expected" type)))))
 
-(define (cotype-to-pure-eqpnc-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var1 (type-to-new-partial-var type))
+(define (type-to-pure-eqpnc-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
 	 (varterm1 (make-term-in-var-form var1))
 	 (var2 (type-to-new-partial-var type))
 	 (varterm2 (make-term-in-var-form var2))
-	 (fla (terms-to-pure-eqpnc-formula varterm1 varterm2 cotype)))
+	 (fla (terms-to-pure-eqpnc-formula varterm1 varterm2)))
     (make-cterm var1 var2 fla)))
 
-(define (term-to-pure-extnc-formula term . opt-cotype)
-  (if (pair? opt-cotype)
-      (terms-to-pure-eqpnc-formula term term (car opt-cotype))
-      (terms-to-pure-eqpnc-formula term term)))
+;; Added 2025-10-10
 
-(define (terms-to-pure-mr-eqp-formula term1 term2 real . opt-cotype)
-  (let* ((type (term-to-type term1))
-	 (cotype (if (pair? opt-cotype)
-		     (car opt-cotype)
-		     type)))
+(define (term-to-pure-extnc-formula term)
+  (terms-to-pure-eqpnc-formula term term))
+
+;; End 2025-10-10
+
+;; (define (term-to-pure-extnc-formula term . opt-cotype)
+;;   (if (pair? opt-cotype)
+;;       (terms-to-pure-eqpnc-formula term term (car opt-cotype))
+;;       (terms-to-pure-eqpnc-formula term term)))
+
+(define (terms-to-pure-mr-eqp-formula term1 term2 real)
+  (let ((type (term-to-type term1)))
     (if (not (equal? type (term-to-type term1)))
 	(myerror "terms-to-pure-mr-eqp-formula"
 		 "terms of equal type expected"
@@ -4746,17 +4663,14 @@
 		 term2 real
 		 "which have types"
 		 (term-to-type term2) type))
-    (case (tag cotype)
+    (case (tag type)
       ((tvar) (make-eqpmr term1 term2 real))
       ((alg)
-       (let* ((name (alg-form-to-name cotype))
-	      (alg-name (if (coalg-name? name)
-			    (substring name 2 (string-length name))
-			    name)))
+       (let* ((alg-name (alg-form-to-name type)))
 	 (if
 	  (null? (alg-name-to-tvars alg-name))
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoEqP" "EqP")
+		  (string-append "EqP"
 				 (string-capitalize-first alg-name)
 				 "MR"))
 		 (idpc (if
@@ -4768,12 +4682,11 @@
 	    (make-predicate-formula idpc term1 term2 real))
 					;else alg name with tvars
 	  (let* ((idpc-name
-		  (string-append (if (coalg-name? name) "CoREqP" "REqP")
+		  (string-append "REqP"
 				 (string-capitalize-first alg-name)
 				 "MR"))
-		 (cotypes (alg-form-to-types cotype))
-		 (types (map cotype-to-type cotypes))
-		 (prev-cterms (map cotype-to-pure-mr-eqp-cterm cotypes))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-pure-mr-eqp-cterm types))
 		 (idpc (if
 			(assoc idpc-name IDS)
 			(idpredconst-name-and-types-and-cterms-to-idpredconst
@@ -4782,9 +4695,8 @@
 				 "unknown idpredconst name" idpc-name))))
 	    (make-predicate-formula idpc term1 term2 real)))))
       ((arrow)
-       (let* ((arg-cotype (arrow-form-to-arg-type cotype))
-	      (val-cotype (arrow-form-to-val-type cotype))
-	      (arg-type (cotype-to-type arg-cotype))
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (val-type (arrow-form-to-val-type type))
 	      (var1 (type-to-new-partial-var arg-type))
 	      (varterm1 (make-term-in-var-form var1))
 	      (appterm1 (make-term-in-app-form term1 varterm1))
@@ -4795,37 +4707,268 @@
 	      (varterm3 (make-term-in-var-form var3))
 	      (appterm3 (make-term-in-app-form term3 varterm3))
 	      (prev-prem (terms-to-pure-mr-eqp-formula
-			  varterm1 varterm2 varterm3 arg-cotype))
-	      (prev-concl (terms-to-pure-eqp-formula
-			   appterm1 appterm2 appterm3 val-cotype)))
-	 (mk-allnc var1 var2 var3 (make-imp prev-prem prev-concl))))
+			  varterm1 varterm2 varterm3))
+	      (prev-concl (terms-to-pure-mr-eqp-formula
+			   appterm1 appterm2 appterm3)))
+	 (mk-all var1 var2 var3 (make-imp prev-prem prev-concl))))
       ((star)
-       (let* ((left-cotype (star-form-to-left-type cotype))
-	      (right-cotype (star-form-to-right-type cotype))
-	      (left-term1 (make-term-in-lcomp-form term1))
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
 	      (right-term1 (make-term-in-rcomp-form term1))
 	      (left-term2 (make-term-in-lcomp-form term2))
 	      (right-term2 (make-term-in-rcomp-form term2))
 	      (left-real (make-term-in-lcomp-form real))
 	      (right-real (make-term-in-rcomp-form real))
 	      (prev-left (terms-to-pure-mr-eqp-formula
-			  left-term1 left-term2 left-real left-cotype))
-	      (prev-right (terms-to-pure-eqp-formula
-			   right-term1 right-term2 tight-real right-cotype)))
+			  left-term1 left-term2 left-real))
+	      (prev-right (terms-to-pure-mr-eqp-formula
+			   right-term1 right-term2 right-real)))
 	 (make-and prev-left prev-right)))
       (else (myerror "terms-to-pure-mr-eqp-formula"
-		     "cotype expected" cotype)))))
+		     "type expected" type)))))
 
-(define (cotype-to-pure-mr-eqp-cterm cotype)
-  (let* ((type (cotype-to-type cotype))
-	 (var1 (type-to-new-partial-var type))
+(define (type-to-pure-mr-eqp-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
 	 (varterm1 (make-term-in-var-form var1))
 	 (var2 (type-to-new-partial-var type))
 	 (varterm2 (make-term-in-var-form var2))
 	 (var3 (type-to-new-partial-var type))
 	 (varterm3 (make-term-in-var-form var3))
-	 (fla (terms-to-pure-mr-eqp-formula varterm1 varterm2 varterm3 cotype)))
+	 (fla (terms-to-pure-mr-eqp-formula varterm1 varterm2 varterm3)))
     (make-cterm var1 var2 var3 fla)))
+
+;; 2025-10-09.  Added terms-to-pure-coeqp-formula , term-to-pure-coext-formula
+;; terms-to-pure-coeqpnc-formula , term-to-pure-coextnc-formula
+
+(define (terms-to-pure-coeqp-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
+      ((tvar) (make-coeqp term1 term2))
+      ((alg)
+       (let ((alg-name (alg-form-to-name type)))
+	 (if
+	  (null? (alg-name-to-tvars alg-name))
+	  (let* ((idpc-name
+		  (string-append "EqP"
+				 (string-capitalize-first alg-name)))
+		 (idpc (if
+			(assoc idpc-name IDS)
+			(idpredconst-name-and-types-and-cterms-to-idpredconst
+			 idpc-name '() '())
+			(myerror "terms-to-pure-coeqp-formula"
+				 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2))
+					;else alg name with tvars
+	  (let* ((idpc-name
+		  (string-append "REqP"
+				 (string-capitalize-first alg-name)))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-pure-coeqp-cterm types))
+		 (idpc (if
+			(assoc idpc-name IDS)
+			(idpredconst-name-and-types-and-cterms-to-idpredconst
+			 idpc-name types prev-cterms)
+			(myerror "terms-to-pure-coeqp-formula"
+				 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2)))))
+      ((arrow)
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (var1 (type-to-new-partial-var arg-type))
+	      (varterm1 (make-term-in-var-form var1))
+	      (appterm1 (make-term-in-app-form term1 varterm1))
+	      (var2 (type-to-new-partial-var arg-type))
+	      (varterm2 (make-term-in-var-form var2))
+	      (appterm2 (make-term-in-app-form term2 varterm2))
+	      (prev-prem (terms-to-pure-coeqp-formula varterm1 varterm2))
+	      (prev-concl (terms-to-pure-coeqp-formula appterm1 appterm2)))
+	 (mk-all var1 var2 (make-imp prev-prem prev-concl))))
+      ((star)
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
+	      (right-term1 (make-term-in-rcomp-form term1))
+	      (left-term2 (make-term-in-lcomp-form term2))
+	      (right-term2 (make-term-in-rcomp-form term2))
+	      (prev-left (terms-to-pure-coeqp-formula left-term1 left-term2))
+	      (prev-right (terms-to-pure-coeqp-formula right-term1 right-term2)))
+	 (make-and prev-left prev-right)))
+      (else (myerror "terms-to-pure-coeqp-formula" "type expected" type)))))
+
+(define (type-to-pure-coeqp-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
+	 (varterm1 (make-term-in-var-form var1))
+	 (var2 (type-to-new-partial-var type))
+	 (varterm2 (make-term-in-var-form var2))
+	 (fla (terms-to-pure-coeqp-formula varterm1 varterm2)))
+    (make-cterm var1 var2 fla)))
+
+(define (term-to-pure-coext-formula term)
+  (terms-to-pure-coeqp-formula term term))
+
+;; (define (term-to-pure-ext-formula term . opt-cotype)
+;;   (if (pair? opt-cotype)
+;;       (terms-to-pure-eqp-formula term term (car opt-cotype))
+;;       (terms-to-pure-eqp-formula term term)))
+
+(define (terms-to-pure-coeqpnc-formula term1 term2)
+  (let ((type (term-to-type term1)))
+    (case (tag type)
+      ((tvar) (make-coeqpnc term1 term2))
+      ((alg)
+       (let* ((alg-name (alg-form-to-name type)))
+	 (if
+	  (null? (alg-name-to-tvars alg-name))
+	  (let* ((idpc-name
+		  (string-append "CoEqP"
+				 (string-capitalize-first alg-name)
+				 "Nc"))
+		 (idpc (if
+			(assoc idpc-name IDS)
+			(idpredconst-name-and-types-and-cterms-to-idpredconst
+			 idpc-name '() '())
+			(myerror "terms-to-pure-coeqpnc-formula"
+				 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2))
+					;else alg name with tvars
+	  (let* ((idpc-name ;Code discarded 2020-07-02
+	  	  (string-append "REqP"
+	  			 (string-capitalize-first alg-name)
+	  			 "Nc"))
+	  	 (types (alg-form-to-types type))
+	  	 (prev-cterms (map type-to-pure-coeqpnc-cterm types))
+	  	 (idpc (if
+	  		(assoc idpc-name IDS)
+	  		(idpredconst-name-and-types-and-cterms-to-idpredconst
+	  		 idpc-name types prev-cterms)
+	  		(myerror "terms-to-pure-coeqpnc-formula"
+	  			 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2)))))
+      ((arrow)
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (var1 (type-to-new-partial-var arg-type))
+	      (varterm1 (make-term-in-var-form var1))
+	      (appterm1 (make-term-in-app-form term1 varterm1))
+	      (var2 (type-to-new-partial-var arg-type))
+	      (varterm2 (make-term-in-var-form var2))
+	      (appterm2 (make-term-in-app-form term2 varterm2))
+	      (prev-prem (terms-to-pure-coeqpnc-formula varterm1 varterm2))
+	      (prev-concl (terms-to-pure-coeqpnc-formula appterm1 appterm2)))
+	 (mk-all var1 var2 (make-imp prev-prem prev-concl))))
+      ((star)
+       (let* ((left-type (star-form-to-left-type type))
+	      (right-type (star-form-to-right-type type))
+	      (left-term1 (make-term-in-lcomp-form term1))
+	      (right-term1 (make-term-in-rcomp-form term1))
+	      (left-term2 (make-term-in-lcomp-form term2))
+	      (right-term2 (make-term-in-rcomp-form term2))
+	      (prev-left (terms-to-pure-coeqpnc-formula
+			  left-term1 left-term2))
+	      (prev-right (terms-to-pure-coeqpnc-formula
+			   right-term1 right-term2)))
+	 (make-and prev-left prev-right)))
+      (else (myerror "terms-to-pure-coeqpnc-formula" "type expected" type)))))
+
+(define (type-to-pure-coeqpnc-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
+	 (varterm1 (make-term-in-var-form var1))
+	 (var2 (type-to-new-partial-var type))
+	 (varterm2 (make-term-in-var-form var2))
+	 (fla (terms-to-pure-coeqpnc-formula varterm1 varterm2)))
+    (make-cterm var1 var2 fla)))
+
+(define (term-to-pure-coextnc-formula term)
+  (terms-to-pure-coeqpnc-formula term term))
+
+;; (define (term-to-pure-extnc-formula term . opt-cotype)
+;;   (if (pair? opt-cotype)
+;;       (terms-to-pure-eqpnc-formula term term (car opt-cotype))
+;;       (terms-to-pure-eqpnc-formula term term)))
+
+(define (terms-to-pure-mr-coeqp-formula term1 term2 real)
+  (let ((type (term-to-type term1)))
+    (if (not (equal? type (term-to-type term1)))
+	(myerror "terms-to-pure-mr-coeqp-formula"
+		 "terms of equal type expected"
+		 term1 real
+		 "which have types"
+		 (term-to-type term1) type))
+    (if (not (equal? type (term-to-type term2)))
+	(myerror "terms-to-pure-mr-coeqp-formula"
+		 "terms of equal type expected"
+		 term2 real
+		 "which have types"
+		 (term-to-type term2) type))
+    (case (tag type)
+      ((tvar) (make-coeqpmr term1 term2 real))
+      ((alg)
+       (let* ((alg-name (alg-form-to-name type)))
+	 (if
+	  (null? (alg-name-to-tvars alg-name))
+	  (let* ((idpc-name
+		  (string-append "EqP"
+				 (string-capitalize-first alg-name)
+				 "MR"))
+		 (idpc (if
+			(assoc idpc-name IDS)
+			(idpredconst-name-and-types-and-cterms-to-idpredconst
+			 idpc-name '() '())
+			(myerror "terms-to-pure-mr-coeqp-formula"
+				 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2 real))
+					;else alg name with tvars
+	  (let* ((idpc-name
+		  (string-append "REqP"
+				 (string-capitalize-first alg-name)
+				 "MR"))
+		 (types (alg-form-to-types type))
+		 (prev-cterms (map type-to-pure-mr-coeqp-cterm types))
+		 (idpc (if
+			(assoc idpc-name IDS)
+			(idpredconst-name-and-types-and-cterms-to-idpredconst
+			 idpc-name types prev-cterms)
+			(myerror "terms-to-pure-mr-coeqp-formula"
+				 "unknown idpredconst name" idpc-name))))
+	    (make-predicate-formula idpc term1 term2 real)))))
+      ((arrow)
+       (let* ((arg-type (arrow-form-to-arg-type type))
+	      (val-type (arrow-form-to-val-type type))
+	      (var1 (type-to-new-partial-var arg-type))
+	      (varterm1 (make-term-in-var-form var1))
+	      (appterm1 (make-term-in-app-form term1 varterm1))
+	      (var2 (type-to-new-partial-var arg-type))
+	      (varterm2 (make-term-in-var-form var2))
+	      (appterm2 (make-term-in-app-form term2 varterm2))
+	      (var3 (type-to-new-partial-var arg-type))
+	      (varterm3 (make-term-in-var-form var3))
+	      (appterm3 (make-term-in-app-form term3 varterm3))
+	      (prev-prem (terms-to-pure-mr-coeqp-formula
+			  varterm1 varterm2 varterm3))
+	      (prev-concl (terms-to-pure-mr-coeqp-formula
+			   appterm1 appterm2 appterm3)))
+	 (mk-all var1 var2 var3 (make-imp prev-prem prev-concl))))
+      ((star)
+       (let* ((left-term1 (make-term-in-lcomp-form term1))
+	      (right-term1 (make-term-in-rcomp-form term1))
+	      (left-term2 (make-term-in-lcomp-form term2))
+	      (right-term2 (make-term-in-rcomp-form term2))
+	      (left-real (make-term-in-lcomp-form real))
+	      (right-real (make-term-in-rcomp-form real))
+	      (prev-left (terms-to-pure-mr-coeqp-formula
+			  left-term1 left-term2 left-real))
+	      (prev-right (terms-to-pure-mr-coeqp-formula
+			   right-term1 right-term2 right-real)))
+	 (make-and prev-left prev-right)))
+      (else (myerror "terms-to-pure-mr-coeqp-formula"
+		     "type expected" type)))))
+
+(define (type-to-pure-mr-coeqp-cterm type)
+  (let* ((var1 (type-to-new-partial-var type))
+	 (varterm1 (make-term-in-var-form var1))
+	 (var2 (type-to-new-partial-var type))
+	 (varterm2 (make-term-in-var-form var2))
+	 (var3 (type-to-new-partial-var type))
+	 (varterm3 (make-term-in-var-form var3))
+	 (fla (terms-to-pure-mr-coeqp-formula varterm1 varterm2 varterm3)))
+    (make-cterm var1 var2 var3 fla)))
+
+;; End of additions 2025-10-09,
 
 (define (display-idpc . x)
   (if
@@ -5347,9 +5490,20 @@
        (transposed-argsss (map transpos argsss))
        (min-t-degss
 	(map (lambda (transposed-argss)
-	       (map (lambda (terms) (apply min (map term-to-t-deg terms)))
+	       (map (lambda (terms)
+		      (let ((t-degs (map var-to-t-deg
+					 (apply union
+						(map term-to-free terms)))))
+			(if (null? t-degs)
+			    t-deg-zero
+			    (apply min t-degs))))
 		    transposed-argss))
 	     transposed-argsss))
+       ;; (min-t-degss
+       ;; 	(map (lambda (transposed-argss)
+       ;; 	       (map (lambda (terms) (apply min (map term-to-t-deg terms)))
+       ;; 		    transposed-argss))
+       ;; 	     transposed-argsss))
        (var-lists
 	(map (lambda (arity min-t-degs)
 	       (map type-and-t-deg-to-new-var
@@ -5378,9 +5532,14 @@
        (param-tvars (apply union (map formula-to-tvars clauses-with-fvars)))
        (clauses
 	(map (lambda (vars clause-with-fvars)
-	       (apply mk-allnc ;(if nc-idpc? mk-all mk-allnc)
+	       (apply mk-all
 		      (append vars (list clause-with-fvars))))
 	     var-lists clauses-with-fvars))
+       ;; (clauses
+       ;; 	(map (lambda (vars clause-with-fvars)
+       ;; 	       (apply mk-allnc ;(if nc-idpc? mk-all mk-allnc)
+       ;; 		      (append vars (list clause-with-fvars))))
+       ;; 	     var-lists clauses-with-fvars))
        (param-pvars (set-minus (apply union (map formula-to-pvars clauses))
 			       pvars)))
     (for-each
@@ -5478,7 +5637,8 @@
 		       kernel eq-names-list vars pvar
 		       prim-prod? nc-idpc?)))
 	   (cond ((or nc-idpc? (formula-of-nulltype? prev)) (mk-exnc var prev))
-		 ((allnc-form? fla) (mk-exr var prev))
+		 ((or (allnc-form? fla) (t-deg-zero? (var-to-t-deg var)))
+		  (mk-exr var prev))
 		 (else ((if prim-prod? mk-ex mk-exd) var prev)))))
 	(else (myerror "clause-to-exand-formula" "unexpected formula" fla))))
 
