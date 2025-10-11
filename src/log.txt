@@ -1,4 +1,4 @@
-Done locally in dev branch 2025-10-11
+Done in dev branch 2025-10-11
 
 In typ.scm
 
@@ -111,6 +111,7 @@ ExBNatElim removed.  Instead: ExBNatToExNc ExNcToExBNat
 c.r. versions of EqPBoole EqPNat removed.  Only n.c. versions kept:
 NatNatBooleTotalToExtNc NatNatNatTotalToExtNc NatLeastUpExtNc
 make-allnc, mk-allnc replaced by make-all, mk-all
+ExBNatElim added again (used later)
 
 In lib/list.scm
 make-allnc, mk-allnc replaced by make-all, mk-all
@@ -118,6 +119,7 @@ make-allnc, mk-allnc replaced by make-all, mk-all
 In lib/pos.scm
 PosQRCorr reproved: PairConstrOneTwo needs totally inhabited types.
 make-allnc, mk-allnc replaced by make-all, mk-all
+NatLtZeroPosToNat added (was accidentially removed)
 
 In lib/int.scm
 make-allnc, mk-allnc replaced by make-all, mk-all
