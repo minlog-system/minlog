@@ -456,6 +456,7 @@
 (use "RatLeToRealLe")
 (ng #t)
 (simp "PosTimesComm")
+(simp "NatPosExFree") ;added 2025-10-06
 (use "Truth")
 ;; 49
 (autoreal)
@@ -473,70 +474,70 @@
  all n (1#PosF(l+n))*abs x**(l+n)<<=(1#2)**n*((1#PosF l)*abs x**l))")
 (assume "x" "l" "Rx" "lBd")
 (ind)
-;; 62,63
+;; 62,64
 (ng #t)
-;; 64
+;; 65
 (simpreal "RealOneTimes")
 (use "RealLeRefl")
 (autoreal)
-;; 63
+;; 64
 (assume "n" "IH")
 (simp "NatPlus1CompRule")
 (use "RealLeTrans" (pt "(1#2)*((1#PosF(l+n))*abs x**(l+n))"))
-;; 70,71
+;; 71,72
 (use "Lemma2")
 (use "Rx")
 (use "RealLeTimesCancelL" (pt "RealConstr([n](2#1))([p]Zero)") (pt "1"))
-;; 74-76
+;; 75-77
 (autoreal)
-;; 77
+;; 78
 (ng #t)
 (use "Truth")
-;; ?^78:2*abs x<<=2*RealTimes(1#2)(cNatPos(Succ(l+n)))
+;; ?^79:2*abs x<<=2*RealTimes(1#2)(cNatPos(Succ(l+n)))
 (simpreal "RealTimesAssoc")
 (ng #t)
 (use "RealLeTrans" (pt "RealConstr([n]Succ l)([p]Zero)"))
-;; 85,86
+;; 86,87
 (use "lBd")
-;; ?^86:Succ l<<=cNatPos(Succ(l+n))
+;; ?^87:Succ l<<=cNatPos(Succ(l+n))
 (use "RatLeToRealLe")
 (simp "NatPosExFree")
 (simp "<-" "PosToNatToIntId")
 (simp "PosToNatToPosId")
 (simp "RatLe0CompRule")
 (ng #t)
-;; ?^93:IntLe l(l+n)
+;; ?^94:IntLe l(l+n)
 (use "IntLeTrans" (pt "l+IntZero"))
-;; 94,95
+;; 95,96
 (use "Truth")
-;; 95
+;; 96
 (simp "<-" "NatToIntPlus")
 (use "IntLeMonPlus")
 (use "Truth")
 (use "Truth")
 (use "Truth")
 (autoreal)
-;; 71
+;; 72
 (use "RealLeTrans" (pt "(1#2)*((1#2)**n*((1#PosF l)*abs x**l))"))
-;; 99,100
+;; 100,101
 (use "RealLeMonTimesR")
 (use "RatLeToRealLe")
 (use "Truth")
 (use "IH")
-;; 100
+;; 101
 (simpreal "RealTimesAssoc")
 (use "RealLeMonTimes")
-;; 108,109
-;; ?^108:0<<=(1#PosF l)*abs x**l
+;; 109,110
+;; ?^109:0<<=(1#PosF l)*abs x**l
 (use "Lemma1")
 (use "Rx")
-;; ?^109:RealTimes(1#2)((1#2)**n)<<=(1#2)**Succ n
+;; ?^110:RealTimes(1#2)((1#2)**n)<<=(1#2)**Succ n
 (simpreal "<-" "RatTimesRealTimes")
 (use "RatLeToRealLe")
 (ng #t)
 (simp "RatTimesComm")
 (use "Truth")
-;; 107
+;; 108
 (autoreal)
 ;; Assertion proved.
 (assume "Lemma3")
@@ -548,7 +549,7 @@
  all n0 xs(n+n0)<<=(1#2)**n0*xs n -> RealSum n m xs<<=2*xs n)")
 (assume "xs" "n" "m" "0<=xs" "LeHyp")
 (use "RealLeTrans" (pt "RealSum n m([n0](1#2)**(n0--n)*xs n)"))
-;; 119,120
+;; 120,121
 (use "RealLeMonSum")
 (bpe-ng #t)
 (assume "l" "n<=l" "Useless")
@@ -558,42 +559,42 @@
 (simp "NatPlusComm")
 (use "NatMinusPlusEq")
 (use "n<=l")
-;; ?^120:RealSum n m([n0](1#2)**(n0--n)*xs n)<<=2*xs n
+;; ?^121:RealSum n m([n0](1#2)**(n0--n)*xs n)<<=2*xs n
 (simpreal (pf "RealSum n m([n0](1#2)**(n0--n)*xs n)===
                RealSum Zero m([n0](1#2)**n0*xs n)"))
-;; 131,132
-(get 132)
+;; 132,133
+(get 133)
 (use "RealEqSym")
 (use "RealSumZeroShiftUp")
 (bpe-ng #t)
 (assume "n0")
 (autoreal)
-;; ?^131:RealSum Zero m([n0](1#2)**n0*xs n)<<=2*xs n
+;; ?^132:RealSum Zero m([n0](1#2)**n0*xs n)<<=2*xs n
 (simpreal (pf "RealSum Zero m([n0](1#2)**n0*xs n)===
                (RealSum Zero m([n0](1#2)**n0))*xs n"))
-;; 137,138
-(get 138)
+;; 138,139
+(get 139)
 (use "RealEqSym")
 (use "RealTimesSumDistrLeft")
 (autoreal)
 (bpe-ng #t)
 (assume "n0")
 (autoreal)
-;; ?^137:RealSum Zero m([n0](1#2)**n0)*xs n<<=2*xs n
+;; ?^138:RealSum Zero m([n0](1#2)**n0)*xs n<<=2*xs n
 (use "RealLeMonTimes")
 (use "0<=xs")
-;; ?^145:RealSum Zero m([n](1#2)**n)<<=2
+;; ?^146:RealSum Zero m([n](1#2)**n)<<=2
 (simpreal "GeomSumOneHalfEqRat")
-;; ?^146:2*(1+ ~((1#2)**m))<<=2
+;; ?^147:2*(1+ ~((1#2)**m))<<=2
 (use "RatLeToRealLe")
 (simprat "RatTimesPlusDistr")
 (ng #t)
-;; ?^149:2+ ~(2*(1#2)**n)<=2
+;; ?^150:2+ ~(2*(1#2)**n)<=2
 (use "RatLeTrans" (pt "2+RatUMinus Zero"))
 (use "RatLeMonPlus")
 (use "Truth")
 (simp "RatLeUMinus")
-;; ?^154:Zero<=2*(1#2)**m
+;; ?^155:Zero<=2*(1#2)**m
 (ind (pt "m"))
 (use "Truth")
 (assume "m0" "IH")
@@ -612,24 +613,24 @@
 
 (assume "x" "xs" "l" "q" "p" "n" "m" "Rx" "xsDef" "lBd" "qBd" "nBd")
 (use "RealLeTrans" (pt "RealTimes 2((1#2)**(n--l))*xs l"))
-;; 165,166
-;; ?^165:RealSum n m xs<<=RealTimes 2((1#2)**(n--l))*xs l
+;; 166,167
+;; ?^166:RealSum n m xs<<=RealTimes 2((1#2)**(n--l))*xs l
 (use "RealLeTrans" (pt "2*(xs n)"))
-;; 167,168
+;; 168,169
 (use "Lemma4")
-;; 169,170
+;; 170,171
 (assume "n0")
 (simpreal "xsDef")
-;; ?^172:0<<=(1#PosF n0)*abs x**n0
+;; ?^173:0<<=(1#PosF n0)*abs x**n0
 (use "Lemma1")
 (use "Rx")
-;; ?^170:all n0 xs(n+n0)<<=(1#2)**n0*xs n
+;; ?^171:all n0 xs(n+n0)<<=(1#2)**n0*xs n
 (assume "n0")
 (simpreal "xsDef")
 (simpreal "xsDef")
 (use "Lemma3")
 (use "Rx")
-;; ?^178:2*abs x<<=Succ n
+;; ?^179:2*abs x<<=Succ n
 (use "RealLeTrans" (pt "RealConstr([n]Succ l)([p]Zero)"))
 (use "lBd")
 (use "RatLeToRealLe")
@@ -638,12 +639,12 @@
 (use "NatLeTrans" (pt "PosS(q+p)+l"))
 (use "Truth")
 (use "nBd")
-;; ?^168:2*xs n<<=RealTimes 2((1#2)**(n--l))*xs l
+;; ?^169:2*xs n<<=RealTimes 2((1#2)**(n--l))*xs l
 (simpreal "<-" "RealTimesAssoc")
 (use "RealLeMonTimesR")
 (use "RatLeToRealLe")
 (use "Truth")
-;; ?^191:xs n<<=(1#2)**(n--l)*xs l
+;; ?^192:xs n<<=(1#2)**(n--l)*xs l
 (simpreal "xsDef")
 (simpreal "xsDef")
 (inst-with-to "Lemma3" (pt "x") (pt "l") "Rx" "lBd" (pt "n--l") "Inst")
@@ -657,10 +658,10 @@
 (use "Truth")
 (use "nBd")
 (autoreal)
-;; ?^166:RealTimes 2((1#2)**(n--l))*xs l<<=(1#2)**p
+;; ?^167:RealTimes 2((1#2)**(n--l))*xs l<<=(1#2)**p
 ;; Now the rhs
 (use "RealLeTrans" (pt "RealTimes 2((1#2)**(n--l))*2**q"))
-;; 206,207
+;; 207,208
 (use "RealLeMonTimesR")
 (simpreal "<-" "RatTimesRealTimes")
 (use "RatLeToRealLe")
@@ -672,31 +673,31 @@
 (use "Truth")
 (use "Truth")
 (use "qBd")
-;; ?^207:RealTimes 2((1#2)**(n--l))*2**q<<=(1#2)**p
+;; ?^208:RealTimes 2((1#2)**(n--l))*2**q<<=(1#2)**p
 (simpreal "<-" "RatTimesRealTimes")
 (simpreal "<-" "RatTimesRealTimes")
 (use "RatLeToRealLe")
-;; ?^220:2*(1#2)**(n--l)*2**q<=(1#2)**p
+;; ?^221:2*(1#2)**(n--l)*2**q<=(1#2)**p
 (use "RatLeTrans" (pt "2*(1#2)**PosS(q+p)*2**q"))
 (use "RatLeMonTimes")
 (use "Truth")
 (use "RatLeMonTimesR")
 (use "Truth")
-;; ?^226:(1#2)**(n--l)<=(1#2)**PosS(q+p)
+;; ?^227:(1#2)**(n--l)<=(1#2)**PosS(q+p)
 (simp "<-" "PosToNatToIntId")
 (simp "<-" "PosToNatToIntId")
 (use "RatLeMonExpDecr")
 (use "Truth")
 (use "Truth")
-;; ?^231:PosS(q+p)<=n--l
+;; ?^232:PosS(q+p)<=n--l
 (use "NatLePlusCancelR" (pt "l"))
 (simp "NatMinusPlusEq")
 (use "nBd")
-;; ?^234:l<=n
+;; ?^235:l<=n
 (use "NatLeTrans" (pt "PosS(q+p)+l"))
 (use "Truth")
 (use "nBd")
-;; ?^222:2*(1#2)**PosS(q+p)*2**q<=(1#2)**p
+;; ?^223:2*(1#2)**PosS(q+p)*2**q<=(1#2)**p
 (simp "RatExpPosS")
 (simp (pf "((1#2)**(q+p)*(1#2))=((1#2)*(1#2)**(q+p))"))
 (simp "RatTimesAssoc")
@@ -704,7 +705,7 @@
 (ng #t)
 (simp "PosTimesComm")
 (use "Truth")
-;; ?^239:(1#2)**(q+p)*(1#2)=(1#2)*(1#2)**(q+p)
+;; ?^240:(1#2)**(q+p)*(1#2)=(1#2)*(1#2)**(q+p)
 (use "RatTimesComm")
 ;; Proof finished.
 ;; (cp)
@@ -1045,7 +1046,6 @@
 
 ;; 2. Cauchy product
 ;; =================
-
 ;; We now aim at RealCauchyProdLim and RealCauchyProdLimAbs which are
 ;; needed for the functional equation of the exponential function.
 
@@ -1401,7 +1401,7 @@
 (assume "n" "m" "m<=n")
 (simp "<-" "IntPNatToPosEqNatToInt")
 (simp "IntTimes2CompRule")
-(simp "<-" "NatPosExFree")
+;; (simp "<-" "NatPosExFree") ;commented out 2025-10-06
 (use "PosTimesChoosePosF")
 (use "m<=n")
 ;; ?^4:Zero<Choose n m
@@ -1428,8 +1428,8 @@
 (set-goal "all n,m(m<=n -> Choose n m==PosF n*(1#PosF(n--m))*(1#PosF m))")
 (assume "n" "m" "m<=n")
 (simp "<-" "IntPNatToPosEqNatToInt")
-(simp "<-" "NatPosExFree")
-(use "PosTimesChoosePosF")
+;; (simp "<-" "NatPosExFree")
+(use "PosTimesChoosePosF") ;commented out 2025-10-06
 (use "m<=n")
 ;; ?^4:Zero<Choose n m
 (use "NatLeToLtZeroChoose")
@@ -2384,7 +2384,6 @@
 (save "RealSumDiagBinom")
 
 ;; End of the previous examplesanalysiseser2.scm
-
 ;; RealEAbsConvCor1 (was RealESerConv)
 (set-goal "all x(Real x -> RealSerConv([n]abs((1#PosF n)*x**n))(cREMod x))")
 (assume "x" "Rx")
@@ -2416,7 +2415,7 @@
 ;; RealLeMonTimesR 2
 (use "RealBoundProp1")
 (use "Rx")
-;;; RealLeTrans 2
+;; RealLeTrans 2
 (simp "PosToNatToIntId")
 (use "RatLeToRealLe")
 (use "Truth")
@@ -2431,7 +2430,7 @@
 (use "RealLeTrans" (pt "2**cRBound((1#PosF l)*(abs x)**l)"))
 ;; RealLeTrans 1
 (use "RealLeTrans" (pt "abs((1#PosF l)*(abs x)**l)"))
-;;; RealLeTrans 1
+;; RealLeTrans 1
 (simpreal "RealAbsTimes")
 ;; RealAbsTimes 1
 (simpreal "RealAbsExp")
@@ -2455,8 +2454,15 @@
 (simp "<-" "lDef")
 (use "NatLeMonTwoExp")
 (simp "NatPosExFree")
-(use "NatLePosToNatToPos")
+
+(simp "PosToNatToPosId")
 (use "Truth")
+(simp "RBoundExFree")
+(use "Truth")
+(autoreal)
+
+;; (use "NatLePosToNatToPos")
+;; (use "Truth")
 
 ;; RealEAbsConv 4
 (assume "n")
@@ -2901,7 +2907,7 @@
 ;; RealCauchyProdLimE 7
 (assume "n0")
 (use "RealLeTrans" (pt "xs1 n0"))
-;;; RealLeTrans 1
+;; RealLeTrans 1
 (simp "xs1Def")
 (ng #t)
 (simp "RSumExFree")
@@ -2977,7 +2983,7 @@
 
 (set-totality-goal "PmOd")
 (assert
- "allnc k^(TotalNat k^ -> allnc n^(TotalNat n^ -> TotalNat(PmOd n^ k^)))")
+ "all k^(TotalNat k^ -> all n^(TotalNat n^ -> TotalNat(PmOd n^ k^)))")
 (fold-alltotal)
 (assume "k")
 (fold-alltotal)
@@ -3718,7 +3724,7 @@
 
 (set-totality-goal "RtToGs")
 (assert
- "allnc m^(TotalNat m^ -> allnc n^(TotalNat n^ -> TotalNat(RtToGs n^ m^)))")
+ "all m^(TotalNat m^ -> all n^(TotalNat n^ -> TotalNat(RtToGs n^ m^)))")
 (fold-alltotal)
 (assume "m")
 (fold-alltotal)
@@ -3797,7 +3803,7 @@
   [if (m<=Succ n) (GsToRt n(Pred m)) m]]]")
 
 (set-totality-goal "GsToRt")
-(assert "allnc n^(TotalNat n^ -> all m TotalNat(GsToRt n^ m))")
+(assert "all n^(TotalNat n^ -> all m TotalNat(GsToRt n^ m))")
 (fold-alltotal)
 (use "IndTwoCr")
 ;; 5-7
@@ -4431,7 +4437,8 @@
 ;; 28
 (use "Truth")
 ;; Proof finished.
-;; (cp) uses RtToGsMd RtToGsId GsToRnBd GsToRtDn GsosToRtId
+;; (cp)
+;; uses RtToGsMd RtToGsId GsToRnBd GsToRtDn GsosToRtId
 (save "RtToGsToRtId")
 
 ;; (pp "GsToRtToGsId")
@@ -5265,8 +5272,8 @@
 
 (use "RealZeroLeToNNeg")
 (use "RealLeStab")
-(use "RealRat")
-(use "RcREx")
+;; (use "RealRat")
+;; (use "RcREx")
 (assume "cRE x<0")
 (use "RealLeCases" (pt "x") (pt "0"))
 
