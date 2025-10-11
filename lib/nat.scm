@@ -1,8 +1,10 @@
-;; 2025-07-27.  nat.scm
+;; 2025-10-11.  nat.scm
 
-;; (load "~/git/minlog/init.scm")
-;; (set! COMMENT-FLAG #f)
- 
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+|#
+
 (display "loading nat.scm ...") (newline)
 
 (add-algs "nat" '("Zero" "nat") '("Succ" "nat=>nat"))
@@ -57,7 +59,7 @@
 
 ;; This adds the c.r. predicate TotalNat with clauses
 ;; TotalNatZero:	TotalNat Zero
-;; TotalNatSucc:	allnc nat^(TotalNat nat^ -> TotalNat(Succ nat^))
+;; TotalNatSucc:	all nat^(TotalNat nat^ -> TotalNat(Succ nat^))
 
 (add-totalnc "nat")
 (add-co "TotalNat")
@@ -149,7 +151,7 @@
 ;; CoEqPNatMRToCoEqPNcRight
 
 ;; EfTotalNat
-(set-goal "allnc n^(F -> TotalNat n^)")
+(set-goal "all n^(F -> TotalNat n^)")
 (assume "n^" "Absurd")
 (simp (pf "n^ eqd 0"))
 (use "TotalNatZero")
@@ -161,11 +163,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; 0
 
 ;; EfTotalNatNc
-(set-goal "allnc n^(F -> TotalNatNc n^)")
+(set-goal "all n^(F -> TotalNatNc n^)")
 (assume "n^" "Absurd")
 (simp (pf "n^ eqd 0"))
 (use "TotalNatNcZero")
@@ -176,7 +178,7 @@
 (save "EfTotalNatNc")
 
 ;; TotalNatToCoTotal
-(set-goal "allnc n^(TotalNat n^ -> CoTotalNat n^)")
+(set-goal "all n^(TotalNat n^ -> CoTotalNat n^)")
 (assume "n^" "Tn")
 (coind "Tn")
 (assume "n^1" "Tn1")
@@ -210,14 +212,23 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
+
+;; [n]
+;;  (CoRec nat=>nat)n
+;;  ([n0]
+;;    [if [if n0 (DummyL nat) (InrUysum nat)]
+;;      (DummyL nat ysum nat)
+;;      ([n1]Inr((InR nat nat)n1))])
+
+;; Was
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
 ;;  ([n0][if n0 (DummyL nat ysum nat) ([n1]Inr((InR nat nat)n1))])
 
 ;; TotalNatNcToCoTotalNc
-(set-goal "allnc n^(TotalNatNc n^ -> CoTotalNatNc n^)")
+(set-goal "all n^(TotalNatNc n^ -> CoTotalNatNc n^)")
 (assume "n^" "Tn")
 (coind "Tn")
 (assume "n^1" "Tn1")
@@ -250,7 +261,7 @@
 (save "TotalNatNcToCoTotalNc")
 
 ;; EfCoTotalNat
-(set-goal "allnc n^(F -> CoTotalNat n^)")
+(set-goal "all n^(F -> CoTotalNat n^)")
 (assume "n^" "Absurd")
 (coind "Absurd")
 (assume "n^1" "Useless")
@@ -267,11 +278,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; (CoRec nat)(DummyL nat ysumu)
 
 ;; EfCoTotalNatNc
-(set-goal "allnc n^(F -> CoTotalNatNc n^)")
+(set-goal "all n^(F -> CoTotalNatNc n^)")
 (assume "n^" "Absurd")
 (coind "Absurd")
 (assume "n^1" "Useless")
@@ -287,7 +298,7 @@
 (save "EfCoTotalNatNc")
 
 ;; TotalNatMRToEqD
-(set-goal "allnc n^1,n^2(TotalNatMR n^1 n^2 -> n^1 eqd n^2)")
+(set-goal "all n^1,n^2(TotalNatMR n^1 n^2 -> n^1 eqd n^2)")
 (assume "n^1" "n^2" "TMRn1n2")
 (elim "TMRn1n2")
 ;; 3,4
@@ -301,7 +312,7 @@
 (save "TotalNatMRToEqD")
 
 ;; TotalNatMRToTotalNcLeft
-(set-goal "allnc n^1,n^2(TotalNatMR n^1 n^2 -> TotalNatNc n^1)")
+(set-goal "all n^1,n^2(TotalNatMR n^1 n^2 -> TotalNatNc n^1)")
 (assume "n^1" "n^2" "TMRHyp")
 (elim "TMRHyp")
 ;; 3,4
@@ -314,7 +325,7 @@
 (save "TotalNatMRToTotalNcLeft")
 
 ;; TotalNatMRToTotalNcRight
-(set-goal "allnc n^1,n^2(TotalNatMR n^1 n^2 -> TotalNatNc n^2)")
+(set-goal "all n^1,n^2(TotalNatMR n^1 n^2 -> TotalNatNc n^2)")
 (assume "n^1" "n^2" "TMRHyp")
 (elim "TMRHyp")
 ;; 3,4
@@ -327,7 +338,7 @@
 (save "TotalNatMRToTotalNcRight")
 
 ;; TotalNatMRRefl
-(set-goal "allnc n^(TotalNat n^ -> TotalNatMR n^ n^)")
+(set-goal "all n^(TotalNat n^ -> TotalNatMR n^ n^)")
 (assume "n^" "TMRHyp")
 (elim "TMRHyp")
 ;; 3,4
@@ -341,7 +352,7 @@
 (save "TotalNatMRRefl")
 
 ;; EfCoTotalNatMR
-(set-goal "allnc n^1,n^2(F -> CoTotalNatMR n^1 n^2)")
+(set-goal "all n^1,n^2(F -> CoTotalNatMR n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (coind "Absurd")
 (assume "n^3" "n^4" "Useless")
@@ -360,7 +371,7 @@
 (save "EfCoTotalNatMR")
 
 ;; TotalNatMRToCoTotalMR
-(set-goal "allnc n^1,n^2(TotalNatMR n^1 n^2 -> CoTotalNatMR n^1 n^2)")
+(set-goal "all n^1,n^2(TotalNatMR n^1 n^2 -> CoTotalNatMR n^1 n^2)")
 (assume "n^1" "n^2" "Tn1n2")
 (coind "Tn1n2")
 (assume "n^3" "n^4" "Tn3n4")
@@ -409,7 +420,7 @@
 (save "TotalNatMRToCoTotalMR")
 
 ;; EfEqPNat
-(set-goal "allnc n^1,n^2(F -> EqPNat n^1 n^2)")
+(set-goal "all n^1,n^2(F -> EqPNat n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (simp (pf "n^1 eqd 0"))
 (simp (pf "n^2 eqd 0"))
@@ -424,11 +435,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; 0
 
 ;; EfEqPNatNc
-(set-goal "allnc n^1,n^2(F -> EqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2(F -> EqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (simp (pf "n^1 eqd 0"))
 (simp (pf "n^2 eqd 0"))
@@ -442,7 +453,7 @@
 (save "EfEqPNatNc")
 
 ;; EqPNatNcToEqD
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> n^1 eqd n^2)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> n^1 eqd n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -456,7 +467,7 @@
 (save "EqPNatNcToEqD")
 
 ;; EqPNatSym
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> EqPNat n^2 n^1)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> EqPNat n^2 n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 (use "EqPNatZero")
@@ -469,11 +480,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp (rename-variables neterm))
+;; (pp (rename-variables neterm))
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatNcSym
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^1)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 (use "EqPNatNcZero")
@@ -485,7 +496,7 @@
 (save "EqPNatNcSym")
 
 ;; EqPNatRefl
-(set-goal "allnc n^(TotalNat n^ -> EqPNat n^ n^)")
+(set-goal "all n^(TotalNat n^ -> EqPNat n^ n^)")
 (assume "n^" "Tn")
 (elim "Tn")
 (use "EqPNatZero")
@@ -497,11 +508,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp (rename-variables neterm))
+;; (pp (rename-variables neterm))
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatNcRefl
-(set-goal "allnc n^(TotalNatNc n^ -> EqPNatNc n^ n^)")
+(set-goal "all n^(TotalNatNc n^ -> EqPNatNc n^ n^)")
 (assume "n^" "Tn")
 (elim "Tn")
 (use "EqPNatNcZero")
@@ -513,7 +524,7 @@
 (save "EqPNatNcRefl")
 
 ;; EqPNatToTotalLeft
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^1)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -528,11 +539,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatNcToTotalNcLeft
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatNc n^1)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatNc n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -546,7 +557,7 @@
 (save "EqPNatNcToTotalNcLeft")
 
 ;; EqPNatToTotalRight
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^2)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -561,11 +572,11 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatNcToTotalNcRight
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatNc n^2)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatNc n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -580,7 +591,7 @@
 
 ;; EqPNatNcTrans
 (set-goal
- "allnc n^1,n^2,n^3(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^3 -> EqPNatNc n^1 n^3)")
+ "all n^1,n^2,n^3(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^3 -> EqPNatNc n^1 n^3)")
 (assume "n^1" "n^2" "n^3" "EqPn1n2" "EqPn2n3")
 (simp (pf "n^1 eqd n^2"))
 (simp (pf "n^2 eqd n^3"))
@@ -596,7 +607,7 @@
 (save "EqPNatNcTrans")
 
 ;; EqPNatNcToEq
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> n^1=n^2)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> n^1=n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 (use "Truth")
@@ -607,7 +618,7 @@
 (save "EqPNatNcToEq")
 
 ;; EqNatToEqPNc
-(set-goal "allnc n^1(TotalNatNc n^1 -> allnc n^2(TotalNatNc n^2 ->
+(set-goal "all n^1(TotalNatNc n^1 -> all n^2(TotalNatNc n^2 ->
  n^1=n^2 -> EqPNatNc n^1 n^2))")
 (assume "n^1" "Tn1")
 (elim "Tn1")
@@ -637,7 +648,7 @@
 (save "EqNatToEqPNc")
 
 ;; EfCoEqPNat
-(set-goal "allnc n^1,n^2(F -> CoEqPNat n^1 n^2)")
+(set-goal "all n^1,n^2(F -> CoEqPNat n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (coind "Absurd")
 (assume "n^3" "n^4" "Useless")
@@ -657,13 +668,13 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 ;; (CoRec nat)(DummyL nat ysumu)
-(pp (nt (undelay-delayed-corec neterm 1)))
+;; (pp (nt (undelay-delayed-corec neterm 1)))
 ;; 0
 
 ;; EfCoEqPNatNc
-(set-goal "allnc n^1,n^2(F -> CoEqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2(F -> CoEqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (coind "Absurd")
 (assume "n^3" "n^4" "Useless")
@@ -682,14 +693,14 @@
 (save "EfCoEqPNatNc")
 
 ;; CoEqPNatNcToEqD
-(set-goal "allnc n^1,n^2(CoEqPNatNc n^1 n^2 -> n^1 eqd n^2)")
+(set-goal "all n^1,n^2(CoEqPNatNc n^1 n^2 -> n^1 eqd n^2)")
 (use (make-proof-in-aconst-form (finalg-to-bisim-aconst (py "nat"))))
 ;; Proof finished.
 ;; (cp)
 (save "CoEqPNatNcToEqD")
 
 ;; CoEqPNatSym
-(set-goal "allnc n^1,n^2(CoEqPNat n^1 n^2 -> CoEqPNat n^2 n^1)")
+(set-goal "all n^1,n^2(CoEqPNat n^1 n^2 -> CoEqPNat n^2 n^1)")
 (assume "n^1" "n^2" "n1~n2")
 (coind "n1~n2")
 (assume "n^3" "n^4" "n4~n3")
@@ -726,14 +737,14 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
 ;;  ([n0][if (Des n0) (DummyL nat ysum nat) ([n1]Inr((InR nat nat)n1))])
 
 ;; CoEqPNatNcSym
-(set-goal "allnc n^1,n^2(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^1)")
+(set-goal "all n^1,n^2(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^1)")
 (assume "n^1" "n^2" "n1~n2")
 (coind "n1~n2")
 (assume "n^3" "n^4" "n4~n3")
@@ -743,14 +754,14 @@
    (predicate-form-to-predicate (pf "CoEqPNatNc n^2 n^1"))))
  (pt "n^4") (pt "n^3") "n4~n3" "Inst")
 (elim "Inst")
-;; 8,9
+;; 7,8
 (drop "Inst")
 (assume "Conj")
 (intro 0)
 (split)
 (use "Conj")
 (use "Conj")
-;; 9
+;; 8
 (drop "Inst")
 (assume "ExHyp")
 (by-assume "ExHyp" "n^5" "n5Prop")
@@ -769,8 +780,8 @@
 (save "CoEqPNatNcSym")
 
 ;; CoEqPNatRefl
-(set-goal "allnc n^(CoTotalNat n^ -> CoEqPNat n^ n^)")
-(assert "allnc n^1,n^2(CoTotalNat n^1 andi n^1 eqd n^2 -> CoEqPNat n^1 n^2)")
+(set-goal "all n^(CoTotalNat n^ -> CoEqPNat n^ n^)")
+(assert "all n^1,n^2(CoTotalNat n^1 andi n^1 eqd n^2 -> CoEqPNat n^1 n^2)")
 (assume "n^1" "n^2")
 (coind)
 (assume "n^3" "n^4" "Conj")
@@ -815,16 +826,16 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
 ;;  ([n0][if (Des n0) (DummyL nat ysum nat) ([n1]Inr((InR nat nat)n1))])
 
 ;; CoEqPNatNcRefl
-(set-goal "allnc n^(CoTotalNatNc n^ -> CoEqPNatNc n^ n^)")
+(set-goal "all n^(CoTotalNatNc n^ -> CoEqPNatNc n^ n^)")
 (assert
- "allnc n^1,n^2(CoTotalNatNc n^1 andi n^1 eqd n^2 -> CoEqPNatNc n^1 n^2)")
+ "all n^1,n^2(CoTotalNatNc n^1 andi n^1 eqd n^2 -> CoEqPNatNc n^1 n^2)")
 (assume "n^1" "n^2")
 (coind)
 (assume "n^3" "n^4" "Conj")
@@ -868,7 +879,7 @@
 (save "CoEqPNatNcRefl")
 
 ;; CoEqPNatToCoTotalLeft
-(set-goal "allnc n^1,n^2(CoEqPNat n^1 n^2 -> CoTotalNat n^1)")
+(set-goal "all n^1,n^2(CoEqPNat n^1 n^2 -> CoTotalNat n^1)")
 (assume "n^1" "n^2" "n1~n2")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^3 CoEqPNat n^1 n^3 -> CoTotalNat n^1")))
@@ -903,14 +914,14 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
 ;;  ([n0][if (Des n0) (DummyL nat ysum nat) ([n1]Inr((InR nat nat)n1))])
 
 ;; CoEqPNatNcToCoTotalNcLeft
-(set-goal "allnc n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatNc n^1)")
+(set-goal "all n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatNc n^1)")
 (assume "n^1" "n^2" "n1~n2")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^3 CoEqPNatNc n^1 n^3 -> CoTotalNatNc n^1")))
@@ -944,7 +955,7 @@
 (save "CoEqPNatNcToCoTotalNcLeft")
 
 ;; CoEqPNatToCoTotalRight
-(set-goal "allnc n^1,n^2(CoEqPNat n^1 n^2 -> CoTotalNat n^2)")
+(set-goal "all n^1,n^2(CoEqPNat n^1 n^2 -> CoTotalNat n^2)")
 (assume "n^1" "n^2" "n1~n2")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^3 CoEqPNat n^3 n^2 -> CoTotalNat n^2")))
@@ -979,14 +990,14 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
 ;;  ([n0][if (Des n0) (DummyL nat ysum nat) ([n1]Inr((InR nat nat)n1))])
 
 ;; CoEqPNatNcToCoTotalNcRight
-(set-goal "allnc n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatNc n^2)")
+(set-goal "all n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatNc n^2)")
 (assume "n^1" "n^2" "n1~n2")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^3 CoEqPNatNc n^3 n^2 -> CoTotalNatNc n^2")))
@@ -1020,8 +1031,8 @@
 (save "CoEqPNatNcToCoTotalNcRight")
 
 ;; CoEqPNatNcTrans
-(set-goal "allnc n^1,n^2,n^3(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^3 ->
-                             CoEqPNatNc n^1 n^3)")
+(set-goal "all n^1,n^2,n^3(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^3 ->
+                           CoEqPNatNc n^1 n^3)")
 (assume "n^1" "n^2" "n^3" "CoEqPn1n2" "CoEqPn2n3")
 (simp (pf "n^1 eqd n^2"))
 (simp (pf "n^2 eqd n^3"))
@@ -1037,7 +1048,7 @@
 (save "CoEqPNatNcTrans")
 
 ;; EqPNatToCoEqP
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> CoEqPNat n^1 n^2)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> CoEqPNat n^1 n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (coind "EqPn1n2")
 (assume "n^3" "n^4" "EqPn3n4")
@@ -1082,7 +1093,7 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [n]
 ;;  (CoRec nat=>nat)n
@@ -1091,7 +1102,7 @@
 ;;    ([n1,(uysum(nat ysum nat))]Inr((InR nat nat)n1)))
 
 ;; EqPNatNcToCoEqPNc
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> CoEqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> CoEqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (coind "EqPn1n2")
 (assume "n^3" "n^4" "EqPn3n4")
@@ -1135,7 +1146,7 @@
 (save "EqPNatNcToCoEqPNc")
 
 ;; EfEqPNatMR
-(set-goal "allnc n^1,n^2,n^3(F -> EqPNatMR n^1 n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(F -> EqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "Absurd")
 (simp (pf "n^1 eqd 0"))
 (simp (pf "n^2 eqd 0"))
@@ -1152,7 +1163,7 @@
 (save "EfEqPNatMR")
 
 ;; EqPNatMRToEqDLeft
-(set-goal "allnc n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> n^1 eqd n^2)")
+(set-goal "all n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> n^1 eqd n^2)")
 (assume "n^1" "n^2" "n^3" "EqPHyp")
 (elim "EqPHyp")
 (use "InitEqD")
@@ -1164,7 +1175,7 @@
 (save "EqPNatMRToEqDLeft")
 
 ;; EqPNatMRToEqDRight
-(set-goal "allnc n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> n^2 eqd n^3)")
+(set-goal "all n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> n^2 eqd n^3)")
 (assume "n^1" "n^2" "n^3" "EqPHyp")
 (elim "EqPHyp")
 (use "InitEqD")
@@ -1176,7 +1187,7 @@
 (save "EqPNatMRToEqDRight")
 
 ;; EqPNatNcToTotalMR
-(set-goal "allnc n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatMR n^1 n^2)")
+(set-goal "all n^1,n^2(EqPNatNc n^1 n^2 -> TotalNatMR n^1 n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 (use "TotalNatZeroMR")
@@ -1187,7 +1198,7 @@
 (save "EqPNatNcToTotalMR")
 
 ;; TotalNatMRToEqPNc
-(set-goal "allnc n^1,n^2(TotalNatMR n^1 n^2 -> EqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2(TotalNatMR n^1 n^2 -> EqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "TMRn1n2")
 (elim "TMRn1n2")
 (use "EqPNatNcZero")
@@ -1198,7 +1209,7 @@
 (save "TotalNatMRToEqPNc")
 
 ;; EqPNatMRToTotalNc
-(set-goal "allnc n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> TotalNatNc n^3)")
+(set-goal "all n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> TotalNatNc n^3)")
 (assume "n^1" "n^2" "n^3" "EqPHyp")
 (elim "EqPHyp")
 (use "TotalNatNcZero")
@@ -1209,7 +1220,7 @@
 (save "EqPNatMRToTotalNc")
 
 ;; EqPNatMRRefl
-(set-goal "allnc n^(TotalNatNc n^ -> EqPNatMR n^ n^ n^)")
+(set-goal "all n^(TotalNatNc n^ -> EqPNatMR n^ n^ n^)")
 (assume "n^" "Tn")
 (elim "Tn")
 (use "EqPNatZeroMR")
@@ -1220,8 +1231,8 @@
 (save "EqPNatMRRefl")
 
 ;; EqPNatNcToEqPMR
-(set-goal "allnc n^1,n^2,n^3(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^3 ->
-                             EqPNatMR n^1 n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(EqPNatNc n^1 n^2 -> EqPNatNc n^2 n^3 ->
+                           EqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "EqPn1n2" "EqPn2n3")
 (simp (pf "n^1 eqd n^2"))
 (simp (pf "n^2 eqd n^3"))
@@ -1237,7 +1248,7 @@
 (save "EqPNatNcToEqPMR")
 
 ;; EqPNatMRToEqPNcLeft
-(set-goal "allnc n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> EqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> EqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "n^3" "EqPMRHyp")
 (elim "EqPMRHyp")
 (use "EqPNatNcZero")
@@ -1249,7 +1260,7 @@
 (save "EqPNatMRToEqPNcLeft")
 
 ;; EqPNatMRToEqPNcRight
-(set-goal "allnc n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> EqPNatNc n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(EqPNatMR n^1 n^2 n^3 -> EqPNatNc n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "EqPMRHyp")
 (elim "EqPMRHyp")
 (use "EqPNatNcZero")
@@ -1261,7 +1272,7 @@
 (save "EqPNatMRToEqPNcRight")
 
 ;; EfCoEqPNatMR
-(set-goal "allnc n^1,n^2,n^3(F -> CoEqPNatMR n^1 n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(F -> CoEqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "Absurd")
 (coind "Absurd")
 (assume "n^4" "n^5" "n^6" "Useless")
@@ -1285,7 +1296,7 @@
 (save "EfCoEqPNatMR")
 
 ;; EqPNatMRToCoEqPMR
-(set-goal "allnc n^1,n^2,n^3(
+(set-goal "all n^1,n^2,n^3(
  EqPNatMR n^1 n^2 n^3 -> CoEqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "Tn1n2n3")
 (coind "Tn1n2n3")
@@ -1343,7 +1354,7 @@
 (save "EqPNatMRToCoEqPMR")
 
 ;; CoEqPNatNcToCoTotalMR
-(set-goal "allnc n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatMR n^1 n^2)")
+(set-goal "all n^1,n^2(CoEqPNatNc n^1 n^2 -> CoTotalNatMR n^1 n^2)")
 (assume "n^1" "n^2" "n1~n2")
 (use (make-proof-in-aconst-form
       (imp-formulas-to-gfp-aconst
@@ -1383,7 +1394,7 @@
 (save "CoEqPNatNcToCoTotalMR")
 
 ;; CoTotalNatMRToCoEqPNc
-(set-goal "allnc n^1,n^2(CoTotalNatMR n^1 n^2 -> CoEqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2(CoTotalNatMR n^1 n^2 -> CoEqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "CoTn1n2")
 (use (make-proof-in-aconst-form
       (imp-formulas-to-gfp-aconst
@@ -1422,10 +1433,10 @@
 (save "CoTotalNatMRToCoEqPNc")
 
 ;; CoEqPNatMRRefl
-(set-goal "allnc n^(CoTotalNatNc n^ -> CoEqPNatMR n^ n^ n^)")
+(set-goal "all n^(CoTotalNatNc n^ -> CoEqPNatMR n^ n^ n^)")
 (assert
- "allnc n^1,n^2,n^3(CoTotalNatNc n^1 andnc n^1 eqd n^2 andnc n^2 eqd n^3 ->
-                    CoEqPNatMR n^1 n^2 n^3)")
+ "all n^1,n^2,n^3(CoTotalNatNc n^1 andnc n^1 eqd n^2 andnc n^2 eqd n^3 ->
+                  CoEqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3")
 (coind)
 (assume "n^4" "n^5" "n^6" "Conj")
@@ -1481,8 +1492,8 @@
 (save "CoEqPNatMRRefl")
 
 ;; CoEqPNatNcToCoEqPMR
-(set-goal "allnc n^1,n^2,n^3(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^3 ->
-                             CoEqPNatMR n^1 n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(CoEqPNatNc n^1 n^2 -> CoEqPNatNc n^2 n^3 ->
+                           CoEqPNatMR n^1 n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "CoEqPn1n2" "CoEqPn2n3")
 (simp (pf "n^1 eqd n^2"))
 (simp (pf "n^2 eqd n^3"))
@@ -1498,7 +1509,7 @@
 (save "CoEqPNatNcToCoEqPMR")
 
 ;; CoEqPNatMRToCoEqPNcLeft
-(set-goal "allnc n^1,n^2,n^3(CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^1 n^2)")
+(set-goal "all n^1,n^2,n^3(CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^1 n^2)")
 (assume "n^1" "n^2" "n^3" "CoEqPMRn1n2n3")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^3 CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^1 n^2")))
@@ -1540,7 +1551,7 @@
 (save "CoEqPNatMRToCoEqPNcLeft")
 
 ;; CoEqPNatMRToCoEqPNcRight
-(set-goal "allnc n^1,n^2,n^3(CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^2 n^3)")
+(set-goal "all n^1,n^2,n^3(CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^2 n^3)")
 (assume "n^1" "n^2" "n^3" "CoEqPMRn1n2n3")
 (use (imp-formulas-to-coind-proof
       (pf "exr n^1 CoEqPNatMR n^1 n^2 n^3 -> CoEqPNatNc n^2 n^3")))
@@ -1581,7 +1592,7 @@
 ;; (cp)
 (save "CoEqPNatMRToCoEqPNcRight")
 
-;; This concludes the correction of properties of TotalNat and EqPNat.
+;; This concludes the properties of TotalNat and EqPNat.
 
 ;; Program constants
 ;; =================
@@ -1753,7 +1764,7 @@
 
 (set-totality-goal "NatLt")
 (assert
- "allnc m^(TotalNat m^ -> allnc n^(TotalNat n^ -> TotalBoole(n^ <m^)))")
+ "all m^(TotalNat m^ -> all n^(TotalNat n^ -> TotalBoole(n^ <m^)))")
 (fold-alltotal)
 (ind)
 ;; 5,6
@@ -1848,7 +1859,7 @@
 
 (set-totality-goal "NatMax")
 (assert
- "allnc m^(TotalNat m^ -> allnc n^(TotalNat n^ -> TotalNat(n^ max m^)))")
+ "all m^(TotalNat m^ -> all n^(TotalNat n^ -> TotalNat(n^ max m^)))")
 (fold-alltotal)
 (ind)
 ;; 5,6
@@ -1881,7 +1892,7 @@
 
 (set-totality-goal "NatMin")
 (assert
- "allnc m^(TotalNat m^ -> allnc n^(TotalNat n^ -> TotalNat(n^ min m^)))")
+ "all m^(TotalNat m^ -> all n^(TotalNat n^ -> TotalNat(n^ min m^)))")
 (fold-alltotal)
 (ind)
 ;; 5,6
@@ -1969,10 +1980,6 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-
 ;; [n]
 ;;  (Rec nat=>(nat=>boole)=>nat)n([ws]0)
 ;;  ([n0,((nat=>boole)=>nat),ws]
@@ -2002,7 +2009,7 @@
 ;; Properties of NatPlus
 
 ;; NatPlusEqP
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> allnc m^1,m^2(EqPNat m^1 m^2 ->
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> all m^1,m^2(EqPNat m^1 m^2 ->
  EqPNat(n^1+m^1)(n^2+m^2)))")
 (assume "n^1" "n^2" "EqPn1n2" "m^1" "m^2" "EqPm1m2")
 (elim "EqPm1m2")
@@ -2149,7 +2156,7 @@
 (add-var-name "ns" "ms" (py "nat=>nat"))
 
 ;; NatEqCompat
-(set-goal "all n,m(n=m -> allnc ns(ns n=ns m))")
+(set-goal "all n,m(n=m -> all ns(ns n=ns m))")
 (ind)
   (cases)
     (assume "Useless" "ns")
@@ -2990,7 +2997,7 @@
 ;; Properties of NatMinus and Pred
 
 ;; PredEqP
-(set-goal "allnc n^,m^(EqPNat n^ m^ -> EqPNat(Pred n^)(Pred m^))")
+(set-goal "all n^,m^(EqPNat n^ m^ -> EqPNat(Pred n^)(Pred m^))")
 (assume "n^" "m^" "EqPnm")
 (elim "EqPnm")
 ;; 3,4
@@ -3004,7 +3011,7 @@
 (save "PredEqP")
 
 ;; NatMinusEqP
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> allnc m^1,m^2(EqPNat m^1 m^2 ->
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> all m^1,m^2(EqPNat m^1 m^2 ->
  EqPNat(n^1--m^1)(n^2--m^2)))")
 (assume "n^1" "n^2" "EqPn1n2" "m^1" "m^2" "EqPm1m2")
 (elim "EqPm1m2")
@@ -3117,7 +3124,7 @@
 ;; Properties of NatMax
 
 ;; NatMaxEqP
-(set-goal "allnc n^1,m^1(EqPNat n^1 m^1 -> allnc n^2,m^2(EqPNat n^2 m^2 ->
+(set-goal "all n^1,m^1(EqPNat n^1 m^1 -> all n^2,m^2(EqPNat n^2 m^2 ->
  EqPNat(n^1 max n^2)(m^1 max m^2)))")
 (assume "n^1" "m^1" "EqPn1m1" "n^2" "m^2" "EqPn2m2")
 (simp "<-" (pf "n^1 eqd m^1"))
@@ -3380,9 +3387,9 @@
 (save "NatMinEq2")
 
 ;; NatIfTotal
-(set-goal "allnc n^(TotalNat n^ ->
- allnc alpha^,(nat=>alpha)^(Total alpha^ ->
- allnc m^(TotalNat m^ -> Total((nat=>alpha)^ m^)) ->
+(set-goal "all n^(TotalNat n^ ->
+ all alpha^,(nat=>alpha)^(Total alpha^ ->
+ all m^(TotalNat m^ -> Total((nat=>alpha)^ m^)) ->
  Total[if n^ alpha^ (nat=>alpha)^]))")
 (assume "n^" "Tn" "alpha^" "(nat=>alpha)^" "Talpha" "Tf")
 (elim "Tn")
@@ -3396,8 +3403,7 @@
 (save "NatIfTotal")
 
 ;; NatEqTotal
-(set-goal "allnc n^(
- TotalNat n^ -> allnc m^(TotalNat m^ -> TotalBoole(n^ =m^)))")
+(set-goal "all n^(TotalNat n^ -> all m^(TotalNat m^ -> TotalBoole(n^ =m^)))")
 (fold-alltotal)
 (assume "n")
 (fold-alltotal)
@@ -3545,10 +3551,10 @@
 ;; AllBNatExt
 (set-goal (rename-variables (term-to-pure-ext-formula (pt "AllBNat"))))
 
-;; allnc n^,n^0(
+;; ?_1:all n^,n^0(
 ;;      EqPNat n^ n^0 -> 
-;;      allnc ws^,ws^0(
-;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
+;;      all ws^,ws^0(
+;;       all n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
 ;;       EqPBoole(AllBNat n^ ws^)(AllBNat n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2" "ws^1" "ws^2" "ExtHyp")
@@ -3594,9 +3600,9 @@
 ;; [n,ws](Rec nat=>boole)n True([n0,w][if w (ws n0) False])
 
 ;; AllBNatExtEqD
-(set-goal "allnc n^(TotalNatNc n^ -> 
- allnc ws^,ws^0(
-  allnc n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
+(set-goal "all n^(TotalNatNc n^ -> 
+ all ws^,ws^0(
+  all n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
   AllBNat n^ ws^ eqd AllBNat n^ ws^0))")
 (assume "n^" "Tn" "ws^1" "ws^2" "ExtHyp")
 (elim "Tn")
@@ -3619,10 +3625,10 @@
 ;; AllBNatTotalNc
 (set-goal (rename-variables (term-to-totalnc-formula (pt "AllBNat"))))
 
-;; allnc n^(
+;; ?^1:all n^(
 ;;      TotalNatNc n^ -> 
-;;      allnc ws^(
-;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
+;;      all ws^(
+;;       all n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
 ;;       TotalBooleNc(AllBNat n^ ws^)))
 
 (assume "n^" "Tn" "ws^" "Tws")
@@ -3646,10 +3652,10 @@
 ;; AllBNatExtNc
 (set-goal (rename-variables (term-to-pure-extnc-formula (pt "AllBNat"))))
 
-;; allnc n^,n^0(
+;; ?^1:all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc ws^,ws^0(
-;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
+;;      all ws^,ws^0(
+;;       all n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
 ;;       EqPBooleNc(AllBNat n^ ws^)(AllBNat n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2" "ws^1" "ws^2" "ExtHyp")
@@ -3684,7 +3690,7 @@
 (save "AllBNatExtNc")
 
 ;; AllBNatIntro
-(set-goal "allnc ws,n(all n1(n1<n -> ws n1) -> AllBNat n ws)")
+(set-goal "all ws,n(all n1(n1<n -> ws n1) -> AllBNat n ws)")
 (assume  "ws")
 (ind)
 (strip)
@@ -3707,7 +3713,7 @@
 (save "AllBNatIntro")
 
 ;; AllBNatElim
-(set-goal "allnc ws,n(AllBNat n ws -> all n1(n1<n -> ws n1))")
+(set-goal "all ws,n(AllBNat n ws -> all n1(n1<n -> ws n1))")
 (assume  "ws")
 (ind)
 (assume "Useless" "n1" "Absurd")
@@ -3758,8 +3764,7 @@
 ;; (cp)
 (save-totality)
 
-;; For efficiency reasons if is preferred over orb (i.e., over the
-;; term (ExBNat n nat=>boole orb ws n), since it computes
+;; For efficiency reasons if is preferred over orb, since it computes
 ;; its arguments only when necessary.
 
 ;; ExBNatIntro
@@ -3793,6 +3798,80 @@
 ;; (cp)
 (save "ExBNatIntro")
 
+;; ExBNatToExNc
+(set-goal "all ws,n(ExBNat n ws -> exnc m(m<n andnc ws m))")
+(assume "ws")
+(ind)
+;; 3,4
+(ng #t)
+(assume "Absurd")
+(intro 0 (pt "Zero"))
+(split)
+(use "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 4
+(assume "n" "IH")
+(ng #t)
+(cases (pt "ws n"))
+;; 13,14
+(assume "ws n" "Useless")
+(intro 0 (pt "n"))
+(split)
+(use "Truth")
+(use "ws n")
+;; 14
+(ng #t)
+(assume "NegH" "ExBH")
+(inst-with-to "IH" "ExBH" "IHInst")
+(by-assume "IHInst" "m" "mProp")
+(intro 0 (pt "m"))
+(split)
+(use "NatLtTrans" (pt "n"))
+(use "mProp")
+(use "Truth")
+(use "mProp")
+;; Proof finished.
+;; (cp)
+(save "ExBNatToExNc")
+
+;; ExNcToExBNat
+(set-goal "all ws,n(exnc m(m<n andnc ws m) -> ExBNat n ws)")
+(assume "ws")
+(ind)
+;; 3,4
+(assume "ExH")
+(by-assume "ExH" "m" "mProp")
+(use "EfAtom")
+(use "mProp")
+;; 4
+(assume "n" "IH" "ExH")
+(by-assume "ExH" "m" "mProp")
+(ng #t)
+(use "NatLtSuccCases" (pt "m") (pt "n"))
+;; 15-17
+(use "mProp")
+(assume "m<n")
+(assert "exnc m(m<n andnc ws m)")
+;; 19,20
+(intro 0 (pt "m"))
+(split)
+(use "m<n")
+(use "mProp")
+;; Assertion proved.
+(assume "A")
+(inst-with-to "IH" "A" "IHInst")
+(simp "IHInst")
+(use "Truth")
+;; 17
+(assume "m=n")
+(simp "<-" "m=n")
+(simp "mProp")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "ExNcToExBNat")
+
 ;; IfOrbEq
 (set-goal "all w1,w2 [if w1 True w2]=(w2 orb w1)")
 (cases)
@@ -3804,75 +3883,42 @@
 ;; (cp)
 (save "IfOrbEq")
 
-;; ExBNatElim
-(set-goal "all ws,n(ExBNat n ws -> allnc m(m<n -> ws m -> Pvar) -> Pvar)")
-(assume "ws")
-(ind)
-;; 3,4
-(ng #t)
-(assume "Absurd" "AllHyp")
-(use "AllHyp" (pt "Zero"))
-(use "Absurd")
-(use "EfAtom")
-(use "Absurd")
-;; 4
-(assume "n" "IH")
-(ng #t)
-(simp "IfOrbEq")
-(assume "OrHyp" "AllHyp")
-(use "OrElim" (pt "ExBNat n ws") (pt "ws n"))
-(use "OrHyp")
-(assume "ExbHyp")
-(use "IH")
-(use "ExbHyp")
-(assume "m" "m<n")
-(use "AllHyp")
-(use "NatLtTrans" (pt "n"))
-(use "m<n")
-(use "Truth")
-;; 16
-(assume "ws n")
-(use "AllHyp" (pt "n"))
-(use "Truth")
-(use "ws n")
-;; Proof finished.
-;; (cp)
-(save "ExBNatElim")
+;; Code discarded 2025-09-14.  Now proved without ExBNatElim
+;; ;; ExBNatToExNc
+;; (set-goal "all ws,n(ExBNat n ws -> exnc m(m<n andnc ws m))")
+;; (assume "ws" "n" "ExBNatHyp")
+;; (use "ExBNatElim" (pt "ws") (pt "n"))
+;; (use "ExBNatHyp")
+;; (assume "m" "m<n" "ws m")
+;; (intro 0 (pt "m"))
+;; (split)
+;; (use "m<n")
+;; (use "ws m")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExBNatToExNc")
 
-;; ExBNatToExNc
-(set-goal "all ws,n(ExBNat n ws -> exnc m(m<n andnc ws m))")
-(assume "ws" "n" "ExBNatHyp")
-(use "ExBNatElim" (pt "ws") (pt "n"))
-(use "ExBNatHyp")
-(assume "m" "m<n" "ws m")
-(intro 0 (pt "m"))
-(split)
-(use "m<n")
-(use "ws m")
-;; Proof finished.
-;; (cp)
-(save "ExBNatToExNc")
-
-;; ExNcToExBNat
-(set-goal "all ws,n(exnc m(m<n andnc ws m) -> ExBNat n ws)")
-(assume "ws" "n" "ExNcHyp")
-(by-assume "ExNcHyp" "m" "mProp")
-(use "ExBNatIntro" (pt "m"))
-(use "mProp")
-(use "mProp")
-;; Proof finished.
-;; (cp)
-(save "ExNcToExBNat")
+;; Commented out 2025-09-14.  Proved already.
+;; ;; ExNcToExBNat
+;; (set-goal "all ws,n(exnc m(m<n andnc ws m) -> ExBNat n ws)")
+;; (assume "ws" "n" "ExNcHyp")
+;; (by-assume "ExNcHyp" "m" "mProp")
+;; (use "ExBNatIntro" (pt "m"))
+;; (use "mProp")
+;; (use "mProp")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "ExNcToExBNat")
 
 ;; We have extensionality of NatLeast:
 
 ;; NatLeastExt
 (set-goal (rename-variables (term-to-pure-ext-formula (pt "NatLeast"))))
 
-;; allnc n^,n^0(
+;; all n^,n^0(
 ;;      EqPNat n^ n^0 -> 
-;;      allnc ws^,ws^0(
-;;       allnc n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
+;;      all ws^,ws^0(
+;;       all n^1,n^2(EqPNat n^1 n^2 -> EqPBoole(ws^ n^1)(ws^0 n^2)) -> 
 ;;       EqPNat(NatLeast n^ ws^)(NatLeast n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2")
@@ -3918,9 +3964,9 @@
 ;;    [if (ws 0) 0 (Succ(((nat=>boole)=>nat)([n1]ws(Succ n1))))])
 
 ;; NatLeastExtEqD
-(set-goal "allnc n^(TotalNatNc n^ -> 
- allnc ws^,ws^0(
-  allnc n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
+(set-goal "all n^(TotalNatNc n^ -> 
+ all ws^,ws^0(
+  all n^0(TotalNatNc n^0 -> ws^ n^0 eqd ws^0 n^0) ->
   NatLeast n^ ws^ eqd NatLeast n^ ws^0))")
 (assume "n^" "Tn")
 (elim "Tn")
@@ -3949,9 +3995,9 @@
 ;; Need BooleIfTotalNc (to be added to ets.scm)
 
 ;; BooleIfTotalNc
-(set-goal "allnc w^(
+(set-goal "all w^(
  TotalBooleNc w^ -> 
- allnc alpha^0,alpha^1(
+ all alpha^0,alpha^1(
   TotalNc alpha^0 -> TotalNc alpha^1 -> TotalNc[if w^ alpha^0 alpha^1]))")
 (assume "w^" "Tb" "alpha^1" "alpha^2" "Tx1" "Tx2")
 (elim "Tb")
@@ -3964,10 +4010,10 @@
 ;; NatLeastTotalNc
 (set-goal (rename-variables (term-to-totalnc-formula (pt "NatLeast"))))
 
-;; allnc n^(
+;; all n^(
 ;;      TotalNatNc n^ -> 
-;;      allnc ws^(
-;;       allnc n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
+;;      all ws^(
+;;       all n^0(TotalNatNc n^0 -> TotalBooleNc(ws^ n^0)) -> 
 ;;       TotalNatNc(NatLeast n^ ws^)))
 
 (assume "n^" "Tn")
@@ -3997,10 +4043,10 @@
 ;; NatLeastExtNc
 (set-goal (rename-variables (term-to-pure-extnc-formula (pt "NatLeast"))))
 
-;; allnc n^,n^0(
+;; all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc ws^,ws^0(
-;;       allnc n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
+;;      all ws^,ws^0(
+;;       all n^1,n^2(EqPNatNc n^1 n^2 -> EqPBooleNc(ws^ n^1)(ws^0 n^2)) -> 
 ;;       EqPNatNc(NatLeast n^ ws^)(NatLeast n^0 ws^0)))
 
 (assume "n^1" "n^2" "n1=n2")
@@ -4123,7 +4169,7 @@
 (save "PropNatLeast")
 
 ;; EqPNatNcPlus
-(set-goal "allnc n^1,n^2,m^(
+(set-goal "all n^1,n^2,m^(
  TotalNat m^ -> EqPNat n^1 n^2 -> EqPNatNc(n^1+m^)(n^2+m^))")
 (assume "n^1" "n^2" "m^" "Tm")
 (elim "Tm")
@@ -4145,13 +4191,13 @@
 ;; NatNatBooleTotalToExt NatNatNatTotalToExt.  Same for Nc.
 
 ;; NatNatTotalToExt
-(set-goal "all ns allnc n^,n^0(EqPNat n^ n^0 -> EqPNat(ns n^)(ns n^0))")
+(set-goal "all ns,n^,n^0(EqPNat n^ n^0 -> EqPNat(ns n^)(ns n^0))")
 (use
  "AllTotalIntro"
  (py "ns")
  (make-cterm
   (pv "ns^")
-  (pf "allnc n^,n^0(EqPNat n^ n^0 -> EqPNat(ns^ n^)(ns^ n^0))"))
+  (pf "all n^,n^0(EqPNat n^ n^0 -> EqPNat(ns^ n^)(ns^ n^0))"))
  "?")
 (assume "ns^" "Tg" "n^1" "n^2" "EqPn1n2")
 ;; (inst-with-to "EqPNatNcToEqD" (pt "n^1") (pt "n^2") "EqPn1n2" "n1=n2")
@@ -4176,13 +4222,13 @@
 ;;  cEqPNatRefl(ns(cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n))))
 
 ;; NatNatTotalToExtNc
-(set-goal "allnc ns,n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns n^)(ns n^0))")
+(set-goal "all ns,n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns n^)(ns n^0))")
 (use-with
  "AllncTotalIntro"
  (py "ns")
  (make-cterm
   (pv "ns^")
-  (pf "allnc n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns^ n^)(ns^ n^0))"))
+  (pf "all n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns^ n^)(ns^ n^0))"))
  "?")
 (assume "ns^" "Tns" "n^1" "n^2" "EqPn1n2")
 (inst-with-to "EqPNatNcToEqD" (pt "n^1") (pt "n^2") "EqPn1n2" "n1=n2")
@@ -4195,83 +4241,67 @@
 ;; (cp)
 (save "NatNatTotalToExtNc")
 
-;; NatNatExtToTotal
-(set-goal "all ns(allnc n^,n^0(EqPNat n^ n^0 -> EqPNat(ns n^)(ns n^0)) ->
- all n TotalNat(ns n))")
-(assume "ns" "nsExt")
-(use "AllTotalIntro")
-(assume "n^" "Tn")
-(use "EqPNatToTotalLeft" (pt "ns n^"))
-(use "nsExt")
-(use "EqPNatRefl")
-(use "Tn")
-;; Proof finished.
-;; (cp)
-(save "NatNatExtToTotal")
+;; Code discarded 2025-09-13
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [ns,ns0,n]cEqPNatToTotalLeft(ns0(cEqPNatRefl n))
+;; ;; NatNatExtToTotalNc
+;; (set-goal
+;;  "all ns^(all n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns^ n^)(ns^ n^0)) ->
+;;  all n^ TotalNatNc(ns^ n^))")
+;; (assume "ns^" "nsExt" "n^")
 
-;; NatNatExtToTotalNc
-(set-goal
- "allnc ns^(allnc n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(ns^ n^)(ns^ n^0)) ->
- allnc n TotalNatNc(ns^ n))")
-(assume "ns^" "nsExt")
-(use "AllncTotalIntro")
-(assume "n^" "Tn")
-(use "EqPNatNcToTotalNcLeft" (pt "ns^ n^"))
-(use "nsExt")
-(use "EqPNatNcRefl")
-(use "Tn")
-;; Proof finished.
-;; (cp)
-(save "NatNatExtToTotalNc")
+;; (use "AllncTotalIntro")
+;; (assume "n^" "Tn")
+;; (use "EqPNatNcToTotalNcLeft" (pt "ns^ n^"))
+;; (use "nsExt")
+;; (use "EqPNatNcRefl")
+;; (use "Tn")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatNatExtToTotalNc")
 
-;; NatNatBooleTotalToExt
-(set-goal "all nat=>nat=>boole allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(
- EqPNat n^1 n^2 -> 
- EqPBoole((nat=>nat=>boole)n^ n^1)((nat=>nat=>boole)n^0 n^2)))")
-(use
- "AllTotalIntro"
- (py "nat=>nat=>boole")
- (make-cterm
-  (pv "nat=>nat=>boole^")
-  (pf "allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(EqPNat n^1 n^2 ->
-       EqPBoole(nat=>nat=>boole^ n^ n^1)(nat=>nat=>boole^ n^0 n^2)))"))
- "?")
-(assume "nat=>nat=>boole^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
-(simp (pf "n^1 eqd n^2"))
-(simp (pf "n^3 eqd n^4"))
-(use "EqPBooleRefl")
-(use "Tf")
-(use "EqPNatToTotalLeft" (pt "n^2"))
-(use "EqPNatRefl")
-(use "EqPNatToTotalRight" (pt "n^1"))
-(use "EqPn1n2")
-(use "EqPNatToTotalLeft" (pt "n^4"))
-(use "EqPNatRefl")
-(use "EqPNatToTotalRight" (pt "n^3"))
-(use "EqPn3n4")
-(use "EqPNatNcToEqD")
-(use "EqPn3n4")
-(use "EqPNatNcToEqD")
-(use "EqPn1n2")
-;; Proof finished.
-;; (cp)
-(save "NatNatBooleTotalToExt")
+;; ;; NatNatBooleTotalToExt
+;; (set-goal "all nat=>nat=>boole allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(
+;;  EqPNat n^1 n^2 -> 
+;;  EqPBoole((nat=>nat=>boole)n^ n^1)((nat=>nat=>boole)n^0 n^2)))")
+;; (use
+;;  "AllTotalIntro"
+;;  (py "nat=>nat=>boole")
+;;  (make-cterm
+;;   (pv "nat=>nat=>boole^")
+;;   (pf "allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(EqPNat n^1 n^2 ->
+;;        EqPBoole(nat=>nat=>boole^ n^ n^1)(nat=>nat=>boole^ n^0 n^2)))"))
+;;  "?")
+;; (assume "nat=>nat=>boole^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
+;; (simp (pf "n^1 eqd n^2"))
+;; (simp (pf "n^3 eqd n^4"))
+;; (use "EqPBooleRefl")
+;; (use "Tf")
+;; (use "EqPNatToTotalLeft" (pt "n^2"))
+;; (use "EqPNatRefl")
+;; (use "EqPNatToTotalRight" (pt "n^1"))
+;; (use "EqPn1n2")
+;; (use "EqPNatToTotalLeft" (pt "n^4"))
+;; (use "EqPNatRefl")
+;; (use "EqPNatToTotalRight" (pt "n^3"))
+;; (use "EqPn3n4")
+;; (use "EqPNatNcToEqD")
+;; (use "EqPn3n4")
+;; (use "EqPNatNcToEqD")
+;; (use "EqPn1n2")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatNatBooleTotalToExt")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
+;; ;; (pp neterm)
 
-;; [(nat=>nat=>boole),n,n0]
-;;  (nat=>nat=>boole)(cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n)))
-;;  (cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n0)))
+;; ;; [(nat=>nat=>boole),n,n0]
+;; ;;  (nat=>nat=>boole)(cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n)))
+;; ;;  (cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n0)))
 
 ;; NatNatBooleTotalToExtNc
-(set-goal "allnc nat=>nat=>boole,n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(
+(set-goal "all nat=>nat=>boole,n^,n^0(EqPNatNc n^ n^0 -> all n^1,n^2(
  EqPNatNc n^1 n^2 -> 
  EqPBooleNc((nat=>nat=>boole)n^ n^1)((nat=>nat=>boole)n^0 n^2)))")
 (use-with
@@ -4279,7 +4309,7 @@
  (py "nat=>nat=>boole")
  (make-cterm
   (pv "nat=>nat=>boole^")
-  (pf "allnc n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(EqPNatNc n^1 n^2 ->
+  (pf "all n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(EqPNatNc n^1 n^2 ->
        EqPBooleNc(nat=>nat=>boole^ n^ n^1)(nat=>nat=>boole^ n^0 n^2)))"))
  "?")
 (assume "nat=>nat=>boole^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
@@ -4297,50 +4327,51 @@
 ;; (cp)
 (save "NatNatBooleTotalToExtNc")
 
-;; NatNatNatTotalToExt
-(set-goal "all nat=>nat=>nat allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(
- EqPNat n^1 n^2 -> 
- EqPNat((nat=>nat=>nat)n^ n^1)((nat=>nat=>nat)n^0 n^2)))")
-(use
- "AllTotalIntro"
- (py "nat=>nat=>nat")
- (make-cterm
-  (pv "nat=>nat=>nat^")
-  (pf "allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(EqPNat n^1 n^2 ->
-       EqPNat(nat=>nat=>nat^ n^ n^1)(nat=>nat=>nat^ n^0 n^2)))"))
- "?")
-(assume "nat=>nat=>nat^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
-(simp (pf "n^1 eqd n^2"))
-(simp (pf "n^3 eqd n^4"))
-(use "EqPNatRefl")
-(use "Tf")
-(use "EqPNatToTotalLeft" (pt "n^2"))
-(use "EqPNatRefl")
-(use "EqPNatToTotalRight" (pt "n^1"))
-(use "EqPn1n2")
-(use "EqPNatToTotalLeft" (pt "n^4"))
-(use "EqPNatRefl")
-(use "EqPNatToTotalRight" (pt "n^3"))
-(use "EqPn3n4")
-(use "EqPNatNcToEqD")
-(use "EqPn3n4")
-(use "EqPNatNcToEqD")
-(use "EqPn1n2")
-;; Proof finished.
-;; (cp)
-(save "NatNatNatTotalToExt")
+;; Code discarded 2025-09-13
+;; ;; NatNatNatTotalToExt
+;; (set-goal "all nat=>nat=>nat allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(
+;;  EqPNat n^1 n^2 -> 
+;;  EqPNat((nat=>nat=>nat)n^ n^1)((nat=>nat=>nat)n^0 n^2)))")
+;; (use
+;;  "AllTotalIntro"
+;;  (py "nat=>nat=>nat")
+;;  (make-cterm
+;;   (pv "nat=>nat=>nat^")
+;;   (pf "allnc n^,n^0(EqPNat n^ n^0 -> allnc n^1,n^2(EqPNat n^1 n^2 ->
+;;        EqPNat(nat=>nat=>nat^ n^ n^1)(nat=>nat=>nat^ n^0 n^2)))"))
+;;  "?")
+;; (assume "nat=>nat=>nat^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
+;; (simp (pf "n^1 eqd n^2"))
+;; (simp (pf "n^3 eqd n^4"))
+;; (use "EqPNatRefl")
+;; (use "Tf")
+;; (use "EqPNatToTotalLeft" (pt "n^2"))
+;; (use "EqPNatRefl")
+;; (use "EqPNatToTotalRight" (pt "n^1"))
+;; (use "EqPn1n2")
+;; (use "EqPNatToTotalLeft" (pt "n^4"))
+;; (use "EqPNatRefl")
+;; (use "EqPNatToTotalRight" (pt "n^3"))
+;; (use "EqPn3n4")
+;; (use "EqPNatNcToEqD")
+;; (use "EqPn3n4")
+;; (use "EqPNatNcToEqD")
+;; (use "EqPn1n2")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatNatNatTotalToExt")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
+;; ;; (pp neterm)
 
-;; [(nat=>nat=>nat),n,n0]
-;;  cEqPNatRefl
-;;  ((nat=>nat=>nat)(cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n)))
-;;   (cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n0))))
+;; ;; [(nat=>nat=>nat),n,n0]
+;; ;;  cEqPNatRefl
+;; ;;  ((nat=>nat=>nat)(cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n)))
+;; ;;   (cEqPNatToTotalLeft(cEqPNatRefl(cEqPNatToTotalRight n0))))
 
 ;; NatNatNatTotalToExtNc
-(set-goal "allnc nat=>nat=>nat,n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(
+(set-goal "all nat=>nat=>nat,n^,n^0(EqPNatNc n^ n^0 -> all n^1,n^2(
  EqPNatNc n^1 n^2 -> 
  EqPNatNc((nat=>nat=>nat)n^ n^1)((nat=>nat=>nat)n^0 n^2)))")
 (use-with
@@ -4348,7 +4379,7 @@
  (py "nat=>nat=>nat")
  (make-cterm
   (pv "nat=>nat=>nat^")
-  (pf "allnc n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(EqPNatNc n^1 n^2 ->
+  (pf "all n^,n^0(EqPNatNc n^ n^0 -> allnc n^1,n^2(EqPNatNc n^1 n^2 ->
        EqPNatNc(nat=>nat=>nat^ n^ n^1)(nat=>nat=>nat^ n^0 n^2)))"))
  "?")
 (assume "nat=>nat=>nat^" "Tf" "n^1" "n^2" "EqPn1n2" "n^3" "n^4" "EqPn3n4")
@@ -4368,66 +4399,67 @@
 
 ;; We have extensionality of NatLeastUp:
 
-;; NatLeastUpExt
-(set-goal (rename-variables (term-to-pure-ext-formula (pt "NatLeastUp"))))
+;; Code discarded 2025-09-13
+;; ;; NatLeastUpExt
+;; (set-goal (rename-variables (term-to-pure-ext-formula (pt "NatLeastUp"))))
 
-;; allnc n^,n^0(
-;;      EqPNat n^ n^0 -> 
-;;      allnc n^1,n^2(
-;;       EqPNat n^1 n^2 -> 
-;;       allnc ws^,ws^0(
-;;        allnc n^3,n^4(EqPNat n^3 n^4 -> EqPBoole(ws^ n^3)(ws^0 n^4)) -> 
-;;        EqPNat(NatLeastUp n^ n^1 ws^)(NatLeastUp n^0 n^2 ws^0))))
+;; ;; allnc n^,n^0(
+;; ;;      EqPNat n^ n^0 -> 
+;; ;;      allnc n^1,n^2(
+;; ;;       EqPNat n^1 n^2 -> 
+;; ;;       allnc ws^,ws^0(
+;; ;;        allnc n^3,n^4(EqPNat n^3 n^4 -> EqPBoole(ws^ n^3)(ws^0 n^4)) -> 
+;; ;;        EqPNat(NatLeastUp n^ n^1 ws^)(NatLeastUp n^0 n^2 ws^0))))
 
-(assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ws^1" "ws^2" "EqPws")
-(ng)
-(use "BooleIfEqP")
-;; 4-6
-(use "NatNatBooleTotalToExt")
-(use "n1=n2")
-(use "n3=n4")
-;; 5
-(use "NatNatNatTotalToExt")
-(use "NatLeastExt")
-(use "NatNatNatTotalToExt")
-(use "n3=n4")
-(use "n1=n2")
-(ng)
-(assume "n^5" "n^6" "n5=n6")
-(use "EqPws")
-(use "NatNatNatTotalToExt")
-(use "n5=n6")
-(use "n1=n2")
-(use "n1=n2")
-;; 6
-(intro 0)
-;; Proof finished.
-;; (cp)
-(save "NatLeastUpExt")
+;; (assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ws^1" "ws^2" "EqPws")
+;; (ng)
+;; (use "BooleIfEqP")
+;; ;; 4-6
+;; (use "NatNatBooleTotalToExt")
+;; (use "n1=n2")
+;; (use "n3=n4")
+;; ;; 5
+;; (use "NatNatNatTotalToExt")
+;; (use "NatLeastExt")
+;; (use "NatNatNatTotalToExt")
+;; (use "n3=n4")
+;; (use "n1=n2")
+;; (ng)
+;; (assume "n^5" "n^6" "n5=n6")
+;; (use "EqPws")
+;; (use "NatNatNatTotalToExt")
+;; (use "n5=n6")
+;; (use "n1=n2")
+;; (use "n1=n2")
+;; ;; 6
+;; (intro 0)
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatLeastUpExt")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
+;; ;; (pp neterm)
 
-;; [n,n0,ws]
-;;  [if (cNatNatBooleTotalToExt NatLe n n0)
-;;    (cNatNatNatTotalToExt NatPlus
-;;    (cNatLeastExt(cNatNatNatTotalToExt NatMinus n0 n)
-;;     ([n1]ws(cNatNatNatTotalToExt NatPlus n1 n)))
-;;    n)
-;;    0]
+;; ;; [n,n0,ws]
+;; ;;  [if (cNatNatBooleTotalToExt NatLe n n0)
+;; ;;    (cNatNatNatTotalToExt NatPlus
+;; ;;    (cNatLeastExt(cNatNatNatTotalToExt NatMinus n0 n)
+;; ;;     ([n1]ws(cNatNatNatTotalToExt NatPlus n1 n)))
+;; ;;    n)
+;; ;;    0]
 
-;; Same for nc
+;; ;; Same for nc
 
 ;; NatLeastUpTotalNc
 (set-goal (rename-variables (term-to-totalnc-formula (pt "NatLeastUp"))))
 
-;; allnc n^(
+;; all n^(
 ;;      TotalNatNc n^ -> 
-;;      allnc n^0(
+;;      all n^0(
 ;;       TotalNatNc n^0 -> 
-;;       allnc ws^(
-;;        allnc n^1(TotalNatNc n^1 -> TotalBooleNc(ws^ n^1)) -> 
+;;       all ws^(
+;;        all n^1(TotalNatNc n^1 -> TotalBooleNc(ws^ n^1)) -> 
 ;;        TotalNatNc(NatLeastUp n^ n^0 ws^))))
 
 (assume "n^1" "Tn1" "n^2" "Tn2" "ws^" "Tws")
@@ -4456,12 +4488,12 @@
 ;; NatLeastUpExtNc
 (set-goal (rename-variables (term-to-pure-extnc-formula (pt "NatLeastUp"))))
 
-;; allnc n^,n^0(
+;; all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc n^1,n^2(
+;;      all n^1,n^2(
 ;;       EqPNatNc n^1 n^2 -> 
-;;       allnc ws^,ws^0(
-;;        allnc n^3,n^4(EqPNatNc n^3 n^4 -> EqPBooleNc(ws^ n^3)(ws^0 n^4)) -> 
+;;       all ws^,ws^0(
+;;        all n^3,n^4(EqPNatNc n^3 n^4 -> EqPBooleNc(ws^ n^3)(ws^0 n^4)) -> 
 ;;        EqPNatNc(NatLeastUp n^ n^1 ws^)(NatLeastUp n^0 n^2 ws^0))))
 
 (assume "n^1" "n^2" "n1=n2" "n^3" "n^4" "n3=n4" "ws^1" "ws^2" "EqPws")
@@ -4492,7 +4524,7 @@
 
 ;; We postpone proofs of the NatLeastUpBound NatLeastUpLBound
 ;; NatLeastUpLeIntro NatLeastUpLtElim NatLeastUpZero since they use
-;; monotonicity properties of NatLt which are only proved later.
+;; monotonicity properties of NatLt which are proved later.
 
 ;; We add some further rewrite rules and theorems.  The order is
 ;; somewhat delicate, since the proofs can depend on which rewrite
@@ -4706,7 +4738,9 @@
 (cases)
 (assume "l" "l0")
 (ng #t)
-(use "Efq")
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
 (ng #t)
 (use "IH")
 ;; Proof finished.
@@ -4734,7 +4768,9 @@
 (cases)
 (assume "n<=m")
 (ng #t)
-(use "Efq")
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
 (ng #t)
 (use "IH")
 ;; Proof finished.
@@ -5806,7 +5842,7 @@
 ;; alpha for nat) of
 
 ;; (pp "EqPNatRefl")
-;; allnc n^(TotalNat n^ -> EqPNat n^ n^)
+;; all n^(TotalNat n^ -> EqPNat n^ n^)
 
 ;; This is provable for closed finitary types (Lemma 3.3.1 ss19/ml).
 ;; We could take the general forms as global assumption, where alpha
@@ -5849,24 +5885,22 @@
 ;; clauses of EqPNatNc
 
 (pp "EqPNatNcSucc")
-;; allnc n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(Succ n^)(Succ n^0))
+;; all n^,n^0(EqPNatNc n^ n^0 -> EqPNatNc(Succ n^)(Succ n^0))
 
 ;; NatRecExtNc
 (set-goal
  (rename-variables (term-to-pure-extnc-formula (pt "(Rec nat=>alpha)"))))
-;; ?^1:allnc n^,n^0(
+
+;; all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc alpha^,alpha^0(
-;;       EqPNc alpha^ alpha^0 -> 
-;;       allnc (nat=>alpha=>alpha)^,(nat=>alpha=>alpha)^0(
-;;        allnc n^1,n^2(
+;;      all x^,x^0(
+;;       EqPNc x^ x^0 -> 
+;;       all f^,f^0(
+;;        all n^1,n^2(
 ;;         EqPNatNc n^1 n^2 -> 
-;;         allnc alpha^1,alpha^2(
-;;          EqPNc alpha^1 alpha^2 -> 
-;; 	       EqPNc((nat=>alpha=>alpha)^ n^1 alpha^1)
-;; 	       ((nat=>alpha=>alpha)^0 n^2 alpha^2))) -> 
-;;        EqPNc((Rec nat=>alpha)n^ alpha^(nat=>alpha=>alpha)^)
-;;        ((Rec nat=>alpha)n^0 alpha^0(nat=>alpha=>alpha)^0))))
+;;         all x^1,x^2(EqPNc x^1 x^2 -> EqPNc(f^ n^1 x^1)(f^0 n^2 x^2))) -> 
+;;        EqPNc((Rec nat=>alpha)n^ x^ f^)((Rec nat=>alpha)n^0 x^0 f^0))))
+
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -5892,21 +5926,20 @@
 	   (nf (term-to-pure-extnc-formula
 		(pt "[n,x,nat=>alpha][if n x nat=>alpha]")))))
 
-;; allnc n^,n^0(
+;; all n^,n^0(
 ;;      EqPNatNc n^ n^0 -> 
-;;      allnc x^,x^0(
+;;      all x^,x^0(
 ;;       EqPNc x^ x^0 -> 
-;;       allnc (nat=>alpha)^,(nat=>alpha)^0(
-;;        allnc n^1,n^2(
-;;         EqPNatNc n^1 n^2 -> EqPNc((nat=>alpha)^ n^1)((nat=>alpha)^0 n^2)) -> 
-;;        EqPNc[if n^ x^ (nat=>alpha)^][if n^0 x^0 (nat=>alpha)^0])))
+;;       all xs^,xs^0(
+;;        all n^1,n^2(EqPNatNc n^1 n^2 -> EqPNc(xs^ n^1)(xs^0 n^2)) -> 
+;;        EqPNc[if n^ x^ xs^][if n^0 x^0 xs^0])))
 
-(assert "allnc x^,x^0(
+(assert "all x^,x^0(
      EqPNc x^ x^0 -> 
-     allnc (nat=>alpha)^,(nat=>alpha)^0(
-      allnc n^,n^0(
+     all (nat=>alpha)^,(nat=>alpha)^0(
+      all n^,n^0(
        EqPNatNc n^ n^0 -> EqPNc((nat=>alpha)^ n^)((nat=>alpha)^0 n^0)) -> 
-      allnc n^,n^0(
+      all n^,n^0(
        EqPNatNc n^ n^0 -> 
        EqPNc[if n^ x^ (nat=>alpha)^][if n^0 x^0 (nat=>alpha)^0])))")
 
@@ -5936,10 +5969,10 @@
 ;; NatDestrExtNc
 (set-goal
  (rename-variables
-  (term-to-pure-extnc-formula
-   (pt "(Destr nat)")
-   (make-arrow (make-alg "conat") (make-alg "uysum" (make-alg "conat"))))))
-;; ?^1:allnc n^,n^0(
+  (term-to-pure-coextnc-formula
+   (pt "(Destr nat)"))))
+;;   (make-arrow (make-alg "conat") (make-alg "uysum" (make-alg "conat"))))))
+;; ?^1:all n^,n^0(
 ;;      CoEqPNatNc n^ n^0 -> 
 ;;      (REqPUysumNc (cterm (n^1,n^2) CoEqPNatNc n^1 n^2))(Des n^)(Des n^0))
 (assume "n^1" "n^2" "n1~~n2")
@@ -5985,7 +6018,7 @@
 ;; NatCoRec0 NatCoRec1L NatCoRec1R.
 
 (add-var-name "gam" (py "gamma"))
-;;(add-var-name "w" (py "gamma"))
+;; (add-var-name "w" (py "gamma"))
 (add-var-name "g" (py "gamma=>uysum(nat ysum gamma)"))
 
 ;; NatCoRec0
@@ -6039,8 +6072,8 @@
 ;; (add-var-name "h" (py "gamma=>uysum(nat ysum gamma)"))
 
 ;; NatCoRecExtNcAux
-(set-goal "allnc g^1,g^2(
-     allnc gam^1,gam^2(
+(set-goal "all g^1,g^2(
+     all gam^1,gam^2(
       EqPNc gam^1 gam^2 -> 
       g^1 gam^1 eqd(DummyL nat ysum gamma) andnc 
       g^2 gam^2 eqd(DummyL nat ysum gamma) ornc
@@ -6050,7 +6083,7 @@
       exnc gam^3,gam^4(
        g^1 gam^1 eqd Inr((InR gamma nat)gam^3) andnc
        g^2 gam^2 eqd Inr((InR gamma nat)gam^4) andnc EqPNc gam^3 gam^4)) -> 
-     allnc n^1,n^2(
+     all n^1,n^2(
       exnc gam^1,gam^2(
        n^1 eqd(CoRec gamma=>nat)gam^1 g^1 andnc
        n^2 eqd(CoRec gamma=>nat)gam^2 g^2 andnc EqPNc gam^1 gam^2) -> 
@@ -6058,7 +6091,7 @@
 (assume "g^1" "g^2" "g1=g2" "n^1" "n^2")
 (use (imp-formulas-to-coind-proof
    (pf "exnc gam^1,gam^2(n^1 eqd(CoRec gamma=>nat)gam^1 g^1 andnc
-                     n^2 eqd(CoRec gamma=>nat)gam^2 g^2 andnc EqPNc gam^1 gam^2) ->
+         n^2 eqd(CoRec gamma=>nat)gam^2 g^2 andnc EqPNc gam^1 gam^2) ->
         CoEqPNatNc n^1 n^2")))
 (assume "n^3" "n^4" "ExHyp")
 (by-assume "ExHyp" "gam^1" "gam1Prop")
@@ -6137,106 +6170,109 @@
 ;; gamma=>uysum(nat ysum gamma).  We can keep ngam as it is, but only
 ;; correct the cotype of (CoRec gamma=>nat)
 
-;; NatCoRecExtNc
-(set-goal (rename-variables (term-to-pure-extnc-formula
-			     (pt "(CoRec gamma=>nat)")
-			     (make-arrow
-			      (py "gamma")
-			      (make-arrow
-			       (make-arrow
-				(py "gamma")
-				(make-alg "uysum"
-					  (make-alg "ysum" (make-alg "conat")
-						    (py "gamma"))))
-			       (make-alg "conat"))))))
-;; allnc gam^,gam^0(
-;;      EqPNc gam^ gam^0 -> 
-;;      allnc g^,g^0(
-;;       allnc gam^1,gam^2(
-;;        EqPNc gam^1 gam^2 -> 
-;;        (REqPUysumNc (cterm (ngam^,ngam^0) 
-;;                       (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
-;;                         (cterm (gam^3,gam^4) EqPNc gam^3 gam^4))
-;;                       ngam^ 
-;;                       ngam^0))
-;;        (g^ gam^1)
-;;        (g^0 gam^2)) -> 
-;;       CoEqPNatNc((CoRec gamma=>nat)gam^ g^)((CoRec gamma=>nat)gam^0 g^0)))
-(assert "allnc g^,g^0(
-     allnc gam^,gam^0(
-      EqPNc gam^ gam^0 -> 
-      (REqPUysumNc (cterm (ngam^,ngam^0) 
-                     (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
-                       (cterm (gam^1,gam^2) EqPNc gam^1 gam^2))
-                     ngam^ 
-                     ngam^0))
-      (g^ gam^)
-      (g^0 gam^0)) -> 
-     allnc gam^,gam^0(
-      EqPNc gam^ gam^0 -> 
-     allnc n^1,n^2(
-      exnc gam^1,gam^2(
-       n^1 eqd(CoRec gamma=>nat)gam^1 g^ andnc
-       n^2 eqd(CoRec gamma=>nat)gam^2 g^0 andnc EqPNc gam^1 gam^2) -> 
-      CoEqPNatNc n^1 n^2)))")
-(assume "g^1" "g^2" "g1=g2" "gam^1" "gam^2" "gam1=gam2")
-(use  "NatCoRecExtNcAux")
-(assume "gam^" "gam^0" "gam=gam0")
-(inst-with-to "g1=g2" (pt "gam^") (pt "gam^0") "gam=gam0" "Inst")
-(drop "g1=g2")
-(elim "Inst")
-;; 10,11
-(drop "Inst")
-(intro 0)
-(split)
-(use "InitEqD")
-(use "InitEqD")
-;; 11
-(drop "Inst")
-(assume "ngam^1" "ngam^2" "YsumHyp")
-(intro 1)
-(elim "YsumHyp")
-;; 19,20
-(drop "YsumHyp")
-(assume "n^1" "n^2" "n1=n2")
-(intro 0)
-(intro 0 (pt "n^1"))
-(intro 0 (pt "n^2"))
-(split)
-(use "InitEqD")
-(split)
-(use "InitEqD")
-;; (use "EqPNatNcToCoEqPNc")
-(use "n1=n2")
-;; 20
-(drop "YsumHyp")
-(assume "gam^3" "gam^4" "gam3=gam4")
-(intro 1)
-(intro 0 (pt "gam^3"))
-(intro 0 (pt "gam^4"))
-(split)
-(use "InitEqD")
-(split)
-(use "InitEqD")
-(use "gam3=gam4")
-;; Assertion proved.
-(assume "Assertion" "gam^1" "gam^2" "gam1=gam2" "g^1" "g^2" "g1g2Prop")
-(inst-with-to
- "Assertion"
- (pt "g^1") (pt "g^2") "g1g2Prop" (pt "gam^1") (pt "gam^2") "gam1=gam2" "AInst")
-(drop "Assertion" "g1g2Prop")
-(use "AInst")
-(drop "AInst")
-(intro 0 (pt "gam^1"))
-(intro 0 (pt "gam^2"))
-(split)
-(use "InitEqD")
-(split)
-(use "InitEqD")
-(use "gam1=gam2")
-;; Proof finished.
-;; (cp)
-(save "NatCoRecExtNc")
+;; Code discarded 2025-10-10: not needed
+;; ;; NatCoRecExtNc
+;; (set-goal (rename-variables (term-to-pure-extnc-formula
+;; 			     (pt "(CoRec gamma=>nat)")
+;; 			     (make-arrow
+;; 			      (py "gamma")
+;; 			      (make-arrow
+;; 			       (make-arrow
+;; 				(py "gamma")
+;; 				(make-alg "uysum"
+;; 					  (make-alg "ysum" (make-alg "conat")
+;; 						    (py "gamma"))))
+;; 			       (make-alg "conat"))))))
+
+;; ;; all gam^,gam^0(
+;; ;;      EqPNc gam^ gam^0 -> 
+;; ;;      all g^,g^0(
+;; ;;       all gam^1,gam^2(
+;; ;;        EqPNc gam^1 gam^2 -> 
+;; ;;        (REqPUysumNc (cterm (ngam^,ngam^0) 
+;; ;;                       (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
+;; ;;                         (cterm (gam^3,gam^4) EqPNc gam^3 gam^4))
+;; ;;                       ngam^ 
+;; ;;                       ngam^0))
+;; ;;        (g^ gam^1)
+;; ;;        (g^0 gam^2)) -> 
+;; ;;       CoEqPNatNc((CoRec gamma=>nat)gam^ g^)((CoRec gamma=>nat)gam^0 g^0)))
+
+;; (assert "all g^,g^0(
+;;      all gam^,gam^0(
+;;       EqPNc gam^ gam^0 -> 
+;;       (REqPUysumNc (cterm (ngam^,ngam^0) 
+;;                      (REqPYsumNc (cterm (n^,n^0) CoEqPNatNc n^ n^0)
+;;                        (cterm (gam^1,gam^2) EqPNc gam^1 gam^2))
+;;                      ngam^ 
+;;                      ngam^0))
+;;       (g^ gam^)
+;;       (g^0 gam^0)) -> 
+;;      all gam^,gam^0(
+;;       EqPNc gam^ gam^0 -> 
+;;      all n^1,n^2(
+;;       exnc gam^1,gam^2(
+;;        n^1 eqd(CoRec gamma=>nat)gam^1 g^ andnc
+;;        n^2 eqd(CoRec gamma=>nat)gam^2 g^0 andnc EqPNc gam^1 gam^2) -> 
+;;       CoEqPNatNc n^1 n^2)))")
+;; (assume "g^1" "g^2" "g1=g2" "gam^1" "gam^2" "gam1=gam2")
+;; (use  "NatCoRecExtNcAux")
+;; (assume "gam^" "gam^0" "gam=gam0")
+;; (inst-with-to "g1=g2" (pt "gam^") (pt "gam^0") "gam=gam0" "Inst")
+;; (drop "g1=g2")
+;; (elim "Inst")
+;; ;; 10,11
+;; (drop "Inst")
+;; (intro 0)
+;; (split)
+;; (use "InitEqD")
+;; (use "InitEqD")
+;; ;; 11
+;; (drop "Inst")
+;; (assume "ngam^1" "ngam^2" "YsumHyp")
+;; (intro 1)
+;; (elim "YsumHyp")
+;; ;; 19,20
+;; (drop "YsumHyp")
+;; (assume "n^1" "n^2" "n1=n2")
+;; (intro 0)
+;; (intro 0 (pt "n^1"))
+;; (intro 0 (pt "n^2"))
+;; (split)
+;; (use "InitEqD")
+;; (split)
+;; (use "InitEqD")
+;; ;; (use "EqPNatNcToCoEqPNc")
+;; (use "n1=n2")
+;; ;; 20
+;; (drop "YsumHyp")
+;; (assume "gam^3" "gam^4" "gam3=gam4")
+;; (intro 1)
+;; (intro 0 (pt "gam^3"))
+;; (intro 0 (pt "gam^4"))
+;; (split)
+;; (use "InitEqD")
+;; (split)
+;; (use "InitEqD")
+;; (use "gam3=gam4")
+;; ;; Assertion proved.
+;; (assume "Assertion" "gam^1" "gam^2" "gam1=gam2" "g^1" "g^2" "g1g2Prop")
+;; (inst-with-to
+;;  "Assertion"
+;;  (pt "g^1") (pt "g^2") "g1g2Prop" (pt "gam^1") (pt "gam^2") "gam1=gam2" "AInst")
+;; (drop "Assertion" "g1g2Prop")
+;; (use "AInst")
+;; (drop "AInst")
+;; (intro 0 (pt "gam^1"))
+;; (intro 0 (pt "gam^2"))
+;; (split)
+;; (use "InitEqD")
+;; (split)
+;; (use "InitEqD")
+;; (use "gam1=gam2")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatCoRecExtNc")
 
 ;; NatDouble
 (add-program-constant "NatDouble" (py "nat=>nat"))
@@ -6300,7 +6336,7 @@
  "NatEven(Succ(Succ n))" "NatEven n")
 
 (set-totality-goal "NatEven")
-(assert "allnc n^(TotalNat n^ ->
+(assert "all n^(TotalNat n^ ->
          TotalBoole(NatEven(Succ n^)) andd
          TotalBoole(NatEven(Succ(Succ n^))))")
  (assume "n^" "Tn")
@@ -7022,14 +7058,66 @@
 ;; does not normalize for Efq a global assumption.  Check
 
 ;; CVIndPvar
-(set-goal "(F -> allnc n^(Pvar nat)n^) ->
+(set-goal "(F -> all n(Pvar nat)n) ->
   all n(all m(m<n -> (Pvar nat)m) -> (Pvar nat)n) ->
   all n (Pvar nat)n")
-(assume "efq" "Prog")
+(assume "FH" "Prog")
 (assert "all n,m(m<n -> (Pvar nat)m)")
+(ind)
+(assume "m" "Absurd")
+(use "FH")
+(use "Absurd")
+(assume "n" "IHn" "m" "m<Succ n")
+(use "Prog")
+(assume "m1" "m1<m")
+(use "IHn")
+(use "NatLtLeTrans" (pt "m"))
+(use "m1<m")
+(use "NatLtSuccToLe")
+(use "m<Succ n")
+;; Assertion proved.
+(assume "A" "n")
+(use "A" (pt "Succ n"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "CVIndPvar")
+
+;; Code discarded 2025-09-14
+;; ;; CVIndPvar
+;; (set-goal "(F -> all n(Pvar nat)n) ->
+;;   all n(all m(m<n -> (Pvar nat)m) -> (Pvar nat)n) ->
+;;   all n (Pvar nat)n")
+;; (assume "FH" "Prog")
+;; (assert "all n,m(m<n -> (Pvar nat)m)")
+;;  (ind)
+;;  (assume "m" "Absurd")
+;;  (use "FH")
+;;  (use "Absurd")
+;;  (assume "n" "IHn" "m" "m<Succ n")
+;;  (use "NatLtSuccCases" (pt "m") (pt "n"))
+;;  (use "m<Succ n")
+;;  (use "IHn")
+;;  (assume "m=n")
+;;  (simp "m=n")
+;;  (use "Prog")
+;;  (use "IHn")
+;; (assume "Assertion" "n") ;Warning: nc-intro with cvar(s) n9244 n9245
+;; (use "Assertion" (pt "Succ n"))
+;; (use "Truth")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "CVIndPvar")
+
+;; CVIndPvarNc
+(set-goal "(F -> all n(Pvar nat)^ n) ->
+  all n(all m(m<n -> (Pvar nat)^ m) -> (Pvar nat)^ n) ->
+  all n (Pvar nat)^ n")
+(assume "FH" "Prog")
+(assert "all n,m(m<n -> (Pvar nat)^ m)")
  (ind)
  (assume "m" "Absurd")
- (use "efq")
+ (use "FH")
  (use "Absurd")
  (assume "n" "IHn" "m" "m<Succ n")
  (use "NatLtSuccCases" (pt "m") (pt "n"))
@@ -7044,7 +7132,7 @@
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
-(save "CVIndPvar")
+(save "CVIndPvarNc")
 
 ;; In CVInd we do not need an Efq assumption since EfEqD is avaiable
 ;; (pp "EfEqD")
@@ -7076,8 +7164,8 @@
 ;; NatHalfLt
 (set-goal "all n(Zero<n -> NatHalf n<n)")
 (assert "all n((Zero<n -> NatHalf n<n) andnc NatHalf(Succ n)<Succ n)")
-(use "CVIndPvar")
-(assume "Absurd" "n^")
+(use "CVIndPvarNc")
+(assume "Absurd" "n")
 (split)
 (strip)
 (use "EfAtom")
@@ -7119,6 +7207,57 @@
 ;; Proof finished.
 ;; (cp)
 (save "NatHalfLt")
+
+;; Implicit global assumptions possibly used (unproven rewrite rules):
+;; (RewriteGA0)
+;; Where RewriteGA0 was created? Somewhere in list.scm?
+
+;; ;; NatHalfLt
+;; (set-goal "all n(Zero<n -> NatHalf n<n)")
+;; (assert "all n((Zero<n -> NatHalf n<n) andnc NatHalf(Succ n)<Succ n)")
+;; (use "CVIndPvar")
+;; (assume "Absurd" "n^")
+;; (split)
+;; (strip)
+;; (use "EfAtom")
+;; (use "Absurd")
+;; (use "EfAtom")
+;; (use "Absurd")
+;; (assume "n" "Prog")
+;; (split)
+;; (cases (pt "n"))
+;; (assume "Useless" "Absurd")
+;; (use "Absurd")
+;; (assume "l" "n=Sl" "Useless")
+;; (use-with "Prog" (pt "l") "?" 'right)
+;; (simp "n=Sl")
+;; (use "Truth")
+;; ;; 14
+;; (cases (pt "n"))
+;; (ng #t)
+;; (strip)
+;; (use "Truth")
+;; (assume "l" "n=Sl")
+;; (ng #t)
+;; (cases (pt "l"))
+;; (ng #t)
+;; (strip)
+;; (use "Truth")
+;; (assume "m" "l=Sm")
+;; (simp "<-" "l=Sm")
+;; (use "NatLtTrans" (pt "l"))
+;; (use "Prog")
+;; (simp "n=Sl")
+;; (use "Truth")
+;; (simp "l=Sm")
+;; (use "Truth")
+;; (use "Truth")
+;; ;; Assertion proved.
+;; (assume "NatHalfLtAux" "n")
+;; (use "NatHalfLtAux")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "NatHalfLt")
 
 ;; NatHalfLtSucc
 (set-goal "all n NatHalf n<Succ n")
