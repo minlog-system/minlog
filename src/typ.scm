@@ -614,6 +614,84 @@
 	    constr-type (map list simalgs-with-tvars simalg-names)))
 	 constr-types)))
 
+;; Added 2025-10-07
+
+(define (type-to-subtypes type)
+ (adjoin type (type-to-proper-subtypes type)))
+
+(define (type-to-proper-subtypes type)
+  (case (tag type)
+    ((tvar tconst) '())
+    ((alg) (apply union (map type-to-subtypes (alg-form-to-types type))))
+    ((arrow) (union (type-to-subtypes (arrow-form-to-arg-type type))
+		    (type-to-subtypes (arrow-form-to-val-type type))))
+    ((star) (union (type-to-subtypes (star-form-to-left-type type))
+		   (type-to-subtypes (star-form-to-right-type type))))
+    (else '())))
+
+;; (type-to-subtypes (py "boole yprod unit"))
+;; ((alg "yprod" (alg "boole") (alg "unit"))
+;;   (alg "boole")
+;;   (alg "unit"))
+
+(define (type-recursive? type)
+  (and
+   (arrow-form? type)
+   (let ((arg-types (arrow-form-to-arg-types type))
+	 (final-val-type (arrow-form-to-final-val-type type)))
+     (member final-val-type (apply union (map type-to-subtypes arg-types))))))
+
+(define (alg-to-total-inhab alg)
+  (let* ((alg-name (alg-form-to-name alg))
+	 (types (alg-form-to-types alg))
+	 (tvars (alg-name-to-tvars alg-name))
+	 (tsubst (make-substitution tvars types))
+	 (typed-constr-names (alg-name-to-typed-constr-names alg-name))
+	 (constr-names (map car typed-constr-names))
+	 (constr-types (map cadr typed-constr-names))
+	 (constrs (map (lambda (s) (constr-name-and-tsubst-to-constr
+					   s tsubst))
+			      constr-names))
+	 (constrs-without-rec-arg-types
+	  (list-transform-positive constrs
+	    (lambda (c) (not (type-recursive? (const-to-type c))))))
+	 (constrs-without-rec-arg-types-and-totally-inhab-arg-types
+	  (list-transform-positive constrs-without-rec-arg-types
+	    (lambda (c)
+	      (let* ((arg-types (arrow-form-to-arg-types (const-to-type c)))
+		     (inhabs (map type-to-total-inhab arg-types)))
+		(apply and-op inhabs))))))
+    (if
+     (null? constrs-without-rec-arg-types-and-totally-inhab-arg-types)
+     #f
+     (let* ((constr
+	     (car constrs-without-rec-arg-types-and-totally-inhab-arg-types))
+	    (type (const-to-type constr))
+	    (arg-types (arrow-form-to-arg-types type))
+	    (args (map type-to-total-inhab arg-types))
+	    (constr-term (make-term-in-const-form constr)))
+       (apply mk-term-in-app-form (cons constr-term args))))))
+
+(define (type-to-total-inhab type)
+  (case (tag type)
+    ((tvar tconst) #f)
+    ((alg) (alg-to-total-inhab type))
+    ((arrow)
+     (let* ((arg-type (arrow-form-to-arg-type type))
+	    (val-type (arrow-form-to-val-type type))
+	    (inhab (type-to-total-inhab val-type))
+	    (var (type-to-new-var arg-type)))
+       (make-term-in-abst-form var inhab)))
+    ((star)
+     (let* ((left (star-form-to-left-type type))
+	    (right (star-form-to-right-type type))
+	    (inhableft (type-to-total-inhab left))
+	    (inhabright (type-to-total-inhab right)))
+       (make-term-in-pair-form inhableft inhabright)))
+    (else (myerror "type-to-total-inhab" "type expected" type))))
+
+;; End  additions 2025-10-07
+
 ;; As an intermediate step for the display functions we use token trees.
 
 (define (make-token-tree tttag op-string . args)
