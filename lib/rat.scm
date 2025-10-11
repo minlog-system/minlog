@@ -1,12 +1,13 @@
-;; 2025-07-27.  rat.scm.
+;; 2025-10-11.  rat.scm.
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(set! COMMENT-FLAG #t)
+|#
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")")
@@ -283,10 +284,10 @@
 (save "RatEqToEqD")
 
 ;; RatIfTotal
-(set-goal "allnc a^(TotalRat a^ ->
- allnc (int=>pos=>alpha)^(
-  allnc k^,p^(TotalInt k^ -> TotalPos p^ ->
-                  Total((int=>pos=>alpha)^ k^ p^)) ->
+(set-goal "all a^(TotalRat a^ ->
+ all (int=>pos=>alpha)^(
+  all k^,p^(TotalInt k^ -> TotalPos p^ ->
+            Total((int=>pos=>alpha)^ k^ p^)) ->
   Total[if a^ (int=>pos=>alpha)^]))")
 (assume "a^" "Ta" "(int=>pos=>alpha)^" "Tf")
 (elim "Ta")
@@ -296,13 +297,14 @@
 (use "Tk")
 (use "Tp")
 ;; Proof finished.
+;; (cp)
 (save "RatIfTotal")
 
 ;; To prove extensionality of pconsts of level >=2 we will need
 ;; properties of EqPRat.  There are collected here.
 
 ;; EqPRatToTotalLeft
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> TotalRat a^)")
+(set-goal "all a^,b^(EqPRat a^ b^ -> TotalRat a^)")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 ;; 3
@@ -313,11 +315,11 @@
 (use "EqPPosToTotalLeft" (pt "p^2"))
 (use "EqPp1p2")
 ;; Proof finished.
-(save "EqPRatToTotalLeft")
 ;; (cp)
+(save "EqPRatToTotalLeft")
 
 ;; EqPRatToTotalRight
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> TotalRat b^)")
+(set-goal "all a^,b^(EqPRat a^ b^ -> TotalRat b^)")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 ;; 3
@@ -328,11 +330,11 @@
 (use "EqPPosToTotalRight" (pt "p^1"))
 (use "EqPp1p2")
 ;; Proof finished.
-(save "EqPRatToTotalRight")
 ;; (cp)
+(save "EqPRatToTotalRight")
 
 ;; EqPRatToEqD
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> a^ eqd b^)")
+(set-goal "all a^,b^(EqPRat a^ b^ -> a^ eqd b^)")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 (assume "k^1" "k^2" "EqPk1k2" "p^1" "p^2" "EqPp1p2")
@@ -344,18 +346,19 @@
 (use "EqPIntToEqD")
 (use "EqPk1k2")
 ;; Proof finished.
-(save "EqPRatToEqD")
 ;; (cp)
+(save "EqPRatToEqD")
 
 ;; EqPRatToEqPRatNc
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRatNc a^ b^)")
+(set-goal "all a^,b^(EqPRat a^ b^ -> EqPRatNc a^ b^)")
 (assume "a^" "b^" "EqPab")
 (use "EqPab")
 ;; Proof finished.
+;; (cp)
 (save "EqPRatToEqPRatNc")
 
 ;; EqPRatRefl
-(set-goal "allnc a^(TotalRat a^ -> EqPRat a^ a^)")
+(set-goal "all a^(TotalRat a^ -> EqPRat a^ a^)")
 (assume "a^" "Ta")
 (elim "Ta")
 ;; 3
@@ -366,11 +369,11 @@
 (use "EqPPosRefl")
 (use "Tp")
 ;; Proof finished.
-(save "EqPRatRefl")
 ;; (cp)
+(save "EqPRatRefl")
 
 ;; EqPRatSym
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRat b^ a^)")
+(set-goal "all a^,b^(EqPRat a^ b^ -> EqPRat b^ a^)")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 (assume "k^1" "k^2" "EqPk1k2" "p^1" "p^2" "EqPp1p2")
@@ -380,8 +383,8 @@
 (use "EqPPosSym")
 (use "EqPp1p2")
 ;; Proof finished.
-(save "EqPRatSym")
 ;; (cp)
+(save "EqPRatSym")
 
 (add-token
  "#"
@@ -548,17 +551,17 @@
 ;; ===========================
 
 ;; RatEqTotal
-(set-goal "allnc a^(
- TotalRat a^ -> allnc b^(TotalRat b^ -> TotalBoole(a^ =b^)))")
-(use "AllTotalElim")
+(set-goal "all a^(TotalRat a^ -> all b^(TotalRat b^ -> TotalBoole(a^ =b^)))")
+(fold-alltotal)
 (cases)
 (assume "k" "p")
-(use "AllTotalElim")
+(fold-alltotal)
 (cases)
 (assume "j" "q")
 (ng)
 (use "BooleTotalVar")
 ;; Proof finished.
+;; (cp)
 (save "RatEqTotal")
 
 ;; Rules for RatPlus
@@ -579,6 +582,7 @@
 (use "IntTotalVar")
 (use "PosTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Code discarded 2016-04-10
@@ -610,7 +614,7 @@
 ;; (save "RatPlusTotalReal")
 
 ;; RatPlusEqP
-(set-goal "allnc a^1,b^1(EqPRat a^1 b^1 -> allnc a^2,b^2(EqPRat a^2 b^2 ->
+(set-goal "all a^1,b^1(EqPRat a^1 b^1 -> all a^2,b^2(EqPRat a^2 b^2 ->
  EqPRat(a^1+a^2)(b^1+b^2)))")
 (assume "a^1" "b^1" "EqPa1b1" "a^2" "b^2" "EqPa2b2")
 (simp "<-" (pf "a^1 eqd b^1"))
@@ -628,8 +632,8 @@
 (use "EqPRatToEqD")
 (use "EqPa1b1")
 ;; Proof finished.
-(save "RatPlusEqP")
 ;; (cp)
+(save "RatPlusEqP")
 
 (set-goal "all a a+0=a")
 (cases)
@@ -656,6 +660,7 @@
 (use "IntPlusComm")
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatPlusComm")
 
 ;; RatPlusAssoc
@@ -684,6 +689,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatPlusAssoc")
 (add-rewrite-rule "a+(b+c)" "a+b+c")
 
@@ -721,10 +727,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatUMinusEqP
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRat(~a^)(~b^))")
+(set-goal "all a^,b^(EqPRat a^ b^ -> EqPRat(~a^)(~b^))")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 (assume "k^1" "k^2" "EqPIntk1k2" "p^1" "p^2" "EqPp1p2")
@@ -748,8 +755,8 @@
 (use "EqPp3p4")
 (use "EqPp1p2")
 ;; Proof finished.
-(save "RatUMinusEqP")
 ;; (cp)
+(save "RatUMinusEqP")
 
 (set-goal "all k,p ~(k#p)=(~k#p)")
 (cases)
@@ -771,6 +778,7 @@
 (assume "k" "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~ ~a" "a")
 
 (set-goal "all a,b ~(a+b)= ~a+ ~b")
@@ -781,6 +789,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~(a+b)" "~a+ ~b")
 
 ;; RatUMinusInj
@@ -793,6 +802,7 @@
 (simp "IntUMinusInj")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatUMinusInj")
 
 ;; (display-pconst "RatUMinus")
@@ -811,6 +821,7 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Code discarded 2016-04-10
@@ -857,10 +868,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatTimesEqP
-(set-goal "allnc a^1,b^1(EqPRat a^1 b^1 -> allnc a^2,b^2(EqPRat a^2 b^2 ->
+(set-goal "all a^1,b^1(EqPRat a^1 b^1 -> all a^2,b^2(EqPRat a^2 b^2 ->
  EqPRat(a^1*a^2)(b^1*b^2)))")
 (assume "a^1" "b^1" "EqPa1b1" "a^2" "b^2" "EqPa2b2")
 (simp "<-" (pf "a^1 eqd b^1"))
@@ -878,6 +890,7 @@
 (use "EqPRatToEqD")
 (use "EqPa1b1")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesEqP")
 
 (set-goal "all a a*1=a")
@@ -885,6 +898,7 @@
 (assume "k" "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a*1" "a")
 
 (set-goal "all a 1*a=a")
@@ -892,6 +906,7 @@
 (assume "k" "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "1*a" "a")
 
 ;; RatTimesComm
@@ -918,6 +933,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesAssoc")
 (add-rewrite-rule "a*(b*c)" "a*b*c")
 
@@ -932,6 +948,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "RatTimesIdUMinus")
 (add-rewrite-rule "a* ~b" "~(a*b)")
 
@@ -944,6 +961,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "RatTimesUMinusId")
 (add-rewrite-rule "~a*b" "~(a*b)")
 
@@ -972,10 +990,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatUDivEqP
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRat(RatUDiv a^)(RatUDiv b^))")
+(set-goal "all a^,b^(EqPRat a^ b^ -> EqPRat(RatUDiv a^)(RatUDiv b^))")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 (assume "k^1" "k^2" "EqPIntk1k2" "p^1" "p^2" "EqPp1p2")
@@ -1001,8 +1020,8 @@
 (use "EqPp1p2")
 (use "EqPp3p4")
 ;; Proof finished.
-(save "RatUDivEqP")
 ;; (cp)
+(save "RatUDivEqP")
 
 ;; Rules for RatDiv.  They give correct results for a/b (only) if b not 0.
 
@@ -1018,6 +1037,7 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Rules for RatAbs
@@ -1045,10 +1065,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatAbsEqP
-(set-goal "allnc a^,b^(EqPRat a^ b^ -> EqPRat(abs a^)(abs b^))")
+(set-goal "all a^,b^(EqPRat a^ b^ -> EqPRat(abs a^)(abs b^))")
 (assume "a^" "b^" "EqPab")
 (elim "EqPab")
 (assume "k^1" "k^2" "EqPIntk1k2" "p^1" "p^2" "EqPp1p2")
@@ -1073,8 +1094,8 @@
 (use "EqPp3p4")
 (use "EqPp1p2")
 ;; Proof finished.
-(save "RatAbsEqP")
 ;; (cp)
+(save "RatAbsEqP")
 
 (set-goal "all a abs(~a)=abs a")
 (cases)
@@ -1089,6 +1110,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "abs(~a)" "abs a")
 
 (set-goal "all k,p abs(k#p)=(abs k#p)")
@@ -1100,6 +1122,7 @@
 (assume "p" "q")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "abs(k#p)" "(abs k#p)")
 
 (set-goal "all a abs abs a=abs a")
@@ -1112,6 +1135,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "abs abs a" "abs a")
 
 (set-goal "all a abs(RatUDiv a)=RatUDiv abs a")
@@ -1127,6 +1151,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "abs(RatUDiv a)" "RatUDiv abs a")
 
 ;; RatAbsTimes
@@ -1138,6 +1163,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatAbsTimes")
 
 ;; Rules for RatHalf
@@ -1153,6 +1179,7 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatHalfUMinus
@@ -1162,6 +1189,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatHalfUMinus")
 
 ;; Rules for RatExp : rat=>int=>rat
@@ -1202,6 +1230,7 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; Rules for RatMax
@@ -1226,10 +1255,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatMaxEqP
-(set-goal "allnc a^1,b^1(EqPRat a^1 b^1 -> allnc a^2,b^2(EqPRat a^2 b^2 ->
+(set-goal "all a^1,b^1(EqPRat a^1 b^1 -> all a^2,b^2(EqPRat a^2 b^2 ->
  EqPRat(a^1 max a^2)(b^1 max b^2)))")
 (assume "a^1" "b^1" "EqPa1b1" "a^2" "b^2" "EqPa2b2")
 (simp "<-" (pf "a^1 eqd b^1"))
@@ -1247,8 +1277,8 @@
 (use "EqPRatToEqD")
 (use "EqPa1b1")
 ;; Proof finished.
-(save "RatMaxEqP")
 ;; (cp)
+(save "RatMaxEqP")
 
 ;; Rules for RatMin
 
@@ -1267,10 +1297,11 @@
 (ng)
 (use "RatTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatMinEqP
-(set-goal "allnc a^1,b^1(EqPRat a^1 b^1 -> allnc a^2,b^2(EqPRat a^2 b^2 ->
+(set-goal "all a^1,b^1(EqPRat a^1 b^1 -> all a^2,b^2(EqPRat a^2 b^2 ->
  EqPRat(a^1 min a^2)(b^1 min b^2)))")
 (assume "a^1" "b^1" "EqPa1b1" "a^2" "b^2" "EqPa2b2")
 (simp "<-" (pf "a^1 eqd b^1"))
@@ -1288,8 +1319,8 @@
 (use "EqPRatToEqD")
 (use "EqPa1b1")
 ;; Proof finished.
-(save "RatMinEqP")
 ;; (cp)
+(save "RatMinEqP")
 
 ;; Rules for RatEqv
 
@@ -1307,6 +1338,7 @@
 (ng)
 (use "BooleTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatEqvRefl
@@ -1315,6 +1347,7 @@
 (assume "k" "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 ;; (save "RatEqvRefl")
 (add-rewrite-rule "a==a" "True")
 
@@ -1322,14 +1355,16 @@
 (cases)
 (assume "k" "p")
 (use "Truth")
-;; Proof finished
+;; Proof finished.
+;; (cp)
 (add-rewrite-rule "~a+a==0" "True")
 
 (set-goal "all a a+ ~a==0")
 (cases)
 (assume "k" "p")
 (use "Truth")
-;; Proof finished
+;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a+ ~a==0" "True")
 
 ;; RatPlusZero
@@ -1343,6 +1378,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatPlusZero")
 
 ;; RatTimesZeroR
@@ -1351,6 +1387,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesZeroR")
 
 ;; RatTimesZeroL
@@ -1359,6 +1396,7 @@
 (strip)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesZeroL")
 
 ;; RatEqvSym
@@ -1372,6 +1410,7 @@
 (simp "EqHyp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvSym")
 
 ;; RatEqvConstrTimes
@@ -1385,6 +1424,7 @@
 (use "IntTimesComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvConstrTimes")
 
 ;; Other properties of RatEqv are postponed after RatLe
@@ -1405,10 +1445,11 @@
 (ng)
 (use "BooleTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatLeEqP
-(set-goal "allnc a^1,b^1(EqPRat a^1 b^1 -> allnc a^2,b^2(EqPRat a^2 b^2 ->
+(set-goal "all a^1,b^1(EqPRat a^1 b^1 -> all a^2,b^2(EqPRat a^2 b^2 ->
  EqPBoole(a^1<=a^2)(b^1<=b^2)))")
 (assume "a^1" "b^1" "EqPa1b1" "a^2" "b^2" "EqPa2b2")
 (simp "<-" (pf "a^1 eqd b^1"))
@@ -1426,8 +1467,8 @@
 (use "EqPRatToEqD")
 (use "EqPa1b1")
 ;; Proof finished.
-(save "RatLeEqP")
 ;; (cp)
+(save "RatLeEqP")
 
 ;; Rules for RatLt
 
@@ -1445,6 +1486,7 @@
 (ng)
 (use "BooleTotalVar")
 ;; Proof finished.
+;; (cp)
 (save-totality)
 
 ;; RatLtToLe
@@ -1456,6 +1498,7 @@
 (ng)
 (use "IntLtToLe")
 ;; Proof finished.
+;; (cp)
 (save "RatLtToLe")
 
 ;; RatLeLtCases
@@ -1494,6 +1537,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a<a" "False")
 
 ;; (display-pconst "RatLe")
@@ -1519,6 +1563,7 @@
 (simp "PosTimesComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a<a+(p#q)" "True")
 
 ;; Code discarded 2021-02-11
@@ -1535,6 +1580,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "(IntN p#q)<(IntN r#r0)" "(r#r0)<(p#q)")
 
 (set-goal "all a,b (~b< ~a)=(a<b)")
@@ -1545,6 +1591,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatLtUMinus")
 (add-rewrite-rule "~b< ~a" "a<b")
 
@@ -1588,6 +1635,7 @@
 (simp "IntLt8RewRule")
 (use "jr<iq")
 ;; Proof finished.
+;; (cp)
 (save "RatLeLtTrans")
 
 ;; RatLtLeTrans
@@ -1629,6 +1677,7 @@
 (simp "IntTimesAssoc")
 (use "jr<=iq")
 ;; Proof finished.
+;; (cp)
 (save "RatLtLeTrans")
 
 ;; RatLtTrans
@@ -1639,6 +1688,7 @@
 (use "a<b")
 (use "b<c")
 ;; Proof finished.
+;; (cp)
 (save "RatLtTrans")
 
 ;; RatNotLeToLt
@@ -1650,6 +1700,7 @@
 (ng)
 (use "IntNotLeToLt")
 ;; Proof finished.
+;; (cp)
 (save "RatNotLeToLt")
 
 ;; RatNotLtToLe
@@ -1661,6 +1712,7 @@
 (ng)
 (use "IntNotLtToLe")
 ;; Proof finished.
+;; (cp)
 (save "RatNotLtToLe")
 
 (set-goal "all a a<=a")
@@ -1668,6 +1720,7 @@
 (assume "k" "p")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a<=a" "True")
 
 (set-goal "all a,p,q a<=a+(p#q)")
@@ -1690,6 +1743,7 @@
 (simp "PosTimesComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a<=a+(p#q)" "True")
 
 ;; Code discarded 2021-01-23
@@ -1741,6 +1795,7 @@
 (simp "IntLe8RewRule")
 (use "jr<=iq")
 ;; Proof finished.
+;; (cp)
 (save "RatLeTrans")
 
 ;; RatLeRefl
@@ -1754,6 +1809,7 @@
 (simp "kq=jp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatLeRefl")
 
 ;; RatLeCompat
@@ -1796,6 +1852,7 @@
 (simp "b<=d -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatLeCompat")
 
 ;; RatLeMonPlus
@@ -1888,6 +1945,7 @@
 (simp "RatPlusComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatLeMonPlus")
 
 ;; RatLeAntiSym
@@ -1898,7 +1956,8 @@
 (assume "j" "q")
 (ng)
 (use "IntLeAntiSym")
-;; Proof finished
+;; Proof finished.
+;; (cp)
 (save "RatLeAntiSym")
 
 ;; Now we can prove transitivity of RatEqv.
@@ -1922,6 +1981,7 @@
 (use "RatEqvSym")
 (use "a=b")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvTrans")
 
 ;; RatEqvCompat
@@ -1953,6 +2013,7 @@
 (simp "b=d -> F")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvCompat")
 
 ;; RatPlusCompat
@@ -1974,6 +2035,7 @@
 (use "RatEqvSym")
 (use "c=d")
 ;; Proof finished.
+;; (cp)
 (save "RatPlusCompat")
 
 ;; RatEqvPlusMinus
@@ -1984,6 +2046,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvPlusMinus")
 
 ;; RatEqvPlusMinusRev
@@ -1994,6 +2057,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvPlusMinusRev")
 
 ;; RatEqvConstrPlus
@@ -2009,6 +2073,7 @@
 (simp "EqHyp")
 (use "IntTimesAssoc")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvConstrPlus")
 
 ;; RatEqvPlusCancelR
@@ -2023,6 +2088,7 @@
 (use "Truth")
 (use "RatEqvPlusMinusRev")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvPlusCancelR")
 
 (set-goal "all a,b,c (a+c==b+c)=(a==b)")
@@ -2035,6 +2101,7 @@
 (simprat "EqvHyp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a+c==b+c" "a==b")
 
 ;; RatEqvPlusCancelL
@@ -2046,6 +2113,7 @@
 (use "EqvHyp")
 (use "RatPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvPlusCancelL")
 
 (set-goal "all a,b,c (a+b==a+c)=(b==c)")
@@ -2058,6 +2126,7 @@
 (simprat "EqvHyp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a+b==a+c" "b==c")
 
 ;; RatLePlusCancelL
@@ -2090,6 +2159,7 @@
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatLePlusCancelL")
 
 (set-goal "all a,b,c (a+b<=a+c)=(b<=c)")
@@ -2103,6 +2173,7 @@
 (use "Truth")
 (use "LeHyp")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a+b<=a+c"  "b<=c")
 
 ;; RatLePlusCancelR
@@ -2113,6 +2184,7 @@
 (use "RatLePlusCancelL")
 (use "RatPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "RatLePlusCancelR")
 
 (set-goal "all a,b,c (a+b<=c+b)=(a<=c)")
@@ -2126,6 +2198,7 @@
 (use "LeHyp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a+b<=c+b"  "a<=c")
 
 ;; RatLtPlusCancelL
@@ -2158,6 +2231,7 @@
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatLtPlusCancelL")
 
 ;; RatLtPlusCancelR
@@ -2168,6 +2242,7 @@
 (use "RatLtPlusCancelL")
 (use "RatPlusComm")
 ;; Proof finished.
+;; (cp)
 (save "RatLtPlusCancelR")
 
 (set-goal "all p,q,r,r0((IntN p#q)<=(IntN r#r0))=((r#r0)<=(p#q))")
@@ -2175,6 +2250,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule
  "(IntN p#q)<=(IntN r#r0)" "(r#r0)<=(p#q)")
 
@@ -2216,6 +2292,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "a*(p#q)<=b*(p#q)" "a<=b")
 
 ;; RatLeTimesIntPCancelL
@@ -2226,6 +2303,7 @@
 (use "Truth")
 (use "RatTimesComm")
 ;; Proof finished.
+;; (cp)
 (add-rewrite-rule "(p#q)*a<=(p#q)*b" "a<=b")
 
 ;; RatLeMonTimes
@@ -2350,6 +2428,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatLeUMinus")
 (add-rewrite-rule "~b<= ~a" "a<=b")
 
@@ -2373,6 +2452,7 @@
 (use "c<=d")
 (use "a<=b")
 ;; Proof finished.
+;; (cp)
 (save "RatLeMonTimesTwo")
 
 ;; RatTimesCompat
@@ -2446,6 +2526,7 @@
 (simp "RatTimesComm")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesCompat")
 
 ;; RatTimesPlusDistr
@@ -2505,6 +2586,7 @@
 (use "PosTimesComm")
 (use "p1=p2")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesPlusDistr")
 
 ;; RatTimesPlusDistrLeft
@@ -2517,6 +2599,7 @@
 (use "RatTimesComm")
 (use "RatTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatTimesPlusDistrLeft")
 
 ;; RatDoubleEqv
@@ -2541,6 +2624,7 @@
 (simp "kq=jp")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "RatUMinusCompat")
 
 ;; RatMinusCompat
@@ -2552,6 +2636,7 @@
 (use "RatUMinusCompat")
 (use "c=d")
 ;; Proof finished.
+;; (cp)
 (save "RatMinusCompat")
 
 ;; RatEqvUDivInj
@@ -2642,6 +2727,7 @@
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatEqvUDivInj")
 (add-rewrite-rule "RatUDiv a==RatUDiv b" "a==b")
 
@@ -2650,6 +2736,7 @@
 (assume "a" "b" "a==b")
 (use "a==b")
 ;; Proof finished.
+;; (cp)
 (save "RatUDivCompat")
 
 ;; RatDivCompat
@@ -2661,6 +2748,7 @@
 (use "RatUDivCompat")
 (use "c=d")
 ;; Proof finished.
+;; (cp)
 (save "RatDivCompat")
 
 ;; RatLeUDivUDiv
@@ -2699,6 +2787,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
+;; (cp)
 (save "RatLeUDivUDiv")
 
 ;; RatLeUDivUDivInv
@@ -2756,6 +2845,7 @@
 (use "EfAtom")
 (use "Absurd")
 ;; Proof finished.
+;; (cp)
 (save "RatLeUDivUDivInv")
 
 ;; RatLeUDiv
@@ -2863,6 +2953,7 @@
 (use "PosTimesComm")
 (use "PosTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatUDivExpandR")
 
 ;; RatUDivExpandL
@@ -2872,6 +2963,7 @@
 (use "RatUDivExpandR")
 (use "RatTimesComm")
 ;; Proof finished.
+;; (cp)
 (save "RatUDivExpandL")
 
 ;; RatUDivTimes
@@ -3373,7 +3465,7 @@
 
 ;; RatExpCompat
 (set-goal "all a,b,k(a==b -> a**k==b**k)")
-(assert "all a,b(a==b -> allnc k a**k==b**k)")
+(assert "all a,b(a==b -> all k a**k==b**k)")
 (assume "a" "b" "a=b")
 (cases)
 (assume "p")
@@ -5426,7 +5518,7 @@
 (save "RatLeExpBernoulli")
 
 ;; RatLeExpBernoulliPos
-(set-goal "all a(0<=a -> allnc p 1+p*a<=(1+a)**p)")
+(set-goal "all a(0<=a -> all p 1+p*a<=(1+a)**p)")
 (cases)
 (cases)
 ;; 3-5
