@@ -1,4 +1,4 @@
-;; 2025-07-28.  rea.scm
+;; 2025-10-05.  rea.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -43,10 +43,10 @@
 
 ;; (pp "EqPReaRealConstr")
 
-;; allnc as^,as^0(
-;;  allnc n^,n^0(EqPNat n^ n^0 -> EqPRat(as^ n^)(as^0 n^0)) -> 
-;;  allnc M^,M^0(
-;;   allnc p^,p^0(EqPPos p^ p^0 -> EqPNat(M^ p^)(M^0 p^0)) -> 
+;; all as^,as^0(
+;;  all n^,n^0(EqPNat n^ n^0 -> EqPRat(as^ n^)(as^0 n^0)) -> 
+;;  all M^,M^0(
+;;   all p^,p^0(EqPPos p^ p^0 -> EqPNat(M^ p^)(M^0 p^0)) -> 
 ;;   EqPRea(RealConstr as^ M^)(RealConstr as^0 M^0)))
 
 (add-eqpnc "rea")
@@ -56,22 +56,22 @@
 
 (add-ids
  (list (list "TotalRea" (make-arity (py "rea")) "rea"))
- '("allnc as^(allnc n^(TotalNat n^ -> TotalRat(as^ n^)) ->
-    allnc M^(allnc p^(TotalPos p^ -> TotalNat(M^ p^)) ->
+ '("all as^(all n^(TotalNat n^ -> TotalRat(as^ n^)) ->
+    all M^(all p^(TotalPos p^ -> TotalNat(M^ p^)) ->
     TotalRea(RealConstr as^ M^)))"
    "TotalReaRealConstr"))
 
 (add-ids
  (list (list "TotalReaNc" (make-arity (py "rea"))))
- '("allnc as^(allnc n^(TotalNatNc n^ -> TotalRatNc(as^ n^)) ->
-    allnc M^(allnc p^(TotalPosNc p^ -> TotalNatNc(M^ p^)) ->
+ '("all as^(all n^(TotalNatNc n^ -> TotalRatNc(as^ n^)) ->
+    all M^(all p^(TotalPosNc p^ -> TotalNatNc(M^ p^)) ->
     TotalReaNc(RealConstr as^ M^)))"
    "TotalReaNcRealConstr"))
 
 ;; EqPTotalNatToRatLeft
-(set-goal "allnc as^1,as^2(
-     allnc n^1,n^2(EqPNat n^1 n^2 -> EqPRat(as^1 n^1)(as^2 n^2)) -> 
-     allnc n^(TotalNat n^ -> TotalRat(as^1 n^)))")
+(set-goal "all as^1,as^2(
+     all n^1,n^2(EqPNat n^1 n^2 -> EqPRat(as^1 n^1)(as^2 n^2)) -> 
+     all n^(TotalNat n^ -> TotalRat(as^1 n^)))")
 (assume "as^1" "as^2" "EqPas1as2" "n^" "Tn")
 (use "EqPRatToTotalLeft" (pt "as^2 n^"))
 (use "EqPas1as2")
@@ -82,9 +82,9 @@
 (save "EqPTotalNatToRatLeft")
 
 ;; EqPTotalNatToRatRight
-(set-goal "allnc as^1,as^2(
-     allnc n^1,n^2(EqPNat n^1 n^2 -> EqPRat(as^1 n^1)(as^2 n^2)) -> 
-     allnc n^(TotalNat n^ -> TotalRat(as^2 n^)))")
+(set-goal "all as^1,as^2(
+     all n^1,n^2(EqPNat n^1 n^2 -> EqPRat(as^1 n^1)(as^2 n^2)) -> 
+     all n^(TotalNat n^ -> TotalRat(as^2 n^)))")
 (assume "as^1" "as^2" "EqPas1as2" "n^" "Tn")
 (use "EqPRatToTotalRight" (pt "as^1 n^"))
 (use "EqPas1as2")
@@ -95,9 +95,9 @@
 (save "EqPTotalNatToRatRight")
 
 ;; EqPTotalPosToNatLeft
-(set-goal "allnc M^1,M^2(
-     allnc p^,p^0(EqPPos p^ p^0 -> EqPNat(M^1 p^)(M^2 p^0)) -> 
-     allnc p^(TotalPos p^ -> TotalNat(M^1 p^)))")
+(set-goal "all M^1,M^2(
+     all p^,p^0(EqPPos p^ p^0 -> EqPNat(M^1 p^)(M^2 p^0)) -> 
+     all p^(TotalPos p^ -> TotalNat(M^1 p^)))")
 (assume "M^1" "M^2" "EqPM1M2" "p^" "Tp")
 (use "EqPNatToTotalLeft" (pt "M^2 p^"))
 (use "EqPM1M2")
@@ -108,9 +108,9 @@
 (save "EqPTotalPosToNatLeft")
 
 ;; EqPTotalPosToNatRight
-(set-goal "allnc M^1,M^2(
-     allnc p^,p^0(EqPPos p^ p^0 -> EqPNat(M^1 p^)(M^2 p^0)) -> 
-     allnc p^(TotalPos p^ -> TotalNat(M^2 p^)))")
+(set-goal "all M^1,M^2(
+     all p^,p^0(EqPPos p^ p^0 -> EqPNat(M^1 p^)(M^2 p^0)) -> 
+     all p^(TotalPos p^ -> TotalNat(M^2 p^)))")
 (assume "M^1" "M^2" "EqPM1M2" "p^" "Tp")
 (use "EqPNatToTotalRight" (pt "M^1 p^"))
 (use "EqPM1M2")
@@ -121,7 +121,7 @@
 (save "EqPTotalPosToNatRight")
 
 ;; EqPReaToTotalLeft
-(set-goal "allnc x^,y^(EqPRea x^ y^ -> TotalRea x^)")
+(set-goal "all x^,y^(EqPRea x^ y^ -> TotalRea x^)")
 (assume "x^" "y^" "EqPxy")
 (elim "EqPxy")
 (assume "as^1" "as^2" "EqPas1as2" "M^1" "M^2" "EqPM1M2")
@@ -135,7 +135,7 @@
 (save "EqPReaToTotalLeft")
 
 ;; EqPReaToTotalRight
-(set-goal "allnc x^,y^(EqPRea x^ y^ -> TotalRea y^)")
+(set-goal "all x^,y^(EqPRea x^ y^ -> TotalRea y^)")
 (assume "x^" "y^" "EqPxy")
 (elim "EqPxy")
 (assume "as^1" "as^2" "EqPas1as2" "M^1" "M^2" "EqPM1M2")
@@ -149,7 +149,7 @@
 (save "EqPReaToTotalRight")
 
 ;; EqPReaRefl
-(set-goal "allnc x^(TotalRea x^ -> EqPRea x^ x^)")
+(set-goal "all x^(TotalRea x^ -> EqPRea x^ x^)")
 (assume "x^" "Tx")
 (elim "Tx")
 (assume "as^" "Tas" "M^" "TM")
@@ -387,15 +387,15 @@
 
 (add-computation-rules "RealPos(RealConstr as M)p" "(1#2**p)<=as(M(PosS p))")
 
-;; EqPReaAux reduces a goal allnc x^,y^(EqPRea x^ y^ -> (Pvar rea rea)x^ y^)
+;; EqPReaAux reduces a goal all x^,y^(EqPRea x^ y^ -> (Pvar rea rea)x^ y^)
 ;; to another one with x^, y^ in RealConstr form.  This can be done since
 ;; rea has one constructor only.
 
 ;; EqPReaAux
-(set-goal "allnc as^,M^,bs^,N^(
+(set-goal "all as^,M^,bs^,N^(
  EqPRea(RealConstr as^ M^)(RealConstr bs^ N^) ->
  (Pvar rea rea)(RealConstr as^ M^)(RealConstr bs^ N^)) -> 
- allnc x^,y^(EqPRea x^ y^ -> (Pvar rea rea)x^ y^)")
+ all x^,y^(EqPRea x^ y^ -> (Pvar rea rea)x^ y^)")
 (assume "Hyp" "x^" "y^" "EqPxy")
 (elim "EqPxy")
 (assume "as^1" "as^2" "EqPas1as2" "M^1" "M^2" "EqPM1M2")
@@ -409,7 +409,7 @@
 
 ;; 2020-07-13.  Changed because of pure unfolding of the premise.
 ;; EqPReaElimLeft
-(set-goal "allnc x^,y^(EqP x^ y^ -> EqP(x^ seq)(y^ seq))")
+(set-goal "all x^,y^(EqP x^ y^ -> EqP(x^ seq)(y^ seq))")
 (assume "x^" "y^" "EqPxy")
 (elim "EqPxy")
 (assume "as^1" "as^2" "EqPas1as2" "M^1" "M^2" "EqPM1M2")
@@ -423,7 +423,7 @@
 
 ;; 2020-07-13.  Changed because of pure unfolding of the premise.
 ;; EqPReaElimRight
-(set-goal "allnc x^,y^(EqP x^ y^ -> EqP(x^ mod)(y^ mod))")
+(set-goal "all x^,y^(EqP x^ y^ -> EqP(x^ mod)(y^ mod))")
 (assume "x^" "y^" "EqPxy")
 (elim "EqPxy")
 (assume "as^1" "as^2" "EqPas1as2" "M^1" "M^2" "EqPM1M2")
@@ -436,9 +436,9 @@
 (save "EqPReaElimRight")
 
 ;; EqPReaElimLeftRealConstr
-(set-goal "allnc as^,M^,bs^,N^(
+(set-goal "all as^,M^,bs^,N^(
  EqPRea(RealConstr as^ M^)(RealConstr bs^ N^) ->
- allnc n^,m^(EqPNat n^ m^ -> EqPRat(as^ n^)(bs^ m^)))")
+ all n^,m^(EqPNat n^ m^ -> EqPRat(as^ n^)(bs^ m^)))")
 (assume "as^" "M^" "bs^" "N^" "EqPxy")
 ;; (use "AllEqPNatElim")
 (use-with "EqPReaElimLeft"
@@ -449,9 +449,9 @@
 (save "EqPReaElimLeftRealConstr")
 
 ;; EqPReaElimRightRealConstr
-(set-goal "allnc as^,M^,bs^,N^(
+(set-goal "all as^,M^,bs^,N^(
  EqPRea(RealConstr as^ M^)(RealConstr bs^ N^) ->
- allnc p^,q^(EqPPos p^ q^ -> EqPNat(M^ p^)(N^ q^)))")
+ all p^,q^(EqPPos p^ q^ -> EqPNat(M^ p^)(N^ q^)))")
 (assume "as^" "M^" "bs^" "N^" "EqPxy")
 ;; (use "AllEqPPosElim")
 (use-with "EqPReaElimRight"
@@ -660,20 +660,20 @@
 
 (add-ids
  (list (list "Cauchy" (make-arity (py "nat=>rat") (py "pos=>nat"))))
- '("allnc as,M(
-    allnc p,n,m(M p<=n -> M p<=m -> abs(as n+ ~(as m))<=(1#2**p)) ->
+ '("all as,M(
+    all p,n,m(M p<=n -> M p<=m -> abs(as n+ ~(as m))<=(1#2**p)) ->
     Cauchy as M)" "CauchyIntro"))
 
 ;; Similarly, we introduce a predicate constant Mon, taking a sequence
 ;; of positive numbers as argument, to express monotonicity.
 
 (add-ids (list (list "Mon" (make-arity (py "pos=>nat"))))
-	 '("allnc M(allnc p,q(p<=q -> M p<=M q) -> Mon M)" "MonIntro"))
+	 '("all M(all p,q(p<=q -> M p<=M q) -> Mon M)" "MonIntro"))
 
 ;; CauchyElim
 (set-goal
- "allnc as,M(Cauchy as M ->
-             allnc p,n,m(M p<=n -> M p<=m -> abs(as n+ ~(as m))<=(1#2**p)))")
+ "all as,M(Cauchy as M ->
+             all p,n,m(M p<=n -> M p<=m -> abs(as n+ ~(as m))<=(1#2**p)))")
 (assume "as" "M")
 (elim)
 (search)
@@ -682,7 +682,7 @@
 (save "CauchyElim")
 
 ;; MonElim
-(set-goal "allnc M(Mon M -> allnc p,q(p<=q -> M p<=M q))")
+(set-goal "all M(Mon M -> all p,q(p<=q -> M p<=M q))")
 (assume "M")
 (elim)
 (search)
@@ -691,7 +691,7 @@
 (save "MonElim")
 
 ;; EfCauchy
-(set-goal "F -> allnc as,M Cauchy as M")
+(set-goal "F -> all as,M Cauchy as M")
 (assume "Absurd" "as" "M")
 (intro 0)
 (strip)
@@ -702,7 +702,7 @@
 (save "EfCauchy")
 
 ;; EfMon
-(set-goal "F -> allnc M Mon M")
+(set-goal "F -> all M Mon M")
 (assume "Absurd" "M")
 (intro 0)
 (strip)
@@ -754,14 +754,14 @@
 ;; We introduce Real as an inductively defined predicate (which in this
 ;; case may also be called a record).  Then we can prove theorems:
 
-;; RealIntro: allnc x(Cauchy(x seq)(x mod) -> Mon(x mod) -> Real x)
-;; RealToCauchySeq: allnc as,M(Real(RealConstr as M) -> Cauchy as M)
-;; RealToMonMod: allnc as,M(Real(RealConstr as M) -> Mon M)
+;; RealIntro: all x(Cauchy(x seq)(x mod) -> Mon(x mod) -> Real x)
+;; RealToCauchySeq: all as,M(Real(RealConstr as M) -> Cauchy as M)
+;; RealToMonMod: all as,M(Real(RealConstr as M) -> Mon M)
 
 ;; Alternative formulation (worse, since usability is restricted)
-;; RealIntro: allnc as,M(Cauchy as M -> Mon M -> Real RealConstr as M) 
-;; RealToCauchySeq: allnc x(Real x -> Cauchy(x seq)(x mod))
-;; RealToMonMod: allnc x(Real x -> Mon(x mod))
+;; RealIntro: all as,M(Cauchy as M -> Mon M -> Real RealConstr as M) 
+;; RealToCauchySeq: all x(Real x -> Cauchy(x seq)(x mod))
+;; RealToMonMod: all x(Real x -> Mon(x mod))
 
 (add-ids
  (list (list "Real" (make-arity (py "rea"))))
@@ -821,7 +821,7 @@
 (save "EfReal")
 
 ;; RealRat
-(set-goal "allnc a Real a")
+(set-goal "all a Real a")
 (assume "a")
 (use "RealIntro")
 (use "CauchyIntro")
@@ -876,7 +876,7 @@
 (save-totality)
 
 ;; ListNatMaxEqP
-(set-goal "allnc nl^1,nl^2(EqP nl^1 nl^2 ->
+(set-goal "all nl^1,nl^2(EqP nl^1 nl^2 ->
  EqP(ListNatMax nl^1)(ListNatMax nl^2))")
 (assume "nl^1" "nl^2" "EqPnl1nl2")
 (elim "EqPnl1nl2")
@@ -1405,7 +1405,7 @@
 (save "RealConstrEqSElim")
 
 ;; TotalReaToEqD
-(set-goal "allnc x^(TotalReaNc x^ -> x^ eqd RealConstr x^ seq x^ mod)")
+(set-goal "all x^(TotalRea x^ -> x^ eqd RealConstr x^ seq x^ mod)")
 (assume "x^")
 (elim)
 (ng)
@@ -1414,6 +1414,17 @@
 ;; Proof finished.
 ;; (cp)
 (save "TotalReaToEqD")
+
+;; TotalReaNcToEqD
+(set-goal "all x^(TotalReaNc x^ -> x^ eqd RealConstr x^ seq x^ mod)")
+(assume "x^")
+(elim)
+(ng)
+(strip)
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "TotalReaNcToEqD")
 
 ;; RealNNegElim0
 (set-goal "all x(RealNNeg x -> Real x)")
@@ -1517,8 +1528,8 @@
 ;; To prove transitivity of RealLe we need a characterization
 
 ;; RealLeChar1
-(set-goal "allnc as,M,bs,N(RealConstr as M<<=RealConstr bs N -> 
-      allnc p exnc n1 allnc n(n1<=n -> as n<=bs n+(1#2**p)))")
+(set-goal "all as,M,bs,N(RealConstr as M<<=RealConstr bs N -> 
+      all p exnc n1 all n(n1<=n -> as n<=bs n+(1#2**p)))")
 (assume "as" "M" "bs" "N" "x<=y" "p")
 (intro 0 (pt "M(PosS(PosS p))max N(PosS(PosS p))"))
 (assume "n" "BdHyp")
@@ -3902,7 +3913,7 @@
 (ng #t)
 ;; ?^10:a*a**n==(RealExp a n*a)seq m
 
-(assert "all x,y(Real x -> Real y -> allnc n (x*y)seq n==x seq n*y seq n)")
+(assert "all x,y(Real x -> Real y -> all n (x*y)seq n==x seq n*y seq n)")
 (cases)
 (assume "as" "M")
 (cases)
@@ -5087,18 +5098,18 @@
 (assume "yBd")
 ;; 61
 
-(assert "exnc n3 allnc n(n3<=n -> ([n](0#1))n<=as n+(1#2**p))")
+(assert "exnc n3 all n(n3<=n -> ([n](0#1))n<=as n+(1#2**p))")
 (use "RealLeChar1" (pt "[p]Zero") (pt "M"))
 (simp "<-" "xDef")
 (use "0<=x")
 ;; Assertion proved.
 (ng #t)
-;; ?^66:exnc n allnc n0(n<=n0 -> 0<=as n0+(1#2**p)) -> 
+;; ?^66:exnc n all n0(n<=n0 -> 0<=as n0+(1#2**p)) -> 
 ;;      exnc n all n0(n<=n0 -> 0<=as n0*bs n0+(1#2**p))
 (assume "n3Ex")
 (by-assume "n3Ex" "n3" "n3Prop")
 
-(assert "exnc n5 allnc n0(n5<=n0 -> ~(1#2**p)<=as n0)")
+(assert "exnc n5 all n0(n5<=n0 -> ~(1#2**p)<=as n0)")
 (intro 0 (pt "n3"))
 (assume "m")
 (simp "<-" "RatZeroLePlusEqUMinusLe")
@@ -5107,18 +5118,18 @@
 (drop "n3Prop")
 (assume "aProp")
 
-(assert "exnc n4 allnc n(n4<=n -> ([n](0#1))n<=bs n+(1#2**p))")
+(assert "exnc n4 all n(n4<=n -> ([n](0#1))n<=bs n+(1#2**p))")
 (use "RealLeChar1" (pt "[p]Zero") (pt "N"))
 (simp "<-" "yDef")
 (use "0<=y")
 ;; Assertion proved.
 (ng #t)
-;; ?^82:exnc n allnc n0(n<=n0 -> 0<=bs n0+(1#2**p)) -> 
+;; ?^82:exnc n all n0(n<=n0 -> 0<=bs n0+(1#2**p)) -> 
 ;;      exnc n all n0(n<=n0 -> 0<=as n0*bs n0+(1#2**p))
 (assume "n4Ex")
 (by-assume "n4Ex" "n4" "n4Prop")
 
-(assert "exnc n6 allnc n0(n6<=n0 -> ~(1#2**p)<=bs n0)")
+(assert "exnc n6 all n0(n6<=n0 -> ~(1#2**p)<=bs n0)")
 (intro 0 (pt "n4"))
 (assume "m")
 (simp "<-" "RatZeroLePlusEqUMinusLe")
@@ -5137,8 +5148,8 @@
 ;;   {n}  nDef:n eqd n1 max n2
 ;;   xBd:all l abs(as l)<=2**n
 ;;   yBd:all l abs(bs l)<=2**n
-;;   {n3}  aProp:exnc n allnc n0(n<=n0 -> ~(1#2**p)<=as n0)
-;;   {n4}  bProp:exnc n allnc n0(n<=n0 -> ~(1#2**p)<=bs n0)
+;;   {n3}  aProp:exnc n all n0(n<=n0 -> ~(1#2**p)<=as n0)
+;;   {n4}  bProp:exnc n all n0(n<=n0 -> ~(1#2**p)<=bs n0)
 ;; -----------------------------------------------------------------------------
 ;; ?^93:exnc n all n0(n<=n0 -> 0<=as n0*bs n0+(1#2**p))
 
@@ -5195,8 +5206,8 @@
 ;;   {n}  nDef:n eqd n1 max n2
 ;;   xBd:all l abs(as l)<=2**n
 ;;   yBd:all l abs(bs l)<=2**n
-;;   {n3}  aProp:exnc n allnc n0(n<=n0 -> ~(1#2**p)<=as n0)
-;;   {n4}  bProp:exnc n allnc n0(n<=n0 -> ~(1#2**p)<=bs n0)
+;;   {n3}  aProp:exnc n all n0(n<=n0 -> ~(1#2**p)<=as n0)
+;;   {n4}  bProp:exnc n all n0(n<=n0 -> ~(1#2**p)<=bs n0)
 ;;   {n5}  n5Def:n5 eqd PosToNat(NatToPos(p+n))
 ;;   {m1}  m1PropUMinus:all n(m1<=n -> ~(1#2**n5)<=as n)
 ;;   {m2}  m2PropUMinus:all n(m2<=n -> ~(1#2**n5)<=bs n)
@@ -6311,7 +6322,125 @@
 ;; (cp)
 (save "RealMinCompat")
 
-;; 10.  Further properties
+;; 10.  Stability properties
+;; =========================
+
+;; MonStab
+(set-goal "all M(((Mon M -> F) -> F) -> Mon M)")
+(assume "M" "u")
+(use "MonIntro")
+(assume "p" "q" "u0")
+(use "StabAtom")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use-with "MonElim" (pt "M") "u2" (pt "p") (pt "q") "u0")
+;; Proof finished.
+;; (cp)
+(save "MonStab")
+
+;; CauchyStab
+(set-goal "all as,M(((Cauchy as M -> F) -> F) -> Cauchy as M)")
+(assume "as" "M" "u")
+(use "CauchyIntro")
+(assume "p" "n" "m" "u0" "u1")
+(use "StabAtom")
+(assume "u2")
+(use "u")
+(assume "u3")
+(use "u2")
+(use "CauchyElim" (pt "M"))
+(use "u3")
+(use "u0")
+(use "u1")
+;; Proof finished.
+;; (cp)
+(save "CauchyStab")
+
+;; RealStab
+(set-goal "all x(((Real x -> F) -> F) -> Real x)")
+(assume "x" "u")
+(use "RealIntro")
+;; 3,4
+(use "CauchyStab")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealToCauchy")
+(use "u2")
+;; 4
+(use "MonStab")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealToMon")
+(use "u2")
+;; Proof finished.
+;; (cp)
+(save "RealStab")
+
+;; RealNNegStab
+(set-goal "all x(((RealNNeg x -> F) -> F) -> RealNNeg x)")
+(assume "x" "u")
+(use "RealNNegIntro")
+;; 3,4
+(use "RealStab")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealNNegElim0")
+(use "u2")
+;; 4
+(assume "p")
+(use "StabAtom")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealNNegElim1")
+(use "u2")
+;; Proof finished.
+;; (cp)
+(save "RealNNegStab")
+
+;; RealLeStab
+(set-goal "all x,y(((x<<=y -> F) -> F) -> x<<=y)")
+(assume "x" "y" "u")
+(use "RealLeIntro")
+;; 3-5
+(use "RealStab")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealLeElim0" (pt "y"))
+(use "u2")
+;; 4
+(use "RealStab")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealLeElim1" (pt "x"))
+(use "u2")
+;; 5
+(assume "p")
+(use "StabAtom")
+(assume "u1")
+(use "u")
+(assume "u2")
+(use "u1")
+(use "RealLeElim2")
+(use "u2")
+;; Proof finished.
+;; (cp)
+(save "RealLeStab")
+
+;; 11.  Further properties
 ;; =======================
 
 ;; RealLeToNNeg
@@ -7028,7 +7157,7 @@
 
 ;; (pp "RealApproxSound")
 
-;; allnc x,p(
+;; all x,p(
 ;;  Real x -> (ExLTMR (cterm (a) abs(a+ ~x)<<=(1#2**p)))(x seq(x mod p)))
 
 (pp "cRealApprox0CompRule")
@@ -7444,7 +7573,7 @@
 
 ;; (pp (nf (theorem-name-to-formula "ApproxSplitPosSound")))
 
-;; allnc x,y,z,p(
+;; all x,y,z,p(
 ;;  Real x -> 
 ;;  Real y -> 
 ;;  Real z -> 
@@ -7608,7 +7737,7 @@
 
 ;; (pp (nf (theorem-name-to-formula "ApproxSplitSound")))
 
-;; allnc x,y,z,p(
+;; all x,y,z,p(
 ;;  Real x -> 
 ;;  Real y -> 
 ;;  Real z -> 
@@ -7620,22 +7749,23 @@
 
 (deanimate "ApproxSplit")
 
-;; RealAllncTotalIntro
-(set-goal "allnc as,M (Pvar rea)(RealConstr as M) -> allnc x (Pvar rea)x")
+;; RealAllTotalIntro
+(set-goal "all as,M (Pvar rea)(RealConstr as M) -> all x (Pvar rea)x")
 (assume "asMHyp")
-(use "AllncTotalIntro")
+(use "AllTotalIntro")
 (assume "x^" "Tx")
 (simp "TotalReaToEqD")
-(assert "allnc as^(TotalNc as^ -> allnc M (Pvar rea)(RealConstr as^ M))")
-(use-with "AllncTotalElim" (py "nat=>rat")
- (make-cterm (pv "as^") (pf "allnc M (Pvar rea)(RealConstr as^ M)")) "?")
+
+(assert "all as^(Total as^ -> all M (Pvar rea)(RealConstr as^ M))")
+(use-with "AllTotalElim" (py "nat=>rat")
+ (make-cterm (pv "as^") (pf "all M (Pvar rea)(RealConstr as^ M)")) "?")
 (use "asMHyp")
 ;; Assertion proved.
 (assume "Assertion")
 (inst-with-to "Assertion" (pt "x^ seq") "AssInst")
 (drop "Assertion")
-(assert "allnc M^(TotalNc M^ -> (Pvar rea)(RealConstr x^ seq M^))")
-(use-with "AllncTotalElim" (py "pos=>nat")
+(assert "all M^(Total M^ -> (Pvar rea)(RealConstr x^ seq M^))")
+(use-with "AllTotalElim" (py "pos=>nat")
  (make-cterm (pv "M^") (pf "(Pvar rea)(RealConstr x^ seq M^)")) "?")
 (use "AssInst")
 (elim "Tx")
@@ -7652,23 +7782,24 @@
 (use "Tx")
 ;; Proof finished.
 ;; (cp)
-(save "RealAllncTotalIntro")
+(save "RealAllTotalIntro")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [alpha3697]alpha3697
+;; [((nat=>rat)=>(pos=>nat)=>alpha3638),x]
+;;  ((nat=>rat)=>(pos=>nat)=>alpha3638)[if x ([as,M]as)][if x ([as,M]M)]
 
-;; RealAllncTotalElim
-(set-goal "allnc x (Pvar rea)x -> allnc as,M (Pvar rea)(RealConstr as M)")
+;; RealAllTotalElim
+(set-goal "all x (Pvar rea)x -> all as,M (Pvar rea)(RealConstr as M)")
 (assume "xHyp")
-(assert "allnc x^(TotalReaNc x^ -> (Pvar rea)x^)")
- (use-with "AllncTotalElim" (py "rea")
+(assert "all x^(TotalRea x^ -> (Pvar rea)x^)")
+ (use-with "AllTotalElim" (py "rea")
   (make-cterm (pv "x^") (pf "(Pvar rea)x^")) "xHyp")
 (assume "Assertion")
-(use "AllncTotalIntro")
+(use "AllTotalIntro")
 (assume "as^" "Tas")
-(use "AllncTotalIntro")
+(use "AllTotalIntro")
 (assume "M^" "TM")
 (use "Assertion")
 (use "TotalReaRealConstr")
@@ -7676,12 +7807,12 @@
 (use "TM")
 ;; Proof finished.
 ;; (cp)
-(save "RealAllncTotalElim")
+(save "RealAllTotalElim")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [alpha3697]alpha3697
+;; [(rea=>alpha3638),as,M](rea=>alpha3638)(RealConstr as M)
 
 ;; RealLePlusCancelL
 (set-goal "all x,y,z(Real x -> Real y -> Real z -> x+y<<=x+z -> y<<=z)")
@@ -7697,12 +7828,12 @@
 (ng "x+y<<=x+z")
 
 (assert
- "all p exnc n allnc n0(n<=n0 -> ([n]as n+bs n)n0<=([n]as n+cs n)n0+(1#2**p))")
+ "all p exnc n all n0(n<=n0 -> ([n]as n+bs n)n0<=([n]as n+cs n)n0+(1#2**p))")
 (use "RealLeChar1" (pt "([p]M(PosS p)max N(PosS p))")
      (pt "([p]M(PosS p)max K(PosS p))"))
 (use "x+y<<=x+z")
 (ng #t)
-;; ?^16:all p exnc n allnc n0(n<=n0 -> as n0+bs n0<=as n0+cs n0+(1#2**p)) -> 
+;; ?^16:all p exnc n all n0(n<=n0 -> as n0+bs n0<=as n0+cs n0+(1#2**p)) -> 
 ;;      all p exnc n all n0(n<=n0 -> bs n0<=cs n0+(1#2**p))
 
 (assume "AllExHyp" "p")
@@ -8314,7 +8445,7 @@
 
 ;; RatCauchyConvModRealConstrFree
 (set-goal
- "allnc x,p,n(Real x -> x mod p<=n -> abs(x seq n+ ~x)<<=(1#2**p))")
+ "all x,p,n(Real x -> x mod p<=n -> abs(x seq n+ ~x)<<=(1#2**p))")
 (cases)
 (assume "as" "M" "p" "n" "Rx" "nBd")
 (use "RatCauchyConvMod")
@@ -8600,7 +8731,7 @@
 (save "RealLeZeroToNotPos")
 
 ;; RealHalfPlus
-(set-goal "allnc x(Real x -> x===(1#2)*(x+x))")
+(set-goal "all x(Real x -> x===(1#2)*(x+x))")
 (assume "x" "Rx")
 (simpreal (pf "x+x===2*x"))
 (simpreal "RealTimesAssoc")
@@ -8620,7 +8751,7 @@
 (save "RealHalfPlus")
 
 ;; RealAbsAvBd
-(set-goal "allnc x,y,z(Real x -> Real y -> abs x<<=z -> abs y<<=z ->
+(set-goal "all x,y,z(Real x -> Real y -> abs x<<=z -> abs y<<=z ->
  abs((1#2)*(x+y))<<=z)")
 (assume "x" "y" "z" "Rx" "Ry" "xBd" "yBd")
 (use "RealLeAbs")
@@ -8938,73 +9069,6 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealTimesExp")
-
-;; RealLeStab uses
-;; a tool prop searching for proofs in minimal implicational logic
-;; (pp "StabAllImp")
-;; all alpha((((Pvar alpha)^2 alpha -> F) -> F) -> (Pvar alpha)^2 alpha) -> 
-;; ((all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha) -> F) -> F) -> 
-;; all alpha((Pvar alpha)^1 alpha -> (Pvar alpha)^2 alpha)
-;; (pp "RealNotPosToLeZero")
-;; all x(Real x -> all p(RealPos x p -> F) -> x<<=0)
-;; (pp "RealLeZeroToNotPos")
-;; all x,p(x<<=0 -> RealPos x p -> F)
-
-;; RealLeStab
-(set-goal "all x,y(Real x -> Real y -> ((x<<=y -> F) -> F) -> x<<=y)")
-;; First we prove RealLeZeroStab
-(assert "all x(Real x -> ((x<<=0 -> F) -> F) -> x<<=0)")
- (assume "x" "Rx" "NegNegHyp")
- (use "RealNotPosToLeZero")
- (use "Rx")
- (use "StabAllImp")
- (assume "p")
- (prop)
- (assume "NegHyp")
- (use "NegNegHyp")
- (assume "x<=0")
-  (assert "all p(RealPos x p -> F)")
-  (assume "p")
-  (use "RealLeZeroToNotPos")
-  (use "x<=0")
-  (assume "Hyp")
-  (use "NegHyp")
-  ;; Assertion proved
- (use "Hyp")
-;; Assertion proved.
-(assume "RealLeZeroStab" "x" "y" "Rx" "Ry")
-(assert "x<<=y -> x+ ~y<<=0")
- (assume "x<=y")
- (use "RealLeTrans" (pt "y+ ~y"))
- (use "RealLeMonPlus")
- (realproof)
- (use "x<=y")
- (simpreal "RealPlusMinusZero")
- (use "RealLeRefl")
- (use "RealRat")
- (use "Ry")
-;; Assertion proved.
-(assert "x+ ~y<<=0 -> x<<=y")
- (assume "<=Hyp")
- (use "RealLePlusCancelR" (pt "~y"))
- (use "Rx")
- (realproof)
- (use "Ry")
- (use "RealLeTrans" (pt "RealConstr([n](0#1))([p]Zero)"))
- (use "<=Hyp")
- (simpreal "RealPlusMinusZero")
- (use "RealLeRefl")
- (use "RealRat")
- (use "Ry")
-;; Assertion proved.
-(assert "((x+ ~y<<=0 -> F) -> F) -> x+ ~y<<=0")
- (use "RealLeZeroStab")
- (realproof)
-;; Assertion proved.
-(prop)
-;; Proof finished.
-;; (cp)
-(save "RealLeStab")
 
 ;; RealLeToPosZero
 (set-goal "all x(1<<=x -> RealPos x 1)")
