@@ -1,4 +1,4 @@
-;; 2025-10-07.  proof.scm
+;; 2025-10-16.  proof.scm
 ;; 10. Proofs
 ;; ==========
 
@@ -5804,7 +5804,7 @@
 ;; We define a procedure taking a formula A(Xs) and psubsts Xs -> Ps
 ;; and Xs -> Qs for the same list Xs of pvars which occur at most
 ;; strictly positive in A(Xs).  It returns a proof of monotonicity
-;; A(Ps) -> (allnc xs(P_i xs -> Q_i xs))_i -> A(Qs).
+;; A(Ps) -> (all xs(P_i xs -> Q_i xs))_i -> A(Qs).
 
 (define (formula-and-psubsts-to-mon-proof formula psubst1 psubst2)
   (let* ((pvars (map car psubst1)) ;Xs
@@ -5838,7 +5838,7 @@
 	 (sub-formulas ;allnc xs(P xs -> Q xs)
 	  (map (lambda (vars imp)
 		 (rename-variables
-		  (apply mk-allnc (append vars (list imp)))))
+		  (apply mk-all (append vars (list imp)))))
 	       var-lists imps))
 	 (sub-free ;FV(Ps sub Qs)
 	  (apply union (map formula-to-free sub-formulas)))
