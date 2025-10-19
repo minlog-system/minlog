@@ -1,3 +1,48 @@
+Done in dev branch 2025-10-19
+
+In psym.scm
+
+In add-co case c.r. clauses have allnc at vars
+
+In axiom.scm
+
+In imp-formulas-to-uninst-gfp-formulas-etc twice mk-all replaced by
+mk-allnc
+
+In proof.scm
+
+In formula-and-psubsts-to-mon-proof mk-allnc replaced by mk-all
+
+In examples/test/names.scm
+
+In the examples for idpcs allnc replaced by all.  Variable names
+xs, ys, zs of type list alpha replaced by xl, yl, zl.
+
+In examples/test/psym.scm
+
+In displayed formulas allnc replaced by all.
+Variable name xs of type list alpha replaced by xl.
+Variable name ns of type list nat replaced by nl.
+For TrCl add-co removed since const-substitute expects
+alg or star form at Destr, not alpha
+
+In examples/arith/dickson.scm
+
+Use of formula-to-ef-proof replaced by a direct proof.
+
+In lib/str.scm
+
+Variable xs of type list alpha replaced by xl.  alpha1, alpha2 renamed
+into alpha, beta.  Material on Path commented out.  It is not needed,
+and some of its properties need a global assumption StrPathAxiom.
+
+In examples/analysis/sdcode.scm
+
+Proofs of AiCoRecExtNc and of GfpCoIMR adapted to the more careful
+distinction between allnc and all: allnc should be used only when
+necessary.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-10-11
 
 In typ.scm
