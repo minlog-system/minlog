@@ -1,4 +1,4 @@
-;; 2025-07-28.  sdcode.scm
+;; 2025-10-19.  sdcode.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -119,9 +119,9 @@
 
 (add-sound "IClauseInv")
 
-(pp (nf (theorem-name-to-formula "IClauseInvSound")))
+;; (pp (nf (theorem-name-to-formula "IClauseInvSound")))
 
-;; allnc x,u^(
+;; all x,u^(
 ;;  IMR x u^ -> 
 ;;  (ExRTMR int
 ;;    sd yprod ai
@@ -142,7 +142,7 @@
 ;;    su^))
 ;;  [if u^ (PairConstr sd ai)])
 
-(pp "cIClauseInv0CompRule")
+;; (pp "cIClauseInv0CompRule")
 ;; cIClauseInv eqd([u][if u (PairConstr sd ai)])
 
 (deanimate "IClauseInv")
@@ -152,6 +152,7 @@
 ;; needed for soundness proofs when coinduction for CoI was used.
 
 (add-co "I" (list "RealEq"))
+
 ;; (pp "CoIClause")
 ;; allnc x(
 ;;  CoI x -> 
@@ -196,7 +197,7 @@
 (add-var-name "w" (py "gamma"))
 
 ;; AiCoRecL
-(set-goal "allnc f^,w^,s^,u^1(
+(set-goal "all f^,w^,s^,u^1(
  f^ w^ eqd(s^ pair(InL ai gamma)u^1) -> (CoRec gamma=>ai)w^ f^ eqd C s^ u^1)")
 (assume "f^" "w^" "s^" "u^1" "EqHyp")
 (simp-with (make-proof-in-aconst-form
@@ -210,12 +211,12 @@
 (save "AiCoRecL")
 
 ;; AiCoRecR
-(set-goal "allnc f^,w^,s^,w^1(
+(set-goal "all f^,w^,s^,w^1(
      f^ w^ eqd(s^ pair(InR gamma ai)w^1) -> 
      (CoRec gamma=>ai)w^ f^ eqd
      C s^((CoRec gamma=>ai)w^1 f^))")
 (assume "f^" "w^" "s^" "w^1" "EqHyp")
-(assert "allnc u^2(
+(assert "all u^2(
  C s^((CoRec gamma=>ai)w^1 f^)eqd u^2 -> (CoRec gamma=>ai)w^ f^ eqd u^2)")
  (assume "u^2" "EqHyp2")
  (simp-with (make-proof-in-aconst-form
@@ -232,8 +233,8 @@
 (save "AiCoRecR")
 
 ;; AiCoRecExtNcAux
-(set-goal "allnc f^1,f^2(
-     allnc w^1,w^2(
+(set-goal "all f^1,f^2(
+     all w^1,w^2(
       EqPNc w^1 w^2 -> 
       exnc s^1,ai^1,s^2,ai^2(
        f^1 w^1 eqd(s^1 pair(InL ai gamma)ai^1) andnc 
@@ -243,7 +244,7 @@
        f^1 w^1 eqd(s^1 pair(InR gamma ai)w^3) andnc 
        f^2 w^2 eqd(s^2 pair(InR gamma ai)w^4) andnc 
        EqPSdNc s^1 s^2 andnc EqPNc w^3 w^4)) -> 
-     allnc ai^1,ai^2(
+     all ai^1,ai^2(
       exnc w^1,w^2(
        ai^1 eqd(CoRec gamma=>ai)w^1 f^1 andnc 
        ai^2 eqd(CoRec gamma=>ai)w^2 f^2 andnc EqPNc w^1 w^2) -> 
@@ -324,36 +325,22 @@
 (add-var-name "suw" (py "sd yprod(ai ysum gamma)"))
 
 ;; AiCoRecExtNc
-(set-goal (rename-variables
-	   (term-to-pure-extnc-formula
-	    (pt "(CoRec gamma=>ai)")
-	    (make-arrow
-	     (py "gamma")
-	     (make-arrow
-	      (make-arrow
-	       (py "gamma")
-	       (make-alg "yprod"
-			 (make-alg "sd")
-			 (make-alg "ysum" (make-alg "coai") (py "gamma"))))
-	      (make-alg "coai"))))))
-
-;; ?^1:allnc w^,w^0(
-;;      EqPNc w^ w^0 -> 
-;;      allnc f^,f^0(
-;;       allnc w^1,w^2(
-;;        EqPNc w^1 w^2 -> 
-;;        (REqPYprodNc (cterm (s^,s^0) EqPSdNc s^ s^0)
-;;          (cterm (uw^,uw^0) 
-;;          (REqPYsumNc (cterm (ai^,ai^0) CoEqPAiNc ai^ ai^0)
-;;            (cterm (w^3,w^4) EqPNc w^3 w^4))
-;;          uw^ 
-;;          uw^0))
-;;        (f^ w^1)
-;;        (f^0 w^2)) -> 
-;;       CoEqPAiNc((CoRec gamma=>ai)w^ f^)((CoRec gamma=>ai)w^0 f^0)))
-
-(assert "allnc f^1,f^2(
-      allnc w^1,w^2(
+(set-goal "all w^,w^0(
+     EqPNc w^ w^0 -> 
+     all f^,f^0(
+      all w^1,w^2(
+       EqPNc w^1 w^2 -> 
+       (REqPYprodNc (cterm (s^,s^0) EqPSdNc s^ s^0)
+         (cterm (uw^,uw^0) 
+         (REqPYsumNc (cterm (ai^,ai^0) CoEqPAiNc ai^ ai^0)
+           (cterm (w^3,w^4) EqPNc w^3 w^4))
+         uw^ 
+         uw^0))
+       (f^ w^1)
+       (f^0 w^2)) -> 
+      CoEqPAiNc((CoRec gamma=>ai)w^ f^)((CoRec gamma=>ai)w^0 f^0)))")
+(assert "all f^1,f^2(
+      all w^1,w^2(
        EqPNc w^1 w^2 -> 
        (REqPYprodNc (cterm (s^,s^0) EqPSdNc s^ s^0)
          (cterm (uw^,uw^0) 
@@ -363,7 +350,7 @@
          uw^0))
        (f^1 w^1)
        (f^2 w^2)) -> 
-     allnc ai^1,ai^2(
+     all ai^1,ai^2(
       exnc w^1,w^2(
        ai^1 eqd(CoRec gamma=>ai)w^1 f^1 andnc 
        ai^2 eqd(CoRec gamma=>ai)w^2 f^2 andnc EqPNc w^1 w^2) -> 
@@ -661,7 +648,7 @@
 (assume "ExHyp1")
 (by-assume "ExHyp1" "u^2" "u2Prop")
 ;; (pp "AiCoRecL")
-;; allnc f^,w^,s^,u^(
+;; all f^,w^,s^,u^(
 ;;  f^ w^ eqd(s^ pair(InL ai gamma)u^) -> (CoRec gamma=>ai)w^ f^ eqd C s^ u^)
 (intro 0 (pt "d"))
 (intro 0 (pt "x2"))
@@ -692,7 +679,7 @@
 (assume "ExHyp1")
 (by-assume "ExHyp1" "w^2" "w2Prop")
 ;; (pp "AiCoRecR")
-;; allnc f^,w^,s^,w^0(
+;; all f^,w^,s^,w^0(
 ;;  f^ w^ eqd(s^ pair(InR gamma ai)w^0) -> 
 ;;  (CoRec gamma=>ai)w^ f^ eqd C s^((CoRec gamma=>ai)w^0 f^))
 (intro 0 (pt "d"))
@@ -782,36 +769,36 @@
 
 (add-sound "CoIClause")
 
-(pp "CoIClauseSound")
+;; (pp "CoIClauseSound")
 
-;; allnc x,u^(
-;;  CoIMR x u^ -> 
-;;  (ExRTMR int
-;;    sd yprod ai
-;;    (cterm (d,su^) 
-;;    (ExRTMR rea
-;;      sd yprod ai
-;;      (cterm (x0,su^0) 
-;;      (ExRTMR rea
-;;        sd yprod ai
-;;        (cterm (y,su^1) 
-;;        (AndDMR (cterm (s^) SdMR d s^)
-;;          (cterm (u^0) 
-;;          (AndRMR (cterm () Real x0)
-;;            (cterm (u^1) 
-;;            (AndRMR (cterm () abs x0<<=1)
-;;              (cterm (u^2) 
-;;              (AndLMR (cterm (u^3) CoIMR x0 u^3)
-;;                (cterm () y===(1#2)*(x0+d) andnc x===y))
-;;              u^2))
-;;            u^1))
-;;          u^0))
-;;        su^1))
-;;      su^0))
-;;    su^))
-;;  (DesYprod u^))
+all x,u^(
+ CoIMR x u^ -> 
+ (ExRTMR int
+   sd yprod ai
+   (cterm (d,su^) 
+   (ExRTMR rea
+     sd yprod ai
+     (cterm (x0,su^0) 
+     (ExRTMR rea
+       sd yprod ai
+       (cterm (y,su^1) 
+       (AndDMR (cterm (s^) SdMR d s^)
+         (cterm (u^0) 
+         (AndRMR (cterm () Real x0)
+           (cterm (u^1) 
+           (AndRMR (cterm () abs x0<<=1)
+             (cterm (u^2) 
+             (AndLMR (cterm (u^3) CoIMR x0 u^3)
+               (cterm () y===(1#2)*(x0+d) andnc x===y))
+             u^2))
+           u^1))
+         u^0))
+       su^1))
+     su^0))
+   su^))
+ (DesYprod u^))
 
-(pp "cCoIClause0CompRule")
+;; (pp "cCoIClause0CompRule")
 ;; cCoIClause eqd(Destr ai)
 
 ;; (cp (theorem-name-to-proof "CoIClauseSound"))
@@ -852,9 +839,9 @@
 
 (add-sound "CoIClauseInv")
 
-(pp (nf (theorem-name-to-formula "CoIClauseInvSound")))
+;; (pp (nf (theorem-name-to-formula "CoIClauseInvSound")))
 
-;; allnc x,su^(
+;; all x,su^(
 ;;  (ExRTMR int
 ;;    sd yprod ai
 ;;    (cterm (d,su^0) 
@@ -930,12 +917,11 @@
 (add-sound "GenCoI")
 ;; (pp (nf (theorem-name-to-formula "GenCoISound")))
 
-;; allnc d,x,y,s^(
+;; all d,x,y,s^(
 ;;  SdMR d s^ -> 
 ;;  Real x -> 
 ;;  abs x<<=1 -> 
-;;  allnc u^(
-;;   CoIMR x u^ -> y===(1#2)*(x+d) -> CoIMR y(cCoIClauseInv(s^ pair u^))))
+;;  all u^(CoIMR x u^ -> y===(1#2)*(x+d) -> CoIMR y(cCoIClauseInv(s^ pair u^))))
 
 ;; (pp "cGenCoI0CompRule")
 ;; cGenCoI eqd([s,u]cCoIClauseInv(s pair u))
@@ -944,6 +930,7 @@
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
+;; [s,u]cCoIClauseInv(s pair u)
 
 ;; (cp (theorem-name-to-proof "GenCoISound"))
 
@@ -970,9 +957,9 @@
 (add-sound "IToCoI")
 
 ;; (pp (nf (theorem-name-to-formula "IToCoISound")))
-;; allnc x,u^(IMR x u^ -> CoIMR x((Rec ai=>ai)u^([s0,u1]cGenCoI s0)))
+;; all x,u^(IMR x u^ -> CoIMR x((Rec ai=>ai)u^([s0,u1]cGenCoI s0)))
 
-(pp "cIToCoI0CompRule")
+;; (pp "cIToCoI0CompRule")
 ;; cIToCoI eqd([u](Rec ai=>ai)u([s,u0]cGenCoI s))
 
 (define eterm (proof-to-extracted-term))
@@ -980,7 +967,7 @@
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
-;; [s,u]cCoIClauseInv(s pair u)
+;; [u](Rec ai=>ai)u([s,u0,u1]cCoIClauseInv(s pair u1))
 (deanimate "GenCoI")
 (deanimate "IToCoI")
 
@@ -1011,10 +998,9 @@
 (save "RealICompat")
 
 (add-sound "RealICompat")
-(pp (nf (theorem-name-to-formula "RealICompatSound")))
+;; (pp (nf (theorem-name-to-formula "RealICompatSound")))
 
-;; allnc x,y(
-;;  x===y -> allnc u^(IMR x u^ -> IMR y((Rec ai=>ai)u^([s0,u1,u2]u2))))
+;; all x,y(x===y -> all u^(IMR x u^ -> IMR y((Rec ai=>ai)u^([s0,u1,u2]u2))))
 
 ;; (pp "cRealICompat0CompRule")
 
@@ -1157,9 +1143,9 @@
 
 ;; (pp (nf (theorem-name-to-formula "CoICompatSound")))
 
-;; allnc x,y(
+;; all x,y(
 ;;  x===y -> 
-;;  allnc u^(
+;;  all u^(
 ;;   CoIMR x u^ -> 
 ;;   CoIMR y
 ;;   (cCoIClauseInv
@@ -1200,9 +1186,9 @@
 
 (add-sound "CoIClosure")
 
-(pp (nf (theorem-name-to-formula "CoIClosureSound")))
+;; (pp (nf (theorem-name-to-formula "CoIClosureSound")))
 
-;; allnc x,u^(
+;; all x,u^(
 ;;  CoIMR x u^ -> 
 ;;  (ExRTMR int
 ;;    sd yprod ai
@@ -1219,14 +1205,8 @@
 
 ;; (pp "cCoIClosure0CompRule")
 
-(deanimate "CoIClosure")
-
-
-
 ;; cCoIClosure eqd
 ;; ([u][if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
-
-;; (cp "CoIClosureSound")
 
 (deanimate "CoIClosure")
 
@@ -1283,7 +1263,7 @@
 
 ;; (pp (nf (theorem-name-to-formula "CoIUMinusSound")))
 
-;; allnc x,u^(
+;; all x,u^(
 ;;  CoIMR(~x)u^ -> 
 ;;  CoIMR x
 ;;  ((CoRec ai=>ai)u^
@@ -1333,9 +1313,9 @@
 
 ;; (pp (nf (theorem-name-to-formula "CoIClosureInvSound")))
 
-;; allnc d,x,s^(
+;; all d,x,s^(
 ;;  SdMR d s^ -> 
-;;  allnc u^(CoIMR x u^ -> CoIMR((1#2)*(x+d))(cCoIClauseInv(s^ pair u^))))
+;;  all u^(CoIMR x u^ -> CoIMR((1#2)*(x+d))(cCoIClauseInv(s^ pair u^))))
 
 ;; (pp "cCoIClosureInv0CompRule")
 
@@ -1431,7 +1411,7 @@
 
 (add-sound "ApproxSplitZeroPtFive")
 
-(pp "ApproxSplitZeroPtFiveSound")
+;; (pp "ApproxSplitZeroPtFiveSound")
 
 ;; allnc x(
 ;;  Real x -> 
@@ -1699,7 +1679,7 @@
 
 ;; (pp (nf (theorem-name-to-formula "RealToCoIAuxSound")))
 
-;; allnc x(
+;; all x(
 ;;  Real x -> 
 ;;  abs x<<=1 -> 
 ;;  (ExDTMR (cterm (s,x^0) 
@@ -1708,9 +1688,9 @@
 ;;            x^0))
 ;;  [if x
 ;;    ([as0,M1]
-;;     [if (cApproxSplit(IntN 1#2)0 x 1)
+;;     [if (cApproxSplitZeroMinusPtFive x)
 ;;       (SdL pair RealConstr([n2]2*as0 n2+1)([p2]M1(PosS p2)))
-;;       [if (cApproxSplit 0(1#2)x 1)
+;;       [if (cApproxSplitZeroPtFive x)
 ;;        (SdM pair RealConstr([n2]2*as0 n2)([p2]M1(PosS p2)))
 ;;        (SdR pair RealConstr([n2]2*as0 n2+IntN 1)([p2]M1(PosS p2)))]])])
 
@@ -1731,7 +1711,7 @@
 (deanimate "RealToCoIAux")
 
 ;; SdInjSdToInt
-(set-goal "allnc s(SdInj(SdToInt s)s)")
+(set-goal "all s(SdInj(SdToInt s)s)")
 (ind)
 (ng #t)
 (use "InitSdSdRInj")
@@ -1812,7 +1792,7 @@
 
 ;; (pp (nf (theorem-name-to-formula "RealToCoISound")))
 
-;; allnc x(
+;; all x(
 ;;  Real x -> 
 ;;  abs x<<=1 -> 
 ;;  CoIMR x
@@ -1821,7 +1801,8 @@
 ;;     [if sx0
 ;;       ([s1,x2]
 ;;        [if (cRealToCoIAux x2)
-;;          ([s3,x4]cSdInjElim s1 pair(InR (sd yprod rea) ai)(s3 pair x4))])])))
+;;          ([s3,x4]s1 pair(InR (sd yprod rea) ai)(s3 pair x4))])])))
+
 ;; (pp "cRealToCoI0CompRule")
 
 ;; cRealToCoI eqd
@@ -1892,11 +1873,10 @@
 
 (add-sound "RatToCoI")
 
-(pp "RatToCoISound")
+;; (pp "RatToCoISound")
 ;; allnc a(abs a<=1 -> CoIMR a(cRealToCoI a))
 
-(pp "cRatToCoI0CompRule")
-
+;; (pp "cRatToCoI0CompRule")
 ;; cRatToCoI eqd([a]cRealToCoI a)
 
 (cp "RatToCoISound")
