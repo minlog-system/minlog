@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(load "names.scm") 
+(exload "test/names.scm") 
 
 (define testidpcs
   (list
@@ -166,11 +166,11 @@
 
 (display-idpc "TrCl")
 
-;; TrCl
-;; 	InitTrCl:	allnc x^,y^(R x^ y^ -> (TrCl (cterm (x^0,x^1) R x^0 x^1))x^ y^)
-;; 	GenTrCl:	allnc x^,y^,z^(
-;;  R x^ y^ ->
-;;  (TrCl (cterm (x^0,x^1) R x^0 x^1))y^ z^ ->
+;; TrCl	with content of type lnat
+;; 	InitTrCl:	all x^,y^(R x^ y^ -> (TrCl (cterm (x^0,x^1) R x^0 x^1))x^ y^)
+;; 	GenTrCl:	all x^,y^,z^(
+;;  R x^ y^ -> 
+;;  (TrCl (cterm (x^0,x^1) R x^0 x^1))y^ z^ -> 
 ;;  (TrCl (cterm (x^0,x^1) R x^0 x^1))x^ z^)
 
 ;; Here the clauses contain the type variable alpha and the parameter
@@ -227,8 +227,8 @@
 ;; chosen idpc-pvar R559 are
 
 (for-each pp (idpredconst-name-to-clauses "TrClNc"))
-;; allnc x^,y^(R^ x^ y^ -> R559 x^ y^)
-;; allnc x^,y^,z^(R^ x^ y^ -> R559 y^ z^ -> R559 x^ z^)
+;; all x^,y^(R^ x^ y^ -> R775 x^ y^)
+;; all x^,y^,z^(R^ x^ y^ -> R775 y^ z^ -> R775 x^ z^)
 
 ;; The actual clauses are aconsts:
 
@@ -240,8 +240,9 @@
 	 (list (py "nat"))
 	 (list (make-cterm (pv "n^1") (pv "n^2") (pf "exl l n^1+l=n^2"))))))))
 
-;; allnc n^,n^0(
-;;  exl l n^ +l=n^0 -> (TrCl (cterm (n^1,n^2) exl l n^1+l=n^2))n^ n^0)
+;; all x^,y^(R^ x^ y^ -> R775 x^ y^)
+;; all x^,y^,z^(R^ x^ y^ -> R775 y^ z^ -> R775 x^ z^)
+;; > all n^,n^0(exl l n^ +l=n^0 -> (TrCl (cterm (n^1,n^2) exl l n^1+l=n^2))n^ n^0)
 
 (pp (rename-variables
      (aconst-to-formula
@@ -269,15 +270,15 @@
 
 (for-each pp (map rename-variables (idpredconst-name-to-clauses "TrClMR")))
 
-;; allnc x^,y^,alpha1190^(
-;;  (Pvar alpha alpha alpha1190)^561 x^ y^ alpha1190^ -> 
-;;  (Pvar alpha alpha lnat alpha1190)^560 x^ y^((LnatZero alpha1190)alpha1190^))
-;; allnc x^,y^,z^,alpha1190^(
-;;  (Pvar alpha alpha alpha1190)^561 x^ y^ alpha1190^ -> 
-;;  allnc (lnat alpha1190)^0(
-;;   (Pvar alpha alpha lnat alpha1190)^560 y^ z^(lnat alpha1190)^0 -> 
-;;   (Pvar alpha alpha lnat alpha1190)^560 x^ z^
-;;   ((LnatSucc alpha1190)alpha1190^(lnat alpha1190)^0)))
+;; all x^,y^,alpha1702^(
+;;  (Pvar alpha alpha alpha1702)^780 x^ y^ alpha1702^ -> 
+;;  (Pvar alpha alpha lnat alpha1702)^779 x^ y^((LnatZero alpha1702)alpha1702^))
+;; all x^,y^,z^,alpha1702^(
+;;  (Pvar alpha alpha alpha1702)^780 x^ y^ alpha1702^ -> 
+;;  all (lnat alpha1702)^0(
+;;   (Pvar alpha alpha lnat alpha1702)^779 y^ z^(lnat alpha1702)^0 -> 
+;;   (Pvar alpha alpha lnat alpha1702)^779 x^ z^
+;;   ((LnatSucc alpha1702)alpha1702^(lnat alpha1702)^0)))
 
 ;; The general function add-mr-ids adds for any c.r. inductive
 ;; predicate I an n.c. inductive predicate IMR such that IMR(n,n0)
@@ -345,22 +346,22 @@
 
 ;; EqPInfltlist	with content of type infltlist
 ;; 	EqPInfltlistInfLEmpty:	EqPInfltlist(InfLEmpty alpha)(InfLEmpty alpha)
-;; 	EqPInfltlistInfLTcons:	allnc t^,t^0(
+;; 	EqPInfltlistInfLTcons:	all t^,t^0(
 ;;  EqPInfltree t^ t^0 -> 
-;;  allnc ts^,ts^0(
+;;  all ts^,ts^0(
 ;;   EqPInfltlist ts^ ts^0 -> 
 ;;   EqPInfltlist((InfLTcons alpha)t^ ts^)((InfLTcons alpha)t^0 ts^0)))
 
 (display-idpc "EqPInfltree")
 
 ;; EqPInfltree	with content of type infltree
-;; 	EqPInfltreeInfLLeaf:	allnc x^,x^0(
+;; 	EqPInfltreeInfLLeaf:	all x^,x^0(
 ;;  EqP x^ x^0 -> EqPInfltree((InfLLeaf alpha)x^)((InfLLeaf alpha)x^0))
-;; 	EqPInfltreeInfLBranch:	allnc ts^,ts^0(
+;; 	EqPInfltreeInfLBranch:	all ts^,ts^0(
 ;;  EqPInfltlist ts^ ts^0 -> 
 ;;  EqPInfltree((InfLBranch alpha)ts^)((InfLBranch alpha)ts^0))
-;; 	EqPInfltreeInfLLim:	allnc (nat=>infltree alpha)^,(nat=>infltree alpha)^0(
-;;  allnc n^,n^0(
+;; 	EqPInfltreeInfLLim:	all (nat=>infltree alpha)^,(nat=>infltree alpha)^0(
+;;  all n^,n^0(
 ;;   EqPNat n^ n^0 -> 
 ;;   EqPInfltree((nat=>infltree alpha)^ n^)((nat=>infltree alpha)^0 n^0)) -> 
 ;;  EqPInfltree((InfLLim alpha)(nat=>infltree alpha)^)
@@ -373,45 +374,27 @@
 
 ;; Tests for term-to-totality-formula
 
-(add-var-name "ns" (py "list nat"))
+(add-var-name "nl" (py "list nat"))
 
-(pp (term-to-totality-formula (pt "xs^")))
-;; TotalList xs^
+(pp (term-to-totality-formula (pt "xl^")))
+;; TotalList xl^
 
-(pp (term-to-totality-formula (pt "ns^")))
-;; TotalList ns^
+(pp (term-to-totality-formula (pt "nl^")))
+;; TotalList nl^
 
-(remove-var-name "ns")
+(remove-var-name "nl")
 
 ;; Tests for add-co
 
 (add-co "Even")
 (add-co "Ev")
-(add-co "TrCl")
 
 (pp (rename-variables (aconst-to-formula
 		       (theorem-name-to-aconst "CoEvenClause"))))
-;; allnc n^(CoEven n^ -> n^ eqd 0 orr exr n^0(CoEven n^0 andl n^ eqd n^0+2))
-
-(pp (rename-variables (aconst-to-formula
-		       (theorem-name-to-aconst "CoTrClClause"))))
-
-;; allnc x^,x^0(
-;;  (CoTrCl (cterm (x^1,x^2) R x^1 x^2))x^ x^0 ->
-;;  exr x^1,y^(R x^1 y^ andl x^ eqd x^1 andnc x^0 eqd y^) ord
-;;  exr x^1,y^,z^(
-;;   R x^1 y^ &
-;;   (CoTrCl (cterm (x^2,x^3) R x^2 x^3))y^ z^ andl x^ eqd x^1 andnc x^0 eqd z^))
-
-(define aconst (theorem-name-to-aconst "CoTrClClause"))
-(define proof (make-proof-in-aconst-form aconst))
-(pp (proof-to-extracted-term proof))
-;; (cCoTrClClause alpha807)
-(pp (nt (proof-to-extracted-term proof)))
-;; (Destr lnat alpha807)
+;; all n^(CoEven n^ -> n^ eqd 0 orr exr n^0(CoEven n^0 andl n^ eqd n^0+2))
 
 (pp (formula-to-et-type (pf "R x^ y^")))
-;; alpha807
+;; alpha1702
 
 (define proof (theorem-name-to-proof "CoEvenClause"))
 (define nproof (np proof))
@@ -424,7 +407,7 @@
 (pp (rename-variables (aconst-to-formula
 		       (theorem-name-to-aconst "CoTotalBinClause"))))
 
-;; allnc bin^(
+;; all bin^(
 ;;  CoTotalBin bin^ -> 
 ;;  bin^ eqd BinNil orr 
 ;;  exr bin^0(
@@ -439,7 +422,7 @@
 (display-idpc "EvenMR")
 ;; EvenMR	non-computational
 ;; 	InitEvenMR:	EvenMR 0 0
-;; 	GenEvenMR:	allnc n^,n^0(EvenMR n^ n^0 -> EvenMR(n^ +2)(Succ n^0))
+;; 	GenEvenMR:	all n^,n^0(EvenMR n^ n^0 -> EvenMR(n^ +2)(Succ n^0))
 
 (add-co "EvenMR")
 ;; ok, coinductively defined predicate constant CoEvenMR added
@@ -447,7 +430,7 @@
 
 (pp "CoEvenMRClause")
 
-;; allnc n^,n^0(
+;; all n^,n^0(
 ;;  CoEvenMR n^ n^0 -> 
 ;;  n^ eqd 0 andnc n^0 eqd 0 ornc 
 ;;  exnc n^1,n^2(CoEvenMR n^1 n^2 andnc n^ eqd n^1+2 andnc n^0 eqd Succ n^2))
@@ -468,9 +451,9 @@
 (pp (rename-variables (aconst-to-formula aconst)))
 
 ;; allnc n^(
-;;  n^ =0 ->
-;;  allnc n^0(
-;;  n^0=0 -> n^0 eqd 0 orr exr n^1((CoEven n^1 orl n^1=0) andl n^0 eqd n^1+2)) ->
+;;  n^ =0 -> 
+;;  all n^0(
+;;   n^0=0 -> n^0 eqd 0 orr exr n^1((CoEven n^1 orl n^1=0) andl n^0 eqd n^1+2)) -> 
 ;;  CoEven n^)
 
 ;; Tests for alg-to-uninst-destr-type-and-tsubst
@@ -520,8 +503,8 @@
 
 (pp (nt (make-term-in-app-form
 	 (make-term-in-const-form (alg-to-destr-const (py "list alpha")))
-	 (pt "x::xs"))))
-;; Inr(x pair xs)
+	 (pt "x::xl"))))
+;; Inr(x pair xl)
 
 (pp (nt (make-term-in-app-form
 	 (make-term-in-const-form (alg-to-destr-const (py "intv")))
