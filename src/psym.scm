@@ -1,4 +1,4 @@
-;; 2025-10-10.  psym.scm
+;; 2025-10-19.  psym.scm
 ;; 5. Predicates
 ;; =============
 
@@ -5532,9 +5532,14 @@
        (param-tvars (apply union (map formula-to-tvars clauses-with-fvars)))
        (clauses
 	(map (lambda (vars clause-with-fvars)
-	       (apply mk-all
+	       (apply mk-allnc ;(if nc-idpc? mk-all mk-allnc)
 		      (append vars (list clause-with-fvars))))
 	     var-lists clauses-with-fvars))
+       ;; (clauses
+       ;; 	(map (lambda (vars clause-with-fvars)
+       ;; 	       (apply mk-all
+       ;; 		      (append vars (list clause-with-fvars))))
+       ;; 	     var-lists clauses-with-fvars))
        ;; (clauses
        ;; 	(map (lambda (vars clause-with-fvars)
        ;; 	       (apply mk-allnc ;(if nc-idpc? mk-all mk-allnc)
