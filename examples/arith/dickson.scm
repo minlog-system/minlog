@@ -1,4 +1,4 @@
-;; 2020-08-01.  dickson.scm
+;; 2025-10-16.  dickson.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -240,8 +240,13 @@
  (use "fj<fk")
  (use "fk<=fj")
 (assume "Absurd")
-(use (formula-to-ef-proof (goal-to-formula (current-goal))))
+;; (use (formula-to-ef-proof (goal-to-formula (current-goal))))
 ;; (use "Efq")
+(intro 1)
+(intro 0 (pt "Succ m"))
+(split)
+(use "Truth")
+(use "EfAtom")
 (use "Absurd")
 ;; Case fj=fk
 (assume "fj=fk")
@@ -287,8 +292,13 @@
  (use "fj<fk")
  (use "fk<=fj")
 (assume "Absurd")
-(use (formula-to-ef-proof (goal-to-formula (current-goal))))
+;; (use (formula-to-ef-proof (goal-to-formula (current-goal))))
 ;; (use "Efq")
+(intro 1)
+(intro 0 (pt "Succ m"))
+(split)
+(use "Truth")
+(use "EfAtom")
 (use "Absurd")
 ;; Case fj=fk
 (assume "fj=fk")
