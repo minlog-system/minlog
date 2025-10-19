@@ -1,4 +1,4 @@
-;; 2020-07-15.  names.scm
+;; 2025-10-16.  names.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -14,7 +14,7 @@
 ;; fixed and not removed.  This allows for more readable clauses.
 
 (add-var-name "x" "y" "z" (py "alpha"))
-(add-var-name "xs" "ys" "zs" (py "list alpha"))
+(add-var-name "xl" "yl" "zl" (py "list alpha"))
 
 (add-var-name "p" (py "boole"))
 ;; (add-var-name "q" (py "alpha=>boole"))
@@ -257,39 +257,39 @@
 
 (add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
 	 '("Even 0" "InitEven")
-	 '("allnc n^(Even n^ -> Even(n^ +2))" "GenEven"))
+	 '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
 
 (add-ids (list (list "Ev" (make-arity (py "nat")) "algEv")
 	       (list "Od" (make-arity (py "nat")) "algOd"))
 	 '("Ev 0" "InitEv")
-	 '("allnc n^(Od n^ -> Ev(n^ +1))" "GenEv")
-	 '("allnc n^(Ev n^ -> Od(n^ +1))" "GenOd"))
+	 '("all n^(Od n^ -> Ev(n^ +1))" "GenEv")
+	 '("all n^(Ev n^ -> Od(n^ +1))" "GenOd"))
 
 ;; PiOne stands for projection on the first component.  PiOne is
 ;; definable from ExD, since (PiOne (cterm (x^ ,y^) R x^ y^))x^ is
 ;; equivalent to (ExD (cterm (x^) R x^ y^))
 
 (add-ids (list (list "PiOne" (make-arity (py "alpha")) "identity"))
-	 '("allnc x^,y^(R x^ y^ -> PiOne x^)" "InitPiOne"))
+	 '("all x^,y^(R x^ y^ -> PiOne x^)" "InitPiOne"))
 
 ;; The transitive closure of a relation.
 
 (add-ids (list (list "TrCl" (make-arity (py "alpha") (py "alpha")) "lnat"))
-	 '("allnc x^,y^(R x^ y^ -> TrCl x^ y^)" "InitTrCl")
-	 '("allnc x^,y^,z^(R x^ y^ -> TrCl y^ z^ -> TrCl x^ z^)" "GenTrCl"))
+	 '("all x^,y^(R x^ y^ -> TrCl x^ y^)" "InitTrCl")
+	 '("all x^,y^,z^(R x^ y^ -> TrCl y^ z^ -> TrCl x^ z^)" "GenTrCl"))
 
 ;; The n.c. transitive closure of a relation.
 
 (add-ids
  (list (list "TrClNc" (make-arity (py "alpha") (py "alpha")) "nat"))
- '("allnc x^,y^(R^ x^ y^ -> TrClNc x^ y^)" "InitTrClNc")
- '("allnc x^,y^,z^(R^ x^ y^ -> TrClNc y^ z^ -> TrClNc x^ z^)" "GenTrClNc"))
+ '("all x^,y^(R^ x^ y^ -> TrClNc x^ y^)" "InitTrClNc")
+ '("all x^,y^,z^(R^ x^ y^ -> TrClNc y^ z^ -> TrClNc x^ z^)" "GenTrClNc"))
 
 ;; The reflexive transitive closure of a relation.
 
 (add-ids (list (list "RTrCl" (make-arity (py "alpha") (py "alpha")) "list"))
-	 '("allnc x^ RTrCl x^ x^" "InitRTrCl")
-	 '("allnc x^,y^,z^(R x^ y^ -> RTrCl y^ z^ -> RTrCl x^ z^)" "GenRTrCl"))
+	 '("all x^ RTrCl x^ x^" "InitRTrCl")
+	 '("all x^,y^,z^(R x^ y^ -> RTrCl y^ z^ -> RTrCl x^ z^)" "GenRTrCl"))
 
 ;; Code discarded 2020-07-14: impnc replaced by switching off predicates.
 ;; ;; Another form of reflexive transitive closure with R used c.r. and n.c.
@@ -311,13 +311,13 @@
 ;; 	   "GenAccSup"))
 
 (add-ids (list (list "Cup" (make-arity (py "alpha")) "ysum"))
-	 '("allnc x^(Q1 x^ -> Cup x^)" "InlCup")
-	 '("allnc x^(Q2 x^ -> Cup x^)" "InrCup"))
+	 '("all x^(Q1 x^ -> Cup x^)" "InlCup")
+	 '("all x^(Q2 x^ -> Cup x^)" "InrCup"))
 
 (add-ids (list (list "Cap" (make-arity (py "alpha")) "yprod"))
-	 '("allnc x^(Q1 x^ -> Q2 x^ -> Cap x^)" "InitCap"))
+	 '("all x^(Q1 x^ -> Q2 x^ -> Cap x^)" "InitCap"))
 
 ;; There are many variants: -> and/or all may be non-computational, we
-;; may use a total variable x instead of x^, and have xs rather than x.
+;; may use a total variable x instead of x^, and have xl rather than x.
 
 (set! COMMENT-FLAG #t)
