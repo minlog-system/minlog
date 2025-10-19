@@ -1,4 +1,4 @@
-;; 2025-10-11.  axiom.scm
+;; 2025-10-19.  axiom.scm
 
 ;; 8. Assumption variables and axioms
 ;; ==================================
@@ -2478,7 +2478,7 @@
 		      (else (myerror "and-ex-fla-to-shortened-fla"
 				     "unexpected formula" fla))))))
 	       (apply
-		mk-all
+		mk-allnc ;was mk-all
 		(append
 		 vars (list (make-imp
 			     (apply make-predicate-formula
@@ -2553,7 +2553,7 @@
 				(myerror "ord, orl or ornc form expected"
 					 disj)))))
 		   (apply
-		    mk-all
+		    mk-allnc ;was mk-all
 		    (append vars (list (make-imp right-disjunct str-concl))))))
 	       prelim-subst-sorted-shortened-coclauses))
 	 (uninst-gfp-formulas
