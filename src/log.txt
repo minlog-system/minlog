@@ -1,3 +1,20 @@
+Done in dev branch 2025-10-21
+
+In lib/int.scm
+
+PairConstrOneTwoInt added and used for PosQRCorr.  PairConstrOneTwo
+with type variables does not work since we need totally inhabited
+types.
+
+In examples/analysis/sdcode.scm
+
+Text commented out (was forgotten)
+
+In examples/analysis/JK.scm
+
+Minor changes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-10-19
 
 In psym.scm
