@@ -771,32 +771,32 @@
 
 ;; (pp "CoIClauseSound")
 
-all x,u^(
- CoIMR x u^ -> 
- (ExRTMR int
-   sd yprod ai
-   (cterm (d,su^) 
-   (ExRTMR rea
-     sd yprod ai
-     (cterm (x0,su^0) 
-     (ExRTMR rea
-       sd yprod ai
-       (cterm (y,su^1) 
-       (AndDMR (cterm (s^) SdMR d s^)
-         (cterm (u^0) 
-         (AndRMR (cterm () Real x0)
-           (cterm (u^1) 
-           (AndRMR (cterm () abs x0<<=1)
-             (cterm (u^2) 
-             (AndLMR (cterm (u^3) CoIMR x0 u^3)
-               (cterm () y===(1#2)*(x0+d) andnc x===y))
-             u^2))
-           u^1))
-         u^0))
-       su^1))
-     su^0))
-   su^))
- (DesYprod u^))
+;; all x,u^(
+;;  CoIMR x u^ -> 
+;;  (ExRTMR int
+;;    sd yprod ai
+;;    (cterm (d,su^) 
+;;    (ExRTMR rea
+;;      sd yprod ai
+;;      (cterm (x0,su^0) 
+;;      (ExRTMR rea
+;;        sd yprod ai
+;;        (cterm (y,su^1) 
+;;        (AndDMR (cterm (s^) SdMR d s^)
+;;          (cterm (u^0) 
+;;          (AndRMR (cterm () Real x0)
+;;            (cterm (u^1) 
+;;            (AndRMR (cterm () abs x0<<=1)
+;;              (cterm (u^2) 
+;;              (AndLMR (cterm (u^3) CoIMR x0 u^3)
+;;                (cterm () y===(1#2)*(x0+d) andnc x===y))
+;;              u^2))
+;;            u^1))
+;;          u^0))
+;;        su^1))
+;;      su^0))
+;;    su^))
+;;  (DesYprod u^))
 
 ;; (pp "cCoIClause0CompRule")
 ;; cCoIClause eqd(Destr ai)
