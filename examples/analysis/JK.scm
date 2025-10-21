@@ -75,12 +75,12 @@
 (use "IntLeMonPlus")
 (use "Truth")
 (use "PosQRCorrAux" (pt "p") (pt "4") (pt "lft(PosQR p 4)"))
-(simp "PairConstrOneTwo")
+(simp "PairConstrOneTwoInt")
 (use "Truth")
 (assume "Assertion")
 (assert "p=lft(PosQR p 4)*4+rht(PosQR p 4)")
 (use "PosQRCorrAux")
-(simp "PairConstrOneTwo")
+(simp "PairConstrOneTwoInt")
 (use "Truth")
 (assume "pProp")
 (simp "pProp")
@@ -127,10 +127,10 @@
 ;; 3
 (assume "p" "IH" "q")
 (ng)
-(inst-with-to "PairConstrOneTwo"
-	      (py "int") (py "int") (pt "PosQR p q") "PairConstrOneTwoInst")
-(simp "<-" "PairConstrOneTwoInst")
-(drop "PairConstrOneTwoInst")
+(inst-with-to "PairConstrOneTwoInt"
+	      (py "int") (py "int") (pt "PosQR p q") "PairConstrOneTwoIntInst")
+(simp "<-" "PairConstrOneTwoIntInst")
+(drop "PairConstrOneTwoIntInst")
 (ng)
 (cases (pt "(2*rht(PosQR p q)<q)"))
 (assume "Useless")
@@ -153,10 +153,10 @@
 ;; 4
 (assume "p" "IH" "q")
 (ng)
-(inst-with-to "PairConstrOneTwo"
-	      (py "int") (py "int") (pt "PosQR p q") "PairConstrOneTwoInst")
-(simp "<-" "PairConstrOneTwoInst")
-(drop "PairConstrOneTwoInst")
+(inst-with-to "PairConstrOneTwoInt"
+	      (py "int") (py "int") (pt "PosQR p q") "PairConstrOneTwoIntInst")
+(simp "<-" "PairConstrOneTwoIntInst")
+(drop "PairConstrOneTwoIntInst")
 (ng)
 (cases (pt "(2*rht(PosQR p q)+1<q)"))
 (assume "Useless")
