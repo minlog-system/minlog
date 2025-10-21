@@ -1,12 +1,12 @@
-;; 2025-10-03.  int.scm
+;; 2025-10-20.  int.scm
 
-;; PosQRCorr reproved: PairConstrOneTwo needs totally inhabited types.
-
-;; (load "~/git/minlog/init.scm")
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "pos.scm")
-;; (set! COMMENT-FLAG #t)
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "pos.scm")
+(set! COMMENT-FLAG #t)
+|#
 
 (if (not (assoc "nat" ALGEBRAS))
     (myerror "First execute (libload \"nat.scm\")"))
@@ -6397,19 +6397,22 @@
 ;; (cp)
 (save "PosQRCorrAux")
 
+;; PairConstrOneTwoInt
+(set-goal "all kj (lft kj pair rht kj)eqd kj")
+(cases)
+(strip)
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "PairConstrOneTwoInt")
+
 ;; PosQRCorr
 (set-goal "all p,q(
      p=lft(PosQR p q)*q+rht(PosQR p q) andnc 
      0<=rht(PosQR p q) andnc rht(PosQR p q)<q)")
 (assume "p" "q")
 (use "PosQRCorrAux")
-(assert "all kj kj=(lft kj pair rht kj)") ;Use PairConstrOneTwo instead
- (cases)
- (ng #t)
- (strip)
- (use "Truth")
-(assume "Assertion")
-(simp "Assertion")
+(simp "PairConstrOneTwoInt")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
