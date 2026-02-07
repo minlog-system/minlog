@@ -1853,13 +1853,13 @@
 ;; (cp)
 (save "ListBarExtNc")
 
-(add-program-constant "ListNatLength" (py "list nat=>nat"))
+(add-program-constant "ListLengthNat" (py "list nat=>nat"))
 
 (add-computation-rules
- "ListNatLength(Nil nat)" "Zero"
- "ListNatLength(n::nl)" "Succ(ListNatLength nl)")
+ "ListLengthNat(Nil nat)" "Zero"
+ "ListLengthNat(n::nl)" "Succ(ListLengthNat nl)")
 
-(set-totality-goal "ListNatLength")
+(set-totality-goal "ListLengthNat")
 (fold-alltotal)
 (ind)
 ;; 3,4
@@ -1872,8 +1872,8 @@
 ;; (cp)
 (save-totality)
 
-;; ListNatLengthZeroToEqNil
-(set-goal "all nl(ListNatLength nl=0 -> nl eqd(Nil nat))")
+;; ListLengthNatZeroToEqNil
+(set-goal "all nl(ListLengthNat nl=0 -> nl eqd(Nil nat))")
 (cases)
 (assume "Useless")
 (use "InitEqD")
@@ -1882,10 +1882,10 @@
 (use "Absurd")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLengthZeroToEqNil")
+(save "ListLengthNatZeroToEqNil")
 
-;; ListNatLengthZeroToEqNilPartial
-(set-goal "all nl^(STotalList nl^ -> ListNatLength nl^ =0 -> nl^ eqd(Nil nat))")
+;; ListLengthNatZeroToEqNilPartial
+(set-goal "all nl^(STotalList nl^ -> ListLengthNat nl^ =0 -> nl^ eqd(Nil nat))")
 (assume "nl^" "STnl")
 (elim "STnl")
 (assume "Useless")
@@ -1895,11 +1895,11 @@
 (use "Absurd")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLengthZeroToEqNilPartial")
+(save "ListLengthNatZeroToEqNilPartial")
 
-;; ListNatLengthAppend
+;; ListLengthNatAppend
 (set-goal
- "all nl1,nl2 ListNatLength(nl1:+:nl2)=ListNatLength nl1+ListNatLength nl2")
+ "all nl1,nl2 ListLengthNat(nl1:+:nl2)=ListLengthNat nl1+ListLengthNat nl2")
 (ind)
 (assume "nl2")
 (use "Truth")
@@ -1907,14 +1907,14 @@
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLengthAppend")
+(save "ListLengthNatAppend")
 
-(add-rewrite-rule "ListNatLength(nl1:+:nl2)"
-		  "ListNatLength nl1+ListNatLength nl2")
+(add-rewrite-rule "ListLengthNat(nl1:+:nl2)"
+		  "ListLengthNat nl1+ListLengthNat nl2")
 
-;; ListNatLengthAppd
+;; ListLengthNatAppd
 (set-goal
- "all nl1,nl2 ListNatLength(nl1++nl2)=ListNatLength nl1+ListNatLength nl2")
+ "all nl1,nl2 ListLengthNat(nl1++nl2)=ListLengthNat nl1+ListLengthNat nl2")
 (ind)
 (assume "nl2")
 (use "Truth")
@@ -1922,9 +1922,9 @@
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLengthAppd")
+(save "ListLengthNatAppd")
 
-(set-goal "all n all ns^ ListNatLength(ns^ fbar n)=n")
+(set-goal "all n all ns^ ListLengthNat(ns^ fbar n)=n")
 (ind)
 (assume "ns^")
 (ng #t)
@@ -1936,9 +1936,9 @@
 ;; Proof finished.
 ;; (cp)
 
-(add-rewrite-rule "ListNatLength(ns^ fbar n)" "n")
+(add-rewrite-rule "ListLengthNat(ns^ fbar n)" "n")
 
-(set-goal "all nl,n ListNatLength(ListNatBar nl n)=n")
+(set-goal "all nl,n ListLengthNat(ListNatBar nl n)=n")
 (ind)
 (ind)
 (ng #t)
@@ -1955,24 +1955,24 @@
 (use "IHnl")
 ;; Proof finished.
 ;; (cp)
-(add-rewrite-rule "ListNatLength(ListNatBar nl n)" "n")
+(add-rewrite-rule "ListLengthNat(ListNatBar nl n)" "n")
 
 ;; A list of length n+1 can be seen as the result of appending to its
 ;; initial segment of length n its final element.
 
 ;; ListNatBarAppdLast
-(set-goal "all n,nl(ListNatLength nl=Succ n -> (nl bar n)++(n thof nl):eqd nl)")
+(set-goal "all n,nl(ListLengthNat nl=Succ n -> (nl bar n)++(n thof nl):eqd nl)")
 (ind)
 ;; Base
 (cases)
 (assume "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "n" "nl" "ListNatLength nl=0")
+(assume "n" "nl" "ListLengthNat nl=0")
 (ng #t)
 (assert "nl eqd(Nil nat)")
- (use "ListNatLengthZeroToEqNil")
- (use "ListNatLength nl=0")
+ (use "ListLengthNatZeroToEqNil")
+ (use "ListLengthNat nl=0")
 (assume "nl=Nil")
 (simp "nl=Nil")
 (use "InitEqD")
@@ -1982,11 +1982,11 @@
 (assume "Absurd")
 (use "EfEqD")
 (use "Absurd")
-(assume "n0" "nl" "ListNatLength nl=Succ n0")
+(assume "n0" "nl" "ListLengthNat nl=Succ n0")
 (ng #t)
 (simp "IHn")
 (use "InitEqD")
-(use "ListNatLength nl=Succ n0")
+(use "ListLengthNat nl=Succ n0")
 ;; Proof finished.
 ;; (cp)
 (save "ListNatBarAppdLast")
@@ -2231,8 +2231,8 @@
 ;; (cp)
 (save "ListMapSTotal")
 
-;; ListNatLengthMap
-(set-goal "all ns,nl ListNatLength(ns map nl)=ListNatLength nl")
+;; ListLengthNatMap
+(set-goal "all ns,nl ListLengthNat(ns map nl)=ListLengthNat nl")
 (assume "ns")
 (ind)
 (ng #t)
@@ -2242,7 +2242,7 @@
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLengthMap")
+(save "ListLengthNatMap")
 
 ;; ;; ListLhMap
 ;; (set-goal "all phi,yl Lh(phi map yl)=Lh yl")
@@ -4383,14 +4383,14 @@
 ;; totally inhabited type.  We do this for nat here.  Similarly it can
 ;; be done for rat.  Then Riemann integrable functions can be defined.
 
-(add-program-constant "ListNatRef" (py "list nat=>list nat"))
-(add-prefix-display-string "ListNatRef" "RefNat")
+(add-program-constant "ListRefNat" (py "list nat=>list nat"))
+(add-prefix-display-string "ListRefNat" "RefNat")
 
 (add-computation-rules
  "RefNat(Nil nat)" "(Nil nat)"
  "RefNat(n::nl)" "n::n::RefNat nl")
 
-(set-totality-goal "ListNatRef")
+(set-totality-goal "ListRefNat")
 (fold-alltotal)
 (ind)
 ;; 3,4
@@ -4408,8 +4408,8 @@
 ;; (cp)
 (save-totality)
 
-;; ListNatLhRef
-(set-goal "all nl ListNatLength RefNat nl=NatDouble(ListNatLength nl)")
+;; ListLhRefNat
+(set-goal "all nl ListLengthNat RefNat nl=NatDouble(ListLengthNat nl)")
 (ind)
 (ng #t)
 (use "Truth")
@@ -4418,18 +4418,18 @@
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLhRef")
+(save "ListLhRefNat")
 
-;; ListNatLtLhRef
-(set-goal "all nl(Zero<ListNatLength nl ->
- ListNatLength nl<ListNatLength(RefNat nl))")
+;; ListLtLhRefNat
+(set-goal "all nl(Zero<ListLengthNat nl ->
+ ListLengthNat nl<ListLengthNat(RefNat nl))")
 (assume "nl" "0<Lnl")
-(simp "ListNatLhRef")
+(simp "ListLhRefNat")
 (use "NatLtDouble")
 (use "0<Lnl")
 ;; Proof finished.
 ;; (cp)
-(save "ListNatLtLhRef")
+(save "ListLtLhRefNat")
 
 ;; (display-default-varnames)
 
