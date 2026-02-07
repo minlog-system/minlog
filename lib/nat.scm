@@ -6199,13 +6199,13 @@
 ;; (cp)
 (save "NatCoRecExtNcAux")
 
-(add-var-name "ngam" (py "nat ysum gamma"))
-
 ;; 2020-06-19.  Want gamma=>uysum(conat ysum gamma) rather than
 ;; gamma=>uysum(nat ysum gamma).  We can keep ngam as it is, but only
 ;; correct the cotype of (CoRec gamma=>nat)
 
 ;; Code discarded 2025-10-10: not needed
+;; (add-var-name "ngam" (py "nat ysum gamma"))
+
 ;; ;; NatCoRecExtNc
 ;; (set-goal (rename-variables (term-to-pure-extnc-formula
 ;; 			     (pt "(CoRec gamma=>nat)")
@@ -9073,6 +9073,19 @@
 
 ;; (display-default-varnames)
 
+;; ml: 	nat yprod nat
+;; g: 	gamma=>uysum(nat ysum gamma)
+;; gam: 	gamma
+;; f: 	nat=>alpha=>alpha
+;; xs: 	nat=>alpha
+;; x: 	alpha
+;; ns: 	nat=>nat
+;; ws: 	nat=>boole
+;; w: 	boole
+;; n: 	nat
+
+(remove-var-name "ml" "g" "gam" "f" "xs" "x" "k" "j" "i" "ij")
+
 ;; nw: 	nat ysum gamma
 ;; g: 	gamma=>uysum(nat ysum gamma)
 ;; w: 	gamma
@@ -9083,23 +9096,23 @@
 ;; ws: 	nat=>boole
 ;; n: 	nat
 
-(remove-var-name "nw")
-(remove-var-name "g")
-(remove-var-name "w")
-(remove-var-name "f")
-(remove-var-name "xs")
-(remove-var-name "x")
-;; (remove-var-name "ns")
-;; (remove-var-name "ws")
+;; (remove-var-name "nw")
+;; (remove-var-name "g")
+;; (remove-var-name "w")
+;; (remove-var-name "f")
+;; (remove-var-name "xs")
+;; (remove-var-name "x")
+;; ;; (remove-var-name "ns")
+;; ;; (remove-var-name "ws")
 
-(remove-var-name "k")
-(remove-var-name "j")
-(remove-var-name "i")
-(remove-var-name "ml")
-(remove-var-name "ij")
+;; (remove-var-name "k")
+;; (remove-var-name "j")
+;; (remove-var-name "i")
+;; (remove-var-name "ml")
+;; (remove-var-name "ij")
 
 ;; We keep the var names
-;; n m l of type nat
 ;; ns of type nat=>nat
-;; ws of type nat=> boole
-
+;; ws of type nat=>boole
+;; w of type boole
+;; n m l of type nat
