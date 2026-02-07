@@ -1,4 +1,4 @@
-;; 2025-10-19.  sdcode.scm
+;; 2026-01-29.  sdcode.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -22,6 +22,7 @@
 ;; code.  Reason: str is a parametrized algebra treated in lib/str.scm
 
 (add-algs "ai" '("C" "sd=>ai=>ai"))
+(remove-var-name "w")
 (add-var-name "u" "v" "w" (py "ai"))
 
 (add-eqpnc "ai")
@@ -117,7 +118,7 @@
 
 (add-var-name "su" (py "sd yprod ai"))
 
-(add-sound "IClauseInv")
+;; (add-sound "IClauseInv")
 
 ;; (pp (nf (theorem-name-to-formula "IClauseInvSound")))
 
@@ -159,8 +160,6 @@
 ;;  exr d,x0,y(
 ;;   Sd d andd 
 ;;   Real x0 andr abs x0<<=1 andr CoI x0 andl y===(1#2)*(x0+d) andnc x===y))
-
-(deanimate "CoIClause")
 
 ;; RealClBound
 (set-goal "allnc d,x(Real x -> Sd d -> abs x<<=1 -> abs((1#2)*(x+d))<<=1)")
@@ -232,53 +231,57 @@
 ;; (cp)
 (save "AiCoRecR")
 
+;; AiCoRecExtNcAux is written in a form which makes
+;; imp-formulas-to-coind-proof applicable.  AiCoRecExtNc then replaces
+;; the existential premise by forall outside.
+
 ;; AiCoRecExtNcAux
-(set-goal "all f^1,f^2(
-     all w^1,w^2(
-      EqPNc w^1 w^2 -> 
-      exnc s^1,ai^1,s^2,ai^2(
-       f^1 w^1 eqd(s^1 pair(InL ai gamma)ai^1) andnc 
-       f^2 w^2 eqd(s^2 pair(InL ai gamma)ai^2) andnc 
-       EqPSdNc s^1 s^2 andnc CoEqPAiNc ai^1 ai^2) ornc 
-      exnc s^1,w^3,s^2,w^4(
-       f^1 w^1 eqd(s^1 pair(InR gamma ai)w^3) andnc 
-       f^2 w^2 eqd(s^2 pair(InR gamma ai)w^4) andnc 
-       EqPSdNc s^1 s^2 andnc EqPNc w^3 w^4)) -> 
-     all ai^1,ai^2(
-      exnc w^1,w^2(
-       ai^1 eqd(CoRec gamma=>ai)w^1 f^1 andnc 
-       ai^2 eqd(CoRec gamma=>ai)w^2 f^2 andnc EqPNc w^1 w^2) -> 
-      CoEqPAiNc ai^1 ai^2))")
-(assume "f^1" "f^2" "f1=f2" "ai^1" "ai^2")
+(set-goal "all f^,f^0(
+     all w^,w^0(
+      EqPNc w^ w^0 -> 
+      exnc s^,u^,s^0,u^0(
+       f^ w^ eqd(s^ pair(InL ai gamma)u^) andnc 
+       f^0 w^0 eqd(s^0 pair(InL ai gamma)u^0) andnc 
+       EqPSdNc s^ s^0 andnc CoEqPAiNc u^ u^0) ornc 
+      exnc s^,w^1,s^0,w^2(
+       f^ w^ eqd(s^ pair(InR gamma ai)w^1) andnc 
+       f^0 w^0 eqd(s^0 pair(InR gamma ai)w^2) andnc 
+       EqPSdNc s^ s^0 andnc EqPNc w^1 w^2)) -> 
+     all u^,u^0(
+      exnc w^,w^0(
+       u^ eqd(CoRec gamma=>ai)w^ f^ andnc 
+       u^0 eqd(CoRec gamma=>ai)w^0 f^0 andnc EqPNc w^ w^0) -> 
+      CoEqPAiNc u^ u^0))")
+(assume "f^" "f^0" "f=f0" "u^" "u^0")
 (use (imp-formulas-to-coind-proof
       (pf "exnc w^,w^0(
-     ai^1 eqd(CoRec gamma=>ai)w^ f^1 andnc 
-     ai^2 eqd(CoRec gamma=>ai)w^0 f^2 andnc EqPNc w^ w^0) -> 
-    CoEqPAiNc ai^1 ai^2")))
-(assume "ai^3" "ai^4" "ExHyp")
-(by-assume "ExHyp" "w^1" "w1Prop")
-(by-assume "w1Prop" "w^2" "w1w2Prop")
-(assert "EqPNc w^1 w^2")
-(use "w1w2Prop")
-(assume "w1=w2")
-(inst-with-to "f1=f2" (pt "w^1") (pt "w^2") "w1=w2" "f1=f2Inst")
-(drop "f1=f2")
-(elim "f1=f2Inst")
+     u^ eqd(CoRec gamma=>ai)w^ f^ andnc 
+     u^0 eqd(CoRec gamma=>ai)w^0 f^0 andnc EqPNc w^ w^0) -> 
+    CoEqPAiNc u^ u^0")))
+(assume "u^1" "u^2" "ExHyp")
+(by-assume "ExHyp" "w^" "wProp")
+(by-assume "wProp" "w^0" "ww0Prop")
+(assert "EqPNc w^ w^0")
+(use "ww0Prop")
+(assume "w=w0")
+(inst-with-to "f=f0" (pt "w^") (pt "w^0") "w=w0" "f=f0Inst")
+(drop "f=f0")
+(elim "f=f0Inst")
 ;; 17,18
-(drop "f1=f2Inst")
+(drop "f=f0Inst")
 (assume "ExHypL")
-(by-assume "ExHypL" "s^1" "s1Prop")
-(by-assume "s1Prop" "ai^5" "s1ai5Prop")
-(by-assume "s1ai5Prop" "s^2" "s1ai5s2Prop")
-(by-assume  "s1ai5s2Prop" "ai^6" "Conj")
-(intro 0 (pt "s^1"))
-(intro 0 (pt "s^2"))
+(by-assume "ExHypL" "s^" "sProp")
+(by-assume "sProp" "u^3" "su3Prop")
+(by-assume "su3Prop" "s^0" "su3s0Prop")
+(by-assume  "su3s0Prop" "u^4" "Conj")
+(intro 0 (pt "s^"))
+(intro 0 (pt "s^0"))
 (split)
 (use "Conj")
-(simp "w1w2Prop")
-(simp "w1w2Prop")
-(intro 0 (pt "ai^5"))
-(intro 0 (pt "ai^6"))
+(simp "ww0Prop")
+(simp "ww0Prop")
+(intro 0 (pt "u^3"))
+(intro 0 (pt "u^4"))
 (split)
 (intro 0)
 (use "Conj")
@@ -288,25 +291,24 @@
 (use "AiCoRecL")
 (use "Conj")
 ;; 18
-(drop "f1=f2Inst")
+(drop "f=f0Inst")
 (assume "ExHypR")
-(by-assume "ExHypR" "s^1" "s1Prop")
-(by-assume "s1Prop" "w^3" "s1w3Prop")
-(by-assume "s1w3Prop" "s^2" "s1w3s2Prop")
-(by-assume  "s1w3s2Prop" "w^4" "Conj")
-(intro 0 (pt "s^1"))
-(intro 0 (pt "s^2"))
+(by-assume "ExHypR" "s^" "sProp")
+(by-assume "sProp" "w^1" "sw1Prop")
+(by-assume "sw1Prop" "s^0" "sw1s2Prop")
+(by-assume  "sw1s2Prop" "w^2" "Conj")
+(intro 0 (pt "s^"))
+(intro 0 (pt "s^0"))
 (split)
 (use "Conj")
-(simp "w1w2Prop")
-(simp "w1w2Prop")
-
-(intro 0 (pt "(CoRec gamma=>ai)w^3 f^1"))
-(intro 0 (pt "(CoRec gamma=>ai)w^4 f^2"))
+(simp "ww0Prop")
+(simp "ww0Prop")
+(intro 0 (pt "(CoRec gamma=>ai)w^1 f^"))
+(intro 0 (pt "(CoRec gamma=>ai)w^2 f^0"))
 (split)
 (intro 1)
-(intro 0 (pt "w^3"))
-(intro 0 (pt "w^4"))
+(intro 0 (pt "w^1"))
+(intro 0 (pt "w^2"))
 (split)
 (use "InitEqD")
 (split)
@@ -339,73 +341,73 @@
        (f^ w^1)
        (f^0 w^2)) -> 
       CoEqPAiNc((CoRec gamma=>ai)w^ f^)((CoRec gamma=>ai)w^0 f^0)))")
-(assert "all f^1,f^2(
-      all w^1,w^2(
-       EqPNc w^1 w^2 -> 
+(assert "all f^,f^0(
+      all w^,w^0(
+       EqPNc w^ w^0 -> 
        (REqPYprodNc (cterm (s^,s^0) EqPSdNc s^ s^0)
          (cterm (uw^,uw^0) 
-         (REqPYsumNc (cterm (ai^,ai^0) CoEqPAiNc ai^ ai^0)
+         (REqPYsumNc (cterm (u^,u^0) CoEqPAiNc u^ u^0)
            (cterm (w^3,w^4) EqPNc w^3 w^4))
          uw^ 
          uw^0))
-       (f^1 w^1)
-       (f^2 w^2)) -> 
-     all ai^1,ai^2(
-      exnc w^1,w^2(
-       ai^1 eqd(CoRec gamma=>ai)w^1 f^1 andnc 
-       ai^2 eqd(CoRec gamma=>ai)w^2 f^2 andnc EqPNc w^1 w^2) -> 
-      CoEqPAiNc ai^1 ai^2))")
-(assume "f^1" "f^2" "f1=f2" "ai^1" "ai^2")
+       (f^ w^)
+       (f^0 w^0)) -> 
+     all u^,u^0(
+      exnc w^,w^0(
+       u^ eqd(CoRec gamma=>ai)w^ f^ andnc 
+       u^0 eqd(CoRec gamma=>ai)w^0 f^0 andnc EqPNc w^ w^0) -> 
+      CoEqPAiNc u^ u^0))")
+(assume "f^" "f^0" "f=f0" "u^" "u^0")
 (use "AiCoRecExtNcAux")
-(assume "w^1" "w^2" "w1=w2")
-(inst-with-to "f1=f2" (pt "w^1") (pt "w^2") "w1=w2" "f1=f2Inst")
-(drop "f1=f2")
-(elim "f1=f2Inst")
-(drop "f1=f2Inst")
-(assume "s^1" "s^2" "s1=s2" "uw^1" "uw^2" "uw1=uw2")
-(elim "uw1=uw2")
+(assume "w^" "w^0" "w=w0")
+(inst-with-to "f=f0" (pt "w^") (pt "w^0") "w=w0" "f=f0Inst")
+(drop "f=f0")
+(elim "f=f0Inst")
+(drop "f=f0Inst")
+(assume "s^" "s^0" "s=s0" "uw^" "uw^0" "uw=uw0")
+(elim "uw=uw0")
 ;; 13,14
-(drop "uw1=uw2")
-(assume "ai^3" "ai^4" "ai3=ai4")
+(drop "uw=uw0")
+(assume "u^1" "u^2" "u1=u2")
 (intro 0)
-(intro 0 (pt "s^1"))
-(intro 0 (pt "ai^3"))
-(intro 0 (pt "s^2"))
-(intro 0 (pt "ai^4"))
+(intro 0 (pt "s^"))
+(intro 0 (pt "u^1"))
+(intro 0 (pt "s^0"))
+(intro 0 (pt "u^2"))
 (split)
 (use "InitEqD")
 (split)
 (use "InitEqD")
 (split)
-(use "s1=s2")
-(use "ai3=ai4")
+(use "s=s0")
+(use "u1=u2")
 ;; 14
-(drop "uw1=uw2")
-(assume "w^3" "w^4" "w3=w4")
+(drop "uw=uw0")
+(assume "w^1" "w^2" "w1=w2")
 (intro 1)
-(intro 0 (pt "s^1"))
-(intro 0 (pt "w^3"))
-(intro 0 (pt "s^2"))
-(intro 0 (pt "w^4"))
-(split)
-(use "InitEqD")
-(split)
-(use "InitEqD")
-(split)
-(use "s1=s2")
-(use "w3=w4")
-;; Assertion proved.
-(assume "Assertion" "w^1" "w^2" "w1=w2" "f^1" "f^2" "f1=f2")
-(inst-with-to "Assertion" (pt "f^1") (pt "f^2") "f1=f2" "AInst")
-(drop "f1=f2" "Assertion")
-(use "AInst")
+(intro 0 (pt "s^"))
 (intro 0 (pt "w^1"))
+(intro 0 (pt "s^0"))
 (intro 0 (pt "w^2"))
 (split)
 (use "InitEqD")
 (split)
 (use "InitEqD")
+(split)
+(use "s=s0")
 (use "w1=w2")
+;; Assertion proved.
+(assume "Assertion" "w^" "w^0" "w=w0" "f^" "f^0" "f=f0")
+(inst-with-to "Assertion" (pt "f^") (pt "f^0") "f=f0" "AInst")
+(drop "f=f0" "Assertion")
+(use "AInst")
+(intro 0 (pt "w^"))
+(intro 0 (pt "w^0"))
+(split)
+(use "InitEqD")
+(split)
+(use "InitEqD")
+(use "w=w0")
 ;; Proof finished.
 ;; (cp)
 (save "AiCoRecExtNc")
@@ -534,8 +536,8 @@
 (drop "x2Prop")
 (assume "ExNcHyp2")
 (by-assume "ExNcHyp2" "y" "yProp")
-(assert "(f^ w^1)eqd lft(f^ w^1)pair rht(f^ w^1) andnc
- SdMR d(lft(f^ w^1)) andnc
+(assert "(f^ w^1)eqd clft(f^ w^1)pair crht(f^ w^1) andnc
+ SdMR d(clft(f^ w^1)) andnc
  (AndRMR (cterm () Real x2)
                             (cterm (uw^0) 
                             (AndRMR (cterm () abs x2<<=1)
@@ -547,16 +549,22 @@
                                 (cterm () y===(1#2)*(x2+d) andnc x1===y))
                               uw^1))
                             uw^0))
-                           (rht(f^ w^1))")
+                           (crht(f^ w^1))")
 (elim "yProp")
 (drop "yProp")
 (assume "s^" "SdMRds" "uw^" "AndRMRuw")
 (ng #t)
 (split)
-;; (simp "STotalToPairClftCrhtEq")
+(simp "STotalToPairClftCrhtEq")
 (use "InitEqD")
 (intro 0)
+(split)
+;; Need animation of Lft here
+(animate "Lft")
+(ng #t)
 (use "SdMRds")
+(animate "Rht")
+(ng #t)
 (use "AndRMRuw")
 ;; Assertion proved.
 (drop "yProp")
@@ -572,7 +580,7 @@
                            (cterm (w^) XMR^ x2 w^))
                          uw^1)
                  (cterm () y===(1#2)*(x2+d) andnc x1===y))
-               uw^0))(rht(f^ w^1))")
+               uw^0))(crht(f^ w^1))")
 (elim "AndRMRuw")
 (drop "AndRMRuw")
 (assume "Rx2" "uw^" "AndRMR1uw")
@@ -589,7 +597,7 @@
                            (OrDMR (cterm (u^) CoIMR x2 u^)
                              (cterm (w^) XMR^ x2 w^))
                            uw^0)
-                   (cterm () y===(1#2)*(x2+d) andnc x1===y))(rht(f^ w^1))")
+                   (cterm () y===(1#2)*(x2+d) andnc x1===y))(crht(f^ w^1))")
 (elim "AndRMRcrhtfw1")
 (drop "AndRMRcrhtfw1")
 (assume "x2Bd" "uw^" "AndLMRuw")
@@ -603,7 +611,7 @@
 (inst-with-to "Conj2" 'right "AndLMRcrhtfw1")
 (drop "Conj2")
 (assert "(OrDMR (cterm (u^) CoIMR x2 u^)
-                           (cterm (w^) XMR^ x2 w^))(rht(f^ w^1))
+                           (cterm (w^) XMR^ x2 w^))(crht(f^ w^1))
  andnc
  y===(1#2)*(x2+d) andnc x1===y")
 (elim "AndLMRcrhtfw1")
@@ -621,8 +629,8 @@
 (drop "Conj5")
 (assume "yDef" "x1=y")
 (drop "Conj4")
-(assert "exnc u^(CoIMR x2 u^ andnc rht(f^ w^1)eqd(InL ai gamma)u^)ornc
-         exnc w^(XMR^ x2 w^ andnc rht(f^ w^1)eqd(InR gamma ai)w^)")
+(assert "exnc u^(CoIMR x2 u^ andnc crht(f^ w^1)eqd(InL ai gamma)u^)ornc
+         exnc w^(XMR^ x2 w^ andnc crht(f^ w^1)eqd(InR gamma ai)w^)")
 (elim "OrDMRcrhtfw1")
 (drop "OrDMRcrhtfw1")
 (assume "u^2" "CoIMRx2u2")
@@ -639,11 +647,11 @@
 (split)
 (use "XMRx2w2")
 (use "InitEqD")
-;; 117
+;; 121
 (drop "OrDMRcrhtfw1")
 (assume "Disj")
 (elim "Disj")
-;; 135,136
+;; 139,140
 (drop "Disj")
 (assume "ExHyp1")
 (by-assume "ExHyp1" "u^2" "u2Prop")
@@ -653,7 +661,7 @@
 (intro 0 (pt "d"))
 (intro 0 (pt "x2"))
 (intro 0 (pt "x1"))
-(intro 0 (pt "lft(f^ w^1)"))
+(intro 0 (pt "clft(f^ w^1)"))
 (split)
 (use "SdMRclftfw1")
 (split)
@@ -674,7 +682,7 @@
 (use "AiCoRecL")
 (simp "<-" "u2Prop")
 (use "fw1Pair")
-;; 136
+;; 140
 (drop "Disj")
 (assume "ExHyp1")
 (by-assume "ExHyp1" "w^2" "w2Prop")
@@ -685,7 +693,7 @@
 (intro 0 (pt "d"))
 (intro 0 (pt "x2"))
 (intro 0 (pt "x1"))
-(intro 0 (pt "lft(f^ w^1)"))
+(intro 0 (pt "clft(f^ w^1)"))
 (split)
 (use "SdMRclftfw1")
 (split)
@@ -711,6 +719,9 @@
 ;; Proof finished.
 ;; (cp)
 (save "GfpCoIMR")
+
+(deanimate "Lft")
+(deanimate "Rht")
 
 ;; Similarly we prove ClauseCoIMR
 
@@ -767,7 +778,7 @@
 ;; (cp)
 (save "ClauseCoIMR")
 
-(add-sound "CoIClause")
+;; (add-sound "CoIClause")
 
 ;; (pp "CoIClauseSound")
 
@@ -803,7 +814,8 @@
 
 ;; (cp (theorem-name-to-proof "CoIClauseSound"))
 
-(deanimate "CoIClause")
+;; Here we do not deanimate CoIClause, since we do not want to use
+;; cCoIClause as an abbreviation.
 
 ;; By the greatest-fixed-point (or coinduction) axiom CoI is a fixed
 ;; point.  Hence the inverse implication holds as well.
@@ -837,9 +849,31 @@
 ;; (cp)
 (save "CoIClauseInv")
 
-(add-sound "CoIClauseInv")
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
+
+;; [su]C clft su crht su
+
+;; (add-sound "CoIClauseInv")
 
 ;; (pp (nf (theorem-name-to-formula "CoIClauseInvSound")))
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
+;; [su]C[if su ([s,u]s)][if su ([s,u]u)]
+
+;; (pp "cCoIClauseInv0CompRule")
+
+;; cCoIClauseInv eqd
+;; ([su]
+;;   (CoRec sd yprod ai=>ai)su
+;;   ([su0][if su0 ([s,u]s)]pair(InL ai (sd yprod ai))[if su0 ([s,u]u)]))
+
+;; (cp (theorem-name-to-proof "CoIClauseInvSound"))
 
 ;; all x,su^(
 ;;  (ExRTMR int
@@ -868,22 +902,7 @@
 ;;  su^ -> 
 ;;  CoIMR x
 ;;  ((CoRec sd yprod ai=>ai)su^
-;;   ([su0][if su0 ([s1,u2]s1)]pair(InL ai (sd yprod ai))[if su0 ([s1,u2]u2)])))
-
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
-;; (pp nneterm)
-;; [su]C[if su ([s,u]s)][if su ([s,u]u)]
-
-;; (pp "cCoIClauseInv0CompRule")
-
-;; cCoIClauseInv eqd
-;; ([su]
-;;   (CoRec sd yprod ai=>ai)su
-;;   ([su0][if su0 ([s,u]s)]pair(InL ai (sd yprod ai))[if su0 ([s,u]u)]))
-
-;; (cp (theorem-name-to-proof "CoIClauseInvSound"))
+;;   ([su0]clft su0 pair(InL ai (sd yprod ai))crht su0)))
 
 (deanimate "CoIClauseInv")
 
@@ -914,17 +933,33 @@
 ;; (cp)
 (save "GenCoI")
 
-(add-sound "GenCoI")
+(define eterm (proof-to-extracted-term))
+(animate "CoIClauseInv")
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
+;; [s,u]C clft(s pair u)crht(s pair u)
+
+;; (add-sound "GenCoI")
 ;; (pp (nf (theorem-name-to-formula "GenCoISound")))
 
 ;; all d,x,y,s^(
 ;;  SdMR d s^ -> 
 ;;  Real x -> 
 ;;  abs x<<=1 -> 
-;;  all u^(CoIMR x u^ -> y===(1#2)*(x+d) -> CoIMR y(cCoIClauseInv(s^ pair u^))))
+;;  all u^(
+;;   CoIMR x u^ -> 
+;;   y===(1#2)*(x+d) -> 
+;;   CoIMR y
+;;   ((CoRec sd yprod ai=>ai)(s^ pair u^)
+;;    ([su0]clft su0 pair(InL ai (sd yprod ai))crht su0))))
 
 ;; (pp "cGenCoI0CompRule")
-;; cGenCoI eqd([s,u]cCoIClauseInv(s pair u))
+
+;; cGenCoI eqd
+;; ([s,u]
+;;   (CoRec sd yprod ai=>ai)(s pair u)
+;;   ([su]clft su pair(InL ai (sd yprod ai))crht su))
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -954,7 +989,7 @@
 ;; (cp)
 (save "IToCoI")
 
-(add-sound "IToCoI")
+;; (add-sound "IToCoI")
 
 ;; (pp (nf (theorem-name-to-formula "IToCoISound")))
 ;; all x,u^(IMR x u^ -> CoIMR x((Rec ai=>ai)u^([s0,u1]cGenCoI s0)))
@@ -967,7 +1002,8 @@
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
-;; [u](Rec ai=>ai)u([s,u0,u1]cCoIClauseInv(s pair u1))
+;; [u](Rec ai=>ai)u([s,u0,u1]C clft(s pair u1)crht(s pair u1))
+
 (deanimate "GenCoI")
 (deanimate "IToCoI")
 
@@ -997,7 +1033,12 @@
 ;; (cp)
 (save "RealICompat")
 
-(add-sound "RealICompat")
+(define eterm (proof-to-extracted-term))
+;; (pp (rename-variables eterm))
+
+;; [u](Rec ai=>ai)u([s,u0,u1]u1)
+
+;; (add-sound "RealICompat")
 ;; (pp (nf (theorem-name-to-formula "RealICompatSound")))
 
 ;; all x,y(x===y -> all u^(IMR x u^ -> IMR y((Rec ai=>ai)u^([s0,u1,u2]u2))))
@@ -1100,6 +1141,31 @@
 ;; (cp)
 (save "CoIToBd")
 
+;; CoIToLBd
+(set-goal "all x(CoI x -> IntN 1<<=x)")
+(assume "x" "CoIx")
+(use "RealLeUMinusInv")
+(use "RealLeTrans" (pt "abs ~x"))
+(use "RealLeIdAbs")
+(autoreal)
+(simpreal "RealAbsUMinus")
+(use-with "CoIToBd" (pt "x") "CoIx")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "CoIToLBd")
+
+;; CoIToUBd
+(set-goal "all x(CoI x -> x<<=1)")
+(assume "x" "CoIx")
+(use "RealLeTrans" (pt "abs x"))
+(use "RealLeIdAbs")
+(autoreal)
+(use-with "CoIToBd" (pt "x") "CoIx")
+;; Proof finished.
+;; (cp)
+(save "CoIToUBd")
+
 ;; CoICompat
 (set-goal "allnc x,y(x===y -> CoI x -> CoI y)")
 (assume "x" "y" "x===y" "CoIx")
@@ -1131,15 +1197,20 @@
 (save "CoICompat")
 
 (define eterm (proof-to-extracted-term))
+(animate "GenCoI")
 (define neterm (rename-variables (nt eterm)))
 (define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
 ;; (pp nneterm)
+;; [u]C clft(cCoIClause u)crht(cCoIClause u)
 
-;; [u]
-;;  cCoIClauseInv
-;;  ([if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
+(animate "Lft")
+(animate "Rht")
+(define neterm (rename-variables (nt eterm)))
+(define nneterm (rename-variables (nt (undelay-delayed-corec neterm 1))))
+;; (pp nneterm)
+;; [u]C[if (cCoIClause u) ([s,u0]s)][if (cCoIClause u) ([s,u0]u0)]
 
-(add-sound "CoICompat")
+;; (add-sound "CoICompat")
 
 ;; (pp (nf (theorem-name-to-formula "CoICompatSound")))
 
@@ -1148,19 +1219,24 @@
 ;;  all u^(
 ;;   CoIMR x u^ -> 
 ;;   CoIMR y
-;;   (cCoIClauseInv
-;;    ([if (cCoIClause u^) ([s0,u1]s0)]pair[if (cCoIClause u^) ([s0,u1]u1)]))))
+;;   ((CoRec sd yprod ai=>ai)
+;;    ([if (cCoIClause u^) ([s0,u1]s0)]pair[if (cCoIClause u^) ([s0,u1]u1)])
+;;    ([su0][if su0 ([s1,u2]s1)]pair(InL ai (sd yprod ai))[if su0 ([s1,u2]u2)]))))
 
 ;; (pp "cCoICompat0CompRule")
 
 ;; cCoICompat eqd
 ;; ([u]
-;;   cCoIClauseInv
-;;   ([if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)]))
+;;   (CoRec sd yprod ai=>ai)
+;;   ([if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
+;;   ([su][if su ([s,u0]s)]pair(InL ai (sd yprod ai))[if su ([s,u0]u0)]))
 
 ;; (cp (theorem-name-to-proof "CoICompatSound"))
 
 (deanimate "CoICompat")
+(deanimate "Lft")
+(deanimate "Rht")
+(deanimate "GenCoI")
 
 ;; We provide a simplified variant of CoIClause.
 
@@ -1184,7 +1260,16 @@
 ;; (cp)
 (save "CoIClosure")
 
-(add-sound "CoIClosure")
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+;; (Destr ai)
+
+;; Need animation of Lft Rht for (add-sound "CoIClosure")
+(animate "Lft")
+(animate "Rht")
+
+;; (add-sound "CoIClosure")
 
 ;; (pp (nf (theorem-name-to-formula "CoIClosureSound")))
 
@@ -1201,14 +1286,97 @@
 ;;        (AndLMR (cterm (u^1) CoIMR x0 u^1) (cterm () x===(1#2)*(x0+d)))u^0))
 ;;      su^0))
 ;;    su^))
-;;  ([if (cCoIClause u^) ([s0,u1]s0)]pair[if (cCoIClause u^) ([s0,u1]u1)]))
+;;  ([if (DesYprod u^) ([s0,u1]s0)]pair[if (DesYprod u^) ([s0,u1]u1)]))
 
 ;; (pp "cCoIClosure0CompRule")
 
 ;; cCoIClosure eqd
-;; ([u][if (cCoIClause u) ([s,u0]s)]pair[if (cCoIClause u) ([s,u0]u0)])
+;; ([u][if (DesYprod u) ([s,u0]s)]pair[if (DesYprod u) ([s,u0]u0)])
 
 (deanimate "CoIClosure")
+(deanimate "Lft")
+(deanimate "Rht")
+
+;; "RealDoubleClosureEq")
+(set-goal "all x,d,e(Real x -> (1#2)*((1#2)*(x+e)+d)===(1#4)*(x+(e+2*d)))")
+(assume "x" "d" "e" "Rx")
+(simpreal "RealTimesPlusDistr")
+(simpreal "RealTimesPlusDistr")
+(simpreal "RealTimesPlusDistr")
+(simpreal "RealTimesPlusDistr")
+(ng #t)
+(simpreal "RealTimesAssoc")
+(simpreal "<-" "RealPlusAssoc")
+(use "RealPlusCompat")
+(use "RealEqRefl")
+(autoreal)
+(use "RatEqvToRealEq")
+(ng #t)
+(simp "<-" "IntTimesAssoc")
+(simp "<-" "IntTimesAssoc")
+(ng #t)
+(simp-with "IntTimesComm" (pt "2*d") (pt "IntPos 8"))
+(ng #t)
+(simp-with "IntTimesComm" (pt "IntPos 16") (pt "d"))
+(use "Truth")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealDoubleClosureEq")
+
+;; CoGfpIter
+(set-goal "allnc x((Pvar rea)x -> 
+                   exr d,x0(Sd d andd Real x0 andr 
+                            abs x0<<=1 andr (Pvar rea)x0 andl
+                            x===(1#2)*(x0+d))) ->
+           allnc x((Pvar rea) x -> CoI x)")
+(assume "Hyp" "x" "Px")
+(coind "Px")
+(assume "x0" "Px0")
+(inst-with-to "Hyp" (pt "x0") "Px0" "Inst")
+(by-assume "Inst" "d" "dProp")
+(by-assume "dProp" "y" "dyProp")
+(intro 0 (pt "d"))
+(intro 0 (pt "y"))
+(intro 0 (pt "x0"))
+(split)
+(use "dyProp")
+(split)
+(use "dyProp")
+(split)
+(use "dyProp")
+(split)
+(intro 1)
+(use "dyProp")
+(split)
+(use "dyProp")
+(use "RealEqRefl")
+(use "RealEqToReal0" (pt "(1#2)*(y+d)"))
+(use "dyProp")
+;; Proof finished.
+;; (cp)
+(save "CoIGfpIter")
+
+;; (define eterm (proof-to-extracted-term (theorem-name-to-proof "CoIGfpIter")))
+;; (animate "Lft")
+;; (animate "Rht")
+;; (add-var-name "al" (py "alpha3655"))
+;; (add-var-name "St" (py "alpha3655=>sd yprod alpha3655"))
+;; (pp (rename-variables (nt eterm)))
+;; [St,al]
+;;  (CoRec alpha3655=>ai)al
+;;  ([al0]
+;;    [if (St al0) ([s,al1]s)]pair(InR alpha3655 ai)[if (St al0) ([s,al1]al1)])
+
+;; (pp (rename-variables (nt (undelay-delayed-corec eterm 1))))
+;; [St,al]
+;;  C[if (St al) ([s,al0]s)]
+;;  ((CoRec alpha3655=>ai)[if (St al) ([s,al0]al0)]
+;;   ([al0]
+;;    [if (St al0) ([s,al1]s)]pair(InR alpha3655 ai)[if (St al0) ([s,al1]al1)]))
+
+;; (deanimate "Lft")
+;; (deanimate "Rht")
 
 ;; CoIUMinus
 (set-goal "allnc x(CoI(~x) -> CoI x)")
@@ -1259,7 +1427,16 @@
 ;; (cp)
 (save "CoIUMinus")
 
-(add-sound "CoIUMinus")
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (ppc neterm)
+
+;; [u]
+;;  (CoRec ai=>ai)u
+;;  ([u0]
+;;    cSdUMinus clft(cCoIClosure u0)pair InR(cCoICompat crht(cCoIClosure u0)))
+
+;; (add-sound "CoIUMinus")
 
 ;; (pp (nf (theorem-name-to-formula "CoIUMinusSound")))
 
@@ -1268,8 +1445,8 @@
 ;;  CoIMR x
 ;;  ((CoRec ai=>ai)u^
 ;;   ([u0]
-;;     cSdUMinus[if (cCoIClosure u0) ([s1,u2]s1)]pair
-;;     (InR ai ai)(cCoICompat[if (cCoIClosure u0) ([s1,u2]u2)]))))
+;;     cSdUMinus clft(cCoIClosure u0)pair
+;;     (InR ai ai)(cCoICompat crht(cCoIClosure u0)))))
 
 ;; (pp "cCoIUMinus0CompRule")
 
@@ -1277,8 +1454,8 @@
 ;; ([u]
 ;;   (CoRec ai=>ai)u
 ;;   ([u0]
-;;     cSdUMinus[if (cCoIClosure u0) ([s,u1]s)]pair
-;;     (InR ai ai)(cCoICompat[if (cCoIClosure u0) ([s,u1]u1)])))
+;;     cSdUMinus clft(cCoIClosure u0)pair
+;;     (InR ai ai)(cCoICompat crht(cCoIClosure u0))))
 
 ;; (cp (theorem-name-to-proof "CoIUMinusSound"))
 
@@ -1309,17 +1486,30 @@
 ;; (cp)
 (save "CoIClosureInv")
 
-(add-sound "CoIClosureInv")
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (ppc neterm)
+
+;; [s,u](CoRec sd yprod ai=>ai)(s pair u)([su]clft su pair InL crht su)
+
+;; (add-sound "CoIClosureInv")
 
 ;; (pp (nf (theorem-name-to-formula "CoIClosureInvSound")))
 
 ;; all d,x,s^(
 ;;  SdMR d s^ -> 
-;;  all u^(CoIMR x u^ -> CoIMR((1#2)*(x+d))(cCoIClauseInv(s^ pair u^))))
+;;  all u^(
+;;   CoIMR x u^ -> 
+;;   CoIMR((1#2)*(x+d))
+;;   ((CoRec sd yprod ai=>ai)(s^ pair u^)
+;;    ([su0]clft su0 pair(InL ai (sd yprod ai))crht su0))))
 
 ;; (pp "cCoIClosureInv0CompRule")
 
-;; cCoIClosureInv eqd([s,u]cCoIClauseInv(s pair u))
+;; cCoIClosureInv eqd
+;; ([s,u]
+;;   (CoRec sd yprod ai=>ai)(s pair u)
+;;   ([su]clft su pair(InL ai (sd yprod ai))crht su))
 
 ;; (cp (theorem-name-to-proof "CoIClosureInvSound"))
 
@@ -1409,7 +1599,16 @@
 ;; (cp)
 (save "ApproxSplitZeroPtFive")
 
-(add-sound "ApproxSplitZeroPtFive")
+;; (animate "ApproxSplit")
+;; (animate "ApproxSplitPos")
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
+;; ;; (pp neterm)
+;; ;; [x]cApproxSplit 0(1#2)x 1
+;; (pp (nt (pt "cApproxSplitPos 0(1#2)x 1")))
+;; [if x ([as0,M1]as0(M1 3)<=(1#4))]
+
+;; (add-sound "ApproxSplitZeroPtFive")
 
 ;; (pp "ApproxSplitZeroPtFiveSound")
 
@@ -1423,7 +1622,8 @@
 
 ;; (cp (theorem-name-to-proof "ApproxSplitZeroPtFiveSound"))
 
-(deanimate "ApproxSplitZeroPtFive")
+;; (deanimate "ApproxSplitZeroPtFive")
+;; ;; Leave it animated since the rhs is simple
 
 ;; ApproxSplitZeroMinusPtFive
 (set-goal "all x(Real x ->  x<<=0 oru (IntN 1#2)<<=x)")
@@ -1436,7 +1636,16 @@
 ;; (cp)
 (save "ApproxSplitZeroMinusPtFive")
 
-(add-sound "ApproxSplitZeroMinusPtFive")
+(define eterm (proof-to-extracted-term))
+(animate "ApproxSplit")
+(define neterm (rename-variables (nt eterm)))
+;; (ppc neterm)
+;; [x]cApproxSplitPos(IntN 1#2)0 x 1
+;; Was
+;; [x][case x (RealConstr as M -> as(M 3)<=(IntN 1#4))]
+(deanimate "ApproxSplit")
+
+;; (add-sound "ApproxSplitZeroMinusPtFive")
 
 ;; (pp "ApproxSplitZeroMinusPtFiveSound")
 
@@ -1675,7 +1884,7 @@
 ;;        (SdM pair RealConstr([n]2*as n)([p]M(PosS p)))
 ;;        (SdR pair RealConstr([n]2*as n+IntN 1)([p]M(PosS p)))]])]
 
-(add-sound "RealToCoIAux")
+;; (add-sound "RealToCoIAux")
 
 ;; (pp (nf (theorem-name-to-formula "RealToCoIAuxSound")))
 
@@ -1788,7 +1997,7 @@
 ;;      [case (cRealToCoIAux x0)
 ;;        (s0 pair x1 -> cSdInjElim s pair InR(s0 pair x1))])])
 
-(add-sound "RealToCoI")
+;; (add-sound "RealToCoI")
 
 ;; (pp (nf (theorem-name-to-formula "RealToCoISound")))
 
@@ -1841,7 +2050,7 @@
 ;; (ppn neterm)
 ;; (lambda a ((lambda n a) RealConstr (lambda p Zero)))
 
-(add-sound "RatToReal")
+;; (add-sound "RatToReal")
 
 ;; (pp "RatToRealSound")
 
@@ -1853,7 +2062,8 @@
 
 ;; (cp (theorem-name-to-proof "RatToRealSound"))
 
-(deanimate "RatToReal")
+;; (deanimate "RatToReal")
+;; Leave it animated because it gives an identity.
 
 ;; RatToCoI
 (set-goal "all a(abs a<=1 -> CoI a)")
@@ -1871,7 +2081,7 @@
 ;; (pp RatToCoI-neterm)
 ;; [a]cRealToCoI a
 
-(add-sound "RatToCoI")
+;; (add-sound "RatToCoI")
 
 ;; (pp "RatToCoISound")
 ;; allnc a(abs a<=1 -> CoIMR a(cRealToCoI a))
@@ -1879,9 +2089,9 @@
 ;; (pp "cRatToCoI0CompRule")
 ;; cRatToCoI eqd([a]cRealToCoI a)
 
-(cp "RatToCoISound")
+;; (cp "RatToCoISound")
 
-(deanimate "RatToCoI")
+;; (deanimate "RatToCoI")
 
 ;; (display-animation)
 ;; '()
@@ -2009,7 +2219,7 @@
 ;; computational theorems the proof of RatToCoI hereditarily refers to,
 ;; and in which order they should be animated..
 
-(animate "SdInjElim")
+;; (animate "SdInjElim") ;already animated
 (animate "ApproxSplitPos")
 (animate "ApproxSplit")
 (animate "ApproxSplitZeroPtFive")
@@ -2040,7 +2250,7 @@
 
 ;; ok, output written to file ~/temp/sdtest.hs
 
-(deanimate "SdInjElim")
+;; (deanimate "SdInjElim") ;left animated because its eterm is the identity
 (deanimate "ApproxSplitPos")
 (deanimate "ApproxSplit")
 (deanimate "ApproxSplitZeroPtFive")
