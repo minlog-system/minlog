@@ -1,4 +1,4 @@
-;; 2025-10-19.  psym.scm
+;; 2026-01-22.  psym.scm
 ;; 5. Predicates
 ;; =============
 
@@ -3164,7 +3164,8 @@
 	 (tvars (alg-name-to-tvars alg-name))
 	 (algs (map (lambda (name) (apply make-alg name tvars)) alg-names))
 	 (idpc-arities (map make-arity algs))
-	 (idpc-pvars (map arity-to-new-general-pvar idpc-arities))
+	 (idpc-pvars (map arity-to-new-harrop-pvar idpc-arities))
+	 ;; (idpc-pvars (map arity-to-new-general-pvar idpc-arities))
 	 (alg-to-idpc-pvar-alist (map list algs idpc-pvars))
 	 (typed-constr-names
 	  (apply append (map alg-name-to-typed-constr-names alg-names)))
@@ -4261,6 +4262,7 @@
 	 (idpc-pvars (map arity-to-new-general-pvar idpc-arities))
 	 (alg-to-idpc-pvar-alist (map list algs idpc-pvars))
 	 (arities (map (lambda (tvar) (make-arity tvar tvar)) tvars))
+	 ;; (pvars (map arity-to-new-harrop-pvar arities))
 	 (pvars (map arity-to-new-general-pvar arities))
 	 (tvar-to-pvar-alist (map list tvars pvars))
 	 (typed-constr-names
@@ -5532,7 +5534,7 @@
        (param-tvars (apply union (map formula-to-tvars clauses-with-fvars)))
        (clauses
 	(map (lambda (vars clause-with-fvars)
-	       (apply mk-allnc ;(if nc-idpc? mk-all mk-allnc)
+	       (apply (if nc-idpc? mk-all mk-allnc)
 		      (append vars (list clause-with-fvars))))
 	     var-lists clauses-with-fvars))
        ;; (clauses
