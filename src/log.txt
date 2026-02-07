@@ -1,3 +1,174 @@
+Done in dev branch 2026-02-07
+
+In src/typ.scm
+
+alg-to-total-inhab and type-to-total-inhab simultaneously defined.  An
+algebra has a total inhabitant if it has a constructor type without
+recursive recursive argument types and whose parameter argument types
+have a total inhabitant.  TOTAL-INHABS replaced by type-to-total-inhab
+for closed types.
+
+For a type alpha_0 ysum alpha_1 ysum ... ysum alpha_n and i<=n we
+define a term (injterm types index) denoting the injection of an
+object of type alpha_i into the sum type.  This uses functions
+(make-inl-term type0 type1) and (make-inr-term type0 type1)
+
+In src/term.scm
+
+In make-term-in-if-form types-to-coercion replaced by types-to-embedding
+term-in-pair-form-wrt-yprod? term-to-term-in-pair-form-wrt-yprod added
+
+In src/psym.scm
+
+In add-totalnc (idpc-pvars (map arity-to-new-general-pvar idpc-arities))
+replaced by (idpc-pvars (map arity-to-new-harrop-pvar idpc-arities)).
+In add-co mk-allnc replaced by (if nc-coidpc? mk-all mk-allnc)
+
+In src/pconst.scm
+
+alg-name-to-corec-rule-ga removed.  Use imp-formulas-to-rec-aconst or
+imp-formulas-to-gfp-aconst instead.
+
+In src/formula.cm
+
+formula-to-beta-nf cterm-to-beta-pi-eta-nf bpe-nf added
+
+In src/axiom.scm
+
+StarOne StarTwo added as program-constants.
+boole-alltotal-intro-aconst boole-alltotal-elim-aconst
+boole-allnctotal-intro-aconst boole-allnctotal-elim-aconst added.  In
+ex-formula-to-ex-intro-aconst ex-formula-and-concl-to-ex-elim-aconst
+arity-to-new-pvar replaced by arity-to-new-harrop-pvar .  In
+imp-formulas-to-uninst-gfp-formulas-etc mk-allc replaced by (if
+nc-coidpc? mk-all mk-allnc) .  In aconst-to-formula mk-allnc replaced
+by (if nc-aconst? mk-all mk-allnc) .  In
+imp-formulas-to-uninst-elim-formulas-etc in IMR case make-allnc
+replaced by make-all
+
+In src/ets.scm
+
+Theorems EqPCompatApp2 and UnitEqToEqD added.
+In proof-to-extracted-term-aux it is assumed that the proven formula
+is mr-free and c.r.  In animate it is first checked whether
+thm-or-ga-name is already animated.  Then nothing is done.
+
+Replacement of allnc by all in cases where allnc is not needed has as
+consequence that some definitions related to soundness proofs must be
+adapted.  In andlr-formula-and-concl-to-andlr-elim-mr-proof : f renamed
+into f-var .  make-proof-in-allnc-intro-form replaced by
+mk-proof-in-intro-form .  mk-proof-in-allnc-intro-form replaced by
+mk-proof-in-intro-form .  allnc-form-to-vars replaced by
+all-allnc-form-to-vars .  Same changes for atom-true-proof
+eqd-compat-rev-proof axiom-to-eqpnc-proof
+proof-to-soundness-proof-aux-nc proof-to-soundness-proof-aux .
+andd-formula-and-concl-to-andd-elim-mr-proof added .
+In axiom-to-soundness-proof case for AndD added.
+
+In proof-to-extracted-term proof-to-extracted-term-aux replaced by
+proof-to-extracted-term-aux1 .  In case the type of eterm is of
+yprod-form and (term-in-pair-form-wrt-yprod? eterm) is false, then
+proof-to-extracted-term-aux1 changes eterm into
+(term-to-term-in-pair-form-wrt-yprod eterm).  Else eterm is kept.
+In (axiom-to-soundness-proof aconst) case (member idpc-name '("AndD"))
+removed.  andd-formula-and-concl-to-andd-elim-mr-proof removed, since
+it is not used any more.
+
+In src/proof.scm
+
+For make-proof-in-andd-elim-left-form and
+make-proof-in-andd-elim-right-form previous versions using theorems
+Lft Rht reinserted.  In aconst-rename
+proof-to-one-step-idpredconst-elim-intro-reduct
+formula-and-psubsts-to-mon-proof (arity-to-new-general-pvar pvar)
+replaced by (if (= (pvar-to-h-deg pvar) h-deg-zero)
+arity-to-new-general-pvar arity-to-new-harrop-pvar)
+
+In src/init.scm
+
+(load "~/git/minlog/src/gen-app.scm") etc replaced by (srcload "gen-app.scm")
+
+In src/boole.scm
+
+type-to-canonical-inhabitant needs alg-to-canonical-inhabitant.  In
+case of parameter types compute their canonical inhabitants.  For sum
+one of them suffices, and for prod we need both.  Use CoRec to define
+the canonical inhabitant of for instance inf.  For simultaneously
+defined algebras like tree and tlist follow inhabcrits.  We assume
+that the constructor types of an algebra are ordered such that the
+parameter argument types come brfore the recursive parameter types,
+and both are ordered by increasing arity.  In particular for nat Zero
+comes first, and for list Nil comes first.  make-injection added
+
+In lib/nat.scm
+
+var-name w of type boole added.
+
+In lib/list.scm
+
+allnc replaced by all where possible.  ListProj removed, since it uses
+InhabTotal which is not available any more (inf has no total inhabitant).
+ListProjAppdLeft replaced by ListNatProjAppdLeft
+
+ListNatLength replaced by ListLengthNat
+ListNatLhRef replaced by ListLhRefNat
+ListNatRef replaced by ListRefNat
+ListNatLtLhRef replaced by ListLtLhRefNat
+
+In lib/pos.scm
+
+PosLeMoncNatPos added
+
+In examples/analysis/digits.scm
+
+Theorems RealTimesPsdPsd IntPlusPsdToSdtwo IntTimesPsdToPsd from
+temp/examplesanalysisdigits20230308.scm reintroduced.  They are needed
+in grayavaux.scm
+
+In examples/analysis/sdcode.scm
+
+var-name w of type boole removed.  u v w are var-names of type ai.
+AiCoRecExtNcAux AiCoRecExtNc rewritten with ai replaced by u and
+better indices.  Animation of SdInjElim removed because it already was
+animated in digits.scm.  The final deanimation of SdInjElim is removed
+because its extracted term is the identity.  cp for RatToCoISound
+removed since RatToCoISound was commented out.
+
+In examples/analysis/sdmult.scm
+
+Correction: JK.scm loaded before sdavaux.scm
+
+In examples/analysis/sddiv.scm
+
+Typo corrected.
+
+In examples/analysis/graycode.scm
+
+AgCoRecExtNcAux AgCoRecExtNc commented out: they are not needed, and
+the proof of the latter is unfinished.  allnc u^ replaced by all u^.
+add-sound commented out to speed up loading.  Theorems Lft Rht
+animated.  lft rht are replaced by clft crht.
+
+In examples/analysis/grayavaux.scm
+
+cdp replaced by cp.  J,K renamed into JKOne, JKTwo.  allnc replaced by
+all where possible.
+
+In examples/analysis/graymult.scm
+
+Usage of the theorems Lft and Rht replaced by the corresponding
+proofs.  As a consequence clft crht are replaced by projections.
+cdp replaced by cp.  J,K renamed into JKOne, JKTwo.
+
+In examples/analysis/graydiv.scm
+
+cdp replaced by cp.  
+
+In examples/analysis/grayav.scm
+
+cdp replaced by cp.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2025-10-21
 
 In lib/int.scm
@@ -28,7 +199,8 @@ mk-allnc
 
 In proof.scm
 
-In formula-and-psubsts-to-mon-proof mk-allnc replaced by mk-all
+unfold-total-variables rewritten: partial variables may occur.  Tests
+added.  In formula-and-psubsts-to-mon-proof mk-allnc replaced by mk-all
 
 In examples/test/names.scm
 
@@ -69,11 +241,6 @@ An algebra has a total inhabitant if it has a constructor type without
 recursive argument types and whose parameter argument types all have a
 total inhabitant.  Auxiliary functions are type-to-subtypes
 type-to-proper-subtypes type-recursive?
-
-In boole.scm
-
-boole-alltotal-intro-aconst boole-alltotal-elim-aconst
-boole-allnctotal-intro-aconst boole-allnctotal-elim-aconst added.
 
 In psym.scm
 
@@ -173,7 +340,7 @@ ExBNatElim removed.  Instead: ExBNatToExNc ExNcToExBNat
 c.r. versions of EqPBoole EqPNat removed.  Only n.c. versions kept:
 NatNatBooleTotalToExtNc NatNatNatTotalToExtNc NatLeastUpExtNc
 make-allnc, mk-allnc replaced by make-all, mk-all
-ExBNatElim added again (used later)
+ExBNatElim added again (used later).
 
 In lib/list.scm
 make-allnc, mk-allnc replaced by make-all, mk-all
