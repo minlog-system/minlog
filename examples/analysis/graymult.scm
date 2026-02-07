@@ -1,7 +1,7 @@
-;; 2021-03-04.  examples/analysis/graymult.scm.
+;; 2025-11-07.  examples/analysis/graymult.scm.
 
-(load "~/git/minlog/init.scm")
-
+#|
+(load "~/git/minlog/init.scm") 
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
@@ -10,17 +10,18 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-;; (set! COMMENT-FLAG #t)
-
 (load "~/git/minlog/examples/analysis/digits.scm")
 (load "~/git/minlog/examples/analysis/sdcode.scm")
 (load "~/git/minlog/examples/analysis/graycode.scm")
 (load "~/git/minlog/examples/analysis/JK.scm")
 (load "~/git/minlog/examples/analysis/grayavaux.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(display "loading graymult.scm ...") (newline)
+
 ;; Multiplication for Gray code
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ============================
 
 ;; CoGZero
 (set-goal "CoG 0")
@@ -110,7 +111,7 @@
 (use "RatEqvToRealEq")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGZero")
 
 (define eterm (proof-to-extracted-term))
@@ -120,12 +121,12 @@
 ;; (CoRec rea=>ag rea=>ah)0([x]InR(InR 0))([x]InR(InR 0))
 
 ;; CoGMultToMultcAux2
-(set-goal "allnc x1,y1,d1,e1(Real x1 -> Real y1 ->
+(set-goal "all x1,y1,d1,e1(Real x1 -> Real y1 ->
  (1#2)*(x1+IntN 1)* ~d1*((1#2)*(y1+IntN 1)* ~e1)===
  (1#4)*(x1*d1*(y1*e1)+z1+d1*e1))")
 
 ;; CoGMultToMultcAux
-(set-goal "allnc x1,y1,d1,e1(Real x1 -> Real y1 ->
+(set-goal "all x1,y1,d1,e1(Real x1 -> Real y1 ->
  (1#2)*(x1+IntN 1)* ~d1*((1#2)*(y1+IntN 1)* ~e1)===
  (1#4)*(x1*d1*(y1*e1)+2*((1#2)*(x1* ~(d1*e1)+y1* ~(d1*e1)))+d1*e1))")
 (assume "x1" "y1" "d1" "e1" "Rx1" "Ry1")
@@ -182,7 +183,7 @@
 (use "Truth")
 (use "RatTimesComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultToMultcAux")
 
 ;; CoGMultToMultc
@@ -557,7 +558,7 @@
 (use "Truth")
 (use "RatTimesComm")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultToMultc")
 
 ;; cCoGMultToMultc: ag=>ag=>sdtwo yprod ag yprod ag yprod ag
@@ -619,19 +620,19 @@
 ;;     JKUzUv
 ;;   JKUz
 
-;; The previous JKLrzLrvLr asserted exnc j j=J(e* ~e0+2*e0+d0+i) leading to
+;; The previous JKLrzLrvLr asserted exnc j j=JKOne(e* ~e0+2*e0+d0+i) leading to
 
 ;; n.c. conclusion expected
 ;; exr j,d,z(Sdtwo j andd Sd d andd CoG z andl y+(d0+i#4)===(1#4)*(z+j)+d)
 ;; in the elimination axiom for an n.c. idpc formula
-;; exnc k642078 k642078=J(e* ~e0+2*e0+d0+i)
+;; exnc k642078 k642078=JKOne(e* ~e0+2*e0+d0+i)
 
 ;; Therefore - as in the sd case - we need an auxiliary lemma proving
 ;; Sdtwo(e* ~e0+2*e0+d0+i)
 
 ;; JKLrzLrvLrAuxJ
 (set-goal "allnc e,e0,d0,i(Psd e -> Psd e0 -> Psd d0 -> Sdtwo i -> 
- Sdtwo(J(e* ~e0+2*e0+d0+i)))")
+ Sdtwo(JKOne(e* ~e0+2*e0+d0+i)))")
 (assume "e" "e0" "d0" "i" "Psde" "Psde0" "Psdd0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -659,13 +660,13 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdtwoInjElim"
-     (pt "IntToSdtwo(J(BooleToInt boole1* ~(BooleToInt boole2)+
+     (pt "IntToSdtwo(JKOne(BooleToInt boole1* ~(BooleToInt boole2)+
                      2*BooleToInt boole2+BooleToInt boole3+SdtwoToInt t))"))
-(simp (pf "J(BooleToInt boole1* ~(BooleToInt boole2)+
+(simp (pf "JKOne(BooleToInt boole1* ~(BooleToInt boole2)+
              2*BooleToInt boole2+BooleToInt boole3+SdtwoToInt t)=
-           J(e* ~e0+2*e0+d0+i)"))
+           JKOne(e* ~e0+2*e0+d0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^34:abs(J(e* ~e0+2*e0+d0+i))<=2
+;; ?^34:abs(JKOne(e* ~e0+2*e0+d0+i))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1* ~(BooleToInt boole2)+2*BooleToInt boole2+
            BooleToInt boole3+SdtwoToInt t=e* ~e0+2*e0+d0+i"))
@@ -684,20 +685,21 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvLrAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 (pp neterm)
 
-;; [boole,boole0,boole1,t]IntToSdtwo(J
-;;   (~(BooleToInt boole*BooleToInt boole0)+2*BooleToInt boole0+
-;;    BooleToInt boole1+SdtwoToInt t))
+;; [b,b0,b1,t]
+;;  IntToSdtwo
+;;  (JKOne
+;;   (~(BooleToInt b*BooleToInt b0)+2*BooleToInt b0+BooleToInt b1+SdtwoToInt t))
 
 ;; JKLrzLrvLrAuxK
 (set-goal "allnc e,e0,d0,i(Psd e -> Psd e0 -> Psd d0 -> Sdtwo i -> 
- Sd(K(e* ~e0+2*e0+d0+i)))")
+ Sd(JKTwo(e* ~e0+2*e0+d0+i)))")
 (assume "e" "e0" "d0" "i" "Psde" "Psde0" "Psdd0" "Sdtwoi")
 (assert "exl boole1 PsdInj e boole1")
 (use "PsdInjIntro")
@@ -724,13 +726,13 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdInjElim"
-     (pt "IntToSd(K(BooleToInt boole1* ~(BooleToInt boole2)+
+     (pt "IntToSd(JKTwo(BooleToInt boole1* ~(BooleToInt boole2)+
                    2*BooleToInt boole2+BooleToInt boole3+SdtwoToInt t))"))
-(simp (pf "K(BooleToInt boole1* ~(BooleToInt boole2)+
+(simp (pf "JKTwo(BooleToInt boole1* ~(BooleToInt boole2)+
              2*BooleToInt boole2+BooleToInt boole3+SdtwoToInt t)=
-           K(e* ~e0+2*e0+d0+i)"))
+           JKTwo(e* ~e0+2*e0+d0+i)"))
 (use "SdInjIntToSd")
-;; ?^34:abs(K(e* ~e0+2*e0+d0+i))<=1
+;; ?^34:abs(JKTwo(e* ~e0+2*e0+d0+i))<=1
 (use "KProp")
 ;; ?^35:abs(e* ~e0+2*e0+d0+i)<=6
 (use "IntLeTrans" (pt "IntP 4+IntP 2"))
@@ -780,16 +782,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvLrAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 (pp neterm)
 
-;; [boole,boole0,boole1,t]IntToSd(K
-;;   (~(BooleToInt boole*BooleToInt boole0)+2*BooleToInt boole0+
-;;    BooleToInt boole1+SdtwoToInt t))
+;; [b,b0,b1,t]
+;;  IntToSd
+;;  (JKTwo
+;;   (~(BooleToInt b*BooleToInt b0)+2*BooleToInt b0+BooleToInt b1+SdtwoToInt t))
 
 ;; JKLrzLrvLr
 (set-goal "allnc i,d0,y(Sdtwo i -> Psd d0 -> allnc e0,z2(
@@ -800,9 +803,9 @@
 	"e0" "z2" "Psde0" "e0z2Prop"
         "e" "z3" "Psde" "CoGz3" "ez3Prop")
 
-;; (assert "exnc j j=J(e* ~e0+2*e0+d0+i)")
-(assert "exr j(j=J(e* ~e0+2*e0+d0+i) andr Sdtwo j)")
-(intro 0 (pt "J(e* ~e0+2*e0+d0+i)"))
+;; (assert "exnc j j=JKOne(e* ~e0+2*e0+d0+i)")
+(assert "exr j(j=JKOne(e* ~e0+2*e0+d0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(e* ~e0+2*e0+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzLrvLrAuxJ")
@@ -813,9 +816,9 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-;; (assert "exnc k k=K(e* ~e0+2*e0+d0+i)")
-(assert "exr k(k=K(e* ~e0+2*e0+d0+i) andr Sd k)")
-(intro 0 (pt "K(e* ~e0+2*e0+d0+i)"))
+;; (assert "exnc k k=JKTwo(e* ~e0+2*e0+d0+i)")
+(assert "exr k(k=JKTwo(e* ~e0+2*e0+d0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(e* ~e0+2*e0+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzLrvLrAuxK")
@@ -856,7 +859,7 @@
 
 (split)
 (simp "jDef")
-;; ?_62:Sdtwo(J(e* ~e0+2*e0+d0+i))
+;; ?_62:Sdtwo(JKOne(e* ~e0+2*e0+d0+i))
 (use "JKLrzLrvLrAuxJ")
 (use "Psde")
 (use "Psde0")
@@ -865,7 +868,7 @@
 
 (split)
 (simp "kDef")
-;; ?_69:Sdtwo(K(e* ~e0+2*e0+d0+i))
+;; ?_69:Sdtwo(JKTwo(e* ~e0+2*e0+d0+i))
 (use "JKLrzLrvLrAuxK")
 (use "Psde")
 (use "Psde0")
@@ -886,12 +889,13 @@
 ;; ?^81:(1#2)*((1#2)*(z3+IntN 1)* ~e+IntN 1)* ~e0+(d0+i#4)===(1#4)*(z3*e*e0+j)+k
 (use "RealEqSToEq")
 (autoreal)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+;; (cases (pt "x1")) ;x1 not in context
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -935,8 +939,8 @@
 ;; ?^128:RatTimes e~e0+2*e0+RatPlus d0 i==j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J(e* ~e0+2*e0+d0+i)+K(e* ~e0+2*e0+d0+i)*4=
-           K(e* ~e0+2*e0+d0+i)*4+J(e* ~e0+2*e0+d0+i)"))
+(simp (pf "JKOne(e* ~e0+2*e0+d0+i)+JKTwo(e* ~e0+2*e0+d0+i)*4=
+           JKTwo(e* ~e0+2*e0+d0+i)*4+JKOne(e* ~e0+2*e0+d0+i)"))
 (simp "<-" "KJProp")
 ;; ?^133:RatTimes e~e0+2*e0+RatPlus d0 i==e* ~e0+2*e0+d0+i
 (use "Truth")
@@ -963,22 +967,21 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvLr")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,boole1,ag]
-;;  cJKLrzLrvLrAuxJ boole1 boole0 boole t pair 
-;;  cJKLrzLrvLrAuxK boole1 boole0 boole t pair 
-;;  cCoGPsdTimes(cCoGPsdTimes ag boole1)boole0
+;; [t,b,b0,b1,ag]
+;;  cJKLrzLrvLrAuxJ b1 b0 b t pair 
+;;  cJKLrzLrvLrAuxK b1 b0 b t pair cCoGPsdTimes(cCoGPsdTimes ag b1)b0
 
 ;; The same for JKLrzLrvU
 
 ;; JKLrzLrvUAuxJ
-(set-goal "allnc e0,d0,i(Psd e0 -> Psd d0 -> Sdtwo i -> Sdtwo(J(2*e0+d0+i)))")
+(set-goal "allnc e0,d0,i(Psd e0 -> Psd d0 -> Sdtwo i -> Sdtwo(JKOne(2*e0+d0+i)))")
 (assume "e0" "d0" "i" "Psde0" "Psdd0" "Sdtwoi")
 (assert "exl boole1 PsdInj e0 boole1")
 (use "PsdInjIntro")
@@ -999,11 +1002,11 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdtwoInjElim"
-     (pt "IntToSdtwo(J(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "J(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=
-           J(2*e0+d0+i)"))
+     (pt "IntToSdtwo(JKOne(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
+(simp (pf "JKOne(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=
+           JKOne(2*e0+d0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^27:abs(J(2*e0+d0+i))<=2
+;; ?^27:abs(JKOne(2*e0+d0+i))<=2
 (use "JProp")
 (simp (pf "2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t=2*e0+d0+i"))
 (use "Truth")
@@ -1016,18 +1019,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvUAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,boole0,t]
-;; IntToSdtwo(J(2*BooleToInt boole+BooleToInt boole0+SdtwoToInt t))
+;; IntToSdtwo(JKOne(2*BooleToInt b+BooleToInt b0+SdtwoToInt t))
 
 ;; JKLrzLrvUAuxK
-(set-goal "allnc e0,d0,i(Psd e0 -> Psd d0 -> Sdtwo i -> Sd(K(2*e0+d0+i)))")
+(set-goal "allnc e0,d0,i(Psd e0 -> Psd d0 -> Sdtwo i -> Sd(JKTwo(2*e0+d0+i)))")
 (assume "e0" "d0" "i" "Psde0" "Psdd0" "Sdtwoi")
 (assert "exl boole1 PsdInj e0 boole1")
 (use "PsdInjIntro")
@@ -1047,11 +1049,11 @@
 (assume "ExHyp3")
 (by-assume "ExHyp3" "t" "tProp")
 (use "SdInjElim"
-     (pt "IntToSd(K(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "K(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=
-           K(2*e0+d0+i)"))
+     (pt "IntToSd(JKTwo(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
+(simp (pf "JKTwo(2*BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=
+           JKTwo(2*e0+d0+i)"))
 (use "SdInjIntToSd")
-;; ?^27:abs(K(2*e0+d0+i))<=1
+;; ?^27:abs(JKTwo(2*e0+d0+i))<=1
 (use "KProp")
 ;; ?^28:abs(2*e0+d0+i)<=6
 (use "IntLeTrans" (pt "IntP 3+IntP 2"))
@@ -1084,15 +1086,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvUAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,boole0,t]
-;;  IntToSd(K(2*BooleToInt boole+BooleToInt boole0+SdtwoToInt t))
+;; [b,b0,t]IntToSd(JKTwo(2*BooleToInt b+BooleToInt b0+SdtwoToInt t))
 
 ;; JKLrzLrvU
 (set-goal "allnc i,d0,y(Sdtwo i -> Psd d0 -> allnc e0,z2(
@@ -1103,8 +1104,8 @@
 	"e0" "z2" "Psde0" "e0z2Prop"
         "z3" "CoHz3" "z3Prop")
 
-(assert "exr j(j=J(2*e0+d0+i) andr Sdtwo j)")
-(intro 0 (pt "J(2*e0+d0+i)"))
+(assert "exr j(j=JKOne(2*e0+d0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(2*e0+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzLrvUAuxJ")
@@ -1114,8 +1115,8 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-(assert "exr k(k=K(2*e0+d0+i) andr Sd k)")
-(intro 0 (pt "K(2*e0+d0+i)"))
+(assert "exr k(k=JKTwo(2*e0+d0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(2*e0+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzLrvUAuxK")
@@ -1149,7 +1150,7 @@
 
 (split)
 (simp "jDef")
-;; ?_53:Sdtwo(J(2*e0+d0+i))
+;; ?_53:Sdtwo(JKOne(2*e0+d0+i))
 (use "JKLrzLrvUAuxJ")
 (use "Psde0")
 (use "Psdd0")
@@ -1157,7 +1158,7 @@
 
 (split)
 (simp "kDef")
-;; ?_59:Sd(K(2*e0+d0+i))
+;; ?_59:Sd(JKTwo(2*e0+d0+i))
 (use "JKLrzLrvUAuxK")
 (use "Psde0")
 (use "Psdd0")
@@ -1177,12 +1178,12 @@
 ;; ?^70:(1#2)*((1#2)*z3+IntN 1)* ~e0+(d0+i#4)===(1#4)*(z3* ~e0+j)+k
 (use "RealEqSToEq")
 (autoreal)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1213,7 +1214,7 @@
 ;; ?^108:2*e0+RatPlus d0 i==j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J(2*e0+d0+i)+K(2*e0+d0+i)*4=K(2*e0+d0+i)*4+J(2*e0+d0+i)"))
+(simp (pf "JKOne(2*e0+d0+i)+JKTwo(2*e0+d0+i)*4=JKTwo(2*e0+d0+i)*4+JKOne(2*e0+d0+i)"))
 (simp "<-" "KJProp")
 ;; ?^113:2*e0+RatPlus d0 i==2*e0+d0+i
 (use "Truth")
@@ -1237,17 +1238,16 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrvU")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,ah]
-;;  cJKLrzLrvUAuxJ boole0 boole t pair 
-;;  cJKLrzLrvUAuxK boole0 boole t pair 
-;;  cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole0)
+;; [t,b,b0,ah]
+;;  cJKLrzLrvUAuxJ b0 b t pair 
+;;  cJKLrzLrvUAuxK b0 b t pair cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b0)
 
 (animate "JKLrzLrvUAuxJ")
 (animate "JKLrzLrvUAuxK")
@@ -1255,10 +1255,10 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,ah]
-;;  IntToSdtwo(J(2*BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd(K(2*BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;  cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole0)
+;; [t,b,b0,ah]
+;;  IntToSdtwo(JKOne(2*BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(2*BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;  cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b0)
 
 (deanimate "JKLrzLrvUAuxJ")
 (deanimate "JKLrzLrvUAuxK")
@@ -1303,17 +1303,19 @@
 (use "z3Prop")
 (use "z3Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzLrv")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,boole0,ag]
+;; [t,b,b0,ag]
 ;;  [case (cCoGClosure ag)
-;;    (InL bg -> cJKLrzLrvLr t boole boole0 clft bg crht bg)
-;;    (InR ah -> cJKLrzLrvU t boole boole0 ah)]
+;;    (InL bg -> 
+;;    cJKLrzLrvLr t b b0[case bg (b1 pair ag0 -> b1)]
+;;    [case bg (b1 pair ag0 -> ag0)])
+;;    (InR ah -> cJKLrzLrvU t b b0 ah)]
 
 (animate "CoGClosure")
 (animate "JKLrzLrvLr")
@@ -1326,24 +1328,29 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,boole0,ag]
-;;  [case (DesYprod ag)
+;; [t,b,b0,ag]
+;;  [case [case (DesYprod ag)
+;;           (InL bg -> 
+;;           InL([case bg (b1 pair ag0 -> b1)]pair[case bg (b1 pair ag0 -> ag0)]))
+;;           (InR ah -> InR ah)]
 ;;    (InL bg -> 
 ;;    IntToSdtwo
-;;    (J
-;;     (~(BooleToInt clft bg*BooleToInt boole0)+2*BooleToInt boole0+
-;;      BooleToInt boole+
+;;    (JKOne
+;;     (~(BooleToInt[case bg (b1 pair ag0 -> b1)]*BooleToInt b0)+2*BooleToInt b0+
+;;      BooleToInt b+
 ;;      SdtwoToInt t))pair 
 ;;    IntToSd
-;;    (K
-;;     (~(BooleToInt clft bg*BooleToInt boole0)+2*BooleToInt boole0+
-;;      BooleToInt boole+
+;;    (JKTwo
+;;     (~(BooleToInt[case bg (b1 pair ag0 -> b1)]*BooleToInt b0)+2*BooleToInt b0+
+;;      BooleToInt b+
 ;;      SdtwoToInt t))pair 
-;;    cCoGPsdTimes(cCoGPsdTimes crht bg clft bg)boole0)
+;;    cCoGPsdTimes
+;;    (cCoGPsdTimes[case bg (b1 pair ag0 -> ag0)][case bg (b1 pair ag0 -> b1)])
+;;    b0)
 ;;    (InR ah -> 
-;;    IntToSdtwo(J(2*BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;    IntToSd(K(2*BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;    cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole0))]
+;;    IntToSdtwo(JKOne(2*BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;    IntToSd(JKTwo(2*BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;    cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b0))]
 
 (deanimate "CoGClosure")
 (deanimate "JKLrzLrvLr")
@@ -1356,7 +1363,7 @@
 ;; Next JKLrzUvFin
 
 ;; JKLrzUvFinAuxJ
-(set-goal "allnc e,d0,i(Psd e -> Psd d0 -> Sdtwo i -> Sdtwo(J(e+d0+i)))")
+(set-goal "allnc e,d0,i(Psd e -> Psd d0 -> Sdtwo i -> Sdtwo(JKOne(e+d0+i)))")
 (assume "e" "d0" "i" "Psde" "Psdd0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -1378,10 +1385,10 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdtwoInjElim"
-     (pt "IntToSdtwo(J(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "J(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=J(e+d0+i)"))
+     (pt "IntToSdtwo(JKOne(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
+(simp (pf "JKOne(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=JKOne(e+d0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^27:abs(J(e+d0+i))<=2
+;; ?^27:abs(JKOne(e+d0+i))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1+BooleToInt boole2+SdtwoToInt t=e+d0+i"))
 (use "Truth")
@@ -1394,18 +1401,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvFinAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,boole0,t]
-;;  IntToSdtwo(J(BooleToInt boole+BooleToInt boole0+SdtwoToInt t))
+;; [b,b0,t]IntToSdtwo(JKOne(BooleToInt b+BooleToInt b0+SdtwoToInt t))
 
 ;; JKLrzUvFinAuxK
-(set-goal "allnc e,d0,i(Psd e -> Psd d0 -> Sdtwo i -> Sd(K(e+d0+i)))")
+(set-goal "allnc e,d0,i(Psd e -> Psd d0 -> Sdtwo i -> Sd(JKTwo(e+d0+i)))")
 (assume "e" "d0" "i" "Psde" "Psdd0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -1427,10 +1433,10 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdInjElim"
-     (pt "IntToSd(K(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "K(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=K(e+d0+i)"))
+     (pt "IntToSd(JKTwo(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t))"))
+(simp (pf "JKTwo(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t)=JKTwo(e+d0+i)"))
 (use "SdInjIntToSd")
-;; ?^27:abs(K(e+d0+i))<=1
+;; ?^27:abs(JKTwo(e+d0+i))<=1
 (use "KProp")
 (use "IntLeTrans" (pt "IntP 2+IntP 2"))
 (use "IntLeTrans" (pt "abs(e+d0)+abs i"))
@@ -1461,14 +1467,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvFinAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
-;; [boole,boole0,t]IntToSd(K(BooleToInt boole+BooleToInt boole0+SdtwoToInt t))
+;; [b,b0,t]IntToSd(JKTwo(BooleToInt b+BooleToInt b0+SdtwoToInt t))
 
 ;; JKLrzUvFin
 (set-goal "allnc i,d0,y(Sdtwo i -> Psd d0 -> allnc z2(
@@ -1479,9 +1485,9 @@
 	"z2" "CoHz2" "z2Prop"
         "e" "z3" "Psde" "CoGz3" "ez3Prop")
 
-;; (assert "exnc j j=J(e+d0+i)")
-(assert "exr j(j=J(e+d0+i) andr Sdtwo j)")
-(intro 0 (pt "J(e+d0+i)"))
+;; (assert "exnc j j=JKOne(e+d0+i)")
+(assert "exr j(j=JKOne(e+d0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(e+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzUvFinAuxJ")
@@ -1491,9 +1497,9 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-;; (assert "exnc k k=K(e+d0+i)")
-(assert "exr k(k=K(e+d0+i) andr Sd k)")
-(intro 0 (pt "K(e+d0+i)"))
+;; (assert "exnc k k=JKTwo(e+d0+i)")
+(assert "exr k(k=JKTwo(e+d0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(e+d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzUvFinAuxK")
@@ -1542,12 +1548,12 @@
 ;; ?^60:(1#2)*((1#2)*(z3+1)*e)+(d0+i#4)===(1#4)*(z3*e+j)+k
 (use "RealEqSToEq")
 (autoreal)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1570,7 +1576,7 @@
 ;; ?^87:RatTimes 1 e+RatPlus d0 i==RatPlus j(k*4)
 (simp "jDef")
 (simp "kDef")
-(simp (pf "RatPlus(J(e+d0+i))(K(e+d0+i)*4)=K(e+d0+i)*4+J(e+d0+i)"))
+(simp (pf "RatPlus(JKOne(e+d0+i))(JKTwo(e+d0+i)*4)=JKTwo(e+d0+i)*4+JKOne(e+d0+i)"))
 (simp "<-" "KJProp")
 ;; ?^92:RatTimes 1 e+RatPlus d0 i==e+d0+i
 (use "Truth")
@@ -1578,16 +1584,17 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvFin")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,ag]
-;;  cJKLrzUvFinAuxJ boole0 boole t pair 
-;;  cJKLrzUvFinAuxK boole0 boole t pair cCoGPsdTimes ag boole0
+;; [t,b,b0,ag]
+;; cJKLrzUvFinAuxJ b0 b t pair
+;; cJKLrzUvFinAuxK b0 b t pair
+;; cCoGPsdTimes ag b0
 
 (animate "JKLrzUvFinAuxJ")
 (animate "JKLrzUvFinAuxK")
@@ -1595,10 +1602,10 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,ag]
-;;  IntToSdtwo(J(BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd(K(BooleToInt boole0+BooleToInt boole+SdtwoToInt t))pair 
-;;  cCoGPsdTimes ag boole0
+;; [t,b,b0,ag]
+;;  IntToSdtwo(JKOne(BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(BooleToInt b0+BooleToInt b+SdtwoToInt t))pair 
+;;  cCoGPsdTimes ag b0
 
 (deanimate "JKLrzUvFinAuxJ")
 (deanimate "JKLrzUvFinAuxK")
@@ -1606,7 +1613,7 @@
 ;; Next JKLrzUvD
 
 ;; JKLrzUvDAuxJ
-(set-goal "allnc d0,i(Psd d0 -> Sdtwo i -> Sdtwo(J(d0+i)))")
+(set-goal "allnc d0,i(Psd d0 -> Sdtwo i -> Sdtwo(JKOne(d0+i)))")
 (assume "d0" "i" "Psdd0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj d0 boole1")
@@ -1622,10 +1629,10 @@
 (by-assume "ExHyp2" "t" "tProp")
 
 (use "SdtwoInjElim"
-     (pt "IntToSdtwo(J(BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "J(BooleToInt boole1+SdtwoToInt t)=J(d0+i)"))
+     (pt "IntToSdtwo(JKOne(BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKOne(BooleToInt boole1+SdtwoToInt t)=JKOne(d0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^20:abs(J(d0+i))<=2
+;; ?^20:abs(JKOne(d0+i))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1+SdtwoToInt t=d0+i"))
 (use "Truth")
@@ -1636,17 +1643,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvDAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,t]IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))
+;; [b,t]IntToSdtwo(JKOne(BooleToInt b+SdtwoToInt t))
 
 ;; JKLrzUvDAuxK
-(set-goal "allnc d0,i(Psd d0 -> Sdtwo i -> Sd(K(d0+i)))")
+(set-goal "allnc d0,i(Psd d0 -> Sdtwo i -> Sd(JKTwo(d0+i)))")
 (assume "d0" "i" "Psdd0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj d0 boole1")
@@ -1661,10 +1668,10 @@
 (assume "ExHyp2")
 (by-assume "ExHyp2" "t" "tProp")
 
-(use "SdInjElim" (pt "IntToSd(K(BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "K(BooleToInt boole1+SdtwoToInt t)=K(d0+i)"))
+(use "SdInjElim" (pt "IntToSd(JKTwo(BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKTwo(BooleToInt boole1+SdtwoToInt t)=JKTwo(d0+i)"))
 (use "SdInjIntToSd")
-;; ?^20:abs(K(d0+i))<=1
+;; ?^20:abs(JKTwo(d0+i))<=1
 (use "KProp")
 (use "IntLeTrans" (pt "IntP 1+IntP 2"))
 (use "IntLeTrans" (pt "abs d0+abs i"))
@@ -1685,14 +1692,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvDAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,t]IntToSd(K(BooleToInt boole+SdtwoToInt t))
+;; [b,t]IntToSd(JKTwo(BooleToInt b+SdtwoToInt t))
 
 ;; JKLrzUvD
 (set-goal "allnc i,d0,y(Sdtwo i -> Psd d0 -> allnc z2(
@@ -1702,9 +1709,9 @@
 	"z2" "z2Prop"
         "z3" "CoHz3" "z3Prop")
 
-;; (assert "exnc j j=J(d0+i)")
-(assert "exr j(j=J(d0+i) andr Sdtwo j)")
-(intro 0 (pt "J(d0+i)"))
+;; (assert "exnc j j=JKOne(d0+i)")
+(assert "exr j(j=JKOne(d0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzUvDAuxJ")
@@ -1713,9 +1720,9 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-;; (assert "exnc k k=K(d0+i)")
-(assert "exr k(k=K(d0+i) andr Sd k)")
-(intro 0 (pt "K(d0+i)"))
+;; (assert "exnc k k=JKTwo(d0+i)")
+(assert "exr k(k=JKTwo(d0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(d0+i)"))
 (split)
 (use "Truth")
 (use "JKLrzUvDAuxK")
@@ -1757,7 +1764,7 @@
 (use "RealEqSToEq")
 (autoreal)
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1777,20 +1784,19 @@
 ;; ?^70:d0+i=j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J(d0+i)+K(d0+i)*4=K(d0+i)*4+J(d0+i)"))
+(simp (pf "JKOne(d0+i)+JKTwo(d0+i)*4=JKTwo(d0+i)*4+JKOne(d0+i)"))
 (use "KJProp")
 (use "IntPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUvD")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ah]
-;;  cJKLrzUvDAuxJ boole t pair cJKLrzUvDAuxK boole t pair cCoHToCoG ah
+;; [t,b,ah]cJKLrzUvDAuxJ b t pair cJKLrzUvDAuxK b t pair cCoHToCoG ah
 
 (animate "JKLrzUvDAuxJ")
 (animate "JKLrzUvDAuxK")
@@ -1798,9 +1804,9 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ah]
-;;  IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd(K(BooleToInt boole+SdtwoToInt t))pair cCoHToCoG ah
+;; [t,b,ah]
+;;  IntToSdtwo(JKOne(BooleToInt b+SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(BooleToInt b+SdtwoToInt t))pair cCoHToCoG ah
 
 (deanimate "JKLrzUvDAuxJ")
 (deanimate "JKLrzUvDAuxK")
@@ -1846,17 +1852,18 @@
 (use "z3Prop")
 (use "z3Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrzUv")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,ah]
+;; [t,b,ah]
 ;;  [case (cCoHClosure ah)
-;;    (InL bg -> cJKLrzUvFin t boole clft bg crht bg)
-;;    (InR ah -> cJKLrzUvD t boole ah)]
+;;    (InL bg -> 
+;;    cJKLrzUvFin t b[case bg (b0 pair ag -> b0)][case bg (b0 pair ag -> ag)])
+;;    (InR ah -> cJKLrzUvD t b ah)]
 
 (animate "CoHClosure")
 (animate "JKLrzUvFin")
@@ -1867,15 +1874,18 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,ah]
-;;  [case (DesYprod ah)
+;; [t,b,ah]
+;;  [case [case (DesYprod ah)
+;;           (InL bg -> 
+;;           InL([case bg (b0 pair ag -> b0)]pair[case bg (b0 pair ag -> ag)]))
+;;           (InR ah -> InR ah)]
 ;;    (InL bg -> 
-;;    IntToSdtwo(J(BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;    IntToSd(K(BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;    cCoGPsdTimes crht bg clft bg)
-;;    (InR ah0 -> 
-;;    IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))pair 
-;;    IntToSd(K(BooleToInt boole+SdtwoToInt t))pair cCoHToCoG ah0)]
+;;    IntToSdtwo
+;;    (JKOne(BooleToInt[case bg (b0 pair ag -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+;;    IntToSd
+;;    (JKTwo(BooleToInt[case bg (b0 pair ag -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+;;    cCoGPsdTimes[case bg (b0 pair ag -> ag)][case bg (b0 pair ag -> b0)])
+;;    (InR ah0 -> cJKLrzUvDAuxJ b t pair cJKLrzUvDAuxK b t pair cCoHToCoG ah0)]
 
 (deanimate "CoHClosure")
 (deanimate "JKLrzUvFin")
@@ -1923,17 +1933,18 @@
 (use "z2Prop")
 (use "z2Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKLrz")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,ag]
+;; [t,b,ag]
 ;;  [case (cCoGClosure ag)
-;;    (InL bg -> cJKLrzLrv t boole clft bg crht bg)
-;;    (InR ah -> cJKLrzUv t boole ah)]
+;;    (InL bg -> 
+;;    cJKLrzLrv t b[case bg (b0 pair ag0 -> b0)][case bg (b0 pair ag0 -> ag0)])
+;;    (InR ah -> cJKLrzUv t b ah)]
 
 (animate "CoGClosure")
 (animate "CoHClosure")
@@ -1951,38 +1962,61 @@
 (animate "JKLrzUv")
 
 (define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (ppc neterm)
 
-;; [t,boole,ag]
-;;  [case (DesYprod ag)
-;;    (InL bg -> 
-;;    [case (DesYprod crht bg)
-;;      (InL bg0 -> 
-;;      IntToSdtwo
-;;      (J
-;;       (~(BooleToInt clft bg0*BooleToInt clft bg)+2*BooleToInt clft bg+
-;;        BooleToInt boole+
-;;        SdtwoToInt t))pair 
-;;      IntToSd
-;;      (K
-;;       (~(BooleToInt clft bg0*BooleToInt clft bg)+2*BooleToInt clft bg+
-;;        BooleToInt boole+
-;;        SdtwoToInt t))pair 
-;;      cCoGPsdTimes(cCoGPsdTimes crht bg0 clft bg0)clft bg)
-;;      (InR ah -> 
-;;      IntToSdtwo(J(2*BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;      IntToSd(K(2*BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;      cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus clft bg))])
-;;    (InR ah -> 
-;;    [case (DesYprod ah)
-;;      (InL bg -> 
-;;      IntToSdtwo(J(BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;      IntToSd(K(BooleToInt clft bg+BooleToInt boole+SdtwoToInt t))pair 
-;;      cCoGPsdTimes crht bg clft bg)
-;;      (InR ah0 -> 
-;;      IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))pair 
-;;      IntToSd(K(BooleToInt boole+SdtwoToInt t))pair cCoHToCoG ah0)])]
-
+[t,b,ag]
+ [case [case (DesYprod ag)
+          (InL bg -> 
+          InL([case bg (b0 pair ag0 -> b0)]pair[case bg (b0 pair ag0 -> ag0)]))
+          (InR ah -> InR ah)]
+   (InL bg -> 
+   [case [case (DesYprod[case bg (b0 pair ag0 -> ag0)])
+            (InL bg0 -> 
+            InL
+            ([case bg0 (b0 pair ag0 -> b0)]pair[case bg0 (b0 pair ag0 -> ag0)]))
+            (InR ah -> InR ah)]
+     (InL bg0 -> 
+     IntToSdtwo
+     (JKOne
+      (~(BooleToInt[case bg0 (b0 pair ag0 -> b0)]*
+         BooleToInt[case bg (b0 pair ag0 -> b0)])+
+       2*BooleToInt[case bg (b0 pair ag0 -> b0)]+
+       BooleToInt b+
+       SdtwoToInt t))pair 
+     IntToSd
+     (JKTwo
+      (~(BooleToInt[case bg0 (b0 pair ag0 -> b0)]*
+         BooleToInt[case bg (b0 pair ag0 -> b0)])+
+       2*BooleToInt[case bg (b0 pair ag0 -> b0)]+
+       BooleToInt b+
+       SdtwoToInt t))pair 
+     cCoGPsdTimes
+     (cCoGPsdTimes[case bg0 (b0 pair ag0 -> ag0)]
+      [case bg0 (b0 pair ag0 -> b0)])
+     [case bg (b0 pair ag0 -> b0)])
+     (InR ah -> 
+     IntToSdtwo
+     (JKOne
+      (2*BooleToInt[case bg (b0 pair ag0 -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+     IntToSd
+     (JKTwo
+      (2*BooleToInt[case bg (b0 pair ag0 -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+     cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus[case bg (b0 pair ag0 -> b0)]))])
+   (InR ah -> 
+   [case [case (DesYprod ah)
+            (InL bg -> 
+            InL
+            ([case bg (b0 pair ag0 -> b0)]pair[case bg (b0 pair ag0 -> ag0)]))
+            (InR ah -> InR ah)]
+     (InL bg -> 
+     IntToSdtwo
+     (JKOne
+      (BooleToInt[case bg (b0 pair ag0 -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+     IntToSd
+     (JKTwo
+      (BooleToInt[case bg (b0 pair ag0 -> b0)]+BooleToInt b+SdtwoToInt t))pair 
+     cCoGPsdTimes[case bg (b0 pair ag0 -> ag0)][case bg (b0 pair ag0 -> b0)])
+     (InR ah0 -> cJKLrzUvDAuxJ b t pair cJKLrzUvDAuxK b t pair cCoHToCoG ah0)])]
 (deanimate "CoGClosure")
 (deanimate "CoHClosure")
 (deanimate "JKLrzLrvLr")
@@ -2002,7 +2036,7 @@
 
 ;; JKUzLrvLrAuxJ
 (set-goal "allnc e,e0,i(
- Psd e -> Psd e0 -> Sdtwo i -> Sdtwo(J(e* ~e0+2*e0+i)))")
+ Psd e -> Psd e0 -> Sdtwo i -> Sdtwo(JKOne(e* ~e0+2*e0+i)))")
 (assume "e" "e0" "i" "Psde" "Psde0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -2024,13 +2058,13 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdtwoInjElim"
-     (pt "IntToSdtwo(J(BooleToInt boole1* ~(BooleToInt boole2)+
+     (pt "IntToSdtwo(JKOne(BooleToInt boole1* ~(BooleToInt boole2)+
                      2*BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "J(BooleToInt boole1* ~(BooleToInt boole2)+
+(simp (pf "JKOne(BooleToInt boole1* ~(BooleToInt boole2)+
              2*BooleToInt boole2+SdtwoToInt t)=
-           J(e* ~e0+2*e0+i)"))
+           JKOne(e* ~e0+2*e0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^27:abs(J(e* ~e0+2*e0+i))<=2
+;; ?^27:abs(JKOne(e* ~e0+2*e0+i))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1* ~(BooleToInt boole2)+2*BooleToInt boole2+
            SdtwoToInt t=e* ~e0+2*e0+i"))
@@ -2046,20 +2080,20 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvLrAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,boole0,t]
+;; [b,b0,t]
 ;;  IntToSdtwo
-;;  (J(~(BooleToInt boole*BooleToInt boole0)+2*BooleToInt boole0+SdtwoToInt t))
+;;  (JKOne(~(BooleToInt b*BooleToInt b0)+2*BooleToInt b0+SdtwoToInt t))
 
 ;; JKUzLrvLrAuxK
 (set-goal "allnc e,e0,i(
- Psd e -> Psd e0 -> Sdtwo i -> Sd(K(e* ~e0+2*e0+i)))")
+ Psd e -> Psd e0 -> Sdtwo i -> Sd(JKTwo(e* ~e0+2*e0+i)))")
 (assume "e" "e0" "i" "Psde" "Psde0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -2081,13 +2115,13 @@
 (by-assume "ExHyp4" "t" "tProp")
 
 (use "SdInjElim"
-     (pt "IntToSd(K(BooleToInt boole1* ~(BooleToInt boole2)+
+     (pt "IntToSd(JKTwo(BooleToInt boole1* ~(BooleToInt boole2)+
                      2*BooleToInt boole2+SdtwoToInt t))"))
-(simp (pf "K(BooleToInt boole1* ~(BooleToInt boole2)+
+(simp (pf "JKTwo(BooleToInt boole1* ~(BooleToInt boole2)+
              2*BooleToInt boole2+SdtwoToInt t)=
-           K(e* ~e0+2*e0+i)"))
+           JKTwo(e* ~e0+2*e0+i)"))
 (use "SdInjIntToSd")
-;; ?^27:abs(K(e* ~e0+2*e0+i))<=1
+;; ?^27:abs(JKTwo(e* ~e0+2*e0+i))<=1
 (use "KProp")
 (use "IntLeTrans" (pt "IntP 3+IntP 2"))
 (use "IntLeTrans" (pt "abs(e* ~e0+2*e0)+abs i"))
@@ -2120,16 +2154,15 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvLrAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,boole0,t]
-;;  IntToSd
-;;  (K(~(BooleToInt boole*BooleToInt boole0)+2*BooleToInt boole0+SdtwoToInt t))
+;; [b,b0,t]
+;;  IntToSd(JKTwo(~(BooleToInt b*BooleToInt b0)+2*BooleToInt b0+SdtwoToInt t))
 
 ;; JKUzLrvLr
 (set-goal "allnc i,y(Sdtwo i -> allnc e0,z2(
@@ -2140,9 +2173,9 @@
 	"e0" "z2" "Psde0" "e0z2Prop"
         "e" "z3" "Psde" "CoGz3" "ez3Prop")
 
-;; (assert "exnc j j=J(e* ~e0+2*e0+i)")
-(assert "exr j(j=J(e* ~e0+2*e0+i) andr Sdtwo j)")
-(intro 0 (pt "J(e* ~e0+2*e0+i)"))
+;; (assert "exnc j j=JKOne(e* ~e0+2*e0+i)")
+(assert "exr j(j=JKOne(e* ~e0+2*e0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(e* ~e0+2*e0+i)"))
 (split)
 (use "Truth")
 (use "JKUzLrvLrAuxJ")
@@ -2150,9 +2183,9 @@
 (use "Psde0")
 (use "Sdtwoi")
 
-;; (assert "exnc k k=K(e* ~e0+2*e0+i)")
-(assert "exr k(k=K(e* ~e0+2*e0+i) andr Sd k)")
-(intro 0 (pt "K(e* ~e0+2*e0+i)"))
+;; (assert "exnc k k=JKTwo(e* ~e0+2*e0+i)")
+(assert "exr k(k=JKTwo(e* ~e0+2*e0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(e* ~e0+2*e0+i)"))
 (split)
 (use "Truth")
 (use "JKUzLrvLrAuxK")
@@ -2208,12 +2241,12 @@
 ;; ?^62:(1#2)*((1#2)*(z3+IntN 1)* ~e+IntN 1)* ~e0+(i#4)===(1#4)*(z3*e*e0+j)+k
 (use "RealEqSToEq")
 (autoreal)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -2256,8 +2289,8 @@
 ;; ?^111:RatTimes e~e0+2*e0+i==j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J(e* ~e0+2*e0+i)+K(e* ~e0+2*e0+i)*4=
-           K(e* ~e0+2*e0+i)*4+J(e* ~e0+2*e0+i)"))
+(simp (pf "JKOne(e* ~e0+2*e0+i)+JKTwo(e* ~e0+2*e0+i)*4=
+           JKTwo(e* ~e0+2*e0+i)*4+JKOne(e* ~e0+2*e0+i)"))
 (simp "<-" "KJProp")
 ;; ?_116:RatTimes e~e0+2*e0+i==e* ~e0+2*e0+i
 (use "Truth")
@@ -2285,7 +2318,7 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvLr")
 
 (define eterm (proof-to-extracted-term))
@@ -2298,12 +2331,9 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,boole0,ag]
-;;  IntToSdtwo
-;;  (J(~(BooleToInt boole0*BooleToInt boole)+2*BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd
-;;  (K(~(BooleToInt boole0*BooleToInt boole)+2*BooleToInt boole+SdtwoToInt t))pair 
-;;  cCoGPsdTimes(cCoGPsdTimes ag boole0)boole
+;; [t,b,b0,ag]
+;;  cJKUzLrvLrAuxJ b0 b t pair 
+;;  cJKUzLrvLrAuxK b0 b t pair cCoGPsdTimes(cCoGPsdTimes ag b0)b
 
 (deanimate "JKUzLrvLrAuxJ")
 (deanimate "JKUzLrvLrAuxK")
@@ -2311,7 +2341,7 @@
 ;; Next JKUzLrvU
 
 ;; JKUzLrvUAuxJ
-(set-goal "allnc e0,i(Psd e0 -> Sdtwo i -> Sdtwo(J(2*e0+i)))")
+(set-goal "allnc e0,i(Psd e0 -> Sdtwo i -> Sdtwo(JKOne(2*e0+i)))")
 (assume "e0" "i" "Psde0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e0 boole1")
@@ -2326,10 +2356,10 @@
 (assume "ExHyp4")
 (by-assume "ExHyp4" "t" "tProp")
 
-(use "SdtwoInjElim" (pt "IntToSdtwo(J(2*BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "J(2*BooleToInt boole1+SdtwoToInt t)=J(2*e0+i)"))
+(use "SdtwoInjElim" (pt "IntToSdtwo(JKOne(2*BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKOne(2*BooleToInt boole1+SdtwoToInt t)=JKOne(2*e0+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^20:abs(J(2*e0+i))<=2
+;; ?^20:abs(JKOne(2*e0+i))<=2
 (use "JProp")
 (simp (pf "2*BooleToInt boole1+SdtwoToInt t=2*e0+i"))
 (use "Truth")
@@ -2340,17 +2370,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvUAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,t]IntToSdtwo(J(2*BooleToInt boole+SdtwoToInt t))
+;; [b,t]IntToSdtwo(JKOne(2*BooleToInt b+SdtwoToInt t))
 
 ;; JKUzLrvUAuxK
-(set-goal "allnc e0,i(Psd e0 -> Sdtwo i -> Sd(K(2*e0+i)))")
+(set-goal "allnc e0,i(Psd e0 -> Sdtwo i -> Sd(JKTwo(2*e0+i)))")
 (assume "e0" "i" "Psde0" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e0 boole1")
@@ -2364,10 +2394,10 @@
 (use "Sdtwoi")
 (assume "ExHyp3")
 (by-assume "ExHyp3" "t" "tProp")
-(use "SdInjElim" (pt "IntToSd(K(2*BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "K(2*BooleToInt boole1+SdtwoToInt t)=K(2*e0+i)"))
+(use "SdInjElim" (pt "IntToSd(JKTwo(2*BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKTwo(2*BooleToInt boole1+SdtwoToInt t)=JKTwo(2*e0+i)"))
 (use "SdInjIntToSd")
-;; ?^20:abs(K(2*e0+i))<=1
+;; ?^20:abs(JKTwo(2*e0+i))<=1
 (use "KProp")
 ;; ?^21:abs(2*e0+i)<=6
 (use "IntLeTrans" (pt "IntP 2+IntP 2"))
@@ -2390,14 +2420,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvUAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,t]IntToSd(K(2*BooleToInt boole+SdtwoToInt t))
+;; [b,t]IntToSd(JKTwo(2*BooleToInt b+SdtwoToInt t))
 
 ;; JKUzLrvU
 (set-goal "allnc i,y(Sdtwo i -> allnc e0,z2(
@@ -2408,9 +2438,9 @@
 	"e0" "z2" "Psde0" "e0z2Prop"
         "z3" "CoHz3" "z3Prop")
 
-;; (assert "exnc j j=J(2*e0+i)")
-(assert "exr j(j=J(2*e0+i) andr Sdtwo j)")
-(intro 0 (pt "J(2*e0+i)"))
+;; (assert "exnc j j=JKOne(2*e0+i)")
+(assert "exr j(j=JKOne(2*e0+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(2*e0+i)"))
 (split)
 (use "Truth")
 (use "JKUzLrvUAuxJ")
@@ -2419,8 +2449,8 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-(assert "exr k(k=K(2*e0+i) andr Sd k)")
-(intro 0 (pt "K(2*e0+i)"))
+(assert "exr k(k=JKTwo(2*e0+i) andr Sd k)")
+(intro 0 (pt "JKTwo(2*e0+i)"))
 (split)
 (use "Truth")
 (use "JKUzLrvUAuxK")
@@ -2465,12 +2495,12 @@
 ;; ?^53:(1#2)*((1#2)*z3+IntN 1)* ~e0+(i#4)===(1#4)*(z3* ~e0+j)+k
 (use "RealEqSToEq")
 (autoreal)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -2500,10 +2530,10 @@
 ;; ?^91:2*e0+i==j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J(2*e0+i)+K(2*e0+i)*4=K(2*e0+i)*4+J(2*e0+i)"))
+(simp (pf "JKOne(2*e0+i)+JKTwo(2*e0+i)*4=JKTwo(2*e0+i)*4+JKOne(2*e0+i)"))
 (simp "<-" "KJProp")
 (use "Truth")
-;; ?^95:J(2*e0+i)+K(2*e0+i)*4=K(2*e0+i)*4+J(2*e0+i)
+;; ?^95:JKOne(2*e0+i)+JKTwo(2*e0+i)*4=JKTwo(2*e0+i)*4+JKOne(2*e0+i)
 (use "IntPlusComm")
 ;; ?^89:cs n* ~e0+j+k*4=cs n* ~e0+RatPlus j(k*4)
 (simp "RatPlusAssoc")
@@ -2525,16 +2555,16 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrvU")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ah]
-;;  cJKUzLrvUAuxJ boole t pair 
-;;  cJKUzLrvUAuxK boole t pair cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole)
+;; [t,b,ah]
+;;  cJKUzLrvUAuxJ b t pair 
+;;  cJKUzLrvUAuxK b t pair cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b)
 
 (animate "JKUzLrvUAuxJ")
 (animate "JKUzLrvUAuxK")
@@ -2542,10 +2572,10 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ah]
-;;  IntToSdtwo(J(2*BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd(K(2*BooleToInt boole+SdtwoToInt t))pair 
-;;  cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole)
+;; [t,b,ah]
+;;  IntToSdtwo(JKOne(2*BooleToInt b+SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(2*BooleToInt b+SdtwoToInt t))pair 
+;;  cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b)
 
 (deanimate "JKUzLrvUAuxJ")
 (deanimate "JKUzLrvUAuxK")
@@ -2591,17 +2621,18 @@
 (use "z3Prop")
 (use "z3Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzLrv")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (ppc neterm)
 
-;; [t,boole,ag]
+;; [t,b,ag]
 ;;  [case (cCoGClosure ag)
-;;    (InL bg -> cJKUzLrvLr t boole clft bg crht bg)
-;;    (InR ah -> cJKUzLrvU t boole ah)]
+;;    (InL bg -> 
+;;    cJKUzLrvLr t b[case bg (b0 pair ag0 -> b0)][case bg (b0 pair ag0 -> ag0)])
+;;    (InR ah -> cJKUzLrvU t b ah)]
 
 (animate "JKUzLrvLr")
 (animate "JKUzLrvLrAuxJ")
@@ -2613,32 +2644,36 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,boole,ag]
+;; [t,b,ag]
 ;;  [case (cCoGClosure ag)
 ;;    (InL bg -> 
 ;;    IntToSdtwo
-;;    (J
-;;     (~(BooleToInt clft bg*BooleToInt boole)+2*BooleToInt boole+SdtwoToInt t))pair 
+;;    (JKOne
+;;     (~(BooleToInt[case bg (b0 pair ag0 -> b0)]*BooleToInt b)+2*BooleToInt b+
+;;      SdtwoToInt t))pair 
 ;;    IntToSd
-;;    (K
-;;     (~(BooleToInt clft bg*BooleToInt boole)+2*BooleToInt boole+SdtwoToInt t))pair 
-;;    cCoGPsdTimes(cCoGPsdTimes crht bg clft bg)boole)
+;;    (JKTwo
+;;     (~(BooleToInt[case bg (b0 pair ag0 -> b0)]*BooleToInt b)+2*BooleToInt b+
+;;      SdtwoToInt t))pair 
+;;    cCoGPsdTimes
+;;    (cCoGPsdTimes[case bg (b0 pair ag0 -> ag0)][case bg (b0 pair ag0 -> b0)])
+;;    b)
 ;;    (InR ah -> 
-;;    IntToSdtwo(J(2*BooleToInt boole+SdtwoToInt t))pair 
-;;    IntToSd(K(2*BooleToInt boole+SdtwoToInt t))pair 
-;;    cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus boole))]
+;;    IntToSdtwo(JKOne(2*BooleToInt b+SdtwoToInt t))pair 
+;;    IntToSd(JKTwo(2*BooleToInt b+SdtwoToInt t))pair 
+;;    cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus b))]
 
-(deanimate "JKUzLrvLr")
-(deanimate "JKUzLrvLrAuxJ")
-(deanimate "JKUzLrvLrAuxK")
-(deanimate "JKUzLrvU")
-(deanimate "JKUzLrvUAuxJ")
+(deanimate "JKOneKUzLrvLr")
+(deanimate "JKOneKUzLrvLrAuxJ")
+(deanimate "JKOneKUzLrvLrAuxK")
+(deanimate "JKOneKUzLrvU")
+(deanimate "JKOneKUzLrvUAuxJ")
 (deanimate "JKUzLrvUAuxK")
 
 ;; Next JKUzUvFin
 
 ;; JKUzUvFinAuxJ
-(set-goal "allnc e,i(Psd e -> Sdtwo i -> Sdtwo(J(e+i)))")
+(set-goal "allnc e,i(Psd e -> Sdtwo i -> Sdtwo(JKOne(e+i)))")
 (assume "e" "i" "Psde" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -2653,10 +2688,10 @@
 (assume "ExHyp4")
 (by-assume "ExHyp4" "t" "tProp")
 
-(use "SdtwoInjElim" (pt "IntToSdtwo(J(BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "J(BooleToInt boole1+SdtwoToInt t)=J(e+i)"))
+(use "SdtwoInjElim" (pt "IntToSdtwo(JKOne(BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKOne(BooleToInt boole1+SdtwoToInt t)=JKOne(e+i)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^20:abs(J(e+i))<=2
+;; ?^20:abs(JKOne(e+i))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1+SdtwoToInt t=e+i"))
 (use "Truth")
@@ -2667,17 +2702,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvFinAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [boole,t]IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))
+;; [b,t]IntToSdtwo(JKOne(BooleToInt b+SdtwoToInt t))
 
 ;; JKUzUvFinAuxK
-(set-goal "allnc e,i(Psd e -> Sdtwo i -> Sd(K(e+i)))")
+(set-goal "allnc e,i(Psd e -> Sdtwo i -> Sd(JKTwo(e+i)))")
 (assume "e" "i" "Psde" "Sdtwoi")
 
 (assert "exl boole1 PsdInj e boole1")
@@ -2692,10 +2727,10 @@
 (assume "ExHyp4")
 (by-assume "ExHyp4" "t" "tProp")
 
-(use "SdInjElim" (pt "IntToSd(K(BooleToInt boole1+SdtwoToInt t))"))
-(simp (pf "K(BooleToInt boole1+SdtwoToInt t)=K(e+i)"))
+(use "SdInjElim" (pt "IntToSd(JKTwo(BooleToInt boole1+SdtwoToInt t))"))
+(simp (pf "JKTwo(BooleToInt boole1+SdtwoToInt t)=JKTwo(e+i)"))
 (use "SdInjIntToSd")
-;; ?^20:abs(K(e+i))<=1
+;; ?^20:abs(JKTwo(e+i))<=1
 (use "KProp")
 (use "IntLeTrans" (pt "IntP 1+IntP 2"))
 (use "IntLeTrans" (pt "abs e+abs i"))
@@ -2716,13 +2751,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvFinAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
-;; [boole,t]IntToSd(K(BooleToInt boole+SdtwoToInt t))
+
+;; [b,t]IntToSd(JKTwo(BooleToInt b+SdtwoToInt t))
 
 ;; JKUzUvFin
 (set-goal "allnc i,y(Sdtwo i -> allnc z2(
@@ -2733,9 +2769,9 @@
 	"z2" "z2Prop"
         "e" "z3" "Psde" "CoGz3" "ez3Prop")
 
-;; (assert "exnc j j=J(e+i)")
-(assert "exr j(j=J(e+i) andr Sdtwo j)")
-(intro 0 (pt "J(e+i)"))
+;; (assert "exnc j j=JKOne(e+i)")
+(assert "exr j(j=JKOne(e+i) andr Sdtwo j)")
+(intro 0 (pt "JKOne(e+i)"))
 (split)
 (use "Truth")
 (use "JKUzUvFinAuxJ")
@@ -2744,9 +2780,9 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-;; (assert "exnc k k=K(e+i)")
-(assert "exr k(k=K(e+i) andr Sd k)")
-(intro 0 (pt "K(e+i)"))
+;; (assert "exnc k k=JKTwo(e+i)")
+(assert "exr k(k=JKTwo(e+i) andr Sd k)")
+(intro 0 (pt "JKTwo(e+i)"))
 (split)
 (use "Truth")
 (use "JKUzUvFinAuxK")
@@ -2789,12 +2825,12 @@
 (use "RealEqSToEq")
 (realproof)
 (realproof)
-(cases (pt "x1"))
-(assume "as" "M" "x1Def")
+(cases (pt "z2"))
+(assume "as" "M" "z2Def")
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -2817,7 +2853,7 @@
 ;; ?^78:RatTimes 1 e+i==RatPlus j(k*4)
 (simp "jDef")
 (simp "kDef")
-(simp (pf "RatPlus(J(e+i))(K(e+i)*4)=K(e+i)*4+J(e+i)"))
+(simp (pf "RatPlus(JKOne(e+i))(JKTwo(e+i)*4)=JKTwo(e+i)*4+JKOne(e+i)"))
 (simp "<-" "KJProp")
 ;; ?^83:RatTimes 1 e+i==e+i
 (use "Truth")
@@ -2825,16 +2861,14 @@
 (use "Truth")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvFin")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ag]
-;;  cJKUzUvFinAuxJ boole t pair 
-;;  cJKUzUvFinAuxK boole t pair cCoGPsdTimes ag boole
+;; [t,b,ag]cJKUzUvFinAuxJ b t pair cJKUzUvFinAuxK b t pair cCoGPsdTimes ag b
 
 (animate "JKUzUvFinAuxJ")
 (animate "JKUzUvFinAuxK")
@@ -2842,9 +2876,9 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t,boole,ag]
-;;  IntToSdtwo(J(BooleToInt boole+SdtwoToInt t))pair 
-;;  IntToSd(K(BooleToInt boole+SdtwoToInt t))pair cCoGPsdTimes ag boole
+;; [t,b,ag]
+;;  IntToSdtwo(JKOne(BooleToInt b+SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(BooleToInt b+SdtwoToInt t))pair cCoGPsdTimes ag b
 
 (deanimate "JKUzUvFinAuxJ")
 (deanimate "JKUzUvFinAuxK")
@@ -2852,7 +2886,7 @@
 ;; Next JKUzUvD
 
 ;; JKUzUvDAuxJ
-(set-goal "allnc i(Sdtwo i -> Sdtwo(J i))")
+(set-goal "allnc i(Sdtwo i -> Sdtwo(JKOne i))")
 (assume "i" "Sdtwoi")
 
 (assert "exl t SdtwoInj i t")
@@ -2861,10 +2895,10 @@
 (assume "ExHyp2")
 (by-assume "ExHyp2" "t" "tProp")
 
-(use "SdtwoInjElim" (pt "IntToSdtwo(J(SdtwoToInt t))"))
-(simp (pf "J(SdtwoToInt t)=J i"))
+(use "SdtwoInjElim" (pt "IntToSdtwo(JKOne(SdtwoToInt t))"))
+(simp (pf "JKOne(SdtwoToInt t)=JKOne i"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^13:abs(J i)<=2
+;; ?^13:abs(JKOne i)<=2
 (use "JProp")
 (simp (pf "SdtwoToInt t=i"))
 (use "Truth")
@@ -2873,17 +2907,17 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvDAuxJ")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t]IntToSdtwo(J(SdtwoToInt t))
+;; [t]IntToSdtwo(JKOne(SdtwoToInt t))
 
 ;; JKUzUvDAuxK
-(set-goal "allnc i(Sdtwo i -> Sd(K i))")
+(set-goal "allnc i(Sdtwo i -> Sd(JKTwo i))")
 (assume "i" "Sdtwoi")
 
 (assert "exl t SdtwoInj i t")
@@ -2892,10 +2926,10 @@
 (assume "ExHyp2")
 (by-assume "ExHyp2" "t" "tProp")
 
-(use "SdInjElim" (pt "IntToSd(K(SdtwoToInt t))"))
-(simp (pf "K(SdtwoToInt t)=K i"))
+(use "SdInjElim" (pt "IntToSd(JKTwo(SdtwoToInt t))"))
+(simp (pf "JKTwo(SdtwoToInt t)=JKTwo i"))
 (use "SdInjIntToSd")
-;; ?^13:abs(K i)<=1
+;; ?^13:abs(JKTwo i)<=1
 (use "KProp")
 (use "IntLeTrans" (pt "IntP 2"))
 (use "SdtwoBound")
@@ -2908,14 +2942,14 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvDAuxK")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [t]IntToSd(K(SdtwoToInt t))
+;; [t]IntToSd(JKTwo(SdtwoToInt t))
 
 ;; JKUzUvD
 (set-goal "allnc i,y(Sdtwo i -> allnc z2(
@@ -2926,9 +2960,9 @@
 	"z2" "z2Prop"
         "z3" "CoHz3" "z3Prop")
 
-;; (assert "exnc j j=J(i)")
-(assert "exr j(j=J(i) andr Sdtwo j)")
-(intro 0 (pt "J i"))
+;; (assert "exnc j j=JKOne(i)")
+(assert "exr j(j=JKOne(i) andr Sdtwo j)")
+(intro 0 (pt "JKOne i"))
 (split)
 (use "Truth")
 (use "JKUzUvDAuxJ")
@@ -2936,9 +2970,9 @@
 (assume "ExHypj")
 (by-assume "ExHypj" "j" "jDef")
 
-;; (assert "exnc k k=K(i)")
-(assert "exr k(k=K i andr Sd k)")
-(intro 0 (pt "K i"))
+;; (assert "exnc k k=JKTwo(i)")
+(assert "exr k(k=JKTwo i andr Sd k)")
+(intro 0 (pt "JKTwo i"))
 (split)
 (use "Truth")
 (use "JKUzUvDAuxK")
@@ -2974,7 +3008,7 @@
 (realproof)
 (realproof)
 (cases (pt "z3"))
-(assume "cs" "L" "z3Def")
+(assume "cs" "K" "z3Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -2994,12 +3028,12 @@
 ;; ?^61:i=j+k*4
 (simp "jDef")
 (simp "kDef")
-(simp (pf "J i+K i*4=K i*4+J i"))
+(simp (pf "JKOne i+JKTwo i*4=JKTwo i*4+JKOne i"))
 (use "KJProp")
 (use "IntPlusComm")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUvD")
 
 (define eterm (proof-to-extracted-term))
@@ -3015,7 +3049,8 @@
 ;; (pp neterm)
 
 ;; [t,ah]
-;;  IntToSdtwo(J(SdtwoToInt t))pair IntToSd(K(SdtwoToInt t))pair cCoHToCoG ah
+;;  IntToSdtwo(JKOne(SdtwoToInt t))pair 
+;;  IntToSd(JKTwo(SdtwoToInt t))pair cCoHToCoG ah
 
 ;; Next JKUzUv
 
@@ -3058,9 +3093,9 @@
 (use "z3Prop")
 (use "z3Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUzUv")
-;; (cdp)
+;; (cp)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -3068,7 +3103,7 @@
 
 ;; [t,ah]
 ;;  [case (cCoHClosure ah)
-;;    (InL bg -> cJKUzUvFin t clft bg crht bg)
+;;    (InL bg -> cJKUzUvFin t[case bg (b pair ag -> b)][case bg (b pair ag -> ag)])
 ;;    (InR ah -> cJKUzUvD t ah)]
 
 (animate "CoHClosure")
@@ -3083,14 +3118,17 @@
 ;; (ppc neterm)
 
 ;; [t,ah]
-;;  [case (DesYprod ah)
+;;  [case [case (DesYprod ah)
+;;           (InL bg -> 
+;;           InL([case bg (b pair ag -> b)]pair[case bg (b pair ag -> ag)]))
+;;           (InR ah -> InR ah)]
 ;;    (InL bg -> 
-;;    IntToSdtwo(J(BooleToInt clft bg+SdtwoToInt t))pair 
-;;    IntToSd(K(BooleToInt clft bg+SdtwoToInt t))pair 
-;;    cCoGPsdTimes crht bg clft bg)
+;;    IntToSdtwo(JKOne(BooleToInt[case bg (b pair ag -> b)]+SdtwoToInt t))pair 
+;;    IntToSd(JKTwo(BooleToInt[case bg (b pair ag -> b)]+SdtwoToInt t))pair 
+;;    cCoGPsdTimes[case bg (b pair ag -> ag)][case bg (b pair ag -> b)])
 ;;    (InR ah0 -> 
-;;    IntToSdtwo(J(SdtwoToInt t))pair 
-;;    IntToSd(K(SdtwoToInt t))pair cCoHToCoG ah0)]
+;;    IntToSdtwo(JKOne(SdtwoToInt t))pair 
+;;    IntToSd(JKTwo(SdtwoToInt t))pair cCoHToCoG ah0)]
 
 (deanimate "CoHClosure")
 (deanimate "JKUzUvFin")
@@ -3138,15 +3176,17 @@
 (use "z2Prop")
 (use "z2Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "JKUz")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [t,ag][case (cCoGClosure ag)
-;;    (InL bg -> cJKUzLrv t clft bg crht bg)
+;; [t,ag]
+;;  [case (cCoGClosure ag)
+;;    (InL bg -> 
+;;    cJKUzLrv t[case bg (b pair ag0 -> b)][case bg (b pair ag0 -> ag0)])
 ;;    (InR ah -> cJKUzUv t ah)]
 
 (animate "CoGClosure")
@@ -3167,35 +3207,51 @@
 (animate "JKUzUv")
 
 (define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (ppc neterm)
 
-;; [t,ag][case (DesYprod ag)
-;;    (InL bg -> [case (DesYprod crht bg)
-;;      (InL bg0 -> IntToSdtwo(J(~(BooleToInt clft bg0*
-;;                                 BooleToInt clft bg)+
-;;                               2*BooleToInt clft bg+
-;;                               SdtwoToInt t))pair 
-;;                  IntToSd(K(~(BooleToInt clft bg0*
-;;                              BooleToInt clft bg)+
-;;                            2*BooleToInt clft bg+
-;;                            SdtwoToInt t))pair 
-;;                  cCoGPsdTimes
-;;                   (cCoGPsdTimes crht bg0 clft bg0)clft bg)
-;;      (InR ah -> IntToSdtwo(J(2*BooleToInt clft bg+
-;;                              SdtwoToInt t))pair 
-;;                 IntToSd(K(2*BooleToInt clft bg+
-;;                           SdtwoToInt t))pair 
-;;                 cCoGPsdTimes(cCoHToCoG ah)
-;; 		            (cPsdUMinus clft bg))])
-;;    (InR ah -> [case (DesYprod ah)
-;;      (InL bg -> IntToSdtwo(J(BooleToInt clft bg+
-;;                              SdtwoToInt t))pair 
-;;                 IntToSd(K(BooleToInt clft bg+
-;;                           SdtwoToInt t))pair 
-;;                 cCoGPsdTimes crht bg clft bg)
-;;      (InR ah0 -> IntToSdtwo(J(SdtwoToInt t))pair 
-;;                  IntToSd(K(SdtwoToInt t))pair
-;;                  cCoHToCoG ah0)])]
+;; [t,ag]
+;;  [case [case (DesYprod ag)
+;;           (InL bg -> 
+;;           InL([case bg (b pair ag0 -> b)]pair[case bg (b pair ag0 -> ag0)]))
+;;           (InR ah -> InR ah)]
+;;    (InL bg -> 
+;;    [case [case (DesYprod[case bg (b pair ag0 -> ag0)])
+;;             (InL bg0 -> 
+;;             InL
+;;             ([case bg0 (b pair ag0 -> b)]pair[case bg0 (b pair ag0 -> ag0)]))
+;;             (InR ah -> InR ah)]
+;;      (InL bg0 -> 
+;;      IntToSdtwo
+;;      (JKOne
+;;       (~(BooleToInt[case bg0 (b pair ag0 -> b)]*
+;;          BooleToInt[case bg (b pair ag0 -> b)])+
+;;        2*BooleToInt[case bg (b pair ag0 -> b)]+
+;;        SdtwoToInt t))pair 
+;;      IntToSd
+;;      (JKTwo
+;;       (~(BooleToInt[case bg0 (b pair ag0 -> b)]*
+;;          BooleToInt[case bg (b pair ag0 -> b)])+
+;;        2*BooleToInt[case bg (b pair ag0 -> b)]+
+;;        SdtwoToInt t))pair 
+;;      cCoGPsdTimes
+;;      (cCoGPsdTimes[case bg0 (b pair ag0 -> ag0)][case bg0 (b pair ag0 -> b)])
+;;      [case bg (b pair ag0 -> b)])
+;;      (InR ah -> 
+;;      IntToSdtwo(JKOne(2*BooleToInt[case bg (b pair ag0 -> b)]+SdtwoToInt t))pair 
+;;      IntToSd(JKTwo(2*BooleToInt[case bg (b pair ag0 -> b)]+SdtwoToInt t))pair 
+;;      cCoGPsdTimes(cCoHToCoG ah)(cPsdUMinus[case bg (b pair ag0 -> b)]))])
+;;    (InR ah -> 
+;;    [case [case (DesYprod ah)
+;;             (InL bg -> 
+;;             InL([case bg (b pair ag0 -> b)]pair[case bg (b pair ag0 -> ag0)]))
+;;             (InR ah -> InR ah)]
+;;      (InL bg -> 
+;;      IntToSdtwo(JKOne(BooleToInt[case bg (b pair ag0 -> b)]+SdtwoToInt t))pair 
+;;      IntToSd(JKTwo(BooleToInt[case bg (b pair ag0 -> b)]+SdtwoToInt t))pair 
+;;      cCoGPsdTimes[case bg (b pair ag0 -> ag0)][case bg (b pair ag0 -> b)])
+;;      (InR ah0 -> 
+;;      IntToSdtwo(JKOne(SdtwoToInt t))pair 
+;;      IntToSd(JKTwo(SdtwoToInt t))pair cCoHToCoG ah0)])]
 
 (deanimate "CoGClosure")
 (deanimate "CoHClosure")
@@ -3214,7 +3270,6 @@
 (deanimate "JKUzUvDAuxK")
 (deanimate "JKUzUv")
 
-;; 2019-08-19.  Done up to this point.
 ;; We show CoGMultcSatCoICl, using JKLrz and JKUz.  This is split into
 ;; CoGMultcSatCoIClLrxLrz using JKLrz
 ;; CoGMultcSatCoIClLrxUz  using JKUz
@@ -3250,7 +3305,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3410,7 +3465,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z0"))
-(assume "cs" "L" "z0Def")
+(assume "cs" "K" "z0Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3446,7 +3501,7 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcSatCoIClLrxLrz")
 
 ;; cCoGMultcSatCoIClLrxLrz:
@@ -3457,13 +3512,15 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [ag,t,boole,ag0,boole0,ag1]
+;; [ag,t,b,ag0,b0,ag1]
 ;;  [let tsg
-;;    (cJKLrz t boole0
+;;    (cJKLrz t b0
 ;;    (cCoGAvcToCoG
-;;     (t pair cCoGPsdTimes ag boole pair cCoGPsdTimes ag1(cPsdUMinus boole0))))
-;;    (clft crht tsg pair 
-;;    clft tsg pair cCoGPsdTimes ag0(cPsdUMinus boole)pair crht crht tsg)]
+;;     (t pair cCoGPsdTimes ag b pair cCoGPsdTimes ag1(cPsdUMinus b0))))
+;;    ([if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag2]s)])]pair
+;;    [if tsg ([t0,(sd yprod ag)]t0)]pair 
+;;    cCoGPsdTimes ag0(cPsdUMinus b)pair
+;;    [if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag2]ag2)])])]
 
 ;; CoGMultcSatCoIClLrxUz
 (set-goal "allnc y,i,x,z(CoG y -> Sdtwo i -> allnc d1,x1(
@@ -3492,7 +3549,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3616,7 +3673,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z0"))
-(assume "cs" "L" "z0Def")
+(assume "cs" "K" "z0Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3648,7 +3705,7 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcSatCoIClLrxUz")
 
 ;; cCoGMultcSatCoIClLrxUz:
@@ -3656,13 +3713,15 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
-;; [ag,t,boole,ag0,ah]
+;; [ag,t,b,ag0,ah]
 ;;  [let tsg
-;;    (cJKUz t(cCoGAvcToCoG(t pair cCoGPsdTimes ag boole pair cCoHToCoG ah)))
-;;    (clft crht tsg pair 
-;;    clft tsg pair cCoGPsdTimes ag0(cPsdUMinus boole)pair crht crht tsg)]
+;;    (cJKUz t(cCoGAvcToCoG(t pair cCoGPsdTimes ag b pair cCoHToCoG ah)))
+;;    ([if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag1]s)])]pair
+;;    [if tsg ([t0,(sd yprod ag)]t0)]pair 
+;;    cCoGPsdTimes ag0(cPsdUMinus b)pair
+;;    [if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag1]ag1)])])]
 
 ;; CoGMultcSatCoIClUxLrz
 (set-goal "allnc y,i,x,z(CoG y -> Sdtwo i -> allnc x1(
@@ -3693,7 +3752,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3797,7 +3856,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z0"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3828,7 +3887,7 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcSatCoIClUxLrz")
 
 ;; cCoGMultcSatCoIClUxLrz:
@@ -3838,11 +3897,14 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [ag,t,ah,boole,ag0]
+;; [ag,t,ah,b,ag0]
 ;;  [let tsg
-;;    (cJKLrz t boole
-;;    (cCoGAvcToCoG(t pair cCoGZero pair cCoGPsdTimes ag0(cPsdUMinus boole))))
-;;    (clft crht tsg pair clft tsg pair cCoHToCoG ah pair crht crht tsg)]
+;;    (cJKLrz t b
+;;    (cCoGAvcToCoG(t pair cCoGZero pair cCoGPsdTimes ag0(cPsdUMinus b))))
+;;    ([if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag1]s)])]pair
+;;    [if tsg ([t0,(sd yprod ag)]t0)]pair 
+;;    cCoHToCoG ah pair
+;;    [if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag1]ag1)])])]
 
 ;; CoGMultcSatCoIClUxUz
 (set-goal "allnc y,i,x,z(CoG y -> Sdtwo i -> allnc x1(
@@ -3872,7 +3934,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3959,7 +4021,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z0"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -3986,7 +4048,7 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcSatCoIClUxUz")
 
 ;; cCoGMultcSatCoIClUxUz:
@@ -3994,12 +4056,15 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(pp neterm)
+;; (pp neterm)
 
 ;; [ag,t,ah,ah0]
 ;;  [let tsg
 ;;    (cJKUz t(cCoGAvcToCoG(t pair cCoGZero pair cCoHToCoG ah0)))
-;;    (clft crht tsg pair clft tsg pair cCoHToCoG ah pair crht crht tsg)]
+;;    ([if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag0]s)])]pair
+;;    [if tsg ([t0,(sd yprod ag)]t0)]pair 
+;;    cCoHToCoG ah pair
+;;    [if tsg ([t0,(sd yprod ag)][if (sd yprod ag) ([s,ag0]ag0)])])]
 
 ;; CoGMultcSatCoICl
 (set-goal "allnc y,i,x,z(CoG y -> Sdtwo i -> CoG x -> CoG z -> 
@@ -4114,7 +4179,7 @@
 (use "z1Prop")
 (use "z1Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcSatCoICl")
 
 ;; cCoGMultcSatCoICl:
@@ -4122,18 +4187,26 @@
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (ppc neterm)
 
 ;; [ag,t,ag0,ag1]
 ;;  [case (cCoGClosure ag0)
 ;;    (InL bg -> 
 ;;    [case (cCoGClosure ag1)
 ;;      (InL bg0 -> 
-;;      cCoGMultcSatCoIClLrxLrz ag t clft bg crht bg clft bg0 crht bg0)
-;;      (InR ah -> cCoGMultcSatCoIClLrxUz ag t clft bg crht bg ah)])
+;;      cCoGMultcSatCoIClLrxLrz ag t[case bg (b pair ag2 -> b)]
+;;      [case bg (b pair ag2 -> ag2)]
+;;      [case bg0 (b pair ag2 -> b)]
+;;      [case bg0 (b pair ag2 -> ag2)])
+;;      (InR ah -> 
+;;      cCoGMultcSatCoIClLrxUz ag t[case bg (b pair ag0 -> b)]
+;;      [case bg (b pair ag0 -> ag0)]
+;;      ah)])
 ;;    (InR ah -> 
 ;;    [case (cCoGClosure ag1)
-;;      (InL bg -> cCoGMultcSatCoIClUxLrz ag t ah clft bg crht bg)
+;;      (InL bg -> 
+;;      cCoGMultcSatCoIClUxLrz ag t ah[case bg (b pair ag2 -> b)]
+;;      [case bg (b pair ag2 -> ag2)])
 ;;      (InR ah0 -> cCoGMultcSatCoIClUxUz ag t ah ah0)])]
 
 (animate "CoGClosure")
@@ -4143,34 +4216,74 @@
 (animate "CoGMultcSatCoIClUxUz")
 
 (define neterm (rename-variables (nt eterm)))
-(ppc neterm)
+;; (ppc neterm)
 
-;; [ag,t,ag0,ag1][case (DesYprod ag0)
-;;    (InL bg -> [case (DesYprod ag1)
+;; [ag,t,ag0,ag1]
+;;  [case [case (DesYprod ag0)
+;;           (InL bg -> 
+;;           InL([case bg (b pair ag2 -> b)]pair[case bg (b pair ag2 -> ag2)]))
+;;           (InR ah -> InR ah)]
+;;    (InL bg -> 
+;;    [case [case (DesYprod ag1)
+;;             (InL bg0 -> 
+;;             InL
+;;             ([case bg0 (b pair ag2 -> b)]pair[case bg0 (b pair ag2 -> ag2)]))
+;;             (InR ah -> InR ah)]
 ;;      (InL bg0 -> 
-;;      [let tsg (cJKLrz t clft bg0
-;;        (cCoGAvcToCoG (t pair cCoGPsdTimes ag clft bg pair 
-;;                       cCoGPsdTimes crht bg0(cPsdUMinus clft bg0))))
-;;        (clft crht tsg pair 
-;;        clft tsg pair 
-;;        cCoGPsdTimes crht bg(cPsdUMinus clft bg)pair crht crht tsg)])
-;;      (InR ah -> [let tsg
-;;        (cJKUz t (cCoGAvcToCoG(t pair cCoGPsdTimes ag clft bg pair
-;;                               cCoHToCoG ah)))
-;;        (clft crht tsg pair 
-;;         clft tsg pair 
-;;         cCoGPsdTimes crht bg(cPsdUMinus clft bg)pair
-;;         crht crht tsg)])])
-;;    (InR ah -> [case (DesYprod ag1)
-;;      (InL bg -> [let tsg (cJKLrz t clft bg
-;;        (cCoGAvcToCoG (t pair cCoGZero pair
-;;                       cCoGPsdTimes crht bg(cPsdUMinus clft bg))))
-;;        (clft crht tsg pair clft tsg pair
-;;         cCoHToCoG ah pair crht crht tsg)])
-;;      (InR ah0 -> [let tsg
+;;      [let tsg
+;;        (cJKLrz t[case bg0 (b pair ag2 -> b)]
+;;        (cCoGAvcToCoG
+;;         (t pair 
+;;          cCoGPsdTimes ag[case bg (b pair ag2 -> b)]pair 
+;;          cCoGPsdTimes[case bg0 (b pair ag2 -> ag2)]
+;;          (cPsdUMinus[case bg0 (b pair ag2 -> b)]))))
+;;        ([case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> s)])]pair
+;;        [case tsg (t0 pair(sd yprod ag) -> t0)]pair 
+;;        cCoGPsdTimes[case bg (b pair ag2 -> ag2)]
+;;        (cPsdUMinus[case bg (b pair ag2 -> b)])pair
+;;        [case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> ag2)])])])
+;;      (InR ah -> 
+;;      [let tsg
+;;        (cJKUz t
+;;        (cCoGAvcToCoG
+;;         (t pair cCoGPsdTimes ag[case bg (b pair ag2 -> b)]pair cCoHToCoG ah)))
+;;        ([case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> s)])]pair
+;;        [case tsg (t0 pair(sd yprod ag) -> t0)]pair 
+;;        cCoGPsdTimes[case bg (b pair ag2 -> ag2)]
+;;        (cPsdUMinus[case bg (b pair ag2 -> b)])pair
+;;        [case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> ag2)])])])])
+;;    (InR ah -> 
+;;    [case [case (DesYprod ag1)
+;;             (InL bg -> 
+;;             InL([case bg (b pair ag2 -> b)]pair[case bg (b pair ag2 -> ag2)]))
+;;             (InR ah -> InR ah)]
+;;      (InL bg -> 
+;;      [let tsg
+;;        (cJKLrz t[case bg (b pair ag2 -> b)]
+;;        (cCoGAvcToCoG
+;;         (t pair 
+;;          cCoGZero pair 
+;;          cCoGPsdTimes[case bg (b pair ag2 -> ag2)]
+;;          (cPsdUMinus[case bg (b pair ag2 -> b)]))))
+;;        ([case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> s)])]pair
+;;        [case tsg (t0 pair(sd yprod ag) -> t0)]pair 
+;;        cCoHToCoG ah pair
+;;        [case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> ag2)])])])
+;;      (InR ah0 -> 
+;;      [let tsg
 ;;        (cJKUz t(cCoGAvcToCoG(t pair cCoGZero pair cCoHToCoG ah0)))
-;;        (clft crht tsg pair clft tsg pair
-;;         cCoHToCoG ah pair crht crht tsg)])])]
+;;        ([case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> s)])]pair
+;;        [case tsg (t0 pair(sd yprod ag) -> t0)]pair 
+;;        cCoHToCoG ah pair
+;;        [case tsg
+;;          (t0 pair(sd yprod ag) -> [case (sd yprod ag) (s pair ag2 -> ag2)])])])])]
 
 (deanimate "CoGClosure")
 (deanimate "CoGMultcSatCoIClLrxLrz")
@@ -4226,7 +4339,7 @@
 (use "Truth")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcToCoGAux")
 
 ;; (set! COMMENT-FLAG #f)
@@ -4420,7 +4533,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -4440,7 +4553,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -4586,7 +4699,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -4683,7 +4796,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -4702,7 +4815,7 @@
 (cases (pt "y"))
 (assume "bs" "N" "yDef")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -4752,7 +4865,7 @@
 (use "ixyzProp")
 (use "ixyzProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGMultcToCoG")
 
 ;; cCoGMultcToCoG: sdtwo yprod ag yprod ag yprod ag=>ag
@@ -4763,38 +4876,119 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [tggg](CoRec sdtwo yprod ag yprod ag yprod ag=>ag
-;;              sdtwo yprod ag yprod ag yprod ag=>ah)tggg
-;;  ([tggg0][let stgg (cCoGMultcSatCoICl
-;;                      clft crht crht tggg0 clft tggg0
-;;                      clft crht tggg0 crht crht crht tggg0)
-;;      [case (cSdDisj clft stgg)
-;;       (DummyL -> InR(InR(clft crht stgg pair 
-;;                          clft crht crht stgg pair
-;;                          clft crht crht tggg0 pair
-;;                          crht crht crht stgg)))
-;;       (Inr boole -> InL(boole pair 
-;;        InR(cIntTimesSdtwoPsdToSdtwo
-;;             clft crht stgg(cPsdUMinus boole)pair 
-;;             clft crht crht stgg pair 
-;;             cCoGPsdTimes clft crht crht tggg0
-;;                          (cPsdUMinus boole)pair 
-;;             cCoGPsdTimes crht crht crht stgg
-;;                          (cPsdUMinus boole))))]])
-;;  ([tggg0][let stgg (cCoGMultcSatCoICl
-;;                      clft crht crht tggg0 clft tggg0
-;;                      clft crht tggg0 crht crht crht tggg0)
-;;      [case (cSdDisj clft stgg)
-;;       (DummyL -> InR(InR(clft crht stgg pair 
-;;                          clft crht crht stgg pair 
-;;                          clft crht crht tggg0 pair
-;;                          crht crht crht stgg)))
-;;       (Inr boole -> InL(boole pair 
-;;        InR(cIntTimesSdtwoPsdToSdtwo
-;;             clft crht stgg boole pair 
-;;             clft crht crht stgg pair 
-;;             cCoGPsdTimes clft crht crht tggg0 boole pair 
-;;             cCoGPsdTimes crht crht crht stgg boole)))]])
+;; [tggg]
+;;  (CoRec sdtwo yprod ag yprod ag yprod ag=>ag sdtwo yprod ag yprod ag yprod ag=>ah)
+;;  tggg
+;;  ([tggg0]
+;;    [let stgg
+;;      (cCoGMultcSatCoICl
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag)
+;;          (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]
+;;      [case tggg0 (t pair(ag yprod ag yprod ag) -> t)]
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag) (ag pair gg -> ag)])]
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag)
+;;          (ag pair gg -> [case gg (ag0 pair ag1 -> ag1)])])])
+;;      [case (cSdDisj[case stgg (s pair tgg -> s)])
+;;       (DummyL -> 
+;;       InR
+;;       (InR
+;;        ([case stgg (s pair tgg -> [case tgg (t pair gg -> t)])]pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag)])])]pair
+;;         [case tggg0
+;;           (t pair(ag yprod ag yprod ag) -> 
+;;           [case (ag yprod ag yprod ag)
+;;             (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag0)])])])))
+;;       (Inr b -> 
+;;       InL
+;;       (b pair 
+;;        InR
+;;        ([case [case stgg (s pair tgg -> [case tgg (t pair gg -> t)])]
+;;           (RT -> [b0][case b0 (True -> RT) (False -> LT)])
+;;           (RR -> [b0][case b0 (True -> RR) (False -> LL)])
+;;           (MT -> [b0]MT)
+;;           (LT -> [b0][case b0 (True -> LT) (False -> RT)])
+;;           (LL -> [b0][case b0 (True -> LL) (False -> RR)])]
+;;         (cPsdUMinus b)pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag)])])]pair 
+;;         cCoGPsdTimes
+;;         [case tggg0
+;;           (t pair(ag yprod ag yprod ag) -> 
+;;           [case (ag yprod ag yprod ag)
+;;             (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]
+;;         (cPsdUMinus b)pair 
+;;         cCoGPsdTimes
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag0)])])]
+;;         (cPsdUMinus b))))]])
+;;  ([tggg0]
+;;    [let stgg
+;;      (cCoGMultcSatCoICl
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag)
+;;          (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]
+;;      [case tggg0 (t pair(ag yprod ag yprod ag) -> t)]
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag) (ag pair gg -> ag)])]
+;;      [case tggg0
+;;        (t pair(ag yprod ag yprod ag) -> 
+;;        [case (ag yprod ag yprod ag)
+;;          (ag pair gg -> [case gg (ag0 pair ag1 -> ag1)])])])
+;;      [case (cSdDisj[case stgg (s pair tgg -> s)])
+;;       (DummyL -> 
+;;       InR
+;;       (InR
+;;        ([case stgg (s pair tgg -> [case tgg (t pair gg -> t)])]pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag)])])]pair
+;;         [case tggg0
+;;           (t pair(ag yprod ag yprod ag) -> 
+;;           [case (ag yprod ag yprod ag)
+;;             (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag0)])])])))
+;;       (Inr b -> 
+;;       InL
+;;       (b pair 
+;;        InR
+;;        ([case [case stgg (s pair tgg -> [case tgg (t pair gg -> t)])]
+;;           (RT -> [b0][case b0 (True -> RT) (False -> LT)])
+;;           (RR -> [b0][case b0 (True -> RR) (False -> LL)])
+;;           (MT -> [b0]MT)
+;;           (LT -> [b0][case b0 (True -> LT) (False -> RT)])
+;;           (LL -> [b0][case b0 (True -> LL) (False -> RR)])]
+;;         b pair
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag)])])]pair 
+;;         cCoGPsdTimes
+;;         [case tggg0
+;;           (t pair(ag yprod ag yprod ag) -> 
+;;           [case (ag yprod ag yprod ag)
+;;             (ag pair gg -> [case gg (ag0 pair ag1 -> ag0)])])]
+;;         b pair 
+;;         cCoGPsdTimes
+;;         [case stgg
+;;           (s pair tgg -> 
+;;           [case tgg (t pair gg -> [case gg (ag pair ag0 -> ag0)])])]
+;;         b)))]])
 
 ;; CoGMult
 (set-goal "allnc x,y(CoG x -> CoG y -> CoG(x*y))")
