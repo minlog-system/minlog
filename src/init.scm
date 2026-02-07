@@ -1,4 +1,4 @@
-;; $Id: init.scm 2673 2014-01-08 10:00:19Z schwicht $
+;; 2026-01-28.  init.scm
 
 (define minlogpath "---MINLOGPATH---")
 ;; will be substituted by the correct path
@@ -226,7 +226,6 @@
 ;; ;; (srcload "mysfa.scm")
 ;; (srcload "etsd.scm")
 ;; (srcload "lnf.scm")
-
 
 (newline)
 (display "Minlog loaded successfully")
