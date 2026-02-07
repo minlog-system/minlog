@@ -1,4 +1,4 @@
-;; 2025-10-08.  formula.scm
+;; 2026-01-23.  formula.scm
 ;; 7. Formulas and comprehension terms
 ;; ===================================
 
@@ -4158,6 +4158,10 @@
 	(formula (cterm-to-formula cterm)))
     (apply make-cterm
 	   (append vars (list (beta-pi-eta-normalize-formula formula))))))
+
+(define formula-to-beta-pi-eta-nf beta-pi-eta-normalize-formula)
+(define cterm-to-beta-pi-eta-nf beta-pi-eta-normalize-cterm)
+(define bpe-nf beta-pi-eta-normalize-formula)
 
 ;; 7-3. Alpha-equality
 ;; ===================
