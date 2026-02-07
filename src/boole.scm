@@ -1,4 +1,4 @@
-;; 2025-10-07.  boole.scm
+;; 2025-11-12.  boole.scm
 ;; 7. Formulas and comprehension terms
 ;; ===================================
 
@@ -1158,4 +1158,6 @@
 ;; (InR boole unit)
 ;; (pp (term-to-type (make-right-injection (py "boole") (py "unit"))))
 ;; boole=>unit ysum boole
+
+
 
