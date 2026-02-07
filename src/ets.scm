@@ -1,10 +1,4 @@
-;; 2025-10-07.  ets.scm
-
-#|
-(load "~/git/minlog/init.scm")
-(load "~/temp/changesallnctoall.scm")
-(set! COMMENT-FLAG #f)
-|#
+;; 2026-02-07.  ets.scm
 
 ;; 16. Extracted terms
 ;; ===================
@@ -47,32 +41,63 @@
 ;; PVAR-TO-TVAR-ALIST.
 
 (define (animate thm-or-ga-name . opt-eterm)
-  (let* ((pconst-name
-	  (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name))
-	 (pconst (pconst-name-to-pconst pconst-name))
-	 (info1 (assoc thm-or-ga-name THEOREMS)))
-    (if
-     info1
-     (let* ((proof (theorem-name-to-proof thm-or-ga-name))
-	    (eterm (proof-to-extracted-term proof))
-	    (neterm (nt eterm)))
-       (add-computation-rule (make-term-in-const-form pconst) neterm))
-     (let ((info2 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS)))
-       (if
-	info2
-	(let* ((eterm (if (pair? opt-eterm)
-			  (car opt-eterm)
-			  (myerror "animate" "eterm expected for"
-				   thm-or-ga-name)))
-	       (et-type (formula-to-et-type
-			 (aconst-to-uninst-formula
-			  (global-assumption-name-to-aconst
-			   thm-or-ga-name)))))
-	  (if (not (equal? (term-to-type eterm) et-type))
-	      (myerror "animate" "equal types expected"
-		       (term-to-type eterm)
-		       et-type))
-	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
+  (let ((pconst-name
+	 (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name)))
+    (if (pair? (pconst-name-to-comprules pconst-name))
+	(myerror "animate" "already animated" thm-or-ga-name))
+    (let* ((pconst (pconst-name-to-pconst pconst-name))
+	   (info1 (assoc thm-or-ga-name THEOREMS)))
+      (if
+       info1
+       (let* ((proof (theorem-name-to-proof thm-or-ga-name))
+	      (eterm (proof-to-extracted-term proof))
+	      (neterm (nt eterm)))
+	 (add-computation-rule (make-term-in-const-form pconst) neterm))
+       (let ((info2 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS)))
+	 (if
+	  info2
+	  (let* ((eterm (if (pair? opt-eterm)
+			    (car opt-eterm)
+			    (myerror "animate" "eterm expected for"
+				     thm-or-ga-name)))
+		 (et-type (formula-to-et-type
+			   (aconst-to-uninst-formula
+			    (global-assumption-name-to-aconst
+			     thm-or-ga-name)))))
+	    (if (not (equal? (term-to-type eterm) et-type))
+		(myerror "animate" "equal types expected"
+			 (term-to-type eterm)
+			 et-type))
+	    (add-computation-rule
+	     (make-term-in-const-form pconst) eterm))))))))
+
+;; (define (animate thm-or-ga-name . opt-eterm)
+;;   (let* ((pconst-name
+;; 	  (theorem-or-global-assumption-name-to-pconst-name thm-or-ga-name))
+;; 	 (pconst (pconst-name-to-pconst pconst-name))
+;; 	 (info1 (assoc thm-or-ga-name THEOREMS)))
+;;     (if
+;;      info1
+;;      (let* ((proof (theorem-name-to-proof thm-or-ga-name))
+;; 	    (eterm (proof-to-extracted-term proof))
+;; 	    (neterm (nt eterm)))
+;;        (add-computation-rule (make-term-in-const-form pconst) neterm))
+;;      (let ((info2 (assoc thm-or-ga-name GLOBAL-ASSUMPTIONS)))
+;;        (if
+;; 	info2
+;; 	(let* ((eterm (if (pair? opt-eterm)
+;; 			  (car opt-eterm)
+;; 			  (myerror "animate" "eterm expected for"
+;; 				   thm-or-ga-name)))
+;; 	       (et-type (formula-to-et-type
+;; 			 (aconst-to-uninst-formula
+;; 			  (global-assumption-name-to-aconst
+;; 			   thm-or-ga-name)))))
+;; 	  (if (not (equal? (term-to-type eterm) et-type))
+;; 	      (myerror "animate" "equal types expected"
+;; 		       (term-to-type eterm)
+;; 		       et-type))
+;; 	  (add-computation-rule (make-term-in-const-form pconst) eterm)))))))
 
 (define (animate-no-nt thm-or-ga-name . opt-eterm)
   (let* ((pconst-name
@@ -598,7 +623,8 @@
 ;; ExTotalElim (was Ex-ExPartial) are added to THEOREMS .  From them
 ;; Truth := atom(True) (a preferred alternative to Truth-Axiom) is
 ;; proved and added to THEOREMS.  Then EqDCompat EqDCompatRev EqDSym
-;; EqDTrans EqDCompatApp EFEqD are proven and added to THEOREMS
+;; EqDTrans EqDCompatApp EqDCompatApp2 EFEqD are proven and added to
+;; THEOREMS
 
 (set!
  THEOREMS
@@ -744,6 +770,12 @@
     ((exca excl excu) (formula-with-mr-predicates? (unfold-formula formula)))
     (else (myerror "formula-with-mr-predicates?" "formula expected" formula))))
 
+;; In proof-to-extracted-term proof-to-extracted-term-aux replaced by
+;; proof-to-extracted-term-aux1 .  In case the type of eterm is of
+;; yprod-form and (term-in-pair-form-wrt-yprod? eterm) is false, then
+;; proof-to-extracted-term-aux1 changes eterm into
+;; (term-to-term-in-pair-form-wrt-yprod eterm).  Else eterm is kept.
+
 (define (proof-to-extracted-term . opt-proof-or-thm-name-and-unfold-let-flag)
   (if
    (null? opt-proof-or-thm-name-and-unfold-let-flag)
@@ -762,10 +794,10 @@
 		 (theorem-name-to-aconst proof-or-thm-name)
 		 #f) ;no unfolding of cId
 		(let ((avar-to-var (make-avar-to-var)))
-		  (proof-to-extracted-term-aux proof avar-to-var #f))))
+		  (proof-to-extracted-term-aux1 proof avar-to-var #f))))
 					;else first is the unfold-let-flag
 	  (let ((avar-to-var (make-avar-to-var)))
-	    (proof-to-extracted-term-aux (current-proof) avar-to-var first)))
+	    (proof-to-extracted-term-aux1 (current-proof) avar-to-var first)))
       (let ((unfold-let-flag (car rest)))
 	(if (or (proof-form? first) (string? first))
 	    (let*  ((proof-or-thm-name first)
@@ -783,11 +815,19 @@
 		 (theorem-name-to-aconst proof-or-thm-name)
 		 unfold-let-flag))
 	       (else (let ((avar-to-var (make-avar-to-var)))
-		       (proof-to-extracted-term-aux
+		       (proof-to-extracted-term-aux1
 			proof avar-to-var unfold-let-flag)))))
 	    (myerror "proof-to-extracted-term"
 		     "proof or theorem name expected"
 		     first)))))))
+
+(define (proof-to-extracted-term-aux1 proof avar-to-var unfold-let-flag)
+  (let ((eterm (proof-to-extracted-term-aux
+		proof avar-to-var unfold-let-flag)))
+    (if (and (yprod-form? (term-to-type eterm))
+	     (not (term-in-pair-form-wrt-yprod? eterm)))
+	(term-to-term-in-pair-form-wrt-yprod eterm)
+	eterm)))
 
 ;; In proof-to-extracted-term-aux it is assumed that the proven
 ;; formula is mr-free and c.r.
@@ -1984,7 +2024,7 @@
 	      (mk-proof-in-elim-form ;p^ eqd True
 	       (make-proof-in-aconst-form atom-to-eqd-true-aconst)
 	       varterm1 (make-proof-in-avar-form u1))
-	      (make-proof-in-allnc-intro-form ;allnc q^(q^ =True -> p^ =True)
+	      (mk-proof-in-intro-form ;all q^(q^ =True -> p^ =True)
 	       var (make-proof-in-imp-intro-form
 		    u (make-proof-in-avar-form u)))
 	      (mk-proof-in-elim-form ;atom True
@@ -1993,6 +2033,44 @@
 	       (mk-proof-in-elim-form
 		(make-proof-in-aconst-form initeqd-aconst)
 		(make-term-in-const-form true-const)))))))
+
+;; Code discarded 2026-01-29
+;; (define atom-true-proof
+;;   (let* ((type (make-alg "boole"))
+;; 	 (name (default-var-name type))
+;; 	 (var1 (make-var type 1 0 name))
+;; 	 (var2 (make-var type 2 0 name))
+;; 	 (varterm1 (make-term-in-var-form var1))
+;; 	 (varterm2 (make-term-in-var-form var2))
+;; 	 (u1 (formula-to-new-avar (make-atomic-formula varterm1)))
+;; 	 (eqd-fla (make-eqd varterm1 varterm2)) ;p^ eqd q^
+;; 	 (true-term (make-term-in-const-form true-const))
+;; 	 (fla1 (make-atomic-formula (make-=-term varterm1 true-term)))
+;; 	 (fla2 (make-atomic-formula (make-=-term varterm2 true-term)))
+;; 	 (imp-fla (mk-imp eqd-fla fla2 fla1))
+;; 	 (aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 	 (var (make-var type -1 0 name))
+;; 	 (varterm (make-term-in-var-form var))
+;; 	 (fla (make-atomic-formula (make-=-term varterm true-term)))
+;; 	 (u (make-avar fla -1 "u"))
+;; 	 (idpc (make-idpredconst "EqD" (list (make-alg "boole")) '()))
+;; 	 (initeqd-aconst (number-and-idpredconst-to-intro-aconst 0 idpc)))
+;;     (mk-proof-in-intro-form
+;;      var1 u1 (mk-proof-in-elim-form
+;; 	      (make-proof-in-aconst-form aconst)
+;; 	      varterm1 true-term
+;; 	      (mk-proof-in-elim-form ;p^ eqd True
+;; 	       (make-proof-in-aconst-form atom-to-eqd-true-aconst)
+;; 	       varterm1 (make-proof-in-avar-form u1))
+;; 	      (make-proof-in-allnc-intro-form ;allnc q^(q^ =True -> p^ =True)
+;; 	       var (make-proof-in-imp-intro-form
+;; 		    u (make-proof-in-avar-form u)))
+;; 	      (mk-proof-in-elim-form ;atom True
+;; 	       (make-proof-in-aconst-form eqd-true-to-atom-aconst)
+;; 	       true-term
+;; 	       (mk-proof-in-elim-form
+;; 		(make-proof-in-aconst-form initeqd-aconst)
+;; 		(make-term-in-const-form true-const)))))))
 
 (add-theorem "AtomTrue" atom-true-proof)
 
@@ -2519,9 +2597,35 @@
 		   (make-proof-in-aconst-form aconst)
 		   varterm1 varterm2
 		   (make-proof-in-avar-form u)
-		   (make-proof-in-allnc-intro-form
+		   (mk-proof-in-intro-form
 		    var2 (make-proof-in-imp-intro-form
 			  u2 (make-proof-in-avar-form u2))))))))
+
+;; Code discarded 2026-01-29
+;; (define eqd-compat-rev-proof
+;;   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+;; 	 (name (default-var-name tvar))
+;; 	 (var1 (make-var tvar 1 0 name))
+;; 	 (var2 (make-var tvar 2 0 name))
+;; 	 (varterm1 (make-term-in-var-form var1))
+;; 	 (varterm2 (make-term-in-var-form var2))
+;; 	 (pvar (make-pvar (make-arity tvar) -1 0 0 ""))
+;; 	 (eqd-fla (make-eqd varterm1 varterm2))
+;; 	 (fla1 (make-predicate-formula pvar varterm1))
+;; 	 (fla2 (make-predicate-formula pvar varterm2))
+;; 	 (imp-fla (mk-imp eqd-fla fla2 fla1))
+;; 	 (aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 	 (u (formula-to-new-avar eqd-fla "u"))
+;; 	 (u2 (formula-to-new-avar fla2 "u")))
+;;     (mk-proof-in-nc-intro-form
+;;      var1 var2 (make-proof-in-imp-intro-form
+;; 		u (mk-proof-in-elim-form
+;; 		   (make-proof-in-aconst-form aconst)
+;; 		   varterm1 varterm2
+;; 		   (make-proof-in-avar-form u)
+;; 		   (make-proof-in-allnc-intro-form
+;; 		    var2 (make-proof-in-imp-intro-form
+;; 			  u2 (make-proof-in-avar-form u2))))))))
 
 (add-theorem "EqDCompatRev" eqd-compat-rev-proof)
 
@@ -3771,6 +3875,18 @@
 ;; (cp)
 (save "EqDCompatApp")
 
+;; EqDCompatApp2
+(set-goal "all (alpha=>beta)^1,(alpha=>beta)^2,alpha^1,alpha^2(
+ (alpha=>beta)^1 eqd(alpha=>beta)^2 ->
+ alpha^1 eqd alpha^2 -> (alpha=>beta)^1 alpha^1 eqd (alpha=>beta)^2 alpha^2)")
+(assume "(alpha=>beta)^1" "(alpha=>beta)^2" "alpha^1" "alpha^2" "fEq" "opEq")
+(simp "fEq")
+(simp "opEq")
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "EqDCompatApp2")
+
 ;; FalseEqDTrueToEqD
 (set-goal "False eqd True -> all alpha^1,alpha^2 alpha^1 eqd alpha^2")
 (assume "EqDF")
@@ -4896,15 +5012,15 @@
 	 (mr-andlr-fla ;z mr A andnc B or A andnc z mr B
 	  (real-and-formula-to-mr-formula-aux z-term andlr-formula)) ;w
 	 (concl-type (formula-to-et-type concl))
-	 (f (type-to-new-partial-var (make-arrow andlr-type concl-type)))
-	 (f-term (make-term-in-var-form f))
+	 (f-var (type-to-new-partial-var (make-arrow andlr-type concl-type)))
+	 (f-term (make-term-in-var-form f-var))
 	 (app-term (make-term-in-app-form f-term z-term)) ;fz
 	 (mr-concl ;fz mr concl
 	  (real-and-formula-to-mr-formula-aux app-term concl))
 	 (imp-fla (make-imp mr-andlr-fla mr-concl))
 	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla))
 	 (elim-aconst-fla (aconst-to-formula elim-aconst))
-	 (vars (allnc-form-to-vars elim-aconst-fla))
+	 (vars (all-allnc-form-to-vars elim-aconst-fla))
 	 (elim-vars-proof (apply mk-proof-in-elim-form
 				 (make-proof-in-aconst-form elim-aconst)
 				 (map make-term-in-var-form vars)))
@@ -4912,12 +5028,84 @@
 	 (mr-prem-avar (formula-to-new-avar mr-prem))
 	 (elim-proof (make-proof-in-imp-elim-form
 		      elim-vars-proof (make-proof-in-avar-form mr-prem-avar)))
-	 (intro-proof-f (make-proof-in-allnc-intro-form f elim-proof))
+	 (intro-proof-f (make-proof-in-all-intro-form f-var elim-proof))
 	 (intro-proof-avar (make-proof-in-imp-intro-form
 			    mr-prem-avar intro-proof-f))
-	 (rest-vars (remove f vars)))
-    (apply mk-proof-in-allnc-intro-form
+	 (rest-vars (remove f-var vars)))
+    (apply mk-proof-in-intro-form
 	   (append rest-vars (list intro-proof-avar)))))
+
+;; Code discarded 2029-01-29
+;; (define (andlr-formula-and-concl-to-andlr-elim-mr-proof andlr-formula concl)
+;;   (let* ((andlr-type (formula-to-et-type andlr-formula))
+;; 	 (z (type-to-new-partial-var andlr-type))
+;; 	 (z-term (make-term-in-var-form z))
+;; 	 (mr-andlr-fla ;z mr A andnc B or A andnc z mr B
+;; 	  (real-and-formula-to-mr-formula-aux z-term andlr-formula)) ;w
+;; 	 (concl-type (formula-to-et-type concl))
+;; 	 (f (type-to-new-partial-var (make-arrow andlr-type concl-type)))
+;; 	 (f-term (make-term-in-var-form f))
+;; 	 (app-term (make-term-in-app-form f-term z-term)) ;fz
+;; 	 (mr-concl ;fz mr concl
+;; 	  (real-and-formula-to-mr-formula-aux app-term concl))
+;; 	 (imp-fla (make-imp mr-andlr-fla mr-concl))
+;; 	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 	 (elim-aconst-fla (aconst-to-formula elim-aconst))
+;; 	 (vars (allnc-form-to-vars elim-aconst-fla))
+;; 	 (elim-vars-proof (apply mk-proof-in-elim-form
+;; 				 (make-proof-in-aconst-form elim-aconst)
+;; 				 (map make-term-in-var-form vars)))
+;; 	 (mr-prem (imp-form-to-premise (proof-to-formula elim-vars-proof)))
+;; 	 (mr-prem-avar (formula-to-new-avar mr-prem))
+;; 	 (elim-proof (make-proof-in-imp-elim-form
+;; 		      elim-vars-proof (make-proof-in-avar-form mr-prem-avar)))
+;; 	 (intro-proof-f (make-proof-in-allnc-intro-form f elim-proof))
+;; 	 (intro-proof-avar (make-proof-in-imp-intro-form
+;; 			    mr-prem-avar intro-proof-f))
+;; 	 (rest-vars (remove f vars)))
+;;     (apply mk-proof-in-allnc-intro-form
+;; 	   (append rest-vars (list intro-proof-avar)))))
+
+;; Commented out 2026-02-07.  Not used any more.
+;; Added 2026-02-01
+;; (define (andd-formula-and-concl-to-andd-elim-mr-proof andd-formula concl)
+;;   (let* ((andd-type (formula-to-et-type andd-formula))
+;; 	 (z (type-to-new-partial-var andd-type))
+;; 	 (z-term (make-term-in-var-form z))
+;; 	 (mr-andd-fla ;z mr A andd B
+;; 	  (real-and-formula-to-mr-formula-aux z-term andd-formula))
+;; 	 (concl-type (formula-to-et-type concl))
+;; 	 (f-var (type-to-new-partial-var (make-arrow andd-type concl-type)))
+;; 	 (f-term (make-term-in-var-form f-var))
+;; 	 (app-term (make-term-in-app-form f-term z-term)) ;fz
+;; 	 (mr-concl ;fz mr concl
+;; 	  (real-and-formula-to-mr-formula-aux app-term concl))
+;; 	 (imp-fla (make-imp mr-andd-fla mr-concl))
+;; 	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 	 (elim-aconst-fla (aconst-to-formula elim-aconst))
+;; 	 (vars (all-allnc-form-to-vars elim-aconst-fla))
+;; 	 (elim-vars-proof (apply mk-proof-in-elim-form
+;; 				 (make-proof-in-aconst-form elim-aconst)
+;; 				 (map make-term-in-var-form vars)))
+;; 	 (mr-prem (imp-form-to-premise (proof-to-formula elim-vars-proof)))
+;; 	 (mr-prem-avar (formula-to-new-avar mr-prem))
+;; 	 (elim-proof (make-proof-in-imp-elim-form
+;; 		      elim-vars-proof (make-proof-in-avar-form mr-prem-avar)))
+;; 	 (intro-proof-f (make-proof-in-all-intro-form f-var elim-proof))
+;; 	 (intro-proof (make-proof-in-imp-intro-form
+;; 		       mr-prem-avar intro-proof-f))
+;; 	 (rest-vars (remove f-var vars))
+;; 	 (pair-var (car (reverse rest-vars)))
+;; 	 (idpc (make-idpredconst
+;; 		"STotalYprod"
+;; 		(list (yprod-form-to-left-type andd-type)
+;; 		      (yprod-form-to-right-type andd-type))
+;; 		'()))
+;; 	 (stotal-fla
+;; 	  (make-predicate-formula idpc (make-term-in-var-form pair-var)))
+;; 	 (stotal-avar (formula-to-new-avar stotal-fla)))
+;;     (apply mk-proof-in-intro-form
+;; 	   (append rest-vars (list stotal-avar intro-proof)))))
 
 (define (one-clause-nc-idpc-formula-and-concl-to-elim-mr-proof
 	 one-clause-nc-idpc-formula concl)
@@ -6478,8 +6666,8 @@
 	    (u (formula-to-new-avar eqpncxy)))
        (cond
 	((term-in-var-form? kernel) ;identity [x]x
-	 (make-proof-in-allnc-intro-form
-	  x (make-proof-in-allnc-intro-form
+	 (mk-proof-in-intro-form
+	  x (mk-proof-in-intro-form
 	     y (make-proof-in-imp-intro-form
 		u (make-proof-in-avar-form u)))))
 	((term-in-abst-form? kernel) ;almost identity [x,f](f x)
@@ -6498,16 +6686,62 @@
 			     xterm yterm
 			     (make-proof-in-avar-form u))))
 		
-	   (make-proof-in-allnc-intro-form
-	    x (make-proof-in-allnc-intro-form
+	   (mk-proof-in-intro-form
+	    x (mk-proof-in-intro-form
 	       y (make-proof-in-imp-intro-form
-		  u (make-proof-in-allnc-intro-form
-		     f (make-proof-in-allnc-intro-form
+		  u (mk-proof-in-intro-form
+		     f (mk-proof-in-intro-form
 			g (make-proof-in-imp-intro-form
 			   v elim-proof))))))))
 	(else (myerror "axiom-to-eqpnc-proof" "[x]x or [x,f](f x) expected"
 		       eterm))))
      (non-identity-axiom-to-eqpnc-proof aconst))))
+
+;; Code discarded 2026-01-29
+;; (define (axiom-to-eqpnc-proof aconst)
+;;   (let ((eterm (axiom-to-extracted-term aconst)))
+;;     (if
+;;      (term-in-abst-form? eterm) ;[x]x or [x,f](f x)
+;;      (let* ((var (term-in-abst-form-to-var eterm))
+;; 	    (kernel (term-in-abst-form-to-kernel eterm))
+;; 	    (x (var-to-new-partial-var var))
+;; 	    (y (var-to-new-partial-var var))
+;; 	    (xterm (make-term-in-var-form x))
+;; 	    (yterm (make-term-in-var-form y))
+;; 	    (eqpncxy (terms-to-eqpnc-formula xterm yterm))
+;; 	    (u (formula-to-new-avar eqpncxy)))
+;;        (cond
+;; 	((term-in-var-form? kernel) ;identity [x]x
+;; 	 (make-proof-in-allnc-intro-form
+;; 	  x (make-proof-in-allnc-intro-form
+;; 	     y (make-proof-in-imp-intro-form
+;; 		u (make-proof-in-avar-form u)))))
+;; 	((term-in-abst-form? kernel) ;almost identity [x,f](f x)
+;; 	 (let* ((kernel-var (term-in-var-form-to-var kernel))
+;; 		(f (var-to-new-partial-var kernel-var))
+;; 		(g (var-to-new-partial-var kernel-var))
+;; 		(fterm (make-term-in-var-form f))
+;; 		(gterm (make-term-in-var-form g))
+;; 		(fx (make-term-in-app-form fterm xterm))
+;; 		(gy (make-term-in-app-form gterm yterm))
+;; 		(eqpncfxgy (terms-to-eqpnc-formula fx gy))
+;; 		(eqpncfg (mk-allnc x y (make-imp eqpncxy eqpncfxgy)))
+;; 		(v (formula-to-new-avar eqpncfg))
+;; 		(elim-proof (mk-proof-in-elim-form
+;; 			     (make-proof-in-avar-form v)
+;; 			     xterm yterm
+;; 			     (make-proof-in-avar-form u))))
+		
+;; 	   (make-proof-in-allnc-intro-form
+;; 	    x (make-proof-in-allnc-intro-form
+;; 	       y (make-proof-in-imp-intro-form
+;; 		  u (make-proof-in-allnc-intro-form
+;; 		     f (make-proof-in-allnc-intro-form
+;; 			g (make-proof-in-imp-intro-form
+;; 			   v elim-proof))))))))
+;; 	(else (myerror "axiom-to-eqpnc-proof" "[x]x or [x,f](f x) expected"
+;; 		       eterm))))
+;;      (non-identity-axiom-to-eqpnc-proof aconst))))
 
 ;; In non-identity-axiom-to-eqpnc-proof it is assumed that the cases
 ;; [x]x and [x,f](f x) have been treated separately before.
@@ -6866,7 +7100,7 @@
 		 (var (avar-or-ga-to-var avar)) ;z
 		 (mr-avar (avar-or-ga-to-mr-avar avar)) ;umr: z mr A
 		 (mr-fla (avar-to-formula mr-avar)) ;z mr A
-		 (invarex-aconst ;allnc xs(A -> exnc z(z mr A))
+		 (invarex-aconst ;all xs(A -> exnc z(z mr A))
 		  (formula-to-invarex-aconst avar-fla var))
 		 (invarex-fla (aconst-to-formula invarex-aconst))
 		 (vars-invarex (all-allnc-form-to-vars invarex-fla)) ;xs
@@ -6885,7 +7119,7 @@
 			 (append (map make-term-in-var-form vars-avar)
 				 (list (make-proof-in-avar-form avar)))))
 		 (allimp-proof ;of allnc z(z mr A -> B)
-		  (make-proof-in-allnc-intro-form
+		  (mk-proof-in-intro-form
 		   var (make-proof-in-imp-intro-form
 			mr-avar kernel-proof))))
 		(make-proof-in-imp-intro-form
@@ -6955,7 +7189,7 @@
 		 (var (avar-or-ga-to-var avar)) ;z
 		 (mr-avar (avar-or-ga-to-mr-avar avar)) ;umr: z mr A
 		 (mr-fla (avar-to-formula mr-avar)) ;z mr A
-		 (invarex-aconst ;allnc xs(A -> exnc z(z mr A))
+		 (invarex-aconst ;all xs(A -> exnc z(z mr A))
 		  (formula-to-invarex-aconst avar-fla var))
 		 (invarex-fla (aconst-to-formula invarex-aconst))
 		 (vars-invarex (all-allnc-form-to-vars invarex-fla)) ;xs
@@ -6974,7 +7208,7 @@
 			 (append (map make-term-in-var-form vars-avar)
 				 (list (make-proof-in-avar-form avar)))))
 		 (allimp-proof ;of allnc z(z mr A -> B)
-		  (make-proof-in-allnc-intro-form
+		  (mk-proof-in-intro-form
 		   var (make-proof-in-imp-intro-form
 			mr-avar kernel-proof))))
 		(make-proof-in-imp-intro-form
@@ -7095,6 +7329,262 @@
    (else (myerror "proof-to-soundness-proof-aux-nc"
 		  "unexpected proof with tag" (tag proof)))))
 
+;; Code discarded 2026-01-29
+;; (define (proof-to-soundness-proof-aux-nc
+;; 	 proof avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)
+;;   (if (formula-with-mr-predicates? (proof-to-formula proof))
+;;       (myerror "proof-to-soundness-proof-aux-nc"
+;;   	       "mr-free formula expected" (proof-to-formula proof)))
+;;   (cond
+;;    ((proof-in-avar-form? proof) proof)
+;;    ((proof-in-aconst-form? proof) proof)
+;;    ((proof-in-imp-intro-form? proof)
+;;     (let* ((avar (proof-in-imp-intro-form-to-avar proof))
+;; 	   (kernel (proof-in-imp-intro-form-to-kernel proof))
+;; 	   (avar-fla (avar-to-formula avar))
+;; 	   (kernel-fla (proof-to-formula kernel)))
+;;       (if (not (formula-of-nulltype? avar-fla)) ;need InvarEx here
+;; 	  (let* ((kernel-avars (proof-to-free-avars kernel))
+;; 		 (kernel-cr-avars
+;; 		  (list-transform-positive kernel-avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (new-cr-avars (adjoin-wrt avar=? avar cr-avars))
+;; 		 (kernel-proof (proof-to-soundness-proof-aux-nc
+;; 				kernel avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 				new-cr-avars))
+;; 		 (var (avar-or-ga-to-var avar)) ;z
+;; 		 (mr-avar (avar-or-ga-to-mr-avar avar)) ;umr: z mr A
+;; 		 (mr-fla (avar-to-formula mr-avar)) ;z mr A
+;; 		 (invarex-aconst ;allnc xs(A -> exnc z(z mr A))
+;; 		  (formula-to-invarex-aconst avar-fla var))
+;; 		 (invarex-fla (aconst-to-formula invarex-aconst))
+;; 		 (vars-invarex (all-allnc-form-to-vars invarex-fla)) ;xs
+;; 		 (kernel-invarex ;A -> exnc z(z mr A)
+;; 		  (all-allnc-form-to-final-kernel invarex-fla))
+;; 		 (exnc-fla (imp-form-to-conclusion kernel-invarex))
+;; 		 (imp-fla ;exnc z(z mr A)-> B
+;; 		  (make-imp exnc-fla kernel-fla))
+;; 		 (exnc-elim-aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 		 (exnc-elim-fla (aconst-to-formula exnc-elim-aconst))
+;; 		 (vars-exnc-elim (all-allnc-form-to-vars exnc-elim-fla))
+;; 		 (vars-avar (formula-to-free avar-fla))
+;; 		 (exnc-proof ;of exnc z(z mr A) from u:A
+;; 		  (apply mk-proof-in-elim-form
+;; 			 (make-proof-in-aconst-form invarex-aconst)
+;; 			 (append (map make-term-in-var-form vars-avar)
+;; 				 (list (make-proof-in-avar-form avar)))))
+;; 		 (allimp-proof ;of allnc z(z mr A -> B)
+;; 		  (make-proof-in-allnc-intro-form
+;; 		   var (make-proof-in-imp-intro-form
+;; 			mr-avar kernel-proof))))
+;; 		(make-proof-in-imp-intro-form
+;; 		 avar (apply
+;; 		       mk-proof-in-elim-form
+;; 		       (make-proof-in-aconst-form exnc-elim-aconst)
+;; 		       (append (map make-term-in-var-form vars-exnc-elim)
+;; 			       (list exnc-proof allimp-proof)))))
+;; 					;else (formula-of-nulltype? avar-fla)
+;; 	  (let ((kernel-proof
+;; 		 (proof-to-soundness-proof-aux-nc
+;; 		  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;; 	    (make-proof-in-imp-intro-form avar kernel-proof)))))
+;;    ((proof-in-imp-elim-form? proof)
+;;     (let* ((op (proof-in-imp-elim-form-to-op proof))
+;; 	   (arg (proof-in-imp-elim-form-to-arg proof))
+;; 	   (arg-fla (proof-to-formula arg))
+;; 	   (op-avars (proof-to-free-avars op))
+;; 	   (op-cr-avars (list-transform-positive op-avars
+;; 			  (lambda (avar) (not (formula-of-nulltype?
+;; 					       (avar-to-formula avar))))))
+;; 	   (op-proof (proof-to-soundness-proof-aux-nc
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 		      op-cr-avars)))
+;;       (if (not (formula-of-nulltype? arg-fla)) ;need InvarAll here
+;; 	  (let* ((arg-proof (proof-to-soundness-proof-aux
+;; 			     arg avar-or-ga-to-var avar-or-ga-to-mr-avar))
+;; 		 (eterm
+;; 		  (proof-to-extracted-term-aux
+;; 		   arg avar-or-ga-to-var #t)) ;unfold-let-flag true here
+;; 		 (invarall-aconst (formula-to-invarall-aconst arg-fla))
+;; 		 (invarall-fla (aconst-to-formula invarall-aconst))
+;; 		 (vars-avar (formula-to-free arg-fla))
+;; 		 (invarall-proof
+;; 		  (apply mk-proof-in-elim-form
+;; 			 (make-proof-in-aconst-form invarall-aconst)
+;; 			 eterm
+;; 			 (append
+;; 			  (map make-term-in-var-form vars-avar)
+;; 			  (list arg-proof)))))
+;; 	    (make-proof-in-imp-elim-form op-proof invarall-proof))
+;; 					;else (formula-of-nulltype? arg-fla)
+;; 	  (let* ((arg-avars (proof-to-free-avars arg))
+;; 		 (arg-cr-avars
+;; 		  (list-transform-positive arg-avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (arg-proof (proof-to-soundness-proof-aux-nc
+;; 			     arg avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 			     arg-cr-avars)))
+;; 	    (make-proof-in-imp-elim-form op-proof arg-proof)))))
+;;    ((proof-in-impnc-intro-form? proof) ;as in imp-intro case
+;;     (let* ((avar (proof-in-impnc-intro-form-to-avar proof))
+;; 	   (kernel (proof-in-impnc-intro-form-to-kernel proof))
+;; 	   (avar-fla (avar-to-formula avar))
+;; 	   (kernel-fla (proof-to-formula kernel)))
+;;       (if (not (formula-of-nulltype? avar-fla)) ;need InvarEx here
+;; 	  (let* ((kernel-avars (proof-to-free-avars kernel))
+;; 		 (kernel-cr-avars
+;; 		  (list-transform-positive kernel-avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (new-cr-avars (adjoin-wrt avar=? avar cr-avars))
+;; 		 (kernel-proof (proof-to-soundness-proof-aux-nc
+;; 				kernel avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 				new-cr-avars))
+;; 		 (var (avar-or-ga-to-var avar)) ;z
+;; 		 (mr-avar (avar-or-ga-to-mr-avar avar)) ;umr: z mr A
+;; 		 (mr-fla (avar-to-formula mr-avar)) ;z mr A
+;; 		 (invarex-aconst ;allnc xs(A -> exnc z(z mr A))
+;; 		  (formula-to-invarex-aconst avar-fla var))
+;; 		 (invarex-fla (aconst-to-formula invarex-aconst))
+;; 		 (vars-invarex (all-allnc-form-to-vars invarex-fla)) ;xs
+;; 		 (kernel-invarex ;A -> exnc z(z mr A)
+;; 		  (all-allnc-form-to-final-kernel invarex-fla))
+;; 		 (exnc-fla (imp-form-to-conclusion kernel-invarex))
+;; 		 (imp-fla ;exnc z(z mr A)-> B
+;; 		  (make-imp exnc-fla kernel-fla))
+;; 		 (exnc-elim-aconst (imp-formulas-to-elim-aconst imp-fla))
+;; 		 (exnc-elim-fla (aconst-to-formula exnc-elim-aconst))
+;; 		 (vars-exnc-elim (all-allnc-form-to-vars exnc-elim-fla))
+;; 		 (vars-avar (formula-to-free avar-fla))
+;; 		 (exnc-proof ;of exnc z(z mr A) from u:A
+;; 		  (apply mk-proof-in-elim-form
+;; 			 (make-proof-in-aconst-form invarex-aconst)
+;; 			 (append (map make-term-in-var-form vars-avar)
+;; 				 (list (make-proof-in-avar-form avar)))))
+;; 		 (allimp-proof ;of allnc z(z mr A -> B)
+;; 		  (make-proof-in-allnc-intro-form
+;; 		   var (make-proof-in-imp-intro-form
+;; 			mr-avar kernel-proof))))
+;; 		(make-proof-in-imp-intro-form
+;; 		 avar (apply
+;; 		       mk-proof-in-elim-form
+;; 		       (make-proof-in-aconst-form exnc-elim-aconst)
+;; 		       (append (map make-term-in-var-form vars-exnc-elim)
+;; 			       (list exnc-proof allimp-proof)))))
+;; 					;else (formula-of-nulltype? avar-fla)
+;; 	  (let ((kernel-proof
+;; 		 (proof-to-soundness-proof-aux-nc
+;; 		  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;; 	    (make-proof-in-imp-intro-form avar kernel-proof)))))
+;;    ((proof-in-impnc-elim-form? proof) ;as for imp-elim
+;;     (let* ((op (proof-in-impnc-elim-form-to-op proof))
+;; 	   (arg (proof-in-impnc-elim-form-to-arg proof))
+;; 	   (arg-fla (proof-to-formula arg))
+;; 	   (op-avars (proof-to-free-avars op))
+;; 	   (op-cr-avars (list-transform-positive op-avars
+;; 			  (lambda (avar) (not (formula-of-nulltype?
+;; 					       (avar-to-formula avar))))))
+;; 	   (op-proof (proof-to-soundness-proof-aux-nc
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 		      op-cr-avars)))
+;;       (if (not (formula-of-nulltype? arg-fla)) ;need InvarAll here
+;; 	  (let* ((arg-proof (proof-to-soundness-proof-aux
+;; 			     arg avar-or-ga-to-var avar-or-ga-to-mr-avar))
+;; 		 (eterm
+;; 		  (proof-to-extracted-term-aux
+;; 		   arg avar-or-ga-to-var #t)) ;unfold-let-flag true here
+;; 		 (invarall-aconst (formula-to-invarall-aconst arg-fla))
+;; 		 (invarall-fla (aconst-to-formula invarall-aconst))
+;; 		 (vars-avar (formula-to-free arg-fla))
+;; 		 (invarall-proof
+;; 		  (apply mk-proof-in-elim-form
+;; 			 (make-proof-in-aconst-form invarall-aconst)
+;; 			 eterm
+;; 			 (append
+;; 			  (map make-term-in-var-form vars-avar)
+;; 			  (list arg-proof)))))
+;; 	    (make-proof-in-imp-elim-form op-proof invarall-proof))
+;; 					;else (formula-of-nulltype? arg-fla)
+;; 	  (let* ((arg-avars (proof-to-free-avars arg))
+;; 		 (arg-cr-avars
+;; 		  (list-transform-positive arg-avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (arg-proof (proof-to-soundness-proof-aux-nc
+;; 			     arg avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 			     arg-cr-avars)))
+;; 	    (make-proof-in-imp-elim-form op-proof arg-proof)))))
+;;    ((proof-in-and-intro-form? proof)
+;;     (let* ((left (proof-in-and-intro-form-to-left proof))
+;; 	   (right (proof-in-and-intro-form-to-right proof))
+;; 	   (left-proof
+;; 	    (let* ((avars (proof-to-free-avars left))
+;; 		   (cr-avars
+;; 		    (list-transform-positive avars
+;; 		      (lambda (avar) (not (formula-of-nulltype?
+;; 					   (avar-to-formula avar)))))))
+;; 	      (proof-to-soundness-proof-aux-nc
+;; 	       left avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;; 	   (right-proof
+;; 	    (let* ((avars (proof-to-free-avars right))
+;; 		   (cr-avars
+;; 		    (list-transform-positive avars
+;; 		      (lambda (avar) (not (formula-of-nulltype?
+;; 					   (avar-to-formula avar)))))))
+;; 	      (proof-to-soundness-proof-aux-nc
+;; 	       right avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars))))
+;;       (make-proof-in-and-intro-form left-proof right-proof)))
+;;    ((proof-in-and-elim-left-form? proof)
+;;     (let ((kernel (proof-in-and-elim-left-form-to-kernel proof)))
+;;       (if (not (formula-of-nulltype? (proof-to-formula kernel)))
+;; 	  (let ((kernel-proof (proof-to-soundness-proof-aux
+;; 			       kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;; 	    (make-proof-in-and-elim-left-form kernel-proof))
+;; 	  (let ((kernel-proof (proof-to-soundness-proof-aux-nc
+;; 			       kernel avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 			       cr-avars)))
+;; 	    (make-proof-in-and-elim-left-form kernel-proof)))))
+;;    ((proof-in-and-elim-right-form? proof)
+;;     (let ((kernel (proof-in-and-elim-right-form-to-kernel proof)))
+;;       (if (not (formula-of-nulltype? (proof-to-formula kernel)))
+;; 	  (let ((kernel-proof (proof-to-soundness-proof-aux
+;; 			       kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;; 	    (make-proof-in-and-elim-right-form kernel-proof))
+;; 	  (let ((kernel-proof (proof-to-soundness-proof-aux-nc
+;; 			       kernel avar-or-ga-to-var avar-or-ga-to-mr-avar
+;; 			       cr-avars)))
+;; 	    (make-proof-in-and-elim-right-form kernel-proof)))))
+;;    ((proof-in-all-intro-form? proof)
+;;     (let* ((var (proof-in-all-intro-form-to-var proof))
+;; 	   (kernel (proof-in-all-intro-form-to-kernel proof))
+;; 	   (kernel-proof
+;; 	    (proof-to-soundness-proof-aux-nc
+;; 	     kernel avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;;       (mk-proof-in-nc-intro-form var kernel-proof)))
+;;    ((proof-in-all-elim-form? proof)
+;;     (let* ((op (proof-in-all-elim-form-to-op proof))
+;; 	   (op-proof (proof-to-soundness-proof-aux-nc
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars))
+;; 	   (arg (proof-in-all-elim-form-to-arg proof)))
+;;       (mk-proof-in-elim-form op-proof arg)))
+;;    ((proof-in-allnc-intro-form? proof)
+;;     (let* ((var (proof-in-allnc-intro-form-to-var proof))
+;; 	   (kernel (proof-in-allnc-intro-form-to-kernel proof))
+;; 	   (kernel-proof
+;; 	    (proof-to-soundness-proof-aux-nc
+;; 	     kernel avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;;       (mk-proof-in-nc-intro-form var kernel-proof)))
+;;    ((proof-in-allnc-elim-form? proof)
+;;     (let* ((op (proof-in-allnc-elim-form-to-op proof))
+;; 	   (op-proof (proof-to-soundness-proof-aux-nc
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars))
+;; 	   (arg (proof-in-allnc-elim-form-to-arg proof)))
+;;       (mk-proof-in-elim-form op-proof arg)))
+;;    (else (myerror "proof-to-soundness-proof-aux-nc"
+;; 		  "unexpected proof with tag" (tag proof)))))
+
 ;; In proof-to-soundness-proof-aux it is assumed that the proven formula
 ;; is mr-free.
 
@@ -7126,7 +7616,7 @@
 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
       (if (not (formula-of-nulltype? avar-fla))
 	  (let ((mr-avar (avar-or-ga-to-mr-avar avar)))
-	    (make-proof-in-allnc-intro-form
+	    (mk-proof-in-intro-form
 	     (avar-or-ga-to-var avar)
 	     (make-proof-in-imp-intro-form mr-avar kernel-proof)))
 					;else (formula-of-nulltype? avar-fla))
@@ -7163,7 +7653,7 @@
 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
       (if (not (formula-of-nulltype? avar-fla))
 	  (let ((mr-avar (avar-or-ga-to-mr-avar avar)))
-	    (make-proof-in-allnc-intro-form
+	    (mk-proof-in-intro-form
 	     (avar-or-ga-to-var avar)
 	     (make-proof-in-imp-intro-form mr-avar kernel-proof)))
 					;else (formula-of-nulltype? avar-fla))
@@ -7253,6 +7743,163 @@
       (mk-proof-in-elim-form op-proof arg)))
    (else (myerror "proof-to-soundness-proof-aux"
 		  "unexpected proof with tag" (tag proof)))))
+
+;; Code discarded 2026-01-29
+;; (define (proof-to-soundness-proof-aux
+;; 	 proof avar-or-ga-to-var avar-or-ga-to-mr-avar)
+;;   (if (formula-with-mr-predicates? (proof-to-formula proof))
+;;       (myerror "proof-to-soundness-proof-aux"
+;;   	       "mr-free formula expected" (proof-to-formula proof)))
+;;   (cond
+;;    ((proof-in-avar-form? proof)
+;;     (let ((avar (proof-in-avar-form-to-avar proof)))
+;;       (make-proof-in-avar-form (avar-or-ga-to-mr-avar avar))))
+;;    ((proof-in-aconst-form? proof)
+;;     (let ((aconst (proof-in-aconst-form-to-aconst proof)))
+;;       (case (aconst-to-kind aconst)
+;; 	((axiom) (axiom-to-soundness-proof aconst))
+;; 	((theorem) (theorem-to-soundness-proof aconst))
+;; 	((global-assumption) (global-assumption-to-soundness-proof
+;; 			      aconst avar-or-ga-to-mr-avar))
+;; 	(else (myerror
+;; 	       "proof-to-soundness-proof-aux" "unknown kind of aconst"
+;; 	       (aconst-to-kind aconst))))))
+;;    ((proof-in-imp-intro-form? proof)
+;;     (let* ((avar (proof-in-imp-intro-form-to-avar proof))
+;; 	   (kernel (proof-in-imp-intro-form-to-kernel proof))
+;; 	   (avar-fla (avar-to-formula avar))
+;; 	   (kernel-fla (proof-to-formula kernel))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (if (not (formula-of-nulltype? avar-fla))
+;; 	  (let ((mr-avar (avar-or-ga-to-mr-avar avar)))
+;; 	    (make-proof-in-allnc-intro-form
+;; 	     (avar-or-ga-to-var avar)
+;; 	     (make-proof-in-imp-intro-form mr-avar kernel-proof)))
+;; 					;else (formula-of-nulltype? avar-fla))
+;; 	  (make-proof-in-imp-intro-form avar kernel-proof))))
+;;    ((proof-in-imp-elim-form? proof)
+;;     (let* ((op (proof-in-imp-elim-form-to-op proof))
+;; 	   (arg (proof-in-imp-elim-form-to-arg proof))
+;; 	   (arg-fla (proof-to-formula arg))
+;; 	   (op-proof (proof-to-soundness-proof-aux
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (if (not (formula-of-nulltype? arg-fla))
+;; 	  (let ((arg-proof (proof-to-soundness-proof-aux
+;; 			    arg avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;; 	    (mk-proof-in-elim-form
+;; 	     op-proof
+;; 	     (proof-to-extracted-term-aux
+;; 	      arg avar-or-ga-to-var #t) ;unfold-let-flag is true here
+;; 	     arg-proof))
+;; 	  (let* ((avars (proof-to-free-avars arg))
+;; 		 (cr-avars
+;; 		  (list-transform-positive avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (arg-proof
+;; 		  (proof-to-soundness-proof-aux-nc
+;; 		   arg avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;; 	    (make-proof-in-imp-elim-form op-proof arg-proof)))))
+;;    ((proof-in-impnc-intro-form? proof) ;as in imp-intro case
+;;     (let* ((avar (proof-in-impnc-intro-form-to-avar proof))
+;; 	   (kernel (proof-in-impnc-intro-form-to-kernel proof))
+;; 	   (avar-fla (avar-to-formula avar))
+;; 	   (kernel-fla (proof-to-formula kernel))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (if (not (formula-of-nulltype? avar-fla))
+;; 	  (let ((mr-avar (avar-or-ga-to-mr-avar avar)))
+;; 	    (make-proof-in-allnc-intro-form
+;; 	     (avar-or-ga-to-var avar)
+;; 	     (make-proof-in-imp-intro-form mr-avar kernel-proof)))
+;; 					;else (formula-of-nulltype? avar-fla))
+;; 	  (make-proof-in-imp-intro-form avar kernel-proof))))
+;;    ((proof-in-impnc-elim-form? proof) ;as in imp-elim case
+;;     (let* ((op (proof-in-impnc-elim-form-to-op proof))
+;; 	   (arg (proof-in-impnc-elim-form-to-arg proof))
+;; 	   (arg-fla (proof-to-formula arg))
+;; 	   (op-proof (proof-to-soundness-proof-aux
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (if (not (formula-of-nulltype? arg-fla))
+;; 	  (let ((arg-proof (proof-to-soundness-proof-aux
+;; 			    arg avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;; 	    (mk-proof-in-elim-form
+;; 	     op-proof
+;; 	     (proof-to-extracted-term-aux
+;; 	      arg avar-or-ga-to-var #t) ;unfold-let-flag is true here
+;; 	     arg-proof))
+;; 	  (let* ((avars (proof-to-free-avars arg))
+;; 		 (cr-avars
+;; 		  (list-transform-positive avars
+;; 		    (lambda (avar) (not (formula-of-nulltype?
+;; 					 (avar-to-formula avar))))))
+;; 		 (arg-proof
+;; 		  (proof-to-soundness-proof-aux-nc
+;; 		   arg avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))
+;; 	    (make-proof-in-imp-elim-form op-proof arg-proof)))))
+;;    ((proof-in-and-intro-form? proof)
+;;     (let* ((left (proof-in-and-intro-form-to-left proof))
+;; 	   (right (proof-in-and-intro-form-to-right proof))
+;; 	   (left-proof
+;; 	    (if (not (formula-of-nulltype? (proof-to-formula left)))
+;; 		(proof-to-soundness-proof-aux
+;; 		 left avar-or-ga-to-var avar-or-ga-to-mr-avar)
+;; 		(let* ((avars (proof-to-free-avars left))
+;; 		       (cr-avars
+;; 			(list-transform-positive avars
+;; 			  (lambda (avar) (not (formula-of-nulltype?
+;; 					       (avar-to-formula avar)))))))
+;; 		  (proof-to-soundness-proof-aux-nc
+;; 		   left avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars))))
+;; 	   (right-proof
+;; 	    (if (not (formula-of-nulltype? (proof-to-formula right)))
+;; 		(proof-to-soundness-proof-aux
+;; 		 right avar-or-ga-to-var avar-or-ga-to-mr-avar)
+;; 		(let* ((avars (proof-to-free-avars right))
+;; 		       (cr-avars
+;; 			(list-transform-positive avars
+;; 			  (lambda (avar) (not (formula-of-nulltype?
+;; 					       (avar-to-formula avar)))))))
+;; 		  (proof-to-soundness-proof-aux-nc
+;; 		   right avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)))))
+;;       (make-proof-in-and-intro-form left-proof right-proof)))
+;;    ((proof-in-and-elim-left-form? proof)
+;;     (let* ((kernel (proof-in-and-elim-left-form-to-kernel proof))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (make-proof-in-and-elim-left-form kernel-proof)))
+;;    ((proof-in-and-elim-right-form? proof)
+;;     (let* ((kernel (proof-in-and-elim-right-form-to-kernel proof))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (make-proof-in-and-elim-right-form kernel-proof)))
+;;    ((proof-in-all-intro-form? proof)
+;;     (let* ((var (proof-in-all-intro-form-to-var proof))
+;; 	   (kernel (proof-in-all-intro-form-to-kernel proof))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (mk-proof-in-nc-intro-form var kernel-proof)))
+;;    ((proof-in-all-elim-form? proof)
+;;     (let* ((op (proof-in-all-elim-form-to-op proof))
+;; 	   (op-proof (proof-to-soundness-proof-aux
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar))
+;; 	   (arg (proof-in-all-elim-form-to-arg proof)))
+;;       (mk-proof-in-elim-form op-proof arg)))
+;;    ((proof-in-allnc-intro-form? proof)
+;;     (let* ((var (proof-in-allnc-intro-form-to-var proof))
+;; 	   (kernel (proof-in-allnc-intro-form-to-kernel proof))
+;; 	   (kernel-proof (proof-to-soundness-proof-aux
+;; 			  kernel avar-or-ga-to-var avar-or-ga-to-mr-avar)))
+;;       (mk-proof-in-nc-intro-form var kernel-proof)))
+;;    ((proof-in-allnc-elim-form? proof)
+;;     (let* ((op (proof-in-allnc-elim-form-to-op proof))
+;; 	   (op-proof (proof-to-soundness-proof-aux
+;; 		      op avar-or-ga-to-var avar-or-ga-to-mr-avar))
+;; 	   (arg (proof-in-allnc-elim-form-to-arg proof)))
+;;       (mk-proof-in-elim-form op-proof arg)))
+;;    (else (myerror "proof-to-soundness-proof-aux"
+;; 		  "unexpected proof with tag" (tag proof)))))
 
 (define alltotal-intro-mr-aconst
   (let* ((formula-of-alltotal-intro-aconst
@@ -7349,6 +7996,16 @@
 				    (make-andr left right))))
 	    (andlr-formula-and-concl-to-andlr-elim-mr-proof
 	     andlr-formula concl)))
+	 ;; commented out 2026-02-07
+	 ;; ((member idpc-name '("AndD")) ;added 2026-02-01
+	 ;;  (let* ((cterms (idpredconst-to-cterms idpc))
+	 ;; 	 (left-cterm (car cterms))
+	 ;; 	 (right-cterm (cadr cterms))
+	 ;; 	 (left (cterm-to-formula left-cterm))
+	 ;; 	 (right (cterm-to-formula right-cterm))
+	 ;; 	 (andd-formula (make-andd left right)))
+	 ;;    (andd-formula-and-concl-to-andd-elim-mr-proof
+	 ;;     andd-formula concl)))
 	 ((string=? "EqD" idpc-name)
 	  (one-clause-nc-idpc-formula-and-concl-to-elim-mr-proof
 	   prem concl))
@@ -7579,7 +8236,7 @@
 	 (let* ((inst-proof (theorem-aconst-to-inst-proof aconst))
 		(free (formula-to-free (proof-to-formula inst-proof)))
 		(closed-inst-proof
-		 (apply mk-proof-in-allnc-intro-form
+		 (apply mk-proof-in-intro-form
 			(append free (list inst-proof))))
 		(eterm (proof-to-extracted-term inst-proof))
 		(neterm (nt eterm)))
@@ -7587,6 +8244,149 @@
 	       (comment "proof-to-soundness-proof : recursive call at "
 			(aconst-to-name aconst)))
 	   (proof-to-soundness-proof closed-inst-proof))))))))
+
+;; (define (theorem-to-soundness-proof aconst)
+;;   (let ((fla (aconst-to-formula aconst)))
+;;     (if (or (formula-with-mr-predicates? fla) (formula-of-nulltype? fla))
+;; 	(myerror "theorem-to-soundness-proof"
+;; 		 "mr-free c.r. formula expected" fla)))
+;;   (let* ((thm-name (aconst-to-name aconst))
+;; 	 (tpsubst (aconst-to-tpsubst aconst))
+;; 	 (tsubst (list-transform-positive tpsubst
+;; 		   (lambda (x) (tvar-form? (car x)))))
+;; 	 (psubst (list-transform-positive tpsubst
+;; 		   (lambda (x) (pvar-form? (car x))))))
+;;     (cond
+;;      ((string=? "Id" thm-name)
+;;       (let* ((pvar (predicate-form-to-predicate
+;; 		    (imp-impnc-all-allnc-form-to-final-conclusion
+;; 		     (aconst-to-uninst-formula aconst))))
+;; 	     (cterm (let ((info (assoc pvar psubst)))
+;; 		      (if info
+;; 			  (cadr info)
+;; 			  (predicate-to-cterm pvar))))
+;; 	     (cterm-formula (cterm-to-formula cterm))
+;; 	     (et-type (formula-to-et-type cterm-formula))
+;; 	     (mr-var (type-to-new-partial-var et-type))
+;; 	     (mr-formula (real-and-formula-to-mr-formula
+;; 			  (make-term-in-var-form mr-var) cterm-formula))	
+;; 	     (mr-cterm (make-cterm mr-formula))
+;; 	     (mr-tpsubst (append tsubst (list (list pvar mr-cterm))))
+;; 	     (orig-aconst (theorem-name-to-aconst thm-name))
+;; 	     (mr-aconst (aconst-substitute orig-aconst mr-tpsubst))
+;; 					;all xs(a mr A -> a mr A)
+;; 	     (mr-aconst-formula (aconst-to-formula mr-aconst))
+;; 	     (vars (all-allnc-form-to-vars mr-aconst-formula)))
+;; 	(if (equal? vars (append (remove mr-var vars) (list mr-var)))
+;; 	    (make-proof-in-aconst-form mr-aconst)
+;; 	    (let ((elim-proof
+;; 		   (apply
+;; 		    mk-proof-in-elim-form
+;; 		    (make-proof-in-aconst-form mr-aconst)
+;; 		    (map make-term-in-var-form vars))))
+;; 	      (apply mk-proof-in-intro-form
+;; 		     (append (remove mr-var vars)
+;; 			     (list mr-var elim-proof)))))))
+;;      ((member thm-name (list "EqDCompatRev" "EqDCompat"))
+;;       (let* ((pvar (predicate-form-to-predicate
+;; 		    (imp-impnc-all-allnc-form-to-final-conclusion
+;; 		     (aconst-to-uninst-formula aconst))))
+;; 	     (cterm (let ((info (assoc pvar psubst)))
+;; 		      (if info
+;; 			  (cadr info)
+;; 			  (predicate-to-cterm pvar))))
+;; 	     (cterm-vars (cterm-to-vars cterm))
+;; 	     (cterm-formula (cterm-to-formula cterm))
+;; 	     (et-type (formula-to-et-type cterm-formula))
+;; 	     (mr-var (type-to-new-partial-var et-type))
+;; 	     (mr-formula (real-and-formula-to-mr-formula
+;; 			  (make-term-in-var-form mr-var) cterm-formula))
+;; 	     (mr-cterm
+;; 	      (apply make-cterm (append cterm-vars (list mr-formula))))
+;; 	     (mr-tpsubst (append tsubst (list (list pvar mr-cterm))))
+;; 	     (orig-aconst (theorem-name-to-aconst thm-name))
+;; 	     (mr-aconst (aconst-substitute orig-aconst mr-tpsubst))
+;; 					;all xs,n,m(n=m -> a mr A(m) ->
+;; 					;a mr A(n)) or conversely
+;; 	     (mr-aconst-formula (aconst-to-formula mr-aconst))
+;; 	     (vars (all-allnc-form-to-vars mr-aconst-formula))
+;; 	     (eqd-hyp ;n=m
+;; 	      (car (imp-impnc-form-to-premises
+;; 		    (all-allnc-form-to-final-kernel mr-aconst-formula))))
+;; 	     (u (formula-to-new-avar eqd-hyp))
+;; 	     (elim-proof
+;; 	      (apply mk-proof-in-elim-form
+;; 		     (make-proof-in-aconst-form mr-aconst)
+;; 		     (append (map make-term-in-var-form vars)
+;; 			     (list (make-proof-in-avar-form u))))))
+;; 	(apply mk-proof-in-intro-form
+;; 	       (append (remove mr-var vars)
+;; 		       (list u mr-var elim-proof)))))
+;;      (else
+;;       (let ((info (assoc (string-append thm-name "Sound") THEOREMS)))
+;; 	(if
+;; 	 info ;ThmSound exists
+;; 	 (let* ((sname (string-append thm-name "Sound"))
+;; 		(mr-aconst (theorem-name-to-aconst sname))
+;; 		(mr-proof (theorem-name-to-proof sname))
+;; 		(uninst-formula (aconst-to-uninst-formula aconst))
+;; 		(pvars (formula-to-pvars uninst-formula))
+;; 		(nc-pvars (list-transform-positive pvars
+;; 			    (lambda (pvar) (h-deg-one? (pvar-to-h-deg pvar)))))
+;; 		(cr-pvars (list-transform-positive pvars
+;; 			    (lambda (pvar) (h-deg-zero? (pvar-to-h-deg pvar)))))
+;; 		(crit-cr-pvars ;those whose mr-par is not in psubst
+;; 		 (list-transform-positive cr-pvars
+;; 		   (lambda (pvar)
+;; 		     (not (assoc (PVAR-TO-MR-PVAR pvar) psubst)))))
+;; 		(mr-cterms
+;; 		 (map (lambda (cr-pvar)
+;; 			(let ((info (assoc cr-pvar psubst)))
+;; 			  (if
+;; 			   info
+;; 			   (let* ((cterm (cadr info))
+;; 				  (cterm-vars (cterm-to-vars cterm))
+;; 				  (cterm-fla (cterm-to-formula cterm))
+;; 				  (et-type
+;; 				   (if (formula-of-nulltype? cterm-fla)
+;; 				       (myerror "theorem-to-soundness-proof"
+;; 						"c.r. formula expected"
+;; 						cterm-fla)
+;; 				       (formula-to-et-type cterm-fla)))
+;; 				  (mr-var (type-to-new-partial-var et-type))
+;; 				  (mr-fla (real-and-formula-to-mr-formula
+;; 					   (make-term-in-var-form mr-var)
+;; 					   cterm-fla)))
+;; 			     (apply make-cterm
+;; 				    (append cterm-vars (list mr-var mr-fla))))
+;; 			   (pvar-to-cterm cr-pvar))))
+;; 		      crit-cr-pvars))
+;; 		(mr-psubst (make-substitution-wrt
+;; 			    pvar-cterm-equal?
+;; 			    (map PVAR-TO-MR-PVAR crit-cr-pvars) mr-cterms))
+;; 		(nc-psubst (list-transform-positive psubst
+;; 			     (lambda (x) (member (car x) nc-pvars))))
+;; 		(crit-tvars (map PVAR-TO-TVAR crit-cr-pvars))
+;; 		(crit-et-types
+;; 		 (map (lambda (mr-cterm)
+;; 			(var-to-type (rac (cterm-to-vars mr-cterm))))
+;; 		      mr-cterms))
+;; 		(mr-tsubst (make-substitution crit-tvars crit-et-types))
+;; 		(subst-mr-aconst
+;; 		 (aconst-substitute
+;; 		  mr-aconst (append tsubst mr-tsubst nc-psubst mr-psubst))))
+;; 	   (make-proof-in-aconst-form subst-mr-aconst))
+;; 	 (let* ((inst-proof (theorem-aconst-to-inst-proof aconst))
+;; 		(free (formula-to-free (proof-to-formula inst-proof)))
+;; 		(closed-inst-proof
+;; 		 (apply mk-proof-in-allnc-intro-form
+;; 			(append free (list inst-proof))))
+;; 		(eterm (proof-to-extracted-term inst-proof))
+;; 		(neterm (nt eterm)))
+;; 	   (if (not (term-in-projection-form? neterm))
+;; 	       (comment "proof-to-soundness-proof : recursive call at "
+;; 			(aconst-to-name aconst)))
+;; 	   (proof-to-soundness-proof closed-inst-proof))))))))
 
 (define (global-assumption-to-soundness-proof aconst avar-or-ga-to-mr-avar)
   (let ((fla (aconst-to-formula aconst)))
@@ -8204,6 +9004,16 @@
 (save "IfOrb")
 
 ;; End of addition 2023-04-16
+
+;; UnitEqToEqD
+(set-goal "all unit,unit0(unit=unit0 -> unit eqd unit0)")
+(cases)
+(cases)
+(assume "Useless")
+(intro 0)
+;; Proof finished.
+;; (cp)
+(save "UnitEqToEqD")
 
 ;; IfBooleMonImp
 (set-goal "all boole1,boole2, boole3,boole4,boole(
