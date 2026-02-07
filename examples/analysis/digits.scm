@@ -1,4 +1,4 @@
-;; 2025-07-02.  examples/analysis/digits.scm
+;; 2025-11-07.  examples/analysis/digits.scm
 
 ;; Dependency of files
 
@@ -1584,5 +1584,109 @@
 ;;    [if s1 ((InL sd boole)SdR) ((InR boole sd)True) ((InL sd boole)SdM)]
 ;;    [if s1 ((InR boole sd)True) ((InL sd boole)SdM) ((InR boole sd)False)]
 ;;    [if s1 ((InL sd boole)SdM) ((InR boole sd)False) ((InL sd boole)SdL)]]
+
+;; 5.  Further properties of Psd
+;; =============================
+
+;; RealTimesPsdPsd
+(set-goal "all d,x(Real x -> Psd d -> x*d*d===x)")
+(assert "all d,x(Psd d -> x*d*d=+=x)")
+(assume "d")
+(cases)
+(assume "as" "M" "Psdd")
+(elim "Psdd")
+;; 5,6
+(use "RealEqSIntro")
+(assume "n")
+(ng)
+(use "Truth")
+;; 6
+(use "RealEqSIntro")
+(assume "n")
+(ng)
+(use "Truth")
+;; Assertion proved.
+(assume "RealTimesPsdPsdEqS" "d" "x" "Rx" "Psdd")
+(use "RealEqSToEq")
+(autoreal)
+(use "RealTimesPsdPsdEqS")
+(use "Psdd")
+;; Proof finished.
+;; (cp)
+(save "RealTimesPsdPsd")
+
+;; IntPlusPsdToSdtwo
+(set-goal "allnc d,e(Psd d -> Psd e -> Sdtwo(d+e))")
+(assume "d" "e")
+(elim)
+(elim)
+(use "InitSdtwoRR")
+(use "InitSdtwoMT")
+(elim)
+(use "InitSdtwoMT")
+(use "InitSdtwoLL")
+;; Proof finished.
+;; (cp)
+(save "IntPlusPsdToSdtwo")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+
+;; [boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]]
+
+(add-sound "IntPlusPsdToSdtwo")
+
+;; ok, IntPlusPsdToSdtwoSound has been added as a new theorem:
+;; allnc d,e,boole^(
+;;  PsdMR d boole^ -> 
+;;  allnc boole^0(
+;;   PsdMR e boole^0 -> SdtwoMR(d+e)(cIntPlusPsdToSdtwo boole^ boole^0)))
+
+;; with computation rule
+
+;; cIntPlusPsdToSdtwo eqd
+;; ([boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]])
+
+;; (cp "IntPlusPsdToSdtwoSound")
+
+(deanimate "IntPlusPsdToSdtwo")
+
+;; IntTimesPsdToPsd
+(set-goal "allnc d,e(Psd d -> Psd e -> Psd(d*e))")
+(assume "d" "e")
+(elim)
+(elim)
+(use "InitPsdTrue")
+(use "InitPsdFalse")
+(elim)
+(use "InitPsdFalse")
+(use "InitPsdTrue")
+;; Proof finished.
+;; (cp)
+(save "IntTimesPsdToPsd")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+
+;; [boole,boole0][if boole boole0 [if boole0 False True]]
+;; Corresponds to IntTimes (under BooleToInt IntToBoole)
+
+(add-sound "IntTimesPsdToPsd")
+;; ok, IntTimesPsdToPsdSound has been added as a new theorem:
+
+;; allnc d,e,boole^(
+;;  PsdMR d boole^ -> 
+;;  allnc boole^0(
+;;   PsdMR e boole^0 -> PsdMR(d*e)(cIntTimesPsdToPsd boole^ boole^0)))
+
+;; with computation rule
+
+;; cIntTimesPsdToPsd eqd([boole,boole0][if boole boole0 [if boole0 False True]])
+
+;; (cp "IntTimesPsdToPsdSound")
+
+(deanimate "IntTimesPsdToPsd")
 
 
