@@ -1,4 +1,4 @@
-;; 2025-06-24.  examples/analysis/sdmult.scm
+;; 2025-10-22.  examples/analysis/sdmult.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -11,6 +11,7 @@
 (libload "rea.scm")
 (load "~/git/minlog/examples/analysis/digits.scm")
 (load "~/git/minlog/examples/analysis/sdcode.scm")
+(load "~/git/minlog/examples/analysis/JK.scm")
 (load "~/git/minlog/examples/analysis/sdavaux.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
@@ -38,7 +39,7 @@
 ;; Multip Px := exr d,y,z(Sd d andi CoI y andi CoI z andi x===(1#2)*(y*z+d)
 
 ;; JToReal
-(set-goal "allnc x(P x -> Real x) -> allnc x((J (cterm(x^)P x^))x -> Real x)")
+(set-goal "all x(P x -> Real x) -> all x((J (cterm(x^)P x^))x -> Real x)")
 (assume "PReal" "x" "Jx")
 (elim "Jx")
 (use "PReal")
@@ -51,8 +52,8 @@
 (save "JToReal")
 
 ;; JToBound
-(set-goal "allnc x(P x -> Real x) ->
- allnc x(P x -> abs x<<=1) ->allnc x((J (cterm(x^)P x^))x -> abs(x)<<=1)")
+(set-goal "all x(P x -> Real x) ->
+ all x(P x -> abs x<<=1) ->all x((J (cterm(x^)P x^))x -> abs(x)<<=1)")
 (assume "PReal" "PBound" "x" "Jx")
 (elim "Jx")
 (use "PBound")
@@ -79,7 +80,7 @@
 (save "JToBd")
 
 ;; JToCoI
-(set-goal "allnc x(P x -> Real x) -> allnc x(P x -> abs x<<=1) -> allnc x(P x ->
+(set-goal "all x(P x -> Real x) -> all x(P x -> abs x<<=1) -> allnc x(P x ->
  exr d,y(Sd d andi (J (cterm(x^)P x^))y andi x===(1#2)*(y+d))) ->
  allnc x((J (cterm(x^)P x^))x -> CoI x)")
 (assume "PReal" "PBound" "PClosure")
