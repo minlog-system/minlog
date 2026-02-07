@@ -1,21 +1,22 @@
-;; 2021-03-04.  examples/analysis/grayavaux.scm.
+;; 2025-11-21.  examples/analysis/grayavaux.scm.
 
-;; (load "~/git/minlog/init.scm")
-
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "str.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
-
-;; (load "~/git/minlog/examples/analysis/JK.scm")
-;; (load "~/git/minlog/examples/analysis/digits.scm")
-;; (load "~/git/minlog/examples/analysis/sdcode.scm")
-;; (load "~/git/minlog/examples/analysis/graycode.scm")
+#|
+(load "~/git/minlog/init.scm")
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "str.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+(load "~/git/minlog/examples/analysis/digits.scm")
+(load "~/git/minlog/examples/analysis/sdcode.scm")
+;; (load "~/temp/graycode2.scm")
+(load "~/git/minlog/examples/analysis/graycode.scm")
+(load "~/git/minlog/examples/analysis/JK.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading grayavaux.scm ...") (newline)
 
@@ -73,7 +74,7 @@
 (autoreal)
 (use "CoGAvAvcAuxEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvAvcAux")
 
 ;; CoGAvAvcPsdMid
@@ -115,7 +116,7 @@
 (autoreal)
 (use "CoGAvAvcPsdMidEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvAvcPsdMid")
 
 ;; CoGAvAvcMidPsd
@@ -147,7 +148,7 @@
 (autoreal)
 (use "CoGAvAvcMidPsdEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvAvcMidPsd")
 
 ;; CoGAvAvcMidMid
@@ -170,7 +171,7 @@
 (autoreal)
 (use "CoGAvAvcMidMidEqS")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvAvcMidMid")
 
 ;; CoGAvToAvc
@@ -405,7 +406,7 @@
 (use "CoHToReal")
 (use "y1Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvToAvc")
 
 (define eterm (proof-to-extracted-term))
@@ -447,7 +448,7 @@
 (use "RealTimesPlusIntNOneDistrLeft")
 (use "Rx")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvUMinus")
 
 ;; We now need JK.scm
@@ -466,15 +467,16 @@
 (intro 1)
 (use "InitPsdFalse")
 ;; Proof finished.
+;; (cp)
 (save "SdDisj")
 
 ;; To avoid case lengthy distinctions and achieve some clarity in the
-;; usage of J,K we could employ IntToBoole, BooleToInt, PsdInj and
+;; usage of JKOne,JKTwo we could employ IntToBoole, BooleToInt, PsdInj and
 ;; invariance axioms.  However, in the present simple case the latter
 ;; are easily provable.
 
 ;; CoGAvcSatCoIClAuxJ
-(set-goal "allnc d,e,i(Psd d -> Psd e -> Sdtwo i -> Sdtwo(J(d+e+i*2)))")
+(set-goal "allnc d,e,i(Psd d -> Psd e -> Sdtwo i -> Sdtwo(JKOne(d+e+i*2)))")
 (assume "d" "e" "i" "Psdd" "Psde" "Sdtwoi")
 (assert "exl boole1 PsdInj d boole1")
 (use "PsdInjIntro")
@@ -492,10 +494,10 @@
 (assume "ExHyp3")
 (by-assume "ExHyp3" "t" "tProp")
 (use "SdtwoInjElim"
- (pt "IntToSdtwo(J(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2))"))
-(simp (pf "J(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2)=J(d+e+i*2)"))
+ (pt "IntToSdtwo(JKOne(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2))"))
+(simp (pf "JKOne(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2)=JKOne(d+e+i*2)"))
 (use "SdtwoInjIntToSdtwo")
-;; ?^27:abs(J(d+e+i*2))<=2
+;; ?^27:abs(JKOne(d+e+i*2))<=2
 (use "JProp")
 (simp (pf "BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2=d+e+i*2"))
 (use "Truth")
@@ -508,10 +510,11 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
+;; (cp)
 (save "CoGAvcSatCoIClAuxJ")
 
 ;; CoGAvcSatCoIClAuxK
-(set-goal "allnc d,e,i(Psd d -> Psd e -> Sdtwo i -> Sd(K(d+e+i*2)))")
+(set-goal "allnc d,e,i(Psd d -> Psd e -> Sdtwo i -> Sd(JKTwo(d+e+i*2)))")
 (assume "d" "e" "i" "Psdd" "Psde" "Sdtwoi")
 (assert "exl boole1 PsdInj d boole1")
 (use "PsdInjIntro")
@@ -529,10 +532,10 @@
 (assume "ExHyp3")
 (by-assume "ExHyp3" "t" "tProp")
 (use "SdInjElim"
-     (pt "IntToSd(K(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2))"))
-(simp (pf "K(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2)=K(d+e+i*2)"))
+     (pt "IntToSd(JKTwo(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2))"))
+(simp (pf "JKTwo(BooleToInt boole1+BooleToInt boole2+SdtwoToInt t*2)=JKTwo(d+e+i*2)"))
 (use "SdInjIntToSd")
-;; ?^27:abs(K(d+e+i*2))<=1
+;; ?^27:abs(JKTwo(d+e+i*2))<=1
 (use "KProp")
 ;; ?^28:abs(d+e+i*2)<=6
 (use "IntLeTrans" (pt "IntP 2+IntP 4"))
@@ -569,7 +572,7 @@
 (simp "SdtwoInjIdInst")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvcSatCoIClAuxK")
 
 (define eterm (proof-to-extracted-term))
@@ -577,10 +580,10 @@
 ;; (pp neterm)
 
 ;; [boole,boole0,t]
-;;  IntToSd(K(BooleToInt boole+BooleToInt boole0+SdtwoToInt t*2))
+;;  IntToSd(JKTwo(BooleToInt boole+BooleToInt boole0+SdtwoToInt t*2))
 
 ;; SdtwoPsdToSdtwoJ
-(set-goal "allnc i,d(Sdtwo i -> Psd d -> Sdtwo(J(d+i*2)))")
+(set-goal "allnc i,d(Sdtwo i -> Psd d -> Sdtwo(JKOne(d+i*2)))")
 (assume "i" "d" "Sdtwoi")
 (elim "Sdtwoi")
 ;; 3-7
@@ -629,11 +632,11 @@
 (ng)
 (use "InitSdtwoLT")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoPsdToSdtwoJ")
 
 ;; SdtwoToSdtwoJ
-(set-goal "allnc i(Sdtwo i -> Sdtwo(J(i*2)))")
+(set-goal "allnc i(Sdtwo i -> Sdtwo(JKOne(i*2)))")
 (assume "i" "Sdtwoi")
 (elim "Sdtwoi")
 ;; 3-7
@@ -652,11 +655,11 @@
 (ng)
 (use "InitSdtwoMT")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoToSdtwoJ")
 
 ;; SdtwoPsdToSdK
-(set-goal "allnc i,d(Sdtwo i -> Psd d -> Sd(K(d+i*2)))")
+(set-goal "allnc i,d(Sdtwo i -> Psd d -> Sd(JKTwo(d+i*2)))")
 (assume "i" "d" "Sdtwoi")
 (elim "Sdtwoi")
 ;; 3-7
@@ -705,11 +708,11 @@
 (ng)
 (use "InitSdSdL")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoPsdToSdK")
 
 ;; SdtwoToSdK
-(set-goal "allnc i(Sdtwo i -> Sd(K(i*2)))")
+(set-goal "allnc i(Sdtwo i -> Sd(JKTwo(i*2)))")
 (assume "i" "Sdtwoi")
 (elim "Sdtwoi")
 ;; 3-7
@@ -728,13 +731,13 @@
 (ng)
 (use "InitSdSdL")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "SdtwoToSdK")
 
 ;; CoIAvcSatCoIClAux 
 (set-goal "all x,y,d,e,i(Real x -> Real y ->
  (1#4)*((1#2)*(x+d)+(1#2)*(y+e)+i)===
- (1#2)*((1#4)*(x+y+J(d+e+i*2))+K(d+e+i*2)))")
+ (1#2)*((1#4)*(x+y+JKOne(d+e+i*2))+JKTwo(d+e+i*2)))")
 (cases)
 (assume "as" "M")
 (cases)
@@ -774,7 +777,7 @@
 ;;   n
 ;; -----------------------------------------------------------------------------
 ;; ?^34:(1#4)*((1#2)*(as n+d)+(1#2)*(bs n+e)+i)==
-;;      (1#2)*((1#4)*(as n+bs n+J(d+e+i*2))+K(d+e+i*2))
+;;      (1#2)*((1#4)*(as n+bs n+JKOne(d+e+i*2))+JKTwo(d+e+i*2))
 (simprat "RatTimesPlusDistr")
 (simprat "RatTimesPlusDistr")
 (simprat "RatTimesPlusDistr")
@@ -788,7 +791,7 @@
 (simprat "RatTimesPlusDistr")
 (ng)
 ;; ?^46:(1#8)*as n+(d#8)+(1#8)*bs n+(e#8)+(i#4)==
-;;      (1#8)*as n+(1#8)*bs n+(J(d+e+i*2)#8)+(K(d+e+i*2)#2)
+;;      (1#8)*as n+(1#8)*bs n+(JKOne(d+e+i*2)#8)+(JKTwo(d+e+i*2)#2)
 (assert "(1#8)*as n+(d#8)+(1#8)*bs n+(e#8)+(i#4)=
          (1#8)*as n+((d#8)+(1#8)*bs n+(e#8)+(i#4))")
  (ng)
@@ -796,8 +799,8 @@
 (assume "EqHyp1")
 (simp "EqHyp1")
 (drop "EqHyp1")
-(assert "(1#8)*as n+(1#8)*bs n+(J(d+e+i*2)#8)+(K(d+e+i*2)#2)==
-         (1#8)*as n+((1#8)*bs n+(J(d+e+i*2)#8)+(K(d+e+i*2)#2))")
+(assert "(1#8)*as n+(1#8)*bs n+(JKOne(d+e+i*2)#8)+(JKTwo(d+e+i*2)#2)==
+         (1#8)*as n+((1#8)*bs n+(JKOne(d+e+i*2)#8)+(JKTwo(d+e+i*2)#2))")
  (ng)
  (use "Truth")
 (assume "EqvHyp2")
@@ -815,7 +818,7 @@
 (simp "<-" "RatPlusAssoc")
 (use "RatPlusCompat")
 (use "Truth")
-;; ?^70:(d#8)+((e#8)+(i#4))==(J(d+e+i*2)#8)+(K(d+e+i*2)#2)
+;; ?^70:(d#8)+((e#8)+(i#4))==(JKOne(d+e+i*2)#8)+(JKTwo(d+e+i*2)#2)
 (assert "(i#4)==(i*2#8)")
  (ng)
  (simp "<-" "IntTimesAssoc")
@@ -823,18 +826,18 @@
 (assume "EqvHyp4")
 (simprat "EqvHyp4")
 (drop "EqvHyp4")
-(assert "(K(d+e+i*2)#2)==(K(d+e+i*2)*4#8)")
+(assert "(JKTwo(d+e+i*2)#2)==(JKTwo(d+e+i*2)*4#8)")
  (ng)
  (simp "<-" "IntTimesAssoc")
  (use "Truth")
 (assume "EqvHyp5")
 (simprat "EqvHyp5")
 (drop "EqvHyp5")
-;; ?^84:(d#8)+((e#8)+(i*2#8))==(J(d+e+i*2)#8)+(K(d+e+i*2)*4#8)
+;; ?^84:(d#8)+((e#8)+(i*2#8))==(JKOne(d+e+i*2)#8)+(JKTwo(d+e+i*2)*4#8)
 (simprat "<-" "RatEqvConstrPlus")
 (simprat "<-" "RatEqvConstrPlus")
 (simprat "<-" "RatEqvConstrPlus")
-(assert "all k k=J k+K k*4")
+(assert "all k k=JKOne k+JKTwo k*4")
  (assume "k")
  (simp "IntPlusComm")
  (use "KJProp")
@@ -843,7 +846,7 @@
 (ng)
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIAvcSatCoIClAux")
 
 ;; CoGAvcSatCoICl
@@ -865,8 +868,8 @@
 (assume "CoGClosureInstyLeft")
 (by-assume "CoGClosureInstyLeft" "e" "eProp")
 (by-assume "eProp" "y1" "ey1Prop")
-(intro 0 (pt "J(d+e+i*2)"))
-(intro 0 (pt "K(d+e+i*2)"))
+(intro 0 (pt "JKOne(d+e+i*2)"))
+(intro 0 (pt "JKTwo(d+e+i*2)"))
 (intro 0 (pt "x1* ~d"))
 (intro 0 (pt "y1* ~e"))
 (split)
@@ -876,7 +879,7 @@
 ;;   {d}  {x1}  dx1Prop:Psd d andd CoG x1 andl x===(1#2)*(x1+IntN 1)* ~d
 ;;   {e}  {y1}  ey1Prop:Psd e andd CoG y1 andl y===(1#2)*(y1+IntN 1)* ~e
 ;; -----------------------------------------------------------------------------
-;; ?_31:Sdtwo(J(d+e+i*2))
+;; ?_31:Sdtwo(JKOne(d+e+i*2))
 (use "CoGAvcSatCoIClAuxJ")
 (use "dx1Prop")
 (use "ey1Prop")
@@ -903,7 +906,7 @@
 ;;   {d}  {x1}  dx1Prop:Psd d andd CoG x1 andl x===(1#2)*(x1+IntN 1)* ~d
 ;;   {e}  {y1}  ey1Prop:Psd e andd CoG y1 andl y===(1#2)*(y1+IntN 1)* ~e
 ;; -----------------------------------------------------------------------------
-;; ?^47:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1* ~d+y1* ~e+J(d+e+i*2))+K(d+e+i*2))
+;; ?^47:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1* ~d+y1* ~e+JKOne(d+e+i*2))+JKTwo(d+e+i*2))
 (use "RealEqTrans" (pt "(1#4)*((1#2)*(x1* ~d+d)+(1#2)*(y1* ~e+e)+i)"))
 (use "RealTimesCompat")
 (use "RealEqRefl")
@@ -929,7 +932,7 @@
 ;;   {e}  {y1}  ey1Prop:Psd e andd CoG y1 andl y===(1#2)*(y1+IntN 1)* ~e
 ;; -----------------------------------------------------------------------------
 ;; ?^52:(1#4)*((1#2)*(x1* ~d+d)+(1#2)*(y1* ~e+e)+i)===
-;;      (1#2)*((1#4)*(x1* ~d+y1* ~e+J(d+e+i*2))+K(d+e+i*2))
+;;      (1#2)*((1#4)*(x1* ~d+y1* ~e+JKOne(d+e+i*2))+JKTwo(d+e+i*2))
 (use "CoIAvcSatCoIClAux")
 (use "RealTimesReal")
 (use "CoGToReal")
@@ -943,17 +946,17 @@
 (drop "CoGClosureInsty")
 (assume "CoGClosureInstyRight")
 (by-assume "CoGClosureInstyRight" "y1" "y1Prop")
-(intro 0 (pt "J(d+i*2)"))
-(intro 0 (pt "K(d+i*2)"))
+(intro 0 (pt "JKOne(d+i*2)"))
+(intro 0 (pt "JKTwo(d+i*2)"))
 (intro 0 (pt "x1* ~d"))
 (intro 0 (pt "y1"))
 (split)
-;; ?_86:Sdtwo(J(d+i*2))
+;; ?_86:Sdtwo(JKOne(d+i*2))
 (use "SdtwoPsdToSdtwoJ")
 (use "Sdtwoi")
 (use "dx1Prop")
 (split)
-;; ?_90:Sd(K(d+i*2))
+;; ?_90:Sd(JKTwo(d+i*2))
 (use "SdtwoPsdToSdK")
 (use "Sdtwoi")
 (use "dx1Prop")
@@ -971,12 +974,12 @@
 ;;   {d}  {x1}  dx1Prop:Psd d andd CoG x1 andl x===(1#2)*(x1+IntN 1)* ~d
 ;;   {y1}  y1Prop:CoH y1 andl y===(1#2)*y1
 ;; -----------------------------------------------------------------------------
-;; ?^100:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1* ~d+y1+J(d+i*2))+K(d+i*2))
+;; ?^100:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1* ~d+y1+JKOne(d+i*2))+JKTwo(d+i*2))
 
 ;; We had CoIAvcSatCoIClAux
 ;; "all x,y,d,e,i(Real x -> Real y ->
 ;;  (1#4)*((1#2)*(x+d)+(1#2)*(y+e)+i)===
-;;  (1#2)*((1#4)*(x+y+J(d+e+i*2))+K(d+e+i*2)))"
+;;  (1#2)*((1#4)*(x+y+JKOne(d+e+i*2))+JKTwo(d+e+i*2)))"
 ;; Strategy for uses of CoIAvcSatCoIClAux : using RealEqTrans bring
 ;; the goal in in the form required by CoIAvcSatCoIClAux .  Then use
 ;; CoGAvUMinus and RealPlusZero to prove the rest.
@@ -1009,7 +1012,7 @@
 ;;   {y1}  y1Prop:CoH y1 andl y===(1#2)*y1
 ;; -----------------------------------------------------------------------------
 ;; ?^103:(1#4)*((1#2)*(x1* ~d+d)+(1#2)*(y1+0)+i)===
-;;       (1#2)*((1#4)*(x1* ~d+y1+J(d+i*2))+K(d+i*2))
+;;       (1#2)*((1#4)*(x1* ~d+y1+JKOne(d+i*2))+JKTwo(d+i*2))
 (use-with "CoIAvcSatCoIClAux" (pt "x1* ~d") (pt "y1") (pt "d")
 	  (pt "0") (pt "i") "?" "?")
 (use "RealTimesReal")
@@ -1029,17 +1032,17 @@
 (assume "CoGClosureInstyLeft")
 (by-assume "CoGClosureInstyLeft" "e" "eProp")
 (by-assume "eProp" "y1" "ey1Prop")
-(intro 0 (pt "J(e+i*2)"))
-(intro 0 (pt "K(e+i*2)"))
+(intro 0 (pt "JKOne(e+i*2)"))
+(intro 0 (pt "JKTwo(e+i*2)"))
 (intro 0 (pt "x1"))
 (intro 0 (pt "y1* ~e"))
 (split)
-;; ?_151:Sdtwo(J(e+i*2))
+;; ?_151:Sdtwo(JKOne(e+i*2))
 (use "SdtwoPsdToSdtwoJ")
 (use "Sdtwoi")
 (use "ey1Prop")
 (split)
-;; ?_155:Sd(K(e+i*2))
+;; ?_155:Sd(JKTwo(e+i*2))
 (use "SdtwoPsdToSdK")
 (use "Sdtwoi")
 (use "ey1Prop")
@@ -1057,7 +1060,7 @@
 ;;   {x1}  x1Prop:CoH x1 andl x===(1#2)*x1
 ;;   {e}  {y1}  ey1Prop:Psd e andd CoG y1 andl y===(1#2)*(y1+IntN 1)* ~e
 ;; -----------------------------------------------------------------------------
-;; ?^163:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1+y1* ~e+J(e+i*2))+K(e+i*2))
+;; ?^163:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1+y1* ~e+JKOne(e+i*2))+JKTwo(e+i*2))
 (use "RealEqTrans" (pt "(1#4)*((1#2)*(x1+0)+(1#2)*(y1* ~e+e)+i)"))
 (use "RealTimesCompat")
 (use "RealEqRefl")
@@ -1087,7 +1090,7 @@
 ;;   {e}  {y1}  ey1Prop:Psd e andd CoG y1 andl y===(1#2)*(y1+IntN 1)* ~e
 ;; -----------------------------------------------------------------------------
 ;; ?^168:(1#4)*((1#2)*(x1+0)+(1#2)*(y1* ~e+e)+i)===
-;;       (1#2)*((1#4)*(x1+y1* ~e+J(e+i*2))+K(e+i*2))
+;;       (1#2)*((1#4)*(x1+y1* ~e+JKOne(e+i*2))+JKTwo(e+i*2))
 (use-with "CoIAvcSatCoIClAux" (pt "x1") (pt "y1* ~e") (pt "0")
 	  (pt "e") (pt "i") "?" "?")
 (use "CoHToReal")
@@ -1100,16 +1103,16 @@
 (drop "CoGClosureInsty")
 (assume  "CoGClosureInstyRight")
 (by-assume  "CoGClosureInstyRight" "y1" "y1Prop")
-(intro 0 (pt "J(i*2)"))
-(intro 0 (pt "K(i*2)"))
+(intro 0 (pt "JKOne(i*2)"))
+(intro 0 (pt "JKTwo(i*2)"))
 (intro 0 (pt "x1"))
 (intro 0 (pt "y1"))
 (split)
-;; ?_204:Sdtwo(J(i*2))
+;; ?_204:Sdtwo(JKOne(i*2))
 (use "SdtwoToSdtwoJ")
 (use "Sdtwoi")
 (split)
-;; ?_207:Sd(K(i*2))
+;; ?_207:Sd(JKTwo(i*2))
 (use "SdtwoToSdK")
 (use "Sdtwoi")
 (split)
@@ -1124,7 +1127,7 @@
 ;;   {x1}  x1Prop:CoH x1 andl x===(1#2)*x1
 ;;   {y1}  y1Prop:CoH y1 andl y===(1#2)*y1
 ;; -----------------------------------------------------------------------------
-;; ?^214:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1+y1+J(i*2))+K(i*2))
+;; ?^214:(1#4)*(x+y+i)===(1#2)*((1#4)*(x1+y1+JKOne(i*2))+JKTwo(i*2))
 (use "RealEqTrans" (pt "(1#4)*((1#2)*(x1+0)+(1#2)*(y1+0)+i)"))
 (use "RealTimesCompat")
 (use "RealEqRefl")
@@ -1157,7 +1160,7 @@
 ;;   {x1}  x1Prop:CoH x1 andl x===(1#2)*x1
 ;;   {y1}  y1Prop:CoH y1 andl y===(1#2)*y1
 ;; -----------------------------------------------------------------------------
-;; 217:(1#4)*((1#2)*(x1+0)+(1#2)*(y1+0)+i)===(1#2)*((1#4)*(x1+y1+J(i*2))+K(i*2))
+;; 217:(1#4)*((1#2)*(x1+0)+(1#2)*(y1+0)+i)===(1#2)*((1#4)*(x1+y1+JKOne(i*2))+JKTwo(i*2))
 
 (use-with "CoIAvcSatCoIClAux"  (pt "x1") (pt "y1") (pt "0") (pt "0") (pt "i")
 	  "?" "?")
@@ -1166,7 +1169,7 @@
 (use "CoHToReal")
 (use "y1Prop")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvcSatCoICl")
 
 (define eterm (proof-to-extracted-term))
@@ -1178,10 +1181,10 @@
 
 ;; [t,ag,ag0][case (DesYprod ag)
 ;;    (InL bg -> [case (DesYprod ag0)
-;;      (InL bg0 -> IntToSdtwo(J(BooleToInt clft bg+
+;;      (InL bg0 -> IntToSdtwo(JKOne(BooleToInt clft bg+
 ;;                               BooleToInt clft bg0+
 ;;                               SdtwoToInt t*2))pair 
-;;                  IntToSd(K(BooleToInt clft bg+
+;;                  IntToSd(JKTwo(BooleToInt clft bg+
 ;;                            BooleToInt clft bg0+
 ;;                            SdtwoToInt t*2))pair 
 ;;      cCoGPsdTimes crht bg(cPsdUMinus clft bg)pair 
@@ -1195,7 +1198,7 @@
 ;;                 cSdtwoPsdToSdK t clft bg pair 
 ;;                 cCoHToCoG ah pair
 ;;                 cCoGPsdTimes crht bg(cPsdUMinus clft bg))
-;;      (InR ah0 -> cSdtwoToSdtwoJ t pair 
+;;      (InR ah0 -> cSdtwoToSdtwoJK t pair 
 ;;                  cSdtwoToSdK t pair
 ;;                  cCoHToCoG ah pair
 ;;                  cCoHToCoG ah0)])]
@@ -1233,7 +1236,7 @@
 (use "Truth")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "RealAvcBd")
 
 ;; CoGAvcToCoG
@@ -1318,7 +1321,7 @@
 (cases (pt "y1"))
 (assume "bs" "N" "y1Def")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1397,7 +1400,7 @@
 (cases (pt "y1"))
 (assume "bs" "N" "y1Def")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1544,7 +1547,7 @@
 (cases (pt "y1"))
 (assume "bs" "N" "y1Def")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1619,7 +1622,7 @@
 (cases (pt "y1"))
 (assume "bs" "N" "y1Def")
 (cases (pt "z1"))
-(assume "cs" "L" "z1Def")
+(assume "cs" "K" "z1Def")
 (use "RealEqSIntro")
 (assume "n")
 (ng #t)
@@ -1682,7 +1685,7 @@
 (use "ixyProp")
 (use "ixyProp")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAvcToCoG")
 
 ;; cCoGAvcToCoG: sdtwo yprod ag yprod ag=>ag
@@ -1722,7 +1725,7 @@
 (use "CoGx")
 (use "CoGy")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGAverage")
 
 (define CoGAverage-eterm (proof-to-extracted-term))
@@ -1731,3 +1734,10 @@
 
 ;; [ag,ag0]cCoGAvcToCoG(cCoGAvToAvc ag ag0)
 
+(display-animation)
+
+'("cCoHClause" "cCoGClause" "cIntHalfDsdToSd" "cIntTimesSdtwoPsdToSdtwo"
+  "cPsdToBooleToIntValue" "cPsdInjElim" "cPsdInjIntro"
+  "cSdtwoToSdtwoToIntValue" "cSdtwoInjElim" "cSdtwoInjIntro"
+  "cCoEqPSdtwoClause" "cCoTotalSdtwoClause" "cSdInjElim"
+  "cSdInjIntro" "cCoEqPSdClause" "cCoTotalSdClause")
