@@ -1,4 +1,4 @@
-;; 2025-10-19.  axiom.scm
+;; 2026-02-01.  axiom.scm
 
 ;; 8. Assumption variables and axioms
 ;; ==================================
@@ -189,6 +189,7 @@
 
 (define (aconst-to-formula aconst)
   (let* ((inst-formula (aconst-to-inst-formula aconst))
+	 (nc-aconst? (formula-of-nulltype? inst-formula))
 	 (name (aconst-to-name aconst))
 	 (free
 	  (if (initial-substring? "Gfp" name)
@@ -201,7 +202,9 @@
 			   (first-args (rdc args)))
 		      (map term-in-var-form-to-var first-args))))
 	      (formula-to-free inst-formula))))
-    (apply mk-allnc (append free (list inst-formula)))))
+    ;; (apply mk-allnc (append free (list inst-formula)))))
+    (apply (if nc-aconst? mk-all mk-allnc)
+	   (append free (list inst-formula)))))
 
 ;; Code discarded 2020-12-18
 ;; (define (aconst-to-formula aconst)
@@ -1849,7 +1852,8 @@
 	 (new-var (type-to-new-var tvar var))
 	 (arity (make-arity tvar))
 	 (pvar (if (nulltype? (cterm-to-formula cterm))
-		   (arity-to-new-pvar arity)
+		   (arity-to-new-harrop-pvar arity)
+		   ;; (arity-to-new-pvar arity)
 		   (arity-to-new-general-pvar arity)))
 	 (predicate-formula
 	  (make-predicate-formula pvar (make-term-in-var-form new-var)))
@@ -1876,13 +1880,15 @@
 	 (new-var (type-to-new-var tvar var))
 	 (arity1 (make-arity tvar))
 	 (pvar1 (if (nulltype? (cterm-to-formula cterm1))
-		    (arity-to-new-pvar arity1)
+		    (arity-to-new-harrop-pvar arity1)
+		    ;; (arity-to-new-pvar arity1)
 		    (arity-to-new-general-pvar arity1)))
 	 (predicate-formula1
 	  (make-predicate-formula pvar1 (make-term-in-var-form new-var)))
 	 (arity2 (make-arity))
 	 (pvar2 (if (nulltype? (cterm-to-formula cterm2))
-		    (arity-to-new-pvar arity2)
+		    (arity-to-new-harrop-pvar arity2)
+		    ;; (arity-to-new-pvar arity2)
 		    (arity-to-new-general-pvar arity2)))
 	 (predicate-formula2 (make-predicate-formula pvar2))
 	 (imp-formula
@@ -2256,8 +2262,10 @@
 	  (if ;IMR case
 	   (apply and-op (map mr-idpredconst-name? rel-idpc-names))
 	   (map (lambda (new-var-list uninst-elim-formula-in-imp-form)
-	 	  (make-allnc (car (reverse new-var-list)) ;change only here
-	 		      uninst-elim-formula-in-imp-form))
+	 	  (make-all (car (reverse new-var-list)) ;change only here
+	 		    uninst-elim-formula-in-imp-form))
+	 	  ;; (make-allnc (car (reverse new-var-list)) ;change only here
+	 	  ;; 	      uninst-elim-formula-in-imp-form))
 	 	new-var-lists uninst-elim-formulas-in-imp-form)
 	   uninst-elim-formulas-in-imp-form))
 	 (arg-lists (map predicate-form-to-args prems))
@@ -2478,7 +2486,8 @@
 		      (else (myerror "and-ex-fla-to-shortened-fla"
 				     "unexpected formula" fla))))))
 	       (apply
-		mk-allnc ;was mk-all
+		(if nc-coidpc? mk-all mk-allnc)
+		;; mk-allnc ;was mk-all
 		(append
 		 vars (list (make-imp
 			     (apply make-predicate-formula
@@ -2553,7 +2562,8 @@
 				(myerror "ord, orl or ornc form expected"
 					 disj)))))
 		   (apply
-		    mk-allnc ;was mk-all
+		    (if nc-coidpc? mk-all mk-allnc)
+		    ;; mk-allnc ;was mk-all
 		    (append vars (list (make-imp right-disjunct str-concl))))))
 	       prelim-subst-sorted-shortened-coclauses))
 	 (uninst-gfp-formulas
@@ -3422,6 +3432,9 @@
 		    shortened-relevant-gas)))))
 
 ;; Added 2025-10-07.
+
+;; (add-program-constant "StarOne" (py "alpha@@beta=>alpha"))
+;; (add-program-constant "StarTwo" (py "alpha@@beta=>beta"))
 
 (define boole-alltotal-intro-aconst
   (let* ((type (make-alg "boole"))
