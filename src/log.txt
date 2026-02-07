@@ -1,4 +1,4 @@
-Done locally in dev branch 2026-02-07
+Done in dev branch 2026-02-07
 
 In src/init.scm
 
