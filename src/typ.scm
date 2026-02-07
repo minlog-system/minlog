@@ -1,4 +1,4 @@
-;; 2025-05-27.  typ.scm
+;; 2026-01-23.  typ.scm
 ;; 2. Types
 ;; ========
 
@@ -690,7 +690,67 @@
        (make-term-in-pair-form inhableft inhabright)))
     (else (myerror "type-to-total-inhab" "type expected" type))))
 
-;; End  additions 2025-10-07
+;; End additions 2025-10-07
+
+;; Added 2026-01-23
+
+;; For a type alpha_0 ysum alpha_1 ysum ... ysum alpha_n and i<=n we
+;; define a term (injterm types index) denoting the injection of an
+;; object of type alpha_i into the sum type.  This uses functions
+;; (make-inl-term type0 type1) and (make-inr-term type0 type1)
+
+(define (make-inl-term type0 type1)
+  (if (not (type? type0)) (myerror "make-inl-term" "type expected" type0))
+  (if (not (type? type1)) (myerror "make-inl-term" "type expected" type1))
+  (let* ((const (constr-name-to-constr "InL"))
+	 (tvars (const-to-tvars const)) ;alpha1, alpha2
+	 (tsubst (make-substitution tvars (list type0 type1)))
+	 (subst-const (const-substitute const tsubst #f)))
+    (make-term-in-const-form subst-const)))
+
+;; (pp (make-inl-term (py "alpha") (py "beta")))
+;; (InL alpha beta)
+;; (pp (term-to-type (make-inl-term (py "alpha") (py "beta"))))
+;; alpha=>alpha ysum beta
+
+(define (make-inr-term type0 type1)
+  (if (not (type? type0)) (myerror "make-inr-term" "type expected" type0))
+  (if (not (type? type1)) (myerror "make-inr-term" "type expected" type1))
+  (let* ((const (constr-name-to-constr "InR"))
+	 (tvars (const-to-tvars const)) ;alpha2, alpha1
+	 (tsubst (make-substitution tvars (list type0 type1)))
+	 (subst-const (const-substitute const tsubst #f)))
+    (make-term-in-const-form subst-const)))
+
+;; (pp (make-inr-term (py "beta") (py "alpha")))
+;; (InR beta alpha)
+;; (pp (term-to-type (make-inr-term (py "beta") (py "alpha"))))
+;; beta=>alpha ysum beta
+
+(define (injterm types index)
+  (if (< (length types) index)
+      (myerror "injterm" index "should be less than" (length types)))
+  (let ((var0 (make-var (car types) -1 1 "")))
+    (if (= 1 (length types))
+	(make-term-in-abst-form var0 (make-term-in-var-form var0))
+	(if (= 0 index)
+	    (let* ((type (car types))
+		   (sumtype (apply mk-ysum (cdr types))))
+	      (make-inl-term type sumtype))	      
+	    (let* ((type (list-ref types index))
+		   (var (make-var type -1 1 ""))
+		   (prev (injterm (cdr types) (- index 1)))
+		   (appterm (make-term-in-app-form
+			     prev (make-term-in-var-form var)))
+		   (sumtype (apply mk-ysum (cdr types)))
+		   (inrterm (make-inr-term sumtype (car types))))
+	      (make-term-in-abst-form
+	       var (make-term-in-app-form inrterm appterm)))))))
+
+;; (pp (injterm (list (py "alpha0") (py "alpha1") (py "alpha2")) 0))
+;; (InL alpha0 (alpha1 ysum alpha2))
+
+;; End additions 2026-01-23
 
 ;; As an intermediate step for the display functions we use token trees.
 
