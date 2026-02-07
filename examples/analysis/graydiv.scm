@@ -1,7 +1,7 @@
-;; 2021-03-04.  examples/analysis/graydiv.scm
+;; 2025-11-07.  examples/analysis/graydiv.scm
 
-;; (load "~/git/minlog/init.scm")
-
+#|
+(load "~/git/minlog/init.scm")
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
@@ -10,18 +10,19 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-;; (set! COMMENT-FLAG #t)
-
 (load "~/git/minlog/examples/analysis/digits.scm")
 (load "~/git/minlog/examples/analysis/sdcode.scm")
 (load "~/git/minlog/examples/analysis/graycode.scm")
 (load "~/git/minlog/examples/analysis/JK.scm")
 (load "~/git/minlog/examples/analysis/grayavaux.scm")
 (load "~/git/minlog/examples/analysis/div.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(display "loading graydiv.scm ...") (newline)
+
 ;; Division for Gray code
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ======================
 
 ;; PMOneToCoG
 (set-goal "allnc x(x===1 oru x===IntN 1 -> CoG x)")
@@ -133,21 +134,21 @@
 (use "RealEqRefl")
 (realproof)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "PMOneToCoG")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [boole]
-;;  (CoRec boole=>ag boole=>ah)boole
-;;  ([boole0]
-;;    [case boole0
+;; [b]
+;;  (CoRec boole=>ag boole=>ah)b
+;;  ([b0]
+;;    [case b0
 ;;      (True -> InL(True pair InR False))
 ;;      (False -> InL(False pair InR False))])
-;;  ([boole0]
-;;    [case boole0
+;;  ([b0]
+;;    [case b0
 ;;      (True -> InL(True pair InR True))
 ;;      (False -> InL(False pair InR True))])
 
@@ -158,7 +159,7 @@
 (use "RealEqRefl")
 (use "RealRat")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGOne")
 
 (define eterm (proof-to-extracted-term))
@@ -167,12 +168,12 @@
 ;; (ppc neterm)
 
 ;; (CoRec boole=>ag boole=>ah)True
-;; ([boole]
-;;   [case boole
+;; ([b]
+;;   [case b
 ;;     (True -> InL(True pair InR False))
 ;;     (False -> InL(False pair InR False))])
-;; ([boole]
-;;   [case boole
+;; ([b]
+;;   [case b
 ;;     (True -> InL(True pair InR True))
 ;;     (False -> InL(False pair InR True))])
 
@@ -185,7 +186,7 @@
 (use "RealEqRefl")
 (use "RealRat")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGIntNOne")
 
 (define eterm (proof-to-extracted-term))
@@ -194,12 +195,12 @@
 ;; (ppc neterm)
 
 ;; (CoRec boole=>ag boole=>ah)False
-;; ([boole]
-;;   [case boole
+;; ([b]
+;;   [case b
 ;;     (True -> InL(True pair InR False))
 ;;     (False -> InL(False pair InR False))])
-;; ([boole]
-;;   [case boole
+;; ([b]
+;;   [case b
 ;;     (True -> InL(True pair InR True))
 ;;     (False -> InL(False pair InR True))])
 
@@ -252,7 +253,7 @@
 (use "RatLeToRealLe")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGShiftAux1")
 
 ;; CoGShiftAux2
@@ -306,7 +307,7 @@
 (use "RatLeToRealLe")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGShiftAux2")
 
 ;; CoGShiftAux3
@@ -327,7 +328,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGShiftAux3")
 
 ;; CoGShiftAux4
@@ -359,7 +360,7 @@
 (use "RatLeToRealLe")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGShiftAux4")
 
 ;; (set! COMMENT-FLAG #f)
@@ -882,7 +883,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGShift")
 ;; (set! COMMENT-FLAG #t)
 
@@ -893,18 +894,34 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [gb](CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
-;;  ([gb0][case gb0 (ag pair boole -> [case (DesYprod ag)
-;;        (InL bg -> InL[case bg
-;;          (boole0 pair ag0 -> [case boole0
-;;            (True -> boole pair InL cCoGIntNOne)
-;;            (False -> boole pair InL(cCoGUMinus(cCoGCompat ag0)))])])
-;;        (InR ah -> InL(boole pair InR(cCoHToCoG ah pair False)))])])
-;;  ([hb][case hb (ah pair boole -> [case (DesYprod ah)
-;;        (InL bg -> InL[case bg (boole0 pair ag -> [case boole0
-;;            (True -> boole pair InL cCoGOne)
-;;            (False -> boole pair InL(cCoGUMinus(cCoGCompat ag)))])])
-;;        (InR ah0 -> InL(boole pair InR(cCoHToCoG ah0 pair True)))])])
+;; [gb]
+;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
+;;  ([gb0]
+;;    [case gb0
+;;      (ag pair b -> 
+;;      [case (cCoGClosure ag)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGIntNOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;  ([hb]
+;;    [case hb
+;;      (ah pair b -> 
+;;      [case (cCoHClosure ah)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
 
 (animate "CoGClosure")
 (animate "CoHClosure")
@@ -912,25 +929,42 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [gb](CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
-;;  ([gb0][case gb0
-;;      (ag pair boole -> 
-;;      [case (DesYprod ag)
-;;        (InL bg -> InL[case bg
-;;          (boole0 pair ag0 -> 
-;;          [case boole0
-;;            (True -> boole pair InL cCoGIntNOne)
-;;            (False -> boole pair InL(cCoGUMinus(cCoGCompat ag0)))])])
-;;        (InR ah -> InL(boole pair InR(cCoHToCoG ah pair False)))])])
-;;  ([hb][case hb
-;;      (ah pair boole -> 
-;;      [case (DesYprod ah)
-;;        (InL bg -> InL[case bg
-;;          (boole0 pair ag -> 
-;;          [case boole0
-;;            (True -> boole pair InL cCoGOne)
-;;            (False -> boole pair InL(cCoGUMinus(cCoGCompat ag)))])])
-;;        (InR ah0 -> InL(boole pair InR(cCoHToCoG ah0 pair True)))])])
+;; [gb]
+;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
+;;  ([gb0]
+;;    [case gb0
+;;      (ag pair b -> 
+;;      [case [case (DesYprod ag)
+;;               (InL bg -> 
+;;               InL
+;;               ([case bg (b0 pair ag0 -> b0)]pair[case bg (b0 pair ag0 -> ag0)]))
+;;               (InR ah -> InR ah)]
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGIntNOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;  ([hb]
+;;    [case hb
+;;      (ah pair b -> 
+;;      [case [case (DesYprod ah)
+;;               (InL bg -> 
+;;               InL
+;;               ([case bg (b0 pair ag -> b0)]pair[case bg (b0 pair ag -> ag)]))
+;;               (InR ah -> InR ah)]
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
 
 (deanimate "CoGClosure")
 (deanimate "CoHClosure")
@@ -960,13 +994,42 @@
 (use "Truth")
 (use "x=y+1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGNegToCoGPlusOne")
 
 (define eterm (proof-to-extracted-term))
 (animate "CoGShift")
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
+
+;; [ag]
+;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)(ag pair True)
+;;  ([gb]
+;;    [case gb
+;;      (ag0 pair b -> 
+;;      [case (cCoGClosure ag0)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGIntNOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;  ([hb]
+;;    [case hb
+;;      (ah pair b -> 
+;;      [case (cCoHClosure ah)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
 
 (deanimate "CoGShift")
 
@@ -1006,13 +1069,44 @@
 (use "x=y+ ~1")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGPosToCoGMinusOne")
 
 (define eterm (proof-to-extracted-term))
 (animate "CoGShift")
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
+
+;; [ag]
+;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)
+;;  (cCoGUMinus(cCoGCompat ag)pair False)
+;;  ([gb]
+;;    [case gb
+;;      (ag0 pair b -> 
+;;      [case (cCoGClosure ag0)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGIntNOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;  ([hb]
+;;    [case hb
+;;      (ah pair b -> 
+;;      [case (cCoHClosure ah)
+;;        (InL bg -> 
+;;        InL
+;;        [case bg
+;;          (b0 pair ag -> 
+;;          [case b0
+;;            (True -> [ag0]b pair InL cCoGOne)
+;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          ag)])
+;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
+
 (deanimate "CoGShift")
 
 ;; As for CoGShift, but with (cCoGUMinus(cCoGCompat ag)pair False)
@@ -1165,17 +1259,20 @@
 (use "CoHToCoG")
 (use "CoHx1")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGToCoGDouble")
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [ag][case (DesYprod ag)
-;;    (InL bg -> [case bg (boole pair ag0 -> [case boole
-;;        (True -> cCoGCompat(
-;;                  cCoGNegToCoGPlusOne(cCoGUMinus(cCoGCompat ag0))))
+;; [ag]
+;;  [case (cCoGClosure ag)
+;;    (InL bg -> 
+;;    [case bg
+;;      (b pair ag0 -> 
+;;      [case b
+;;        (True -> cCoGCompat(cCoGNegToCoGPlusOne(cCoGUMinus(cCoGCompat ag0))))
 ;;        (False -> cCoGCompat(cCoGPosToCoGMinusOne ag0))])])
 ;;    (InR ah -> cCoGCompat(cCoHToCoG ah))]
 
@@ -1210,7 +1307,7 @@
 (use "Truth")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGToCoGQuad")
 
 (define eterm (proof-to-extracted-term))
@@ -1265,7 +1362,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGDivSatCoIClAuxR")
 
 (define eterm (proof-to-extracted-term))
@@ -1315,7 +1412,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGDivSatCoIClAuxL")
 
 (define eterm (proof-to-extracted-term))
@@ -1804,7 +1901,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGDivSatCoICl")
 ;; (set! COMMENT-FLAG #t)
 
@@ -1812,22 +1909,70 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
+;; [ag,ag0] 
+;;  [case (cCoGClosure ag)
+;;    (InL bg -> 
+;;    [case bg
+;;      (b pair ag1 -> 
+;;      [case b
+;;        (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
+;;        (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
+;;    (InR ah -> 
+;;    [case (cCoHClosure ah)
+;;      (InL bg -> 
+;;      [case bg
+;;        (b pair ag1 -> 
+;;        [case b
+;;          (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
+;;          (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
+;;      (InR ah0 -> 
+;;      [case (cCoHClosure ah0)
+;;        (InL bg -> 
+;;        [case bg
+;;          (b pair ag1 -> 
+;;          [case b
+;;            (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
+;;            (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
+;;        (InR ah1 -> SdM pair cCoGToCoGDouble ag)])])]
+
 (animate "CoGClosure")
 (animate "CoHClosure")
 
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [ag,ag0][case (DesYprod ag)
-;;    (InL bg -> [case bg (boole pair ag1 -> [case boole
+;; [ag,ag0]
+;;  [case [case (DesYprod ag)
+;;           (InL bg -> 
+;;           InL([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
+;;           (InR ah -> InR ah)]
+;;    (InL bg -> 
+;;    [case bg
+;;      (b pair ag1 -> 
+;;      [case b
 ;;        (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;        (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
-;;    (InR ah -> [case (DesYprod ah)
-;;      (InL bg -> [case bg (boole pair ag1 -> [case boole
+;;    (InR ah -> 
+;;    [case [case (DesYprod ah)
+;;             (InL bg -> 
+;;             InL([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
+;;             (InR ah -> InR ah)]
+;;      (InL bg -> 
+;;      [case bg
+;;        (b pair ag1 -> 
+;;        [case b
 ;;          (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;          (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
-;;      (InR ah0 -> [case (DesYprod ah0)
-;;        (InL bg -> [case bg (boole pair ag1 -> [case boole
+;;      (InR ah0 -> 
+;;      [case [case (DesYprod ah0)
+;;               (InL bg -> 
+;;               InL
+;;               ([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
+;;               (InR ah -> InR ah)]
+;;        (InL bg -> 
+;;        [case bg
+;;          (b pair ag1 -> 
+;;          [case b
 ;;            (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;            (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;        (InR ah1 -> SdM pair cCoGToCoGDouble ag)])])]
@@ -2168,7 +2313,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGDivAux")
 ;; (set! COMMENT-FLAG #t)
 
@@ -2176,18 +2321,20 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [ag,ag0](CoRec ag=>ag ah=>ah)ag0
-;;  ([ag1][case (cCoGDivSatCoICl ag1 ag)
-;;      (s pair ag2 -> [case (cSdDisj s)
+;; [ag,ag0]
+;;  (CoRec ag=>ag ah=>ah)ag0
+;;  ([ag1]
+;;    [case (cCoGDivSatCoICl ag1 ag)
+;;      (s pair ag2 -> 
+;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag2)))
-;;        (Inr boole ->
-;;          InL(boole pair
-;;              InR(cCoGPsdTimes ag2(cPsdUMinus boole))))])])
-;;  ([ah][case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
-;;      (s pair ag1 -> [case (cSdDisj s)
+;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag2(cPsdUMinus b))))])])
+;;  ([ah]
+;;    [case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
+;;      (s pair ag1 -> 
+;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag1)))
-;;        (Inr boole -> InL(boole pair
-;;                          InR(cCoGPsdTimes ag1 boole)))])])
+;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag1 b)))])])
 
 ;; CoGDiv
 (set-goal
@@ -2215,27 +2362,30 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoGDiv")
 
 (define CoGDiv-eterm (proof-to-extracted-term))
 (define CoGDiv-neterm (rename-variables (nt eterm)))
 ;; (ppc CoGDiv-neterm)
 
-;; [ag,ag0](CoRec ag=>ag ah=>ah)ag0
-;;  ([ag1][case (cCoGDivSatCoICl ag1 ag)
-;;      (s pair ag2 -> [case (cSdDisj s)
+;; [ag,ag0]
+;;  (CoRec ag=>ag ah=>ah)ag0
+;;  ([ag1]
+;;    [case (cCoGDivSatCoICl ag1 ag)
+;;      (s pair ag2 -> 
+;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag2)))
-;;        (Inr boole ->
-;; 	    InL(boole pair InR(cCoGPsdTimes ag2(cPsdUMinus boole))))])])
-;;  ([ah][case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
-;;      (s pair ag1 -> [case (cSdDisj s)
+;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag2(cPsdUMinus b))))])])
+;;  ([ah]
+;;    [case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
+;;      (s pair ag1 -> 
+;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag1)))
-;;        (Inr boole -> InL(boole pair InR(cCoGPsdTimes ag1 boole)))])])
+;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag1 b)))])])
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Haskell translation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ===================
 
 ;; terms-to-haskell-program (written by Fredrik Nordvall-Forsberg)
 ;; generates a Haskell file (here graydivtest.hs).  To run it, in a
