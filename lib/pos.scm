@@ -6075,6 +6075,17 @@
 ;; (cp)
 (save "PosLeMonNatToPos")
 
+;; PosLeMoncNatPos
+(set-goal "all n,m(n<=m -> cNatPos n<=cNatPos m)")
+(assume "n" "m" "n<=m")
+(simp "NatPosExFree")
+(simp "NatPosExFree")
+(use "PosLeMonNatToPos")
+(use "n<=m")
+;; Proof finished.
+;; (cdp)
+(save "PosLeMoncNatPos")
+
 ;; NatEvenTwoExp
 (set-goal "all n(Zero<n -> NatEven(PosToNat(2**n)))")
 (cases)
