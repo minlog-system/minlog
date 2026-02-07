@@ -1,4 +1,4 @@
-;; 2021-03-24.  examples/analysis/sddiv.scm
+;; 2025-10-24.  examples/analysis/sddiv.scm
 ;; Uses material from Franziskus Wiesnet's Master thesis
 
 ;; (load "~/git/minlog/init.scm")
@@ -1624,6 +1624,7 @@
 (use "0<y")
 (use "RealPosToPosAbs")
 (use "0<y")
+(use "RealPosToPosAbs")
 (use "0<y")
 (autoreal)
 (use "RealTimesUDivR")
