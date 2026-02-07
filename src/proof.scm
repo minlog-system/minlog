@@ -1,4 +1,4 @@
-;; 2025-10-16.  proof.scm
+;; 2026-01-21.  proof.scm
 ;; 10. Proofs
 ;; ==========
 
@@ -874,47 +874,98 @@
 				       (proof-in-aconst-form-to-aconst
 					final-op)))))))))))
 
-(define (make-proof-in-andd-elim-left-form andd-proof)
-  (let* ((fla (proof-to-formula andd-proof))
-	 (left (if (andd-form? fla)
-		   (andd-form-to-left fla)
-		   (myerror "make-proof-in-andd-elim-left-form"
-			    "andd form expected" fla)))
-	 (right (andd-form-to-right fla))
-	 (free (formula-to-free fla))
-	 (avar1 (formula-to-new-avar left))
-	 (avar2 (formula-to-new-avar right))
-	 (imp-fla (make-imp fla left))
-	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla)))
-    (apply mk-proof-in-elim-form
-	   (make-proof-in-aconst-form elim-aconst)
-	   (append (map make-term-in-var-form free)
-		   (list andd-proof
-			 (make-proof-in-imp-intro-form
-			  avar1
-			  (make-proof-in-imp-intro-form
-			   avar2 (make-proof-in-avar-form avar1))))))))
+;; Commented out 2025-11-20
+;; (define (make-proof-in-andd-elim-right-form andd-proof)
+;;   (let* ((fla (proof-to-formula andd-proof))
+;; 	 (left (if (andd-form? fla)
+;; 		   (andd-form-to-left fla)
+;; 		   (myerror "make-proof-in-andd-elim-left-form"
+;; 			    "andd form expected" fla)))
+;; 	 (right (andd-form-to-right fla))
+;; 	 (free (formula-to-free fla))
+;; 	 (avar1 (formula-to-new-avar left))
+;; 	 (avar2 (formula-to-new-avar right))
+;; 	 (imp-fla (make-imp fla right))
+;; 	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla)))
+;;     (apply mk-proof-in-elim-form
+;; 	   (make-proof-in-aconst-form elim-aconst)
+;; 	   (append (map make-term-in-var-form free)
+;; 		   (list andd-proof
+;; 			 (make-proof-in-imp-intro-form
+;; 			  avar1
+;; 			  (make-proof-in-imp-intro-form
+;; 			   avar2 (make-proof-in-avar-form avar2))))))))
 
-(define (make-proof-in-andd-elim-right-form andd-proof)
-  (let* ((fla (proof-to-formula andd-proof))
+;; (define (make-proof-in-andd-elim-left-form andd-proof)
+;;   (let* ((fla (proof-to-formula andd-proof))
+;; 	 (left (if (andd-form? fla)
+;; 		   (andd-form-to-left fla)
+;; 		   (myerror "make-proof-in-andd-elim-left-form"
+;; 			    "andd form expected" fla)))
+;; 	 (right (andd-form-to-right fla))
+;; 	 (free (formula-to-free fla))
+;; 	 (avar1 (formula-to-new-avar left))
+;; 	 (avar2 (formula-to-new-avar right))
+;; 	 (imp-fla (make-imp fla left))
+;; 	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla)))
+;;     (apply mk-proof-in-elim-form
+;; 	   (make-proof-in-aconst-form elim-aconst)
+;; 	   (append (map make-term-in-var-form free)
+;; 		   (list andd-proof
+;; 			 (make-proof-in-imp-intro-form
+;; 			  avar1
+;; 			  (make-proof-in-imp-intro-form
+;; 			   avar2 (make-proof-in-avar-form avar1))))))))
+
+;; Revived 2025-11-20
+;; Added 2025-11-12 in commented-out form
+(define (make-proof-in-andd-elim-left-form proof)
+  (let* ((fla (proof-to-formula proof))
 	 (left (if (andd-form? fla)
 		   (andd-form-to-left fla)
 		   (myerror "make-proof-in-andd-elim-left-form"
 			    "andd form expected" fla)))
 	 (right (andd-form-to-right fla))
 	 (free (formula-to-free fla))
-	 (avar1 (formula-to-new-avar left))
-	 (avar2 (formula-to-new-avar right))
-	 (imp-fla (make-imp fla right))
-	 (elim-aconst (imp-formulas-to-elim-aconst imp-fla)))
+	 (aconst (theorem-name-to-aconst "Lft"))
+	 (pvars (map (lambda (cterm) (predicate-form-to-predicate
+				      (cterm-to-formula cterm)))
+		     (idpredconst-to-cterms
+		      (predicate-form-to-predicate
+		       (imp-form-to-premise
+			(aconst-to-uninst-formula
+			 (theorem-name-to-aconst "Lft")))))))
+	 (psubst (make-substitution
+		  pvars (map make-cterm (list left right))))
+	 (subst-aconst (aconst-substitute aconst psubst)))
     (apply mk-proof-in-elim-form
-	   (make-proof-in-aconst-form elim-aconst)
+	   (make-proof-in-aconst-form subst-aconst)
 	   (append (map make-term-in-var-form free)
-		   (list andd-proof
-			 (make-proof-in-imp-intro-form
-			  avar1
-			  (make-proof-in-imp-intro-form
-			   avar2 (make-proof-in-avar-form avar2))))))))
+		   (list proof)))))
+
+(define (make-proof-in-andd-elim-right-form proof)
+  (let* ((fla (proof-to-formula proof))
+	 (left (if (andd-form? fla)
+		   (andd-form-to-left fla)
+		   (myerror "make-proof-in-andd-elim-right-form"
+			    "andd form expected" fla)))
+	 (right (andd-form-to-right fla))
+	 (free (formula-to-free fla))
+	 (aconst (theorem-name-to-aconst "Rht"))
+	 (pvars (map (lambda (cterm) (predicate-form-to-predicate
+				      (cterm-to-formula cterm)))
+		     (idpredconst-to-cterms
+		      (predicate-form-to-predicate
+		       (imp-form-to-premise
+			(aconst-to-uninst-formula
+			 (theorem-name-to-aconst "Lft")))))))
+	 (psubst (make-substitution
+		  pvars (map make-cterm (list left right))))
+	 (subst-aconst (aconst-substitute aconst psubst)))
+    (apply mk-proof-in-elim-form
+	   (make-proof-in-aconst-form subst-aconst)
+	   (append (map make-term-in-var-form free)
+		   (list proof)))))
 
 (define (make-proof-in-andr-elim-left-form proof)
   (let* ((fla (proof-to-formula proof))
@@ -4801,7 +4852,10 @@
 	  (map (lambda (pvar)
 		 (list pvar
 		       (predicate-to-cterm
-			(arity-to-new-general-pvar
+			;; (arity-to-new-general-pvar
+			((if (= (pvar-to-h-deg pvar) h-deg-zero)
+			     arity-to-new-general-pvar
+			     arity-to-new-harrop-pvar)
 			 (apply make-arity
 				(map (lambda (type)
 				       (type-substitute type renaming-tsubst))
@@ -5697,7 +5751,11 @@
 	 			(map (lambda (type)
 	 			       (type-substitute type tsubst))
 	 			     (arity-to-types arity)))))
-	 	   (arity-to-new-general-pvar subst-arity)))
+	 	   ((if (= (pvar-to-h-deg orig-param-pvar) h-deg-zero)
+			arity-to-new-general-pvar
+			arity-to-new-harrop-pvar)
+		    subst-arity)))
+	 	   ;; (arity-to-new-general-pvar subst-arity)))
 	       orig-param-pvars))
 	 (orig-simidpc-pvars (map idpredconst-name-to-pvar simidpc-names))
 	 (tsubst-simidpc-pvars
@@ -5708,7 +5766,11 @@
 	 			(map (lambda (type)
 	 			       (type-substitute type tsubst))
 	 			     (arity-to-types arity)))))
-	 	   (arity-to-new-general-pvar subst-arity)))
+	 	   ((if (= (pvar-to-h-deg orig-simidpc-pvar) h-deg-zero)
+			arity-to-new-general-pvar
+			arity-to-new-harrop-pvar)
+		    subst-arity)))
+	 	   ;; (arity-to-new-general-pvar subst-arity)))
 	       orig-simidpc-pvars))
 	 (tsubst-clause
 	  (rename-variables ;ensures that all bound variables are distinct
@@ -5946,7 +6008,11 @@
 				      (map (lambda (type)
 					     (type-substitute type tsubst))
 					   (arity-to-types arity)))))
-			 (arity-to-new-general-pvar subst-arity)))
+			 ((if (= (pvar-to-h-deg orig-param-pvar) h-deg-zero)
+			      arity-to-new-general-pvar
+			      arity-to-new-harrop-pvar)
+			  subst-arity)))
+			 ;; (arity-to-new-general-pvar subst-arity)))
 		     orig-param-pvars))
 	       (param-psubst1 (make-substitution-wrt
 			       pvar-cterm-equal? param-pvars cterms1))
@@ -5970,7 +6036,11 @@
 				      (map (lambda (type)
 					     (type-substitute type tsubst))
 					   (arity-to-types arity)))))
-			 (arity-to-new-general-pvar subst-arity)))
+			 ((if (= (pvar-to-h-deg orig-simidpc-pvar) h-deg-zero)
+			      arity-to-new-general-pvar
+			      arity-to-new-harrop-pvar)
+			  subst-arity)))
+			 ;; (arity-to-new-general-pvar subst-arity)))
 		     orig-simidpc-pvars))
 	       (tpsubst ;needed to apply tsubst to orig-clauses
 		(append tsubst
