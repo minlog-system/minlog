@@ -1,4 +1,4 @@
-;; 2025-07-27.  term.scm
+;; 2026-02-07.  term.scm
 ;; 6. Terms
 ;; ========
 
@@ -359,7 +359,8 @@
 			(arrow-form-to-final-val-type (term-to-type alt) l))
 		      alts lengths-of-arg-types))
 	  (lub (apply types-lub types))
-	  (coerce-ops (map types-to-coercion
+	  (coerce-ops (map types-to-embedding
+	  ;; (coerce-ops (map types-to-coercion
 			   types (make-list (length types) lub)))
 	  (lifted-alts (map (lambda (op alt) (op alt)) coerce-ops alts)))
      (append (list 'term-in-if-form lub test lifted-alts)
@@ -431,6 +432,34 @@
 	 (subst-pconst ;updates PROGRAM-CONSTANTS if not yet done
 	  (const-substitute pconst tsubst (if info1 #t #f))))
     (make-term-in-app-form (make-term-in-const-form subst-pconst) term)))
+
+;; Added 2026-02-07:
+(define (term-in-pair-form-wrt-yprod? term)
+  (let ((op (term-in-app-form-to-final-op term)))
+    (and (term-in-const-form? op)
+	 (eq? "PairConstr" (const-to-name (term-in-const-form-to-const op))))))
+
+(define (term-to-term-in-pair-form-wrt-yprod term)
+  (let* ((type (term-to-type term))
+	 (left-type (if (yprod-form? type)
+			(yprod-form-to-left-type type)
+			(myerror "term-to-term-in-pair-form-wrt-yprod"
+				 "type in yprod form expected" type)))
+	 (right-type (yprod-form-to-right-type type))
+	 (cLft-pconst (cadr (assoc "cLft" PROGRAM-CONSTANTS)))
+	 (cRht-pconst (cadr (assoc "cRht" PROGRAM-CONSTANTS)))
+	 (tsubst (make-substitution
+		  (list (py "beta1") (py "beta2"))
+		  (list left-type right-type)))
+	 (subst-cLft-pconst (const-substitute cLft-pconst tsubst #t))
+	 (subst-cRht-pconst (const-substitute cRht-pconst tsubst #t))
+	 (left-app-term
+	   (make-term-in-app-form
+	    (make-term-in-const-form subst-cLft-pconst) term))
+	 (right-app-term
+	   (make-term-in-app-form
+	    (make-term-in-const-form subst-cRht-pconst) term)))
+    (make-term-in-pair-form-wrt-yprod left-app-term right-app-term)))
 
 ;; 6-2.  Alpha equality
 ;; ====================
