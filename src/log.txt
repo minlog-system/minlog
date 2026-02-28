@@ -1,15 +1,66 @@
-Done in dev branch 2026-02-11
+Done in dev branch 2026-02-28
+
+In src/axiom.scm
+
+alltotalnc-intro-aconst alltotalnc-elim-aconst added.  They replace
+the previous allnctotal-intro-aconst allnctotal-elim-aconst which are
+now obsolete.  Code containing boole-allnctotal commented out: not used.
+
+In src/proof.scm
+
+allnc-proof-to-all-proof added.  Space introduced after cvars in a warning
+
+In src/pproof.scm
+
+fold-alltotalnc fold-alltotalnc-intern added.
 
 In src/ets.scm
 
 Definition of term-to-pure-extnc-formula commented out.  Was already
-in psym.scm
+in psym.scm.  In proof-to-soundness-proof unnecessary allnc changed to
+all, using allnc-proof-to-all-proof .  display-animation-rules added.
+
+AllncTotalIntro AllncTotalElim replaced by AllTotalNcIntro
+AllTotalNcElim .  alltotalnc-intro-mr-aconst alltotalnc-elim-mr-aconst
+added.  They replace the previous allnctotal-intro-mr-aconst
+allnctotal-elim-mr-aconst which are now obsolete.
+
+In axiom-to-soundness-proof
+allnctotal-intro-mr-aconst replaced by alltotalnc-intro-mr-aconst
+allnctotal-elim-mr-aconst replaced by alltotalnc-elim-mr-aconst
+AllncTotalIntro replaced by AllTotalNcIntro in THEOREMS
+AllncTotalElim replaced by AllTotalNcElim in THEOREMS
+
+boole-if-totalnc-proof added.  Theorem BooleIfTotalNc added.
+
+In lib/nat.scm
+
+Only n.c. variants of EqP considered.  Theorems
+NatPlusEqPNc NatPlusTotalNc
+NatTimesEqPNc NatTimesTotalNc
+NatLtEqPNc NatLtTotalNc
+NatLeEqPNc NatLeTotalNc
+PredEqPNc PredTotalNc
+NatMinusEqPNc NatMinusTotalNc
+NatMaxEqPNc NatMaxTotalNc
+NatMinEqPNc NatMinTotalNc
+AllBNatTotalNc ExBNatTotalNc
+NatLeastTotalNc NatLeastUpTotalNc
+added.
+
+In examples/analysis/digits.scm
+In examples/analysis/sdav.scm
+In examples/analysis/sdavaux.scm
+In examples/analysis/sdcode.scm
+
+Animation used to obtain readable (no cL) extracted terms.  Then deanimate
+again, except simple animations.  Use display-animation-rules to view
+the present animations.  dep-tree given.  Soundness proved.
 
 In examples/arith/
 
-Update of Franziskus Wiesnet's files gcd_nat.scm gcd_pos.scm
-prime_nat.scm prime_pos.scm fta_nat.scm fta_pos.scm factor_nat.scm
-factor_pos.scm
+Update of Franziskus Wiesnet's files fta_nat.scm fta_pos.scm
+factor_nat.scm factor_pos.scm
 
 In init.scm
 
