@@ -1,4 +1,5 @@
-;; 2025-10-07 pproof.scm
+;; 2026-02-25.  pproof.scm
+
 ;; 11. Partial proofs
 ;; ==================
 
@@ -8553,6 +8554,73 @@
 	 (psubst (make-subst pvar (make-cterm var concl)))
 	 (subst-aconst (aconst-substitute
 			alltotal-elim-aconst (append tsubst psubst))))
+    (apply
+     use-with-intern
+     num-goals proof maxgoal
+     (make-proof-in-aconst-form subst-aconst)
+     (append (map make-term-in-var-form free)
+	     (list DEFAULT-GOAL-NAME)))))
+
+(define (fold-alltotalnc)
+  (let* ((num-goals (pproof-state-to-num-goals))
+	 (proof (pproof-state-to-proof))
+	 (maxgoal (pproof-state-to-maxgoal))
+	 (number
+	  (num-goal-to-number
+	   (if (pair? num-goals) (car num-goals) (myerror "goal missing")))))
+    (set! PPROOF-STATE (fold-alltotalnc-intern num-goals proof maxgoal))
+    (pproof-state-history-push PPROOF-STATE)
+    (display-new-goals num-goals number)))
+
+(define (fold-alltotalnc-intern num-goals proof maxgoal)
+  (let* ((num-goal
+	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+	 (number (num-goal-to-number num-goal))
+	 (goal (num-goal-to-goal num-goal))
+	 (context (goal-to-context goal))
+	 (goal-fla (goal-to-formula goal))
+	 (free (formula-to-free goal-fla))
+	 (var (if (all-allnc-form? goal-fla)
+		  (all-allnc-form-to-var goal-fla)
+		  (myerror "fold-alltotalnc-intern" "all-allnc form expected"
+			   goal-fla)))
+	 (kernel (all-allnc-form-to-kernel goal-fla))
+	 (prem (if (imp-impnc-form? kernel)
+		   (imp-impnc-form-to-premise kernel)
+		   (myerror "fold-alltotalnc-intern" "all-allnc form expected"
+			    kernel)))
+	 (type (var-to-type var))
+	 (concl
+	  (let ((T-fla (term-to-totality-formula (make-term-in-var-form var))))
+	    (if (or (formula=? prem T-fla)
+		    (let ((val-type (arrow-form-to-final-val-type type)))
+		      (and (formula-of-nulltype? goal-fla)
+			   (alg-form? val-type)
+			   (assoc (alg-name-to-totalnc-idpredconst-name
+				   (alg-form-to-name val-type)) IDS)
+			   (formula=? prem (term-to-totalnc-formula
+					    (make-term-in-var-form var))))))
+		(imp-impnc-form-to-conclusion kernel)
+		(myerror "fold-alltotalnc-intern"
+			 "totality formula expected" prem))))
+	 (t-deg (if (< 1 (type-to-level type))
+		    (myerror "fold-alltotalnc-intern"
+			     "variable of type level <=1 expected"
+			     (var-to-string var))
+		    (var-to-t-deg var)))
+	 (varterm (if (t-deg-one? t-deg)
+		      (myerror "fold-alltotalnc-intern"
+			       "partial variable expected"
+			       (var-to-string var))
+		      (make-term-in-var-form
+		       (var-and-t-deg-to-new-var var t-deg-one))))
+	 (alltotalnc-elim-fla (aconst-to-formula alltotalnc-elim-aconst))
+	 (tvar (car (formula-to-tvars alltotalnc-elim-fla))) ;alpha
+	 (pvar (car (formula-to-pvars alltotalnc-elim-fla))) ;(Pvar alpha)^
+	 (tsubst (make-subst tvar type))
+	 (psubst (make-subst pvar (make-cterm var concl)))
+	 (subst-aconst (aconst-substitute
+			alltotalnc-elim-aconst (append tsubst psubst))))
     (apply
      use-with-intern
      num-goals proof maxgoal
