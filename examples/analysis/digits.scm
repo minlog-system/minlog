@@ -1,4 +1,4 @@
-;; 2025-11-07.  examples/analysis/digits.scm
+;; 2026-02-14.  examples/analysis/digits.scm
 
 ;; Dependency of files
 
@@ -54,25 +54,151 @@
 (add-var-name "s" (py "sd"))
 (add-totality "sd")
 
-;; This adds the predicate TotalSd with content of type sd and clauses
-;; TotalSdSdR:	TotalSd SdR
-;; TotalSdSdM:	TotalSd SdM
-;; TotalSdSdL:	TotalSd SdL
+;; (display-idpc "TotalSd")
+
+;; TotalSd	with content of type sd
+;; 	TotalSdSdR:	TotalSd SdR
+;; 	TotalSdSdM:	TotalSd SdM
+;; 	TotalSdSdL:	TotalSd SdL
 
 (add-totalnc "sd")
+
+;; (display-idpc "TotalSdNc")
+
+;; TotalSdNc	non-computational
+;; 	TotalSdNcSdR:	TotalSdNc SdR
+;; 	TotalSdNcSdM:	TotalSdNc SdM
+;; 	TotalSdNcSdL:	TotalSdNc SdL
+
 (add-co "TotalSd")
+
+;; ok, coinductively defined predicate constant CoTotalSd added
+;; ok, CoTotalSdClause has been added as a new theorem.
+;; ok, program constant cCoTotalSdClause: sd=>uysum boole
+;; of t-degree 1 added
+;; ok, computation rule cCoTotalSdClause -> (Destr sd) added
+
+;; (display-idpc "CoTotalSd")
+
+;; CoTotalSd	with content of type sd
+;; CoTotalSdClause:
+;; allnc s^(CoTotalSd s^ -> s^ eqd SdR orr s^ eqd SdM oru s^ eqd SdL)
+
+(deanimate "CoTotalSdClause")
+
+;; ok, computation rules of the form cCoTotalSdClause removed
+
 (add-co "TotalSdNc")
 
+;; ok, coinductively defined predicate constant CoTotalSdNc added
+;; ok, CoTotalSdNcClause has been added as a new theorem.
+
+;; (display-idpc "CoTotalSdNc")
+
+;; CoTotalSdNc	non-computational
+;; CoTotalSdNcClause:
+;; all s^(CoTotalSdNc s^ -> s^ eqd SdR ornc s^ eqd SdM ornc s^ eqd SdL)
+
 (add-mr-ids "TotalSd")
+
+;; ok, inductively defined predicate constant TotalSdMR added
+
+;; (display-idpc "TotalSdMR")
+
+;; TotalSdMR	non-computational
+;; 	TotalSdSdRMR:	TotalSdMR SdR SdR
+;; 	TotalSdSdMMR:	TotalSdMR SdM SdM
+;; 	TotalSdSdLMR:	TotalSdMR SdL SdL
+
 (add-co "TotalSdMR")
 
+;; ok, coinductively defined predicate constant CoTotalSdMR added
+;; ok, CoTotalSdMRClause has been added as a new theorem.
+
+;; (display-idpc "CoTotalSdMR")
+
+;; CoTotalSdMR	non-computational
+;; 	CoTotalSdMRClause:	all s^,s^0(
+;;  CoTotalSdMR s^ s^0 -> 
+;;  s^ eqd SdR andnc s^0 eqd SdR ornc 
+;;  s^ eqd SdM andnc s^0 eqd SdM ornc s^ eqd SdL andnc s^0 eqd SdL)
+
 (add-eqp "sd")
+
+;; ok, inductively defined predicate constant EqPSd added
+
+;; (display-idpc "EqPSd")
+
+;; EqPSd	with content of type sd
+;; 	EqPSdSdR:	EqPSd SdR SdR
+;; 	EqPSdSdM:	EqPSd SdM SdM
+;; 	EqPSdSdL:	EqPSd SdL SdL
+
 (add-eqpnc "sd")
+
+;; ok, inductively defined predicate constant EqPSdNc added
+
+;; (display-idpc "EqPSdNc")
+
+;; EqPSdNc	non-computational
+;; 	EqPSdNcSdR:	EqPSdNc SdR SdR
+;; 	EqPSdNcSdM:	EqPSdNc SdM SdM
+;; 	EqPSdNcSdL:	EqPSdNc SdL SdL
+
 (add-co "EqPSd")
+
+;; ok, coinductively defined predicate constant CoEqPSd added
+;; ok, CoEqPSdClause has been added as a new theorem.
+;; ok, program constant cCoEqPSdClause: sd=>uysum boole
+;; of t-degree 1 added
+;; ok, computation rule cCoEqPSdClause -> (Destr sd) added
+
+;; (display-idpc "EqPSd")
+
+;; EqPSd	with content of type sd
+;; 	EqPSdSdR:	EqPSd SdR SdR
+;; 	EqPSdSdM:	EqPSd SdM SdM
+;; 	EqPSdSdL:	EqPSd SdL SdL
+
+;; (deanimate "CoEqPSdClause")
+;; Leave it animated since the rhs is simple
+
 (add-co "EqPSdNc")
 
+;; ok, coinductively defined predicate constant CoEqPSdNc added
+;; ok, CoEqPSdNcClause has been added as a new theorem.
+
+;; (display-idpc "EqPSdNc")
+
+;; EqPSdNc	non-computational
+;; 	EqPSdNcSdR:	EqPSdNc SdR SdR
+;; 	EqPSdNcSdM:	EqPSdNc SdM SdM
+;; 	EqPSdNcSdL:	EqPSdNc SdL SdL
+
 (add-mr-ids "EqPSd")
+
+;; ok, inductively defined predicate constant EqPSdMR added
+
+;; (display-idpc "EqPSdMR")
+
+;; EqPSdMR	non-computational
+;; 	EqPSdSdRMR:	EqPSdMR SdR SdR SdR
+;; 	EqPSdSdMMR:	EqPSdMR SdM SdM SdM
+;; 	EqPSdSdLMR:	EqPSdMR SdL SdL SdL
+
 (add-co "EqPSdMR")
+
+;; ok, coinductively defined predicate constant CoEqPSdMR added
+;; ok, CoEqPSdMRClause has been added as a new theorem.
+
+;; (display-idpc "CoEqPSdMR")
+
+;; CoEqPSdMR	non-computational
+;; 	CoEqPSdMRClause:	all s^,s^0,s^1(
+;;  CoEqPSdMR s^ s^0 s^1 -> 
+;;  s^ eqd SdR andnc s^0 eqd SdR andnc s^1 eqd SdR ornc 
+;;  s^ eqd SdM andnc s^0 eqd SdM andnc s^1 eqd SdM ornc 
+;;  s^ eqd SdL andnc s^0 eqd SdL andnc s^1 eqd SdL)
 
 ;; SdTotalVar
 (set-goal "all s TotalSd s")
@@ -82,7 +208,6 @@
 ;; Proof finished
 ;; (cp)
 (save "SdTotalVar")
-
 
 ;; SdEqToEqD
 (set-goal "all s1,s2(s1=s2 -> s1 eqd s2)")
@@ -124,7 +249,25 @@
  '("Sd IntZero" "InitSdSdM")
  '("Sd(IntN One)" "InitSdSdL"))
 
+;; ok, inductively defined predicate constant Sd added
+
+;; (display-idpc "Sd")
+
+;; Sd	with content of type sd
+;; 	InitSdSdR:	Sd 1
+;; 	InitSdSdM:	Sd 0
+;; 	InitSdSdL:	Sd(IntN 1)
+
 (add-mr-ids "Sd")
+
+;; ok, inductively defined predicate constant SdMR added
+
+;; (display-idpc "SdMR")
+
+;; SdMR	non-computational
+;; 	InitSdSdRMR:	SdMR 1 SdR
+;; 	InitSdSdMMR:	SdMR 0 SdM
+;; 	InitSdSdLMR:	SdMR(IntN 1)SdL
 
 ;; EfSd
 (set-goal "allnc d^(F -> Sd d^)")
@@ -137,8 +280,19 @@
 ;; (cp)
 (save "EfSd")
 
+;; ok, EfSd has been added as a new theorem.
+;; ok, program constant cEfSd: sd
+;; of t-degree 1 added
+
+(animate "EfSd")
+
+;; ok, computation rule cEfSd -> SdR added
+
+;; (deanimate "EfSd")
+;; Leave it animated since the rhs is simple
+
 ;; SdBound
-(set-goal "allnc d(Sd d -> abs d<=1)")
+(set-goal "all d(Sd d -> abs d<=1)")
 (assume "d" "Sdd")
 (elim "Sdd")
 (use "Truth")
@@ -159,14 +313,30 @@
 ;; (cp)
 (save "SdUMinus")
 
+;; ok, SdUMinus has been added as a new theorem.
+;; ok, program constant cSdUMinus: sd=>sd
+;; of t-degree 1 added
+
+;; (animate "SdUMinus")
+
+;; ok, computation rule cSdUMinus -> [s0][if s0 SdL SdM SdR] added
+
+;; (deanimate "SdUMinus")
+
 (add-sound "SdUMinus")
+
+;; (cp "SdUMinusSound")
+
 ;; (pp "SdUMinusSound")
-;; allnc d,s^(SdMR d s^ -> SdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
+
+;; all d,s^(SdMR d s^ -> SdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
 
 ;; (display-pconst "cSdUMinus")
+
 ;; cSdUMinus
 ;;   comprules
 ;; 0	cSdUMinus	[s][if s SdL SdM SdR]
+
 (deanimate "SdUMinus")
 
 ;; To handle digit calculations without abundant case distinctions we
@@ -287,15 +457,17 @@
 
 (add-sound "IntTimesSdToSd")
 
-(pp "IntTimesSdToSdSound")
+;; (cp "IntTimesSdToSdSound")
 
-;; allnc d,e,s^(
+;; (pp "IntTimesSdToSdSound")
+
+;; all d,e,s^(
 ;;  SdMR d s^ -> 
-;;  allnc s^0(
+;;  all s^0(
 ;;   SdMR e s^0 -> 
 ;;   SdMR(d*e)((Rec sd=>sd)s^0 s^ SdM((Rec sd=>sd)s^ SdL SdM SdR))))
 
-(display-pconst "cIntTimesSdToSd")
+;; (display-pconst "cIntTimesSdToSd")
 
 ;; cIntTimesSdToSd
 ;;   comprules
@@ -308,14 +480,15 @@
 	 '("SdInj 0 SdM" "InitSdSdMInj")
 	 '("SdInj(IntN 1)SdL" "InitSdSdLInj"))
 
-(display-idpc "SdInj")
+;; (display-idpc "SdInj")
+
 ;; SdInj	non-computational
 ;; 	InitSdSdRInj:	SdInj 1 SdR
 ;; 	InitSdSdMInj:	SdInj 0 SdM
 ;; 	InitSdSdLInj:	SdInj(IntN 1)SdL
 
 ;; EfSdInj
-(set-goal "allnc d^,s^(F -> SdInj d^ s^)")
+(set-goal "all d^,s^(F -> SdInj d^ s^)")
 (assume "d^" "s^" "Absurd")
 (simp (pf "d^ eqd IntP 1"))
 (simp (pf "s^ eqd SdR"))
@@ -370,12 +543,25 @@
 ;; (cp)
 (save "SdInjIntro")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [s]s
+(add-sound "SdInjIntro")
 
-(animate "SdInjIntro")
+;; (cp "SdInjIntroSound")
+
+;; (pp "SdInjIntroSound")
+
+;; all d,s^(
+;;  SdMR d s^ -> 
+;;  (ExLTMR (cterm (s0) SdInj d s0))
+;;  ((Rec sd=>sd)s^(([s^0]s^0)SdR)(([s^0]s^0)SdM)(([s^0]s^0)SdL)))
+
+;; (display-pconst "cSdInjIntro")
+
+;; cSdInjIntro
+;;   comprules
+;; 0	cSdInjIntro	[s]s
+
+;; (deanimate "SdInjIntro")
+;; Leave it animated since the rhs is simple
 
 ;; SdInjElim
 (set-goal "allnc d all s(SdInj d s -> Sd d)")
@@ -400,12 +586,24 @@
 ;; (cp)
 (save "SdInjElim")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [s]s
+(add-sound "SdInjElim")
 
-(animate "SdInjElim")
+;; (cp "SdInjElimSound")
+
+;; (pp "SdInjElimSound")
+
+;; all d,s(SdInj d s -> SdMR d[if s (([s^]s^)SdR) (([s^]s^)SdM) (([s^]s^)SdL)])
+
+;; (display-pconst "cSdInjElim")
+
+;; all d,s(SdInj d s -> SdMR d[if s (([s^]s^)SdR) (([s^]s^)SdM) (([s^]s^)SdL)])
+
+;; cSdInjElim
+;;   comprules
+;; 0	cSdInjElim	[s]s
+
+;; (deanimate "SdInjElim")
+;; Leave it animated since the rhs is simple
 
 ;; 2.  Extended signed digits Sdtwo
 ;; ================================
@@ -430,27 +628,174 @@
 (add-var-name "t" (py "sdtwo"))
 (add-totality "sdtwo")
 
-;; This adds the c.r. predicate TotalSdtwo of type sdtwo with clauses
-;; TotalSdtwoRT:	TotalSdtwo RT
-;; TotalSdtwoRR:	TotalSdtwo RR
-;; TotalSdtwoMT:	TotalSdtwo MT
-;; TotalSdtwoLT:	TotalSdtwo LT
-;; TotalSdtwoLL:	TotalSdtwo LL
+;; (display-idpc "TotalSdtwo")
+
+;; TotalSdtwo	with content of type sdtwo
+;; 	TotalSdtwoRT:	TotalSdtwo RT
+;; 	TotalSdtwoRR:	TotalSdtwo RR
+;; 	TotalSdtwoMT:	TotalSdtwo MT
+;; 	TotalSdtwoLT:	TotalSdtwo LT
+;; 	TotalSdtwoLL:	TotalSdtwo LL
 
 (add-totalnc "sdtwo")
+
+;; (display-idpc "TotalSdtwoNc")
+
+;; TotalSdtwoNc	non-computational
+;; 	TotalSdtwoNcRT:	TotalSdtwoNc RT
+;; 	TotalSdtwoNcRR:	TotalSdtwoNc RR
+;; 	TotalSdtwoNcMT:	TotalSdtwoNc MT
+;; 	TotalSdtwoNcLT:	TotalSdtwoNc LT
+;; 	TotalSdtwoNcLL:	TotalSdtwoNc LL
+
 (add-co "TotalSdtwo")
+
+;; ok, coinductively defined predicate constant CoTotalSdtwo added
+;; ok, CoTotalSdtwoClause has been added as a new theorem.
+;; ok, program constant cCoTotalSdtwoClause: sdtwo=>uysum uysum uysum boole
+;; of t-degree 1 added
+;; ok, computation rule cCoTotalSdtwoClause -> (Destr sdtwo) added
+
+;; (display-idpc "CoTotalSdtwo")
+
+;; CoTotalSdtwo	with content of type sdtwo
+;; 	CoTotalSdtwoClause:	allnc t^(
+;;  CoTotalSdtwo t^ -> 
+;;  t^ eqd RT orr t^ eqd RR orr t^ eqd MT orr t^ eqd LT oru t^ eqd LL)
+
+;; (deanimate "CoTotalSdtwoClause")
+;; Leave it animated since the rhs is simple
+
+;; ok, computation rules of the form cCoTotalSdtwoClause removed
+
 (add-co "TotalSdtwoNc")
 
+;; ok, coinductively defined predicate constant CoTotalSdtwoNc added
+;; ok, CoTotalSdtwoNcClause has been added as a new theorem.
+
+;; (display-idpc "CoTotalSdtwoNc")
+
+;; CoTotalSdtwoNc	non-computational
+;; 	CoTotalSdtwoNcClause:	all t^(
+;;  CoTotalSdtwoNc t^ -> 
+;;  t^ eqd RT ornc t^ eqd RR ornc t^ eqd MT ornc t^ eqd LT ornc t^ eqd LL)
+
 (add-mr-ids "TotalSdtwo")
+
+;; ok, inductively defined predicate constant TotalSdtwoMR added
+
+;; (display-idpc "TotalSdtwoMR")
+
+;; TotalSdtwoMR	non-computational
+;; 	TotalSdtwoRTMR:	TotalSdtwoMR RT RT
+;; 	TotalSdtwoRRMR:	TotalSdtwoMR RR RR
+;; 	TotalSdtwoMTMR:	TotalSdtwoMR MT MT
+;; 	TotalSdtwoLTMR:	TotalSdtwoMR LT LT
+;; 	TotalSdtwoLLMR:	TotalSdtwoMR LL LL
+
 (add-co "TotalSdtwoMR")
 
+;; ok, coinductively defined predicate constant CoTotalSdtwoMR added
+;; ok, CoTotalSdtwoMRClause has been added as a new theorem.
+
+;; (display-idpc "CoTotalSdtwoMR")
+
+;; CoTotalSdtwoMR	non-computational
+;; 	CoTotalSdtwoMRClause:	all t^,t^0(
+;;  CoTotalSdtwoMR t^ t^0 -> 
+;;  t^ eqd RT andnc t^0 eqd RT ornc 
+;;  t^ eqd RR andnc t^0 eqd RR ornc 
+;;  t^ eqd MT andnc t^0 eqd MT ornc 
+;;  t^ eqd LT andnc t^0 eqd LT ornc t^ eqd LL andnc t^0 eqd LL)
+
 (add-eqp "sdtwo")
+
+;; ok, inductively defined predicate constant EqPSdtwo added
+
+;; (display-idpc "EqPSdtwo")
+
+;; EqPSdtwo	with content of type sdtwo
+;; 	EqPSdtwoRT:	EqPSdtwo RT RT
+;; 	EqPSdtwoRR:	EqPSdtwo RR RR
+;; 	EqPSdtwoMT:	EqPSdtwo MT MT
+;; 	EqPSdtwoLT:	EqPSdtwo LT LT
+;; 	EqPSdtwoLL:	EqPSdtwo LL LL
+
 (add-eqpnc "sdtwo")
+
+;; ok, inductively defined predicate constant EqPSdtwoNc added
+
+;; (display-idpc "EqPSdtwo")
+
+;; EqPSdtwo	with content of type sdtwo
+;; 	EqPSdtwoRT:	EqPSdtwo RT RT
+;; 	EqPSdtwoRR:	EqPSdtwo RR RR
+;; 	EqPSdtwoMT:	EqPSdtwo MT MT
+;; 	EqPSdtwoLT:	EqPSdtwo LT LT
+;; 	EqPSdtwoLL:	EqPSdtwo LL LL
+
 (add-co "EqPSdtwo")
+
+;; ok, coinductively defined predicate constant CoEqPSdtwo added
+;; ok, CoEqPSdtwoClause has been added as a new theorem.
+;; ok, program constant cCoEqPSdtwoClause: sdtwo=>uysum uysum uysum boole
+;; of t-degree 1 added
+;; ok, computation rule cCoEqPSdtwoClause -> (Destr sdtwo) added
+
+;; (display-idpc "EqPSdtwo")
+
+;; EqPSdtwo	with content of type sdtwo
+;; 	EqPSdtwoRT:	EqPSdtwo RT RT
+;; 	EqPSdtwoRR:	EqPSdtwo RR RR
+;; 	EqPSdtwoMT:	EqPSdtwo MT MT
+;; 	EqPSdtwoLT:	EqPSdtwo LT LT
+;; 	EqPSdtwoLL:	EqPSdtwo LL LL
+
+;; (deanimate "CoEqPSdtwoClause")
+;; Leave it animated since the rhs is simple
+
 (add-co "EqPSdtwoNc")
 
+;; ok, coinductively defined predicate constant CoEqPSdtwoNc added
+;; ok, CoEqPSdtwoNcClause has been added as a new theorem.
+
+;; (display-idpc "EqPSdtwoNc")
+
+;; EqPSdtwoNc	non-computational
+;; 	EqPSdtwoNcRT:	EqPSdtwoNc RT RT
+;; 	EqPSdtwoNcRR:	EqPSdtwoNc RR RR
+;; 	EqPSdtwoNcMT:	EqPSdtwoNc MT MT
+;; 	EqPSdtwoNcLT:	EqPSdtwoNc LT LT
+;; 	EqPSdtwoNcLL:	EqPSdtwoNc LL LL
+
 (add-mr-ids "EqPSdtwo")
+
+;; ok, inductively defined predicate constant EqPSdtwoMR added
+
+;; (display-idpc "EqPSdtwoMR")
+
+;; EqPSdtwoMR	non-computational
+;; 	EqPSdtwoRTMR:	EqPSdtwoMR RT RT RT
+;; 	EqPSdtwoRRMR:	EqPSdtwoMR RR RR RR
+;; 	EqPSdtwoMTMR:	EqPSdtwoMR MT MT MT
+;; 	EqPSdtwoLTMR:	EqPSdtwoMR LT LT LT
+;; 	EqPSdtwoLLMR:	EqPSdtwoMR LL LL LL
+
 (add-co "EqPSdtwoMR")
+
+;; ok, coinductively defined predicate constant CoEqPSdtwoMR added
+;; ok, CoEqPSdtwoMRClause has been added as a new theorem.
+
+;; (display-idpc "CoEqPSdtwoMR")
+
+;; CoEqPSdtwoMR	non-computational
+;; 	CoEqPSdtwoMRClause:	all t^,t^0,t^1(
+;;  CoEqPSdtwoMR t^ t^0 t^1 -> 
+;;  t^ eqd RT andnc t^0 eqd RT andnc t^1 eqd RT ornc 
+;;  t^ eqd RR andnc t^0 eqd RR andnc t^1 eqd RR ornc 
+;;  t^ eqd MT andnc t^0 eqd MT andnc t^1 eqd MT ornc 
+;;  t^ eqd LT andnc t^0 eqd LT andnc t^1 eqd LT ornc 
+;;  t^ eqd LL andnc t^0 eqd LL andnc t^1 eqd LL)
 
 ;; SdtwoTotalVar
 (set-goal "all t TotalSdtwo t")
@@ -551,7 +896,29 @@
  '("Sdtwo(IntN One)" "InitSdtwoLT")
  '("Sdtwo(IntN(SZero One))" "InitSdtwoLL"))
 
+;; ok, inductively defined predicate constant Sdtwo added
+
+;; (display-idpc "Sdtwo")
+
+;; Sdtwo	with content of type sdtwo
+;; 	InitSdtwoRT:	Sdtwo 1
+;; 	InitSdtwoRR:	Sdtwo 2
+;; 	InitSdtwoMT:	Sdtwo 0
+;; 	InitSdtwoLT:	Sdtwo(IntN 1)
+;; 	InitSdtwoLL:	Sdtwo(IntN 2)
+
 (add-mr-ids "Sdtwo")
+
+;; ok, inductively defined predicate constant SdtwoMR added
+
+;; (display-idpc "SdtwoMR")
+
+;; SdtwoMR	non-computational
+;; 	InitSdtwoRTMR:	SdtwoMR 1 RT
+;; 	InitSdtwoRRMR:	SdtwoMR 2 RR
+;; 	InitSdtwoMTMR:	SdtwoMR 0 MT
+;; 	InitSdtwoLTMR:	SdtwoMR(IntN 1)LT
+;; 	InitSdtwoLLMR:	SdtwoMR(IntN 2)LL
 
 ;; EfSdtwo
 (set-goal "allnc d^(F -> Sdtwo d^)")
@@ -563,6 +930,17 @@
 ;; Proof finished.
 ;; (cp)
 (save "EfSdtwo")
+
+;; ok, EfSdtwo has been added as a new theorem.
+;; ok, program constant cEfSdtwo: sdtwo
+;; of t-degree 1 added
+
+(animate "EfSdtwo")
+
+;; ok, computation rule cEfSdtwo -> RT added
+
+;; (deanimate "EfSdtwo")
+;; Leave it animated since the rhs is simple
 
 ;; SdtwoBound
 (set-goal "all i(Sdtwo i -> abs i<=2)")
@@ -590,11 +968,26 @@
 ;; (cp)
 (save "SdtwoIntUMinus")
 
+;; ok, SdtwoIntUMinus has been added as a new theorem.
+;; ok, program constant cSdtwoIntUMinus: sdtwo=>sdtwo
+;; of t-degree 1 added
+
+;; (animate "SdtwoIntUMinus")
+
+;; ok, computation rule cSdtwoIntUMinus -> [t0][if t0 LT LL MT RT RR] added
+
+;; (deanimate "SdtwoIntUMinus")
+
 (add-sound "SdtwoIntUMinus")
+
+;; (cp "SdtwoIntUMinusSound")
+
 ;; (pp "SdtwoIntUMinusSound")
-;; allnc i,t^(SdtwoMR i t^ -> SdtwoMR(~i)((Rec sdtwo=>sdtwo)t^ LT LL MT RT RR))
+
+;; all i,t^(SdtwoMR i t^ -> SdtwoMR(~i)((Rec sdtwo=>sdtwo)t^ LT LL MT RT RR))
 
 ;; (display-pconst "cSdtwoIntUMinus")
+
 ;; cSdtwoIntUMinus
 ;;   comprules
 ;; 0	cSdtwoIntUMinus	[t][if t LT LL MT RT RR]
@@ -609,7 +1002,6 @@
 ;; predicates is restricted to soundness proofs.
 
 (add-program-constant "SdtwoToInt" (py "sdtwo=>int"))
-
 (add-computation-rules
  "SdtwoToInt RT" "IntP 1"
  "SdtwoToInt RR" "IntP 2"
@@ -748,7 +1140,10 @@
 	 '("SdtwoInj(IntN 1)LT" "InitSdtwoLTInj")
 	 '("SdtwoInj(IntN 2)LL" "InitSdtwoLLInj"))
 
-(display-idpc "SdtwoInj")
+;; ok, inductively defined predicate constant SdtwoInj added
+
+;; (display-idpc "SdtwoInj")
+
 ;; SdtwoInj	non-computational
 ;; 	InitSdtwoRTInj:	SdtwoInj 1 RT
 ;; 	InitSdtwoRRInj:	SdtwoInj 2 RR
@@ -757,7 +1152,7 @@
 ;; 	InitSdtwoLLInj:	SdtwoInj(IntN 2)LL
 
 ;; EfSdtwoInj
-(set-goal "allnc d,t(F -> SdtwoInj d t)")
+(set-goal "all d,t(F -> SdtwoInj d t)")
 (assume "d" "t" "Absurd")
 (simp (pf "d=1"))
 (simp (pf "t=RT"))
@@ -806,12 +1201,27 @@
 ;; (cp)
 (save "SdtwoInjIntro")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [t]t
+(add-sound "SdtwoInjIntro")
 
-(animate "SdtwoInjIntro")
+;; (cp "SdtwoInjIntroSound")
+
+;; (pp "SdtwoInjIntroSound")
+
+;; all i,t^(
+;;  SdtwoMR i t^ -> 
+;;  (ExLTMR (cterm (t0) SdtwoInj i t0))
+;;  ((Rec sdtwo=>sdtwo)t^(([t^0]t^0)RT)(([t^0]t^0)RR)(([t^0]t^0)MT)
+;;   (([t^0]t^0)LT)
+;;   (([t^0]t^0)LL)))
+
+;; (display-pconst "cSdtwoInjIntro")
+
+;; cSdtwoInjIntro
+;;   comprules
+;; 0	cSdtwoInjIntro	[t]t
+
+;; (deanimate "SdtwoInjIntro")
+;; Leave it animated since the rhs is simple
 
 ;; SdtwoInjElim
 (set-goal "allnc i all t(SdtwoInj i t -> Sdtwo i)")
@@ -846,12 +1256,25 @@
 ;; (cp)
 (save "SdtwoInjElim")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [t]t
+(add-sound "SdtwoInjElim")
 
-(animate "SdtwoInjElim")
+;; (cp "SdtwoInjElimSound")
+
+;; (pp "SdtwoInjElimSound")
+
+;; all i,t(
+;;  SdtwoInj i t -> 
+;;  SdtwoMR i
+;;  [if t (([t^]t^)RT) (([t^]t^)RR) (([t^]t^)MT) (([t^]t^)LT) (([t^]t^)LL)])
+
+;; (display-pconst "cSdtwoInjElim")
+
+;; cSdtwoInjElim
+;;   comprules
+;; 0	cSdtwoInjElim	[t]t
+
+;; (deanimate "SdtwoInjElim")
+;; Leave it animated since the rhs is simple
 
 ;; SdtwoInjIntToSdtwo
 (set-goal "all d(abs d<=2 -> SdtwoInj d(IntToSdtwo d))")
@@ -931,18 +1354,15 @@
 ;; (cp)
 (save "IntPlusSdToSdtwo")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-
-;; [s,s0]IntToSdtwo(SdToInt s+SdToInt s0)
-
 (add-sound "IntPlusSdToSdtwo")
-(pp "IntPlusSdToSdtwoSound")
 
-;; allnc d,e,s^(
+;; (cp "IntPlusSdToSdtwoSound")
+
+;; (pp "IntPlusSdToSdtwoSound")
+
+;; all d,e,s^(
 ;;  SdMR d s^ -> 
-;;  allnc s^0(
+;;  all s^0(
 ;;   SdMR e s^0 -> 
 ;;   SdtwoMR(d+e)
 ;;   (([s]
@@ -952,11 +1372,13 @@
 ;;      (cSdInjIntro s^0))
 ;;    (cSdInjIntro s^))))
 
-(display-pconst "cIntPlusSdToSdtwo")
+;; (display-pconst "cIntPlusSdToSdtwo")
 
 ;; cIntPlusSdToSdtwo
 ;;   comprules
-;; 0	cIntPlusSdToSdtwo	[s,s0]IntToSdtwo(SdToInt s+SdToInt s0)
+;; 0
+;;  cIntPlusSdToSdtwo
+;; [s,s0]cSdtwoInjElim(IntToSdtwo(SdToInt(cSdInjIntro s)+SdToInt(cSdInjIntro s0)))
 
 (deanimate "IntPlusSdToSdtwo")
 
@@ -972,12 +1394,17 @@
 ;; (cp)
 (save "SdtwoToSdtwoToIntValue")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [t]t
+(add-sound "SdtwoToSdtwoToIntValue")
 
-(animate "SdtwoToSdtwoToIntValue")
+;; (cp "SdtwoToSdtwoToIntValueSound")
+
+;; (pp "SdtwoToSdtwoToIntValueSound")
+
+;; all i,t^(
+;;  SdtwoMR i t^ -> 
+;;  (ExLTMR (cterm (t0) SdtwoToInt t0=i))(([t]([t^0]t^0)t)(cSdtwoInjIntro t^)))
+
+(deanimate "SdtwoToSdtwoToIntValue")
 
 ;; 3.  Proper signed digits Psd
 ;; ============================
@@ -987,7 +1414,23 @@
  '("Psd(IntP One)" "InitPsdTrue")
  '("Psd(IntN One)" "InitPsdFalse"))
 
+;; ok, inductively defined predicate constant Psd added
+
+;; (display-idpc "Psd")
+
+;; Psd	with content of type boole
+;; 	InitPsdTrue:	Psd 1
+;; 	InitPsdFalse:	Psd(IntN 1)
+
 (add-mr-ids "Psd")
+
+;; ok, inductively defined predicate constant PsdMR added
+
+;; (display-idpc "PsdMR")
+
+;; PsdMR	non-computational
+;; 	InitPsdTrueMR:	PsdMR 1 True
+;; 	InitPsdFalseMR:	PsdMR(IntN 1)False
 
 ;; EfPsd
 (set-goal "allnc d^(F -> Psd d^)")
@@ -999,6 +1442,17 @@
 ;; Proof finished.
 ;; (cp)
 (save "EfPsd")
+
+;; ok, EfPsd has been added as a new theorem.
+;; ok, program constant cEfPsd: boole
+;; of t-degree 1 added
+
+(animate "EfPsd")
+
+;; ok, computation rule cEfPsd -> True added
+
+;; (deanimate "EfPsd")
+;; Leave it animated since the rhs is simple
 
 ;; PsdToAbsOne
 (set-goal "all d(Psd d -> abs d=1)")
@@ -1020,21 +1474,29 @@
 ;; (cp)
 (save "PsdToSd")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (nt eterm))
-;; (pp neterm)
-;; [b0][if b0 SdR SdL]
+;; ok, PsdToSd has been added as a new theorem.
+;; ok, program constant cPsdToSd: boole=>sd
+;; of t-degree 1 added
+
+;; (animate "PsdToSd")
+
+;; ok, computation rule cPsdToSd -> [w0][if w0 SdR SdL] added
+
+;; (deanimate "PsdToSd")
 
 (add-sound "PsdToSd")
-(pp "PsdToSdSound")
 
-;; allnc d,b^(PsdMR d b^ -> SdMR d((Rec boole=>sd)b^ SdR SdL))
+;; (cp "PsdToSdSound")
 
-(display-pconst "cPsdToSd")
+;; (pp "PsdToSdSound")
+
+;; all d,w^(PsdMR d w^ -> SdMR d((Rec boole=>sd)w^ SdR SdL))
+
+;; (display-pconst "cPsdToSd")
 
 ;; cPsdToSd
 ;;   comprules
-;; 0	cPsdToSd	[b][if b SdR SdL]
+;; 0	cPsdToSd	[w][if w SdR SdL]
 
 (deanimate "PsdToSd")
 
@@ -1048,20 +1510,19 @@
 ;; (cp)
 (save "PsdToSdtwo")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (nt eterm))
-;; (pp neterm)
-;; [b0][if b0 RT LT]
-
 (add-sound "PsdToSdtwo")
 
-(pp "PsdToSdtwoSound")
-;; allnc d,b^(PsdMR d b^ -> SdtwoMR d((Rec boole=>sdtwo)b^ RT LT))
+;; (cp "PsdToSdtwoSound")
 
-(display-pconst "cPsdToSdtwo")
+;; (pp "PsdToSdtwoSound")
+
+;; all d,w^(PsdMR d w^ -> SdtwoMR d((Rec boole=>sdtwo)w^ RT LT))
+
+;; (display-pconst "cPsdToSdtwo")
+
 ;; cPsdToSdtwo
 ;;   comprules
-;; 0	cPsdToSdtwo	[b][if b RT LT]
+;; 0	cPsdToSdtwo	[w][if w RT LT]
 
 (deanimate "PsdToSdtwo")
 
@@ -1075,19 +1536,33 @@
 ;; (cp)
 (save "PsdUMinus")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (nt eterm))
-;; (pp neterm)
-;; [b0][if b0 False True]
+;; ok, PsdUMinus has been added as a new theorem.
+;; ok, program constant cPsdUMinus: boole=>boole
+;; of t-degree 1 added
+
+;; (display-pconst "cPsdUMinus")
+
+;; cPsdUMinus
+
+;; (animate "PsdUMinus")
+
+;; ok, computation rule cPsdUMinus -> [w0][if w0 False True] added
+
+;; (deanimate "PsdUMinus")
 
 (add-sound "PsdUMinus")
-(pp "PsdUMinusSound")
-;; allnc d,b^(PsdMR d b^ -> PsdMR(~d)((Rec boole=>boole)b^ False True))
 
-(display-pconst "cPsdUMinus")
+;; (cp "PsdUMinusSound")
+
+;; (pp "PsdUMinusSound")
+
+;; all d,w^(PsdMR d w^ -> PsdMR(~d)((Rec boole=>boole)w^ False True))
+
+;; (display-pconst "cPsdUMinus")
+
 ;; cPsdUMinus
 ;;   comprules
-;; 0	cPsdUMinus	[b][if b False True]
+;; 0	cPsdUMinus	[w][if w False True]
 
 (deanimate "PsdUMinus")
 
@@ -1159,7 +1634,7 @@
 ;; (cp)
 (save "IntToBooleToIntId")
 
-(display-idpc "Psd")
+;; (display-idpc "Psd")
 
 ;; Psd	with content of type boole
 ;; 	InitPsdTrue:	Psd 1
@@ -1169,13 +1644,16 @@
 	 '("PsdInj 1 True" "InitPsdTrueInj")
 	 '("PsdInj(IntN 1)False" "InitPsdFalseInj"))
 
-(display-idpc "PsdInj")
+;; ok, inductively defined predicate constant PsdInj added
+
+;; (display-idpc "PsdInj")
+
 ;; PsdInj	non-computational
 ;; 	InitPsdTrueInj:	PsdInj 1 True
 ;; 	InitPsdFalseInj:	PsdInj(IntN 1)False
 
 ;; EfPsdInj
-(set-goal "allnc d^,boole^(F -> PsdInj d^ boole^)")
+(set-goal "all d^,boole^(F -> PsdInj d^ boole^)")
 (assume "d^" "boole^" "Absurd")
 (simp (pf "d^ eqd IntP 1"))
 (simp (pf "boole^ eqd True"))
@@ -1210,15 +1688,28 @@
 ;; (cp)
 (save "PsdInjIntro")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [b]b
+(add-sound "PsdInjIntro")
 
-(animate "PsdInjIntro")
+;; (cp "PsdInjIntroSound")
+
+;; (pp "PsdInjIntroSound")
+
+;; all d,w^(
+;;  PsdMR d w^ -> 
+;;  (ExLTMR (cterm (boole) PsdInj d boole))
+;;  ((Rec boole=>boole)w^(([w^0]w^0)True)(([w^0]w^0)False)))
+
+;; (display-pconst "cPsdInjIntro")
+
+;; cPsdInjIntro
+;;   comprules
+;; 0	cPsdInjIntro	[w]w
+
+;; (deanimate "PsdInjIntro")
+;; Leave it animated since the rhs is simple
 
 ;; PsdInjElim
-(set-goal "allnc d all b(PsdInj d b -> Psd d)")
+(set-goal "allnc d all boole(PsdInj d boole -> Psd d)")
 (assume "d")
 (cases)
 ;; 3,4
@@ -1235,15 +1726,26 @@
 ; (cp)
 (save "PsdInjElim")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [b]b
+(add-sound "PsdInjElim")
 
-(animate "PsdInjElim")
+;; (cp "PsdInjElimSound")
+
+;; (pp "PsdInjElimSound")
+
+;; all d,boole(
+;;  PsdInj d boole -> PsdMR d[if boole (([w^]w^)True) (([w^]w^)False)])
+
+;; (display-pconst "cPsdInjElim")
+
+;; cPsdInjElim
+;;   comprules
+;; 0	cPsdInjElim	[w]w
+
+;; (deanimate "PsdInjElim")
+;; Leave it animated since the rhs is simple
 
 ;; PsdToBooleToIntValue
-(set-goal "allnc d(Psd d -> exl b BooleToInt b=d)")
+(set-goal "allnc d(Psd d -> exl boole BooleToInt boole=d)")
 (assume "d" "Psdd")
 (inst-with-to "PsdInjIntro" (pt "d") "Psdd" "PsdInjIntroInst")
 (by-assume "PsdInjIntroInst" "b" "booleProp")
@@ -1254,12 +1756,29 @@
 ;; (cp)
 (save "PsdToBooleToIntValue")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-;; [b]b
+;; ok, PsdToBooleToIntValue has been added as a new theorem.
+;; ok, program constant cPsdToBooleToIntValue: boole=>boole
+;; of t-degree 1 added
 
-(animate "PsdToBooleToIntValue")
+(add-sound "PsdToBooleToIntValue")
+
+;; (cp "PsdToBooleToIntValueSound")
+
+;; (pp "PsdToBooleToIntValueSound")
+
+;; all d,w^(
+;;  PsdMR d w^ -> 
+;;  (ExLTMR (cterm (boole) BooleToInt boole=d))
+;;  (([b]([w^0]w^0)b)(cPsdInjIntro w^)))
+
+;; (display-pconst "cPsdToBooleToIntValue")
+
+;; cPsdToBooleToIntValue
+;;   comprules
+;; 0	cPsdToBooleToIntValue	[w]w
+
+;; (deanimate "PsdToBooleToIntValue")
+;; Leave it animated since the rhs is simple
 
 ;; PsdInjIntToBoole
 (set-goal "all d(abs d=1 -> PsdInj d(IntToBoole d))")
@@ -1332,32 +1851,37 @@
 ;; (cp)
 (save "IntTimesSdtwoPsdToSdtwo")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (nt eterm))
-;; (pp neterm)
-;; [t0,b1][if t0 [if b1 RT LT] [if b1 RR LL] MT [if b1 LT RT] [if b1 LL RR]]
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (nt eterm))
+;; (pp (rename-variables neterm))
+
+;; [t]
+;;  [if t
+;;    ([w][if w RT LT])
+;;    ([w][if w RR LL])
+;;    ([w]MT)
+;;    ([w][if w LT RT])
+;;    ([w][if w LL RR])]
 
 (add-sound "IntTimesSdtwoPsdToSdtwo")
 
-(pp "IntTimesSdtwoPsdToSdtwoSound")
-;; allnc i,d,t^(
+;; (cp "IntTimesSdtwoPsdToSdtwoSound")
+
+;; (pp "IntTimesSdtwoPsdToSdtwoSound")
+
+;; all i,d,t^(
 ;;  SdtwoMR i t^ -> 
-;;  allnc b^(
-;;   PsdMR d b^ -> 
+;;  all w^(
+;;   PsdMR d w^ -> 
 ;;   SdtwoMR(i*d)
-;;   ((Rec sdtwo=>boole=>sdtwo)t^([b^0](Rec boole=>sdtwo)b^0 RT LT)
-;;    ([b^0](Rec boole=>sdtwo)b^0 RR LL)
-;;    ([b^0](Rec boole=>sdtwo)b^0 MT MT)
-;;    ([b^0](Rec boole=>sdtwo)b^0 LT RT)
-;;    ([b^0](Rec boole=>sdtwo)b^0 LL RR)
-;;    b^)))
+;;   ((Rec sdtwo=>boole=>sdtwo)t^([w^0](Rec boole=>sdtwo)w^0 RT LT)
+;;    ([w^0](Rec boole=>sdtwo)w^0 RR LL)
+;;    ([w^0](Rec boole=>sdtwo)w^0 MT MT)
+;;    ([w^0](Rec boole=>sdtwo)w^0 LT RT)
+;;    ([w^0](Rec boole=>sdtwo)w^0 LL RR)
+;;    w^)))
 
-(display-pconst "cIntTimesSdtwoPsdToSdtwo")
-
-;; cIntTimesSdtwoPsdToSdtwo
-;;   comprules
-;; 0	cIntTimesSdtwoPsdToSdtwo
-;; [t,b][if t [if b RT LT] [if b RR LL] MT [if b LT RT] [if b LL RR]]
+(deanimate "IntTimesSdtwoPsdToSdtwo")
 
 ;; 4.  Doubled signed digits Dsd
 ;; =============================
@@ -1380,6 +1904,17 @@
 ;; Proof finished.
 ;; (cp)
 (save "EfDsd")
+
+;; ok, EfDsd has been added as a new theorem.
+;; ok, program constant cEfDsd: sd
+;; of t-degree 1 added
+
+(animate "EfDsd")
+
+;; ok, computation rule cEfDsd -> SdM added
+
+;; (deanimate "EfDsd")
+;; Leave it animated since the rhs is simple
 
 ;; DsdBound
 (set-goal "allnc d(Dsd d -> abs d<=2)")
@@ -1405,10 +1940,13 @@
 
 (add-sound "DsdUMinus")
 
-(pp "DsdUMinusSound")
-;; allnc d,s^(DsdMR d s^ -> DsdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
+;; (cp "DsdUMinusSound")
 
-(display-pconst "cDsdUMinus")
+;; (pp "DsdUMinusSound")
+
+;; all d,s^(DsdMR d s^ -> DsdMR(~d)((Rec sd=>sd)s^ SdL SdM SdR))
+
+;; (display-pconst "cDsdUMinus")
 
 ;; cDsdUMinus
 ;;   comprules
@@ -1434,13 +1972,20 @@
 ;; (cp)
 (save "IntPlusPsdToDsd")
 
-(define eterm (proof-to-extracted-term))
-(ppc (nt eterm))
+;; ok, IntPlusPsdToDsd has been added as a new theorem.
+;; ok, program constant cIntPlusPsdToDsd: boole=>boole=>sd
+;; of t-degree 1 added
 
-;; [b0,b1]
-;;  [case b0
-;;    (True -> [case b1 (True -> SdR) (False -> SdM)])
-;;    (False -> [case b1 (True -> SdM) (False -> SdL)])]
+;; (animate "IntPlusPsdToDsd")
+
+;; (display-pconst "cIntPlusPsdToDsd")
+
+;; cIntPlusPsdToDsd
+;;   comprules
+;; 0	cIntPlusPsdToDsd
+;; [w0,w1][if w0 [if w1 SdR SdM] [if w1 SdM SdL]]
+
+;; (deanimate "IntPlusPsdToDsd")
 
 (add-program-constant "IntHalf" (py "int=>int"))
 (add-computation-rules
@@ -1504,10 +2049,26 @@
 ;; (cp)
 (save "IntHalfDsdToSd")
 
-(define eterm (proof-to-extracted-term))
-(pp (nt eterm))
-;; [s0]s0
-(animate "IntHalfDsdToSd")
+;; ok, IntHalfDsdToSd has been added as a new theorem.
+;; ok, program constant cIntHalfDsdToSd: sd=>sd
+;; of t-degree 1 added
+
+(add-sound "IntHalfDsdToSd")
+
+;; (cp "IntHalfDsdToSd")
+
+;; (pp "IntHalfDsdToSd")
+
+;; allnc d(Dsd d -> Sd(IntHalf d) andl d=2*IntHalf d)
+
+;; (display-pconst "cIntHalfDsdToSd")
+
+;; cIntHalfDsdToSd
+;;   comprules
+;; 0	cIntHalfDsdToSd	[s]s
+
+;; (deanimate "IntHalfDsdToSd")
+;; Leave it animated since the rhs is simple
 
 ;; IntPlusPsdToEq
 (set-goal "allnc d,e,d0(Psd d -> Psd e -> Psd d0 -> 2*d0=d+e -> d=d0)")
@@ -1542,9 +2103,25 @@
 ;; (cp)
 (save "SdToSdtwo")
 
-(define eterm (proof-to-extracted-term))
-;; (pp (nt eterm))
-;; [s0][if s0 RT MT LT]
+;; ok, SdToSdtwo has been added as a new theorem.
+;; ok, program constant cSdToSdtwo: sd=>sdtwo
+;; of t-degree 1 added
+
+(add-sound "SdToSdtwo")
+
+;; (cp "SdToSdtwoSound")
+
+;; (pp "SdToSdtwoSound")
+
+;; all d,s^(SdMR d s^ -> SdtwoMR d((Rec sd=>sdtwo)s^ RT MT LT))
+
+;; (display-pconst "cSdToSdtwo")
+
+;; cSdToSdtwo
+;;   comprules
+;; 0	cSdToSdtwo	[s][if s RT MT LT]
+
+(deanimate "SdToSdtwo")
 
 ;; IntPlusSdToDsdPsd
 (set-goal "allnc d,e(Sd d -> Sd e -> Dsd(d+e) ori Psd(d+e))")
@@ -1576,14 +2153,37 @@
 ;; (cp)
 (save "IntPlusSdToDsdPsd")
 
-(define eterm (proof-to-extracted-term))
-;; (pp (nt eterm))
+(add-sound "IntPlusSdToDsdPsd")
 
-;; [s0,s1]
-;;  [if s0
-;;    [if s1 ((InL sd boole)SdR) ((InR boole sd)True) ((InL sd boole)SdM)]
-;;    [if s1 ((InR boole sd)True) ((InL sd boole)SdM) ((InR boole sd)False)]
-;;    [if s1 ((InL sd boole)SdM) ((InR boole sd)False) ((InL sd boole)SdL)]]
+;; (cp "IntPlusSdToDsdPsdSound")
+
+;; (pp "IntPlusSdToDsdPsdSound")
+
+;; all d,e,s^(
+;;  SdMR d s^ -> 
+;;  all s^0(
+;;   SdMR e s^0 -> 
+;;   (OrDMR (cterm (s^1) DsdMR(d+e)s^1) (cterm (w^) PsdMR(d+e)w^))
+;;   ((Rec sd=>sd ysum boole)s^
+;;    ((Rec sd=>sd ysum boole)s^0((InL sd boole)SdR)((InR boole sd)True)
+;;     ((InL sd boole)SdM))
+;;    ((Rec sd=>sd ysum boole)s^0((InR boole sd)True)((InL sd boole)SdM)
+;;     ((InR boole sd)False))
+;;    ((Rec sd=>sd ysum boole)s^0((InL sd boole)SdM)((InR boole sd)False)
+;;     ((InL sd boole)SdL)))))
+
+;; (display-pconst "cIntPlusSdToDsdPsd")
+
+;; cIntPlusSdToDsdPsd
+;;   comprules
+;; 0	cIntPlusSdToDsdPsd
+;; [s,s0]
+;;  [if s
+;;    [if s0 ((InL sd boole)SdR) ((InR boole sd)True) ((InL sd boole)SdM)]
+;;    [if s0 ((InR boole sd)True) ((InL sd boole)SdM) ((InR boole sd)False)]
+;;    [if s0 ((InL sd boole)SdM) ((InR boole sd)False) ((InL sd boole)SdL)]]
+
+(deanimate "IntPlusSdToDsdPsd")
 
 ;; 5.  Further properties of Psd
 ;; =============================
@@ -1629,26 +2229,31 @@
 ;; (cp)
 (save "IntPlusPsdToSdtwo")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-
-;; [boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]]
+;; ok, IntPlusPsdToSdtwo has been added as a new theorem.
+;; ok, program constant cIntPlusPsdToSdtwo: boole=>boole=>sdtwo
+;; of t-degree 1 added
 
 (add-sound "IntPlusPsdToSdtwo")
 
-;; ok, IntPlusPsdToSdtwoSound has been added as a new theorem:
-;; allnc d,e,boole^(
-;;  PsdMR d boole^ -> 
-;;  allnc boole^0(
-;;   PsdMR e boole^0 -> SdtwoMR(d+e)(cIntPlusPsdToSdtwo boole^ boole^0)))
-
-;; with computation rule
-
-;; cIntPlusPsdToSdtwo eqd
-;; ([boole,boole0][if boole [if boole0 RR MT] [if boole0 MT LL]])
-
 ;; (cp "IntPlusPsdToSdtwoSound")
+
+;; (pp "IntPlusPsdToSdtwoSound")
+
+;; all d,e,w^(
+;;  PsdMR d w^ -> 
+;;  all w^0(
+;;   PsdMR e w^0 -> 
+;;   SdtwoMR(d+e)
+;;   ((Rec boole=>boole=>sdtwo)w^([w^1](Rec boole=>sdtwo)w^1 RR MT)
+;;    ([w^1](Rec boole=>sdtwo)w^1 MT LL)
+;;    w^0)))
+
+;; (display-pconst "cIntPlusPsdToSdtwo")
+
+;; cIntPlusPsdToSdtwo
+;;   comprules
+;; 0	cIntPlusPsdToSdtwo
+;; [w,w72501][if w (([w0][if w0 RR MT])w72501) (([w0][if w0 MT LL])w72501)]
 
 (deanimate "IntPlusPsdToSdtwo")
 
@@ -1666,26 +2271,31 @@
 ;; (cp)
 (save "IntTimesPsdToPsd")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
-;; (pp neterm)
-
-;; [boole,boole0][if boole boole0 [if boole0 False True]]
-;; Corresponds to IntTimes (under BooleToInt IntToBoole)
+;; ok, IntTimesPsdToPsd has been added as a new theorem.
+;; ok, program constant cIntTimesPsdToPsd: boole=>boole=>boole
+;; of t-degree 1 added
 
 (add-sound "IntTimesPsdToPsd")
-;; ok, IntTimesPsdToPsdSound has been added as a new theorem:
-
-;; allnc d,e,boole^(
-;;  PsdMR d boole^ -> 
-;;  allnc boole^0(
-;;   PsdMR e boole^0 -> PsdMR(d*e)(cIntTimesPsdToPsd boole^ boole^0)))
-
-;; with computation rule
-
-;; cIntTimesPsdToPsd eqd([boole,boole0][if boole boole0 [if boole0 False True]])
 
 ;; (cp "IntTimesPsdToPsdSound")
+
+;; (pp "IntTimesPsdToPsdSound")
+
+;; all d,e,w^(
+;;  PsdMR d w^ -> 
+;;  all w^0(
+;;   PsdMR e w^0 -> 
+;;   PsdMR(d*e)
+;;   ((Rec boole=>boole=>boole)w^([w^1](Rec boole=>boole)w^1 True False)
+;;    ([w^1](Rec boole=>boole)w^1 False True)
+;;    w^0)))
+
+(display-pconst "cIntTimesPsdToPsd")
+
+;; cIntTimesPsdToPsd
+;;   comprules
+;; 0	cIntTimesPsdToPsd
+;; [w,w72573][if w (([w0]w0)w72573) (([w0][if w0 False True])w72573)]
 
 (deanimate "IntTimesPsdToPsd")
 
