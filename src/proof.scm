@@ -1,4 +1,5 @@
-;; 2026-01-21.  proof.scm
+;; 2026-02-18.  proof.scm
+
 ;; 10. Proofs
 ;; ==========
 
@@ -7988,7 +7989,7 @@
 	   (cvars (proof-to-cvars kernel)))
       (if (and (not (formula-of-nulltype? (proof-to-formula kernel)))
 	       (member-wrt avar=? avar cvars))
-	  (begin (display-comment "warning: impnc-intro with cvar"
+	  (begin (display-comment "warning: impnc-intro with cvar "
 				  (avar-to-string avar))
 		 (newline)))
       (check-proof-aux display-flag kernel (+ n 1) new-ignore-deco-flag)
@@ -8198,7 +8199,7 @@
 					  (map normalize-formula formulas)))))
 	   (and (not (formula-of-nulltype? (proof-to-formula kernel)))
 		(member var cvars)))
-       (begin (display-comment "warning: allnc-intro with cvar"
+       (begin (display-comment "warning: allnc-intro with cvar "
 			       (var-to-string var))
 	      (newline)))
       (check-proof-aux display-flag kernel (+ n 1) new-ignore-deco-flag)
@@ -12832,3 +12833,17 @@
       (myerror "proof-to-proof-with-new-formula" "equal formulas expected"
 	       (proof-to-formula proof) new-fla)))
 
+;; Added 2026-02-14
+
+(define (allnc-proof-to-all-proof proof)
+  (let ((formula (proof-to-formula proof)))
+    (if (allnc-form? formula) ;else proof
+	(if (formula-of-nulltype? formula) ;else proof
+	    (if (proof-in-allnc-intro-form? proof) ;else proof
+		(let ((var (proof-in-allnc-intro-form-to-var proof))
+		      (kernel (proof-in-allnc-intro-form-to-kernel proof)))
+		  (make-proof-in-all-intro-form
+		   var (allnc-proof-to-all-proof kernel)))
+		proof)
+	    proof)
+	proof)))
