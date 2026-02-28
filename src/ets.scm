@@ -1,4 +1,4 @@
-;; 2026-02-10.  ets.scm
+;; 2026-02-25.  ets.scm
 
 ;; 16. Extracted terms
 ;; ===================
@@ -202,6 +202,33 @@
     (do ((l cthm-names (cdr l)))
 	((null? l) *the-non-printing-object*)
       (deanimate (car l)))))
+
+;; Added 2026-02-15
+(define (display-animation-rules . opt-thm-names)
+  (if
+   COMMENT-FLAG
+   (if
+    (null? opt-thm-names)
+    (let* ((rel-pconst-names
+	    (map car
+		 (list-transform-positive PROGRAM-CONSTANTS
+		   (lambda (x)
+		     (let ((name (car x)))
+		       (and (string=? "c" (substring name 0 1))
+			    (assoc (substring name 1 (string-length name))
+				   THEOREMS)
+			    (pair? (pconst-name-to-comprules name)))))))))
+      (do ((l rel-pconst-names (cdr l)))
+	  ((null? l) *the-non-printing-object*)
+	(let* ((rel-pconst-name (car l))
+	       (comprules (pconst-name-to-comprules rel-pconst-name))
+	       (comprule (car comprules)))
+	  (display rel-pconst-name)		
+	  (display tab)
+	  (dt (term-to-eta-nf (rule-to-rhs comprule)))
+	  (newline))))
+    (display "not implemented"))
+   *the-non-printing-object*))
 
 (define (cthm-name-to-cthm-names name)
   (let* ((proof (theorem-name-to-proof name))
@@ -616,7 +643,7 @@
 ;; formula-of-nulltype?
 
 ;; Axioms AllTotalIntro (was AllPartial-All), AllTotalElim (was
-;; All-AllPartial), AllncTotalIntro, AllncTotalElim are viewed as
+;; All-AllPartial), AllTotalNcIntro, AllTotalNcElim are viewed as
 ;; initial theorems, with the same name.  This makes it easy to use
 ;; them in interactive proofs.  Further abbreviation axioms
 ;; AtomToEqDTrue EqDTrueToAtom ExTotalIntro (was ExPartial-Ex) and
@@ -633,11 +660,15 @@
 	(make-proof-in-aconst-form alltotal-intro-aconst))
   (list "AllTotalElim" alltotal-elim-aconst
 	(make-proof-in-aconst-form alltotal-elim-aconst))
-  (list "AllncTotalIntro" allnctotal-intro-aconst
-	(make-proof-in-aconst-form allnctotal-intro-aconst))
-  (list "AllncTotalElim" allnctotal-elim-aconst
-	(make-proof-in-aconst-form allnctotal-elim-aconst))
+  (list "AllTotalNcIntro" alltotalnc-intro-aconst
+	(make-proof-in-aconst-form alltotalnc-intro-aconst))
+  (list "AllTotalNcElim" alltotalnc-elim-aconst
+	(make-proof-in-aconst-form alltotalnc-elim-aconst))
 					;the following are obsolete
+  ;; (list "AllncTotalIntro" allnctotal-intro-aconst
+  ;; 	(make-proof-in-aconst-form allnctotal-intro-aconst))
+  ;; (list "AllncTotalElim" allnctotal-elim-aconst
+  ;; 	(make-proof-in-aconst-form allnctotal-elim-aconst))
   ;; (list "AtomTrue" atom-true-aconst atom-true-proof)
   ;; (list "AtomFalse" atom-false-aconst atom-false-proof)
   ;; (list "EfqAtom" efq-atom-aconst efq-atom-proof)
@@ -1128,7 +1159,7 @@
 		     "ExDTotalIntro" "ExLTotalIntro" "ExRTotalIntro"
 		     "ExDTotalElim" "ExLTotalElim" "ExRTotalElim"
 		     "AllTotalIntro" "AllTotalElim"
-		     "AllncTotalIntro" "AllncTotalElim"))
+		     "AllTotalNcIntro" "AllTotalNcElim"))
       (let* ((imp-fla (aconst-to-inst-formula aconst))
 	     (prem (imp-form-to-premise imp-fla))
 	     (type (formula-to-et-type prem))
@@ -1140,7 +1171,7 @@
 	(car args)))
      (else (myerror "axiom-to-extracted-term" "axiom expected" name)))))
 
-;; In theorem--to-extracted-term it is checked that the proven formula
+;; In theorem-to-extracted-term it is checked that the proven formula
 ;; is mr-free and c.r.
 
 (define (theorem-to-extracted-term aconst . opt-unfold-let-flag)
@@ -3342,6 +3373,44 @@
 ;;   Total alpha^1 -> Total alpha^2 -> Total[if boole^ alpha^1 alpha^2]))
 
 (add-theorem "BooleIfTotal" boole-if-total-proof)
+
+(define boole-if-totalnc-proof
+  (let* ((bvar (make-var (make-alg "boole") -1 0 ""))
+	 (bvarterm (make-term-in-var-form bvar))
+	 (totalncb-idpc (make-idpredconst "TotalBooleNc" '() '()))
+	 (totalncb-fla (make-predicate-formula totalncb-idpc bvarterm))
+	 (tvar (make-tvar -1 DEFAULT-TVAR-NAME))
+	 (name (default-var-name tvar))
+	 (var1 (make-var tvar 1 0 name))
+	 (var2 (make-var tvar 2 0 name))
+	 (varterm1 (make-term-in-var-form var1))
+	 (varterm2 (make-term-in-var-form var2))
+	 (totalnc-fla1 (make-totalnc varterm1))
+	 (totalnc-fla2 (make-totalnc varterm2))
+	 (if-term (make-term-in-if-form bvarterm (list varterm1 varterm2)))
+	 (imp-fla (make-imp totalncb-fla (make-totalnc if-term)))
+	 (aconst (imp-formulas-to-elim-aconst imp-fla))
+	 (u (formula-to-new-avar totalncb-fla "u"))
+	 (u1 (formula-to-new-avar totalnc-fla1 "u"))
+	 (u2 (formula-to-new-avar totalnc-fla2 "u")))
+    (make-proof-in-all-intro-form
+     bvar (make-proof-in-imp-intro-form
+	   u (mk-proof-in-intro-form
+	      var1 var2 (mk-proof-in-intro-form
+			 u1 u2 (mk-proof-in-elim-form
+				(make-proof-in-aconst-form aconst)
+				bvarterm varterm1 varterm2
+				(make-proof-in-avar-form u)
+				(make-proof-in-avar-form u1)
+				(make-proof-in-avar-form u2))))))))
+
+;; (pp (proof-to-formula boole-if-totalnc-proof))
+;; all boole^(
+;;  TotalBooleNc boole^ -> 
+;;  all alpha^1,alpha^2(
+;;   TotalNc alpha^1 -> TotalNc alpha^2 -> TotalNc[if boole^ alpha^1 alpha^2]))
+
+(add-theorem "BooleIfTotalNc" boole-if-totalnc-proof)
 
 (define boole-eq-total-proof
   (let* ((bvar1 (make-var (make-alg "boole") 1 0 ""))
@@ -7066,10 +7135,42 @@
 	       (avar-or-ga-to-mr-avar (make-avar-or-ga-to-mr-avar
 				       avar-or-ga-to-var)))
 	  (if (formula-of-nulltype? (proof-to-formula proof))
-	      (proof-to-soundness-proof-aux-nc
-	       proof avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)
-	      (proof-to-soundness-proof-aux
-	       proof avar-or-ga-to-var avar-or-ga-to-mr-avar))))))
+	      (allnc-proof-to-all-proof
+	       (proof-to-soundness-proof-aux-nc
+		proof avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars))
+	      (allnc-proof-to-all-proof
+	       (proof-to-soundness-proof-aux
+		proof avar-or-ga-to-var avar-or-ga-to-mr-avar)))))))
+
+;; Code discarded 2026-02-14
+;; (define (proof-to-soundness-proof . opt-proof-or-thm-name)
+;;   (if (null? opt-proof-or-thm-name)
+;;       (proof-to-soundness-proof (current-proof))
+;;       (let* ((proof-or-thm-name (car opt-proof-or-thm-name))
+;; 	     (proof (cond ((proof-form? proof-or-thm-name) proof-or-thm-name)
+;; 			  ((string? proof-or-thm-name)
+;; 			   (theorem-name-to-proof proof-or-thm-name))
+;; 			  (else (myerror "proof-to-soundness-proof"
+;; 					 "proof or theorem name expected"
+;; 					 proof-or-thm-name))))
+;; 	     (avars (proof-to-free-avars proof))
+;; 	     (cr-avars (list-transform-positive avars
+;; 			 (lambda (avar) (not (formula-of-nulltype?
+;; 					      (avar-to-formula avar)))))))
+;; 	(if (formula-with-mr-predicates? (proof-to-formula proof))
+;; 	    (myerror "proof-to-soundness-proof"
+;; 		     "mr-free formula expected" (proof-to-formula proof)))
+;; 	(if (not (null? cr-avars))
+;; 	    (myerror "proof-to-soundness-proof" "unexpected c.r. avar"
+;; 		     (avar-to-formula (car cr-avars))))
+;; 	(let* ((avar-or-ga-to-var (make-avar-or-ga-to-var))
+;; 	       (avar-or-ga-to-mr-avar (make-avar-or-ga-to-mr-avar
+;; 				       avar-or-ga-to-var)))
+;; 	  (if (formula-of-nulltype? (proof-to-formula proof))
+;; 	      (proof-to-soundness-proof-aux-nc
+;; 	       proof avar-or-ga-to-var avar-or-ga-to-mr-avar cr-avars)
+;; 	      (proof-to-soundness-proof-aux
+;; 	       proof avar-or-ga-to-var avar-or-ga-to-mr-avar))))))
 
 ;; In proof-to-soundness-proof-aux-nc it is assumed that the proven formula
 ;; is mr-free.
@@ -7923,27 +8024,50 @@
     (make-aconst "AllTotalElimSound"
 		 'axiom formula-of-alltotal-elim-mr-aconst empty-subst)))
 
-(define allnctotal-intro-mr-aconst
-  (let* ((formula-of-allnctotal-intro-aconst
-	  (aconst-to-uninst-formula allnctotal-intro-aconst))
+(define alltotalnc-intro-mr-aconst
+  (let* ((formula-of-alltotalnc-intro-aconst
+	  (aconst-to-uninst-formula alltotalnc-intro-aconst))
 	 (id-eterm (proof-to-extracted-term
-		    (make-proof-in-aconst-form allnctotal-intro-aconst)))
-	 (formula-of-allnctotal-intro-mr-aconst
+		    (make-proof-in-aconst-form alltotalnc-intro-aconst)))
+	 (formula-of-alltotalnc-intro-mr-aconst
 	  (real-and-formula-to-mr-formula
-	   id-eterm formula-of-allnctotal-intro-aconst)))
-    (make-aconst "AllncTotalIntroSound"
-		 'axiom formula-of-allnctotal-intro-mr-aconst empty-subst)))
+	   id-eterm formula-of-alltotalnc-intro-aconst)))
+    (make-aconst "AllTotalNcIntroSound"
+		 'axiom formula-of-alltotalnc-intro-mr-aconst empty-subst)))
 
-(define allnctotal-elim-mr-aconst
-  (let* ((formula-of-allnctotal-elim-aconst
-	  (aconst-to-uninst-formula allnctotal-elim-aconst))
+(define alltotalnc-elim-mr-aconst
+  (let* ((formula-of-alltotalnc-elim-aconst
+	  (aconst-to-uninst-formula alltotalnc-elim-aconst))
 	 (id-eterm (proof-to-extracted-term
-		    (make-proof-in-aconst-form allnctotal-elim-aconst)))
-	 (formula-of-allnctotal-elim-mr-aconst
+		    (make-proof-in-aconst-form alltotalnc-elim-aconst)))
+	 (formula-of-alltotalnc-elim-mr-aconst
 	  (real-and-formula-to-mr-formula
-	   id-eterm formula-of-allnctotal-elim-aconst)))
-    (make-aconst "AllncTotalElimSound"
-		 'axiom formula-of-allnctotal-elim-mr-aconst empty-subst)))
+	   id-eterm formula-of-alltotalnc-elim-aconst)))
+    (make-aconst "AllTotalNcElimSound"
+		 'axiom formula-of-alltotalnc-elim-mr-aconst empty-subst)))
+
+;; Code discarded 2026-02-25
+;; (define allnctotal-intro-mr-aconst
+;;   (let* ((formula-of-allnctotal-intro-aconst
+;; 	  (aconst-to-uninst-formula allnctotal-intro-aconst))
+;; 	 (id-eterm (proof-to-extracted-term
+;; 		    (make-proof-in-aconst-form allnctotal-intro-aconst)))
+;; 	 (formula-of-allnctotal-intro-mr-aconst
+;; 	  (real-and-formula-to-mr-formula
+;; 	   id-eterm formula-of-allnctotal-intro-aconst)))
+;;     (make-aconst "AllncTotalIntroSound"
+;; 		 'axiom formula-of-allnctotal-intro-mr-aconst empty-subst)))
+
+;; (define allnctotal-elim-mr-aconst
+;;   (let* ((formula-of-allnctotal-elim-aconst
+;; 	  (aconst-to-uninst-formula allnctotal-elim-aconst))
+;; 	 (id-eterm (proof-to-extracted-term
+;; 		    (make-proof-in-aconst-form allnctotal-elim-aconst)))
+;; 	 (formula-of-allnctotal-elim-mr-aconst
+;; 	  (real-and-formula-to-mr-formula
+;; 	   id-eterm formula-of-allnctotal-elim-aconst)))
+;;     (make-aconst "AllncTotalElimSound"
+;; 		 'axiom formula-of-allnctotal-elim-mr-aconst empty-subst)))
 
 (define (axiom-to-soundness-proof aconst)
   (let ((fla (aconst-to-formula aconst)))
@@ -8043,7 +8167,7 @@
       (apply ex-formula-and-concl-to-ex-elim-mr-proof
 	     (aconst-to-repro-data aconst)))
      ((member name (list "AllTotalIntro" "AllTotalElim"
-			 "AllncTotalIntro" "AllncTotalElim"
+			 "AllTotalNcIntro" "AllTotalNcElim"
 			 ;; "MRIntro" "MRElim"
 			 ;; "ExDTotalIntro" "ExDTotalElim"
 			 ;; "ExLTotalIntro" "ExLTotalElim"
@@ -8084,8 +8208,10 @@
 	      (cond
 	       ((string=? name "AllTotalIntro")	alltotal-intro-mr-aconst)
 	       ((string=? name "AllTotalElim") alltotal-elim-mr-aconst)
-	       ((string=? name "AllncTotalIntro") allnctotal-intro-mr-aconst)
-	       ((string=? name "AllncTotalElim") allnctotal-elim-mr-aconst)
+	       ((string=? name "AllTotalNcIntro") alltotalnc-intro-mr-aconst)
+	       ((string=? name "AllTotalNcElim") alltotalnc-elim-mr-aconst)
+	       ;; ((string=? name "AllncTotalIntro") allnctotal-intro-mr-aconst)
+	       ;; ((string=? name "AllncTotalElim") allnctotal-elim-mr-aconst)
 	       ((string=? name "ExTotalIntro") extotal-intro-mr-aconst)
 	       ((string=? name "ExTotalElim") extotal-elim-mr-aconst))))
 	(make-proof-in-aconst-form
