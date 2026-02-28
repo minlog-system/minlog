@@ -1,4 +1,4 @@
-;; 2025-07-28.  examples/analysis/sdavaux.scm
+;; 2026-02-17.  examples/analysis/sdavaux.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -9,9 +9,9 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
-(load "~/git/minlog/examples/analysis/JK.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
+(exload "analysis/JK.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
 
@@ -88,22 +88,66 @@
 ;; (cp)
 (save "CoIAvToAvc")
 
-(define eterm (proof-to-extracted-term))
-(define neterm (rename-variables (nt eterm)))
+;; (dep-tree "CoIAvToAvc")
+
+;; ("CoIAvToAvc"
+;;   ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;   ("Lft")
+;;   ("Rht")
+;;   ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+
+;; (display-animation-rules)
+
+;; cRatToReal	[a]a
+;; cCoIClosure	(Destr ai)
+;; cCoIClause	(Destr ai)
+;; cIntHalfDsdToSd	[s]s
+;; cEfDsd	SdM
+;; cPsdToBooleToIntValue	[boole]boole
+;; cPsdInjElim	[boole]boole
+;; cPsdInjIntro	[boole]boole
+;; cEfPsd	True
+;; cSdtwoInjElim	[t]t
+;; cSdtwoInjIntro	[t]t
+;; cEfSdtwo	RT
+;; cCoEqPSdtwoClause	(Destr sdtwo)
+;; cCoTotalSdtwoClause	(Destr sdtwo)
+;; cSdInjElim	[s]s
+;; cSdInjIntro	[s]s
+;; cEfSd	SdR
+;; cCoEqPSdClause	(Destr sd)
+
+;; (define eterm (proof-to-extracted-term))
+;; (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
 ;; [u,u0]
-;;  cIntPlusSdToSdtwo[if (cCoIClosure u) ([s,u1]s)]
-;;  [if (cCoIClosure u0) ([s,u1]s)]pair
-;;  [if (cCoIClosure u) ([s,u1]u1)]pair[if (cCoIClosure u0) ([s,u1]u1)]
+;;  cIntPlusSdToSdtwo clft DesYprod u clft DesYprod u0 pair 
+;;  crht DesYprod u pair crht DesYprod u0
+
+(animate "IntPlusSdToSdtwo")
+(animate "Lft")
+(animate "Rht")
+;; (define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+
+;; [u,u0]
+;;  IntToSdtwo
+;;  (SdToInt[if (DesYprod u) ([s,u1]s)]+SdToInt[if (DesYprod u0) ([s,u1]s)])pair
+;;  [if (DesYprod u) ([s,u1]u1)]pair[if (DesYprod u0) ([s,u1]u1)]
+
+;; (remove-theorem "CoIAvToAvcSound")
+;; (remove-computation-rules-for (pt "cCoIAvToAvc"))
 
 (add-sound "CoIAvToAvc")
 
-(pp (nf (theorem-name-to-formula "CoIAvToAvcSound")))
+;; (cp "CoIAvToAvcSound")
 
-;; allnc x,y,u^(
+;; (pp (nf (theorem-name-to-formula "CoIAvToAvcSound")))
+
+;; all x,y,u^(
 ;;  CoIMR x u^ -> 
-;;  allnc u^0(
+;;  all u^0(
 ;;   CoIMR y u^0 -> 
 ;;   (ExRTMR int
 ;;     sdtwo yprod ai yprod ai
@@ -125,21 +169,17 @@
 ;;         tuv^1))
 ;;       tuv^0))
 ;;     tuv^))
-;;   (cIntPlusSdToSdtwo[if (cCoIClosure u^) ([s1,u2]s1)]
-;;    [if (cCoIClosure u^0) ([s1,u2]s1)]pair
-;;    [if (cCoIClosure u^) ([s1,u2]u2)]pair[if (cCoIClosure u^0) ([s1,u2]u2)])))
+;;   (IntToSdtwo
+;;    (SdToInt[if (DesYprod u^) ([s1,u2]s1)]+
+;;     SdToInt[if (DesYprod u^0) ([s1,u2]s1)])pair
+;;    [if (DesYprod u^) ([s1,u2]u2)]pair[if (DesYprod u^0) ([s1,u2]u2)])))
 
-;; (pp "cCoIAvToAvc0CompRule")
-
-;; cCoIAvToAvc eqd
-;; ([u,u0]
-;;   cIntPlusSdToSdtwo[if (cCoIClosure u) ([s,u1]s)]
-;;   [if (cCoIClosure u0) ([s,u1]s)]pair
-;;   [if (cCoIClosure u) ([s,u1]u1)]pair[if (cCoIClosure u0) ([s,u1]u1)])
-
-;; (cp "CoIAvToAvcSound")
+;; (display-animation-rules)
 
 (deanimate "CoIAvToAvc")
+(deanimate "Lft")
+(deanimate "Rht")
+(deanimate "IntPlusSdToSdtwo")
 
 ;; For CoIAvcSatCoICl we need JKOne,JKTwo.
 
@@ -181,45 +221,35 @@
 ;; (cp)
 (save "CoIAvcSatCoIClAuxJ")
 
+;; (dep-tree "CoIAvcSatCoIClAuxJ")
+
+;; ("CoIAvcSatCoIClAuxJ"
+;;   ("SdtwoInjElim")
+;;   ("SdtwoInjIntro")
+;;   ("SdInjIntro"))
+
+;; (display-animation-rules)
+
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [s,s0,t]
-;;  cSdtwoInjElim
-;;  (IntToSdtwo
-;;   (JKOne
-;;    (SdToInt(cSdInjIntro s)+SdToInt(cSdInjIntro s0)+
-;;     SdtwoToInt(cSdtwoInjIntro t)*2)))
+;; [s,s0,t]IntToSdtwo(JKOne(SdToInt s+SdToInt s0+SdtwoToInt t*2))
 
 (add-sound "CoIAvcSatCoIClAuxJ")
 
+;; (cp "CoIAvcSatCoIClAuxJSound")
+
 ;; (pp (nf (theorem-name-to-formula "CoIAvcSatCoIClAuxJSound")))
 
-;; allnc d,e,i,s^(
+;; all d,e,i,s^(
 ;;  SdMR d s^ -> 
-;;  allnc s^0(
+;;  all s^0(
 ;;   SdMR e s^0 -> 
-;;   allnc t^(
+;;   all t^(
 ;;    SdtwoMR i t^ -> 
 ;;    SdtwoMR(JKOne(d+e+i*2))
-;;    (cSdtwoInjElim
-;;     (IntToSdtwo
-;;      (JKOne
-;;       (SdToInt(cSdInjIntro s^)+SdToInt(cSdInjIntro s^0)+
-;;        SdtwoToInt(cSdtwoInjIntro t^)*2)))))))
-
-;; (pp "cCoIAvcSatCoIClAuxJ0CompRule")
-
-;; cCoIAvcSatCoIClAuxJ eqd
-;; ([s,s0,t]
-;;   cSdtwoInjElim
-;;   (IntToSdtwo
-;;    (JKOne
-;;     (SdToInt(cSdInjIntro s)+SdToInt(cSdInjIntro s0)+
-;;      SdtwoToInt(cSdtwoInjIntro t)*2))))
-
-;; (cp "CoIAvcSatCoIClAuxJSound")
+;;    (IntToSdtwo(JKOne(SdToInt s^ +SdToInt s^0+SdtwoToInt t^ *2))))))
 
 (deanimate "CoIAvcSatCoIClAuxJ")
 
@@ -282,45 +312,35 @@
 ;; (cp)
 (save "CoIAvcSatCoIClAuxK")
 
+;; (dep-tree "CoIAvcSatCoIClAuxK")
+
+;; ("CoIAvcSatCoIClAuxK"
+;;   ("SdInjElim")
+;;   ("SdtwoInjIntro")
+;;   ("SdInjIntro"))
+
+;; (display-animation-rules)
+
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
-;; [s,s0,t]
-;;  cSdInjElim
-;;  (IntToSd
-;;   (JKTwo
-;;    (SdToInt(cSdInjIntro s)+SdToInt(cSdInjIntro s0)+
-;;     SdtwoToInt(cSdtwoInjIntro t)*2)))
+;; [s,s0,t]IntToSd(JKTwo(SdToInt s+SdToInt s0+SdtwoToInt t*2))
 
 (add-sound "CoIAvcSatCoIClAuxK")
 
+;; (cp "CoIAvcSatCoIClAuxKSound")
+
 ;; (pp (nf (theorem-name-to-formula "CoIAvcSatCoIClAuxKSound")))
 
-;; allnc d,e,i,s^(
+;; all d,e,i,s^(
 ;;  SdMR d s^ -> 
-;;  allnc s^0(
+;;  all s^0(
 ;;   SdMR e s^0 -> 
-;;   allnc t^(
+;;   all t^(
 ;;    SdtwoMR i t^ -> 
 ;;    SdMR(JKTwo(d+e+i*2))
-;;    (cSdInjElim
-;;     (IntToSd
-;;      (JKTwo
-;;       (SdToInt(cSdInjIntro s^)+SdToInt(cSdInjIntro s^0)+
-;;        SdtwoToInt(cSdtwoInjIntro t^)*2)))))))
-
-(pp "cCoIAvcSatCoIClAuxK0CompRule")
-
-;; cCoIAvcSatCoIClAuxK eqd
-;; ([s,s0,t]
-;;   cSdInjElim
-;;   (IntToSd
-;;    (JKTwo
-;;     (SdToInt(cSdInjIntro s)+SdToInt(cSdInjIntro s0)+
-;;      SdtwoToInt(cSdtwoInjIntro t)*2))))
-
-;; (cp "CoIAvcSatCoIClAuxKSound")
+;;    (IntToSd(JKTwo(SdToInt s^ +SdToInt s^0+SdtwoToInt t^ *2))))))
 
 (deanimate "CoIAvcSatCoIClAuxK")
 
@@ -426,33 +446,65 @@
 ;; (cp)
 (save "CoIAvcSatCoICl")
 
+(dep-tree "CoIAvcSatCoICl")
+
+;; ("CoIAvcSatCoICl"
+;;   ("CoIAvcSatCoIClAuxJ"
+;;     ("SdtwoInjElim")
+;;     ("SdtwoInjIntro")
+;;     ("SdInjIntro"))
+;;   ("Lft")
+;;   ("CoIAvcSatCoIClAuxK"
+;;     ("SdInjElim")
+;;     ("SdtwoInjIntro")
+;;     ("SdInjIntro"))
+;;   ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+
+(display-animation-rules)
+
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (pp neterm)
 
 ;; [t,u,u0]
-;;  cCoIAvcSatCoIClAuxJ[if (cCoIClosure u) ([s,u1]s)]
-;;  [if (cCoIClosure u0) ([s,u1]s)]
-;;  t pair 
-;;  cCoIAvcSatCoIClAuxK[if (cCoIClosure u) ([s,u1]s)]
-;;  [if (cCoIClosure u0) ([s,u1]s)]
-;;  t pair
-;;  [if (cCoIClosure u) ([s,u1]u1)]pair[if (cCoIClosure u0) ([s,u1]u1)]
+;;  cCoIAvcSatCoIClAuxJ clft DesYprod u clft DesYprod u0 t pair 
+;;  cCoIAvcSatCoIClAuxK clft DesYprod u clft DesYprod u0 t pair 
+;;  crht DesYprod u pair crht DesYprod u0
 
 ;; This term can be read as follows.  Given t, u, u0, destruct the
 ;; latter two.  Both are composed, i.e., of the form s1u1 and s2u2.
 ;; Take their components s1,u1 and s2,u2.  Then we obtain the quadruple
 ;; JKOne(s1,s2,t) pair JKTwo(s1,s2,t) pair u1 pair u2.
 
+(animate "CoIAvcSatCoIClAuxJ")
+(animate "CoIAvcSatCoIClAuxK")
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+
+;; [t,u,u0]
+;;  IntToSdtwo
+;;  (JKOne(SdToInt clft DesYprod u+SdToInt clft DesYprod u0+SdtwoToInt t*2))pair 
+;;  IntToSd
+;;  (JKTwo(SdToInt clft DesYprod u+SdToInt clft DesYprod u0+SdtwoToInt t*2))pair 
+;;  crht DesYprod u pair crht DesYprod u0
+
+;; (remove-theorem "CoIAvcSatCoIClSound")
+;; (remove-computation-rules-for (pt "cCoIAvcSatCoICl"))
+
+(animate "Lft")
+(animate "Rht")
+
 (add-sound "CoIAvcSatCoICl")
+
+;; (cp "CoIAvcSatCoIClSound")
 
 ;; (pp (nf (theorem-name-to-formula "CoIAvcSatCoIClSound")))
 
-;; allnc i,x,y,t^(
+;; all i,x,y,t^(
 ;;  SdtwoMR i t^ -> 
-;;  allnc u^(
+;;  all u^(
 ;;   CoIMR x u^ -> 
-;;   allnc u^0(
+;;   all u^0(
 ;;    CoIMR y u^0 -> 
 ;;    (ExRTMR int
 ;;      sdtwo yprod sd yprod ai yprod ai
@@ -481,28 +533,24 @@
 ;;          tsuv^1))
 ;;        tsuv^0))
 ;;      tsuv^))
-;;    (cCoIAvcSatCoIClAuxJ[if (cCoIClosure u^) ([s1,u2]s1)]
-;;     [if (cCoIClosure u^0) ([s1,u2]s1)]
-;;     t^ pair 
-;;     cCoIAvcSatCoIClAuxK[if (cCoIClosure u^) ([s1,u2]s1)]
-;;     [if (cCoIClosure u^0) ([s1,u2]s1)]
-;;     t^ pair
-;;     [if (cCoIClosure u^) ([s1,u2]u2)]pair[if (cCoIClosure u^0) ([s1,u2]u2)]))))
+;;    (IntToSdtwo
+;;     (JKOne
+;;      (SdToInt[if (DesYprod u^) ([s1,u2]s1)]+
+;;       SdToInt[if (DesYprod u^0) ([s1,u2]s1)]+
+;;       SdtwoToInt t^ *2))pair 
+;;     IntToSd
+;;     (JKTwo
+;;      (SdToInt[if (DesYprod u^) ([s1,u2]s1)]+
+;;       SdToInt[if (DesYprod u^0) ([s1,u2]s1)]+
+;;       SdtwoToInt t^ *2))pair
+;;     [if (DesYprod u^) ([s1,u2]u2)]pair[if (DesYprod u^0) ([s1,u2]u2)]))))
 
-;; (pp "cCoIAvcSatCoICl0CompRule")
+;; (display-animation-rules)
 
-;; cCoIAvcSatCoICl eqd
-;; ([t,u,u0]
-;;   cCoIAvcSatCoIClAuxJ[if (cCoIClosure u) ([s,u1]s)]
-;;   [if (cCoIClosure u0) ([s,u1]s)]
-;;   t pair 
-;;   cCoIAvcSatCoIClAuxK[if (cCoIClosure u) ([s,u1]s)]
-;;   [if (cCoIClosure u0) ([s,u1]s)]
-;;   t pair
-;;   [if (cCoIClosure u) ([s,u1]u1)]pair[if (cCoIClosure u0) ([s,u1]u1)])
-
-;; (cp "CoIAvcSatCoIClSound")
-
+(deanimate "CoIAvcSatCoIClAuxJ")
+(deanimate "CoIAvcSatCoIClAuxK")
+(deanimate "Lft")
+(deanimate "Rht")
 (deanimate "CoIAvcSatCoICl")
 
 ;; SdtwoBoundReal
@@ -601,9 +649,27 @@
 ;; (cp)
 (save "CoIAvcToCoI")
 
+(dep-tree "CoIAvcToCoI")
+
+;; ("CoIAvcToCoI"
+;;   ("Id")
+;;   ("Lft")
+;;   ("Rht")
+;;   ("CoIAvcSatCoICl"
+;;     ("CoIAvcSatCoIClAuxJ"
+;;       ("SdtwoInjElim")
+;;       ("SdtwoInjIntro")
+;;       ("SdInjIntro"))
+;;     ("Lft")
+;;     ("CoIAvcSatCoIClAuxK"
+;;       ("SdInjElim")
+;;       ("SdtwoInjIntro")
+;;       ("SdInjIntro"))
+;;     ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+
+(display-animation-rules)
+
 (define CoIAvcToCoI-eterm (proof-to-extracted-term))
-;; (add-var-name "tuv" (py "sdtwo yprod ai yprod ai"))
-;; (add-var-name "tsuv" (py "sdtwo yprod sd yprod ai yprod ai"))
 (define CoIAvcToCoI-neterm (rename-variables (nt CoIAvcToCoI-eterm)))
 ;; (pp CoIAvcToCoI-neterm)
 
@@ -611,20 +677,44 @@
 ;;  (CoRec sdtwo yprod ai yprod ai=>ai)tuv
 ;;  ([tuv0]
 ;;    [let tsuv
-;;      (cCoIAvcSatCoICl[if tuv0 ([t,uv]t)][if tuv0 ([t,uv][if uv ([u,u0]u)])]
-;;      [if tuv0 ([t,uv][if uv ([u,u0]u0)])])
-;;      ([if tsuv ([t,suv][if suv ([s,uv]s)])]pair
-;;      (InR (sdtwo yprod ai yprod ai) ai)
-;;      ([if tsuv ([t,suv]t)]pair
-;;       [if tsuv ([t,suv][if suv ([s,uv][if uv ([u,u0]u)])])]pair
-;;       [if tsuv ([t,suv][if suv ([s,uv][if uv ([u,u0]u0)])])]))])
+;;      (cCoIAvcSatCoICl clft tuv0 clft crht tuv0 crht crht tuv0)
+;;      (clft crht tsuv pair
+;;      (InR (sdtwo yprod ai yprod ai) ai)(clft tsuv pair crht crht tsuv))])
 
+(animate "CoIAvcSatCoICl")
+(animate "CoIAvcSatCoIClAuxJ")
+(animate "CoIAvcSatCoIClAuxK")
+(animate "Lft")
+(animate "Rht")
 (animate "Id") ;needed for add-sound since let is present
+
+(define CoIAvcToCoI-neterm (rename-variables (nt CoIAvcToCoI-eterm)))
+;; (pp CoIAvcToCoI-neterm)
+
+;; [tuv]
+;;  (CoRec sdtwo yprod ai yprod ai=>ai)tuv
+;;  ([tuv0]
+;;    IntToSd
+;;    (JKTwo
+;;     (SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u)]) ([s,u]s)]+
+;;      SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u0)]) ([s,u]s)]+
+;;      SdtwoToInt[if tuv0 ([t,uv]t)]*2))pair
+;;    (InR (sdtwo yprod ai yprod ai) ai)
+;;    (IntToSdtwo
+;;     (JKOne
+;;      (SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u)]) ([s,u]s)]+
+;;       SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u0)]) ([s,u]s)]+
+;;       SdtwoToInt[if tuv0 ([t,uv]t)]*2))pair
+;;     [if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u)]) ([s,u]u)]pair
+;;     [if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u,u0]u0)]) ([s,u]u)]))
+
 (add-sound "CoIAvcToCoI")
 
-(pp (nf (theorem-name-to-formula "CoIAvcToCoISound")))
+;; (cp "CoIAvcToCoISound")
 
-;; allnc z,tuv^(
+;; (pp (nf (theorem-name-to-formula "CoIAvcToCoISound")))
+
+;; all z,tuv^(
 ;;  (ExRTMR int
 ;;    sdtwo yprod ai yprod ai
 ;;    (cterm (i,tuv^0) 
@@ -647,57 +737,33 @@
 ;;  CoIMR z
 ;;  ((CoRec sdtwo yprod ai yprod ai=>ai)tuv^
 ;;   ([tuv0]
-;;     [if (cCoIAvcSatCoICl[if tuv0 ([t1,uv2]t1)]
-;;           [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u3)])]
-;;           [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u4)])])
-;;       ([t1,suv2][if suv2 ([s3,uv4]s3)])]pair
+;;     IntToSd
+;;     (JKTwo
+;;      (SdToInt
+;;       [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u1)]) ([s1,u2]s1)]+
+;;       SdToInt
+;;       [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u2)]) ([s1,u2]s1)]+
+;;       SdtwoToInt[if tuv0 ([t1,uv2]t1)]*2))pair
 ;;     (InR (sdtwo yprod ai yprod ai) ai)
-;;     ([if (cCoIAvcSatCoICl[if tuv0 ([t1,uv2]t1)]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u3)])]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u4)])])
-;;        ([t1,suv2]t1)]pair
-;;      [if (cCoIAvcSatCoICl[if tuv0 ([t1,uv2]t1)]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u3)])]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u4)])])
-;;        ([t1,suv2][if suv2 ([s3,uv4][if uv4 ([u5,u6]u5)])])]pair
-;;      [if (cCoIAvcSatCoICl[if tuv0 ([t1,uv2]t1)]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u3)])]
-;;            [if tuv0 ([t1,uv2][if uv2 ([u3,u4]u4)])])
-;;        ([t1,suv2][if suv2 ([s3,uv4][if uv4 ([u5,u6]u6)])])]))))
+;;     (IntToSdtwo
+;;      (JKOne
+;;       (SdToInt
+;;        [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u1)]) ([s1,u2]s1)]+
+;;        SdToInt
+;;        [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u2)]) ([s1,u2]s1)]+
+;;        SdtwoToInt[if tuv0 ([t1,uv2]t1)]*2))pair
+;;      [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u1)]) ([s1,u2]u2)]pair
+;;      [if (DesYprod[if [if tuv0 ([t1,uv2]uv2)] ([u1,u2]u2)]) ([s1,u2]u2)]))))
 
-;; (pp "cCoIAvcToCoI0CompRule")
-
-;; cCoIAvcToCoI eqd
-;; ([tuv]
-;;   (CoRec sdtwo yprod ai yprod ai=>ai)tuv
-;;   ([tuv0]
-;;     [if (cCoIAvcSatCoICl[if tuv0 ([t,uv]t)][if tuv0 ([t,uv][if uv ([u,u0]u)])]
-;;           [if tuv0 ([t,uv][if uv ([u,u0]u0)])])
-;;       ([t,suv][if suv ([s,uv]s)])]pair
-;;     (InR (sdtwo yprod ai yprod ai) ai)
-;;     ([if (cCoIAvcSatCoICl[if tuv0 ([t,uv]t)]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u)])]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u0)])])
-;;        ([t,suv]t)]pair
-;;      [if (cCoIAvcSatCoICl[if tuv0 ([t,uv]t)]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u)])]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u0)])])
-;;        ([t,suv][if suv ([s,uv][if uv ([u,u0]u)])])]pair
-;;      [if (cCoIAvcSatCoICl[if tuv0 ([t,uv]t)]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u)])]
-;;            [if tuv0 ([t,uv][if uv ([u,u0]u0)])])
-;;        ([t,suv][if suv ([s,uv][if uv ([u,u0]u0)])])])))
-
-;; (cp "CoIAvcToCoISound")
-
-;; Ok, proof is correct.
-;; No free assumption variables.
-;; No global assumptions used.
-;; No implicit global assumptions (unproven rewrite rules).
-;; Theorems used: (GfpCoIMR Id RealTimesReal RealRat RealPlusReal CoIToReal RealLeCompat RealEqSym RealAbsTimes RealEqRefl RealLeTrans RealLeMonTimesR RatLeToRealLe Truth RealLeAbsPlus RealLeMonPlusTwo SdtwoBoundReal CoIToBd RealEqCompat RealEqToReal0 CoIAvcSatCoIClSound)
+;; (display-animation-rules)
 
 (deanimate "CoIAvcToCoI")
+(deanimate "Lft")
+(deanimate "Rht")
 (deanimate "Id")
+(deanimate "CoIAvcSatCoIClAuxK")
+(deanimate "CoIAvcSatCoIClAuxJ")
+(deanimate "CoIAvcSatCoICl")
 
 ;; CoIAverage
 (set-goal "allnc x,y(CoI x -> CoI y -> CoI((1#2)*(x+y)))")
@@ -726,70 +792,133 @@
 ;; (cp)
 (save "CoIAverage")
 
-(define CoIAverage-eterm (proof-to-extracted-term))
-(define CoIAverage-neterm (rename-variables (nt CoIAverage-eterm)))
-;; (pp CoIAverage-neterm)
+(dep-tree "CoIAverage")
 
-;; [u,u0]
-;;  [let tuv
-;;    (cCoIAvToAvc u u0)
-;;    (cCoIAvcToCoI
-;;    ([if tuv ([t,uv]t)]pair
-;;     [if tuv ([t,uv][if uv ([u1,u2]u1)])]pair
-;;     [if tuv ([t,uv][if uv ([u1,u2]u2)])]))]
-
-;; To check which program constants are animated evaluate
-;; (display-animation)
-
-;; (remove-theorem "CoIAverageSound")
-(animate "Id") ;since let appears
-
-(add-sound "CoIAverage")
-
-(pp (nf (theorem-name-to-formula "CoIAverageSound")))
-
-;; allnc x,y,u^(
-;;  CoIMR x u^ -> 
-;;  allnc u^0(
-;;   CoIMR y u^0 -> 
-;;   CoIMR((1#2)*(x+y))
-;;   (cCoIAvcToCoI
-;;    ([if (cCoIAvToAvc u^ u^0) ([t1,uv2]t1)]pair
-;;     [if (cCoIAvToAvc u^ u^0) ([t1,uv2][if uv2 ([u3,u4]u3)])]pair
-;;     [if (cCoIAvToAvc u^ u^0) ([t1,uv2][if uv2 ([u3,u4]u4)])]))))
-
-(pp "cCoIAverage0CompRule")
-
-;; cCoIAverage eqd
-;; ([u,u0]
-;;   cCoIAvcToCoI
-;;   ([if (cCoIAvToAvc u u0) ([t,uv]t)]pair
-;;    [if (cCoIAvToAvc u u0) ([t,uv][if uv ([u1,u2]u1)])]pair
-;;    [if (cCoIAvToAvc u u0) ([t,uv][if uv ([u1,u2]u2)])]))
-
-(cp "CoIAverageSound")
-
-(deanimate "CoIAverage")
-(deanimate "Id")
-
-;; (dep-tree "CoIAverage")
-
-;; ("CoIAverage"
-;;   ("Id")
+;; ("CoIAverage" ("Id")
 ;;   ("CoIAvcToCoI"
 ;;     ("Id")
+;;     ("Lft")
+;;     ("Rht")
 ;;     ("CoIAvcSatCoICl"
 ;;       ("CoIAvcSatCoIClAuxJ"
 ;;         ("SdtwoInjElim")
 ;;         ("SdtwoInjIntro")
 ;;         ("SdInjIntro"))
+;;       ("Lft")
 ;;       ("CoIAvcSatCoIClAuxK"
 ;;         ("SdInjElim")
 ;;         ("SdtwoInjIntro")
 ;;         ("SdInjIntro"))
-;;       ("CoIClosure" ("CoIClause"))))
+;;       ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("Lft") ("Rht")
 ;;   ("CoIAvToAvc"
 ;;     ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
-;;     ("CoIClosure" ("CoIClause"))))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+
+(display-animation-rules)
+
+(define CoIAverage-eterm (proof-to-extracted-term))
+(define CoIAverage-neterm (rename-variables (nt CoIAverage-eterm)))
+;; (pp CoIAverage-neterm)
+
+;; [u,u0](cId sdtwo yprod ai yprod ai=>ai)cCoIAvcToCoI(cCoIAvToAvc u u0)
+
+(animate "Lft")
+(animate "Rht")
+(animate "IntPlusSdToSdtwo")
+(animate "CoIAvcSatCoIClAuxK")
+(animate "CoIAvcSatCoIClAuxJ")
+(animate "CoIAvcSatCoICl")
+(animate "CoIAvcToCoI")
+(animate "CoIAvToAvc")
+
+(define CoIAverage-neterm (rename-variables (nt CoIAverage-eterm)))
+;; (pp CoIAverage-neterm)
+
+;; [u,u0]
+;;  [let tuv
+;;    (IntToSdtwo
+;;    (SdToInt[if (DesYprod u) ([s,u1]s)]+SdToInt[if (DesYprod u0) ([s,u1]s)])pair
+;;    [if (DesYprod u) ([s,u1]u1)]pair[if (DesYprod u0) ([s,u1]u1)])
+;;    ((CoRec sdtwo yprod ai yprod ai=>ai)
+;;    ([if tuv ([t,uv]t)]pair
+;;     [if [if tuv ([t,uv]uv)] ([u1,u2]u1)]pair[if [if tuv ([t,uv]uv)] ([u1,u2]u2)])
+;;    ([tuv0]
+;;      [let tsuv
+;;        (IntToSdtwo
+;;        (JKOne
+;;         (SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u1)]) ([s,u1]s)]+
+;;          SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u2)]) ([s,u1]s)]+
+;;          SdtwoToInt[if tuv0 ([t,uv]t)]*2))pair 
+;;        IntToSd
+;;        (JKTwo
+;;         (SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u1)]) ([s,u1]s)]+
+;;          SdToInt[if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u2)]) ([s,u1]s)]+
+;;          SdtwoToInt[if tuv0 ([t,uv]t)]*2))pair
+;;        [if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u1)]) ([s,u1]u1)]pair
+;;        [if (DesYprod[if [if tuv0 ([t,uv]uv)] ([u1,u2]u2)]) ([s,u1]u1)])
+;;        ([if [if tsuv ([t,suv]suv)] ([s,uv]s)]pair
+;;        (InR (sdtwo yprod ai yprod ai) ai)
+;;        ([if tsuv ([t,suv]t)]pair
+;;         [if [if [if tsuv ([t,suv]suv)] ([s,uv]uv)] ([u1,u2]u1)]pair
+;;         [if [if [if tsuv ([t,suv]suv)] ([s,uv]uv)] ([u1,u2]u2)]))]))]
+
+(add-sound "CoIAverage")
+
+;; (cp "CoIAverageSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIAverageSound")))
+
+;; all x,y,u^(
+;;  CoIMR x u^ -> 
+;;  all u^0(
+;;   CoIMR y u^0 -> 
+;;   CoIMR((1#2)*(x+y))
+;;   [let tuv1
+;;     (IntToSdtwo
+;;     (SdToInt[if (DesYprod u^) ([s1,u2]s1)]+
+;;      SdToInt[if (DesYprod u^0) ([s1,u2]s1)])pair
+;;     [if (DesYprod u^) ([s1,u2]u2)]pair[if (DesYprod u^0) ([s1,u2]u2)])
+;;     ((CoRec sdtwo yprod ai yprod ai=>ai)
+;;     ([if tuv1 ([t2,uv3]t2)]pair
+;;      [if [if tuv1 ([t2,uv3]uv3)] ([u2,u3]u2)]pair
+;;      [if [if tuv1 ([t2,uv3]uv3)] ([u2,u3]u3)])
+;;     ([tuv2]
+;;       [let tsuv3
+;;         (IntToSdtwo
+;;         (JKOne
+;;          (SdToInt
+;;           [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u3)]) ([s3,u4]s3)]+
+;;           SdToInt
+;;           [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u4)]) ([s3,u4]s3)]+
+;;           SdtwoToInt[if tuv2 ([t3,uv4]t3)]*2))pair 
+;;         IntToSd
+;;         (JKTwo
+;;          (SdToInt
+;;           [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u3)]) ([s3,u4]s3)]+
+;;           SdToInt
+;;           [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u4)]) ([s3,u4]s3)]+
+;;           SdtwoToInt[if tuv2 ([t3,uv4]t3)]*2))pair
+;;         [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u3)]) ([s3,u4]u4)]pair
+;;         [if (DesYprod[if [if tuv2 ([t3,uv4]uv4)] ([u3,u4]u4)]) ([s3,u4]u4)])
+;;         ([if [if tsuv3 ([t4,suv5]suv5)] ([s4,uv5]s4)]pair
+;;         (InR (sdtwo yprod ai yprod ai) ai)
+;;         ([if tsuv3 ([t4,suv5]t4)]pair
+;;          [if [if [if tsuv3 ([t4,suv5]suv5)] ([s4,uv5]uv5)] ([u4,u5]u4)]pair
+;;          [if [if [if tsuv3 ([t4,suv5]suv5)] ([s4,uv5]uv5)] ([u4,u5]u5)]))]))]))
+
+(display-animation-rules)
+
+(deanimate "CoIAverage")
+(deanimate "Lft")
+(deanimate "Rht")
+(deanimate "IntPlusSdToSdtwo")
+(deanimate "CoIAvcSatCoIClAuxK")
+(deanimate "CoIAvcSatCoIClAuxJ")
+(deanimate "CoIAvcSatCoICl")
+(deanimate "CoIAvcToCoI")
+(deanimate "CoIAvToAvc")
 
 
