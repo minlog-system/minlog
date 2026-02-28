@@ -1,4 +1,4 @@
-;; 2025-07-28.  sdav.scm
+;; 2026-02-17.  sdav.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -9,10 +9,10 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
-(load "~/git/minlog/examples/analysis/JK.scm")
-(load "~/git/minlog/examples/analysis/sdavaux.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
+(exload "analysis/JK.scm")
+(exload "analysis/sdavaux.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
 
@@ -26,29 +26,33 @@
 
 ;; (dep-tree "CoIAverage")
 
-;; ("CoIAverage"
-;;   ("Id")
+;; ("CoIAverage" ("Id")
 ;;   ("CoIAvcToCoI"
 ;;     ("Id")
+;;     ("Lft")
+;;     ("Rht")
 ;;     ("CoIAvcSatCoICl"
 ;;       ("CoIAvcSatCoIClAuxJ"
 ;;         ("SdtwoInjElim")
 ;;         ("SdtwoInjIntro")
 ;;         ("SdInjIntro"))
+;;       ("Lft")
 ;;       ("CoIAvcSatCoIClAuxK"
 ;;         ("SdInjElim")
 ;;         ("SdtwoInjIntro")
 ;;         ("SdInjIntro"))
-;;       ("CoIClosure" ("CoIClause"))))
+;;       ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("Lft") ("Rht")
 ;;   ("CoIAvToAvc"
 ;;     ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
-;;     ("CoIClosure" ("CoIClause"))))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
 
 ;; Guided by this dependence tree of computationally relevant theorems
 ;; we animate them, working from the root CoIAverage upwards.
 
-;; (display-animation)
-(deanimate-all)
+;; (display-animation-rules)
 
 '(
 (animate "CoIAverage")
@@ -67,9 +71,6 @@
 (animate "SdtwoInjIntro")
 (animate "CoIClause")
 
-(animate "SdInjElim")
-(animate "SdInjIntro")
-
 ;; We also need
 (animate "RealToCoIAux")
 (animate "RealToCoI")
@@ -77,9 +78,11 @@
 (animate "ApproxSplitZeroPtFive")
 (animate "ApproxSplit")
 (animate "ApproxSplitPos")
+(animate "Lft")
+(animate "Rht")
 
 (terms-to-haskell-program
- "~/temp/sdavtest.hs"
+ "~/temp/haskell/sdavtest.hs"
  (list (list CoIAverage-eterm "coiav")
        (list RealToCoI-eterm "realtocoi")
        (list RatToCoI-eterm "rattocoi")
