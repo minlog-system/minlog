@@ -1,4 +1,4 @@
-;; 2025-10-11.  pos.scm
+;; 2026-03-03.  pos.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -68,8 +68,77 @@
 ;; (use "TotalPosSOne")
 ;; (use "Tp")
 
-;; We collect properties of TotalPos and EqPPos, including the Nc, Co
-;; and MR variants.  These are
+;; make-numeric-term-wrt-pos produces a pos object for a positive
+;; integer.
+
+(define (make-numeric-term-wrt-pos n)
+  (cond ((= n 1) (pt "One"))
+	((even? n) (make-term-in-app-form
+		    (make-term-in-const-form (constr-name-to-constr "SZero"))
+		    (make-numeric-term-wrt-pos (/ n 2))))
+	((odd? n) (make-term-in-app-form
+		   (make-term-in-const-form (constr-name-to-constr "SOne"))
+		   (make-numeric-term-wrt-pos (/ (- n 1) 2))))
+	(else
+	 (myerror "make-numeric-term-wrt-pos" "positive integer expected" n))))
+
+(define (make-numeric-term n)
+  (if NAT-NUMBERS
+      (make-numeric-term-wrt-nat n)
+      (make-numeric-term-wrt-pos n)))
+
+;; (define (make-numeric-term n)
+;;   (if (not (and (integer? n) (positive? n)))
+;;       (myerror "make-numeric-term" "positive integer expected" n)
+;;       (make-numeric-term-wrt-pos n)))
+(define is-numeric-term? is-numeric-term-wrt-pos?)
+(define numeric-term-to-number numeric-term-wrt-pos-to-number)
+
+;; To use external code in a pconst, we provide tests for numeral
+;; values and conversion operations from numerals values to numbers,
+;; for pos and nat.
+
+(define (pos-numeral-value? value)
+  (and (nbe-constr-value? value)
+       (let* ((name (nbe-constr-value-to-name value))
+	      (args (nbe-constr-value-to-args value))
+	      (vals (map nbe-object-to-value args)))
+	 (or (string=? "One" name)
+	     (and (or (string=? "SZero" name) (string=? "SOne" name))
+		  (pair? vals)
+		  (pos-numeral-value? (car vals)))))))
+
+(define (pos-numeral-value-to-number value)
+  (let* ((name (nbe-constr-value-to-name value))
+	 (args (nbe-constr-value-to-args value))
+	 (vals (map nbe-object-to-value args)))
+    (if (string=? "One" name)
+	1
+	(let ((prev (pos-numeral-value-to-number (car vals))))
+	  (if (string=? "SZero" name) (* 2 prev) (+ (* 2 prev) 1))))))
+
+(define (nat-numeral-value? value)
+  (and (nbe-constr-value? value)
+       (let* ((name (nbe-constr-value-to-name value))
+	      (args (nbe-constr-value-to-args value))
+	      (vals (map nbe-object-to-value args)))
+	 (or (string=? "Zero" name)
+	     (and (string=? "Succ" name)
+		  (pair? vals)
+		  (nat-numeral-value? (car vals)))))))
+
+(define (nat-numeral-value-to-number value)
+  (let* ((name (nbe-constr-value-to-name value))
+	 (args (nbe-constr-value-to-args value))
+	 (vals (map nbe-object-to-value args)))
+    (if (string=? "Zero" name)
+	1
+	(+ 1 (nat-numeral-value-to-number (car vals))))))
+
+;; Instead of the converse use pt.
+
+;; We collect properties of TotalPos, including the Nc, Co and MR
+;; variants.
 
 ;; PosEqToEqD
 (set-goal "all p,q(p=q -> p eqd q)")
@@ -127,6 +196,54 @@
 ;; (cp)
 (save "PosEqToEqD")
 
+;; PosEqTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all q^(TotalPosNc q^ -> TotalBooleNc(p^ =q^)))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(assume "q^" "Tq")
+(elim "Tq")
+;; 7-9
+(intro 0)
+;; 8
+(assume "q^0" "Tq0")
+(ng #t)
+(assume "Useless")
+(intro 1)
+;; 9
+(assume "q^0" "Tq0")
+(ng #t)
+(assume "Useless")
+(intro 1)
+;; 4
+(assume "p^0" "Tp0" "IH" "q^" "Tq")
+(elim "Tq")
+;; 17-19
+(intro 1)
+;; 18
+(assume "q^0" "Tq0" "Useless")
+(use "IH")
+(use "Tq0")
+;; 19
+(assume "q^0" "Tq0" "Useless")
+(intro 1)
+;; 5
+(assume "p^0" "Tp0" "IH" "q^" "Tq")
+(elim "Tq")
+;; 24-26
+(intro 1)
+;; 25
+(assume "q^0" "Tq0" "Useless")
+(intro 1)
+;; 26
+(assume "q^0" "Tq0" "Useless")
+(use "IH")
+(use "Tq0")
+;; Proof finished.
+;; (cp)
+(save "PosEqTotalNc")
+
 ;; PosIfTotal
 (set-goal "all p^(TotalPos p^ ->
  all alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
@@ -150,8 +267,535 @@
 ;; (cp)
 (save "PosIfTotal")
 
+;; PosIfTotalNc
+(set-goal "all p^(TotalPosNc p^ ->
+ all alpha^,(pos=>alpha)^1,(pos=>alpha)^2(
+ TotalNc alpha^ ->
+ all p^1(TotalPosNc p^1 -> TotalNc((pos=>alpha)^1 p^1)) ->
+ all p^1(TotalPosNc p^1 -> TotalNc((pos=>alpha)^2 p^1)) ->
+ TotalNc[if p^ alpha^ (pos=>alpha)^1 (pos=>alpha)^2]))")
+(assume "p^" "Tp" "alpha^" "(pos=>alpha)^1" "(pos=>alpha)^2"
+	"Talpha" "Tf1" "Tf2")
+(elim "Tp")
+;; 3-5
+(use "Talpha")
+;; 4
+(assume "p^1" "Tp1" "Useless")
+(ng #t)
+(use "Tf1")
+(use "Tp1")
+;; 5
+(assume "p^1" "Tp1" "Useless")
+(ng #t)
+(use "Tf2")
+(use "Tp1")
+;; Proof finished.
+;; (cp)
+(save "PosIfTotalNc")
+
 ;; To prove extensionality of pconsts of level >=2 we will need
-;; properties of EqPPos.  There are collected here.
+;; properties of EqPPosNc.  There are collected here.
+
+;; EfEqPPosNc
+
+;; EfCoEqPPosNc
+
+;; CoEqPPosNcRefl
+;; CoEqPPosNcSym
+;; CoEqPPosNcToCoTotalNcLeft
+;; CoEqPPosNcToCoTotalNcRight
+;; CoEqPPosNcToEqD
+;; CoEqPPosNcTrans
+;; EqPPosNcToCoEqPNc
+
+;; EqPPosNcRefl
+;; EqPPosNcSym
+;; EqPPosNcToTotalNcLeft
+;; EqPPosNcToTotalNcRight
+;; EqPPosNcToEqD
+;; EqPPosNcTrans
+;; EqPPosNcToEq
+
+;; EfEqPPosNc
+(set-goal "all p^1,p^2(F -> EqPPosNc p^1 p^2)")
+(assume "p^1" "p^2" "Absurd")
+(simp (pf "p^1 eqd 1"))
+(simp (pf "p^2 eqd 1"))
+(use "EqPPosNcOne")
+(use "EfEqD")
+(use "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfEqPPosNc")
+
+;; EfCoEqPPosNc
+(set-goal "all p^1,p^2(F -> CoEqPPosNc p^1 p^2)")
+(assume "p^1" "p^2" "Absurd")
+(coind "Absurd")
+(assume "p^3" "p^4" "Useless")
+(intro 0)
+(simp (pf "p^3 eqd 1"))
+(simp (pf "p^4 eqd 1"))
+(split)
+(use "InitEqD")
+(use "InitEqD")
+(use "EfEqD")
+(use "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfCoEqPPosNc")
+
+;; CoEqPPosNcRefl
+(set-goal "all p^(CoTotalPosNc p^ -> CoEqPPosNc p^ p^)")
+(assert
+ "all p^1,p^2(CoTotalPosNc p^1 andi p^1 eqd p^2 -> CoEqPPosNc p^1 p^2)")
+(assume "p^1" "p^2")
+(coind)
+(assume "p^3" "p^4" "Conj")
+(inst-with-to "Conj" 'left "CoTp3")
+(inst-with-to "Conj" 'right "p3=p4")
+(drop "Conj")
+(simp "<-" "p3=p4")
+(drop "p3=p4")
+(inst-with-to "CoTotalPosNcClause" (pt "p^3") "CoTp3" "Inst")
+(elim "Inst")
+;; 16,17
+(drop "Inst")
+(assume "p3=1")
+(intro 0)
+(split)
+(use "p3=1")
+(use "p3=1")
+;; 17
+(drop "Inst")
+(assume "Disj")
+(elim "Disj")
+;; 25,26
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(split)
+(use "p5Prop")
+(use "InitEqD")
+(split)
+(use "p5Prop")
+(use "p5Prop")
+;; 26
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(split)
+(use "p5Prop")
+(use "InitEqD")
+(split)
+(use "p5Prop")
+(use "p5Prop")
+;; Assertion proved
+;; 2
+(assume "A1" "p^" "CoTp")
+(use "A1")
+(split)
+(use "CoTp")
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcRefl")
+
+;; CoEqPPosNcSym
+(set-goal "all p^1,p^2(CoEqPPosNc p^1 p^2 -> CoEqPPosNc p^2 p^1)")
+(assume "p^1" "p^2" "p1~p2")
+(coind "p1~p2")
+(assume "p^3" "p^4" "p4~p3")
+(inst-with-to
+ (make-proof-in-aconst-form
+  (coidpredconst-to-closure-aconst
+   (predicate-form-to-predicate (pf "CoEqPPosNc p^2 p^1"))))
+ (pt "p^4") (pt "p^3") "p4~p3" "Inst")
+(elim "Inst")
+;; 7,8
+(drop "Inst")
+(assume "Conj")
+(intro 0)
+(split)
+(use "Conj")
+(use "Conj")
+;; 8
+(drop "Inst")
+(assume "Disj")
+(elim "Disj")
+;; 16,17
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(by-assume "p5Prop" "p^6" "p5p6Prop")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^6"))
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(use "p5p6Prop")
+(split)
+(use "p5p6Prop")
+(use "p5p6Prop")
+;; 17
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(by-assume "p5Prop" "p^6" "p5p6Prop")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^6"))
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(use "p5p6Prop")
+(split)
+(use "p5p6Prop")
+(use "p5p6Prop")
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcSym")
+
+;; CoEqPPosNcToCoTotalNcLeft
+(set-goal "all p^1,p^2(CoEqPPosNc p^1 p^2 -> CoTotalPosNc p^1)")
+(assume "p^1" "p^2" "p1~p2")
+(use (imp-formulas-to-coind-proof
+      (pf "exr p^3 CoEqPPosNc p^1 p^3 -> CoTotalPosNc p^1")))
+;; 3,4
+(assume "p^3" "ExHyp3")
+(by-assume "ExHyp3" "p^4" "p3~p4")
+(inst-with-to "CoEqPPosNcClause" (pt "p^3") (pt "p^4") "p3~p4" "Inst")
+(elim "Inst")
+;; 11,12
+(drop "Inst")
+(assume "Conj")
+(intro 0)
+(use "Conj")
+;; 12
+(drop "Inst")
+(assume "Disj")
+(elim "Disj")
+;; 18,19
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(by-assume "p5Prop" "p^6" "p5p6Prop")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(intro 0 (pt "p^6"))
+(use "p5p6Prop")
+(use "p5p6Prop")
+;; 19
+(drop "Disj")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^5" "p5Prop")
+(by-assume "p5Prop" "p^6" "p5p6Prop")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^5"))
+(split)
+(intro 1)
+(intro 0 (pt "p^6"))
+(use "p5p6Prop")
+(use "p5p6Prop")
+;; 4
+(intro 0 (pt "p^2"))
+(use "p1~p2")
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcToCoTotalNcLeft")
+
+;; CoEqPPosNcToCoTotalNcRight
+(set-goal "all p^1,p^2(CoEqPPosNc p^1 p^2 -> CoTotalPosNc p^2)")
+(assume "p^1" "p^2" "p1~p2")
+(inst-with-to "CoEqPPosNcSym" (pt "p^1") (pt "p^2") "p1~p2" "Inst")
+(use "CoEqPPosNcToCoTotalNcLeft" (pt "p^1"))
+(use "Inst")
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcToCoTotalNcRight")
+
+;; CoEqPPosNcToEqD
+(set-goal "all p^1,p^2(CoEqPPosNc p^1 p^2 -> p^1 eqd p^2)")
+(use (make-proof-in-aconst-form (finalg-to-bisim-aconst (py "pos"))))
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcToEqD")
+
+;; CoEqPPosNcTrans
+(set-goal "all p^1,p^2,p^3(CoEqPPosNc p^1 p^2 -> CoEqPPosNc p^2 p^3 ->
+                           CoEqPPosNc p^1 p^3)")
+(assume "p^1" "p^2" "p^3" "CoEqPp1p2" "CoEqPp2p3")
+(simp (pf "p^1 eqd p^2"))
+(simp (pf "p^2 eqd p^3"))
+(use "CoEqPPosNcRefl")
+(use "CoEqPPosNcToCoTotalNcRight" (pt "p^2"))
+(use "CoEqPp2p3")
+(use "CoEqPPosNcToEqD")
+(use "CoEqPp2p3")
+(use "CoEqPPosNcToEqD")
+(use "CoEqPp1p2")
+;; Proof finished.
+;; (cp)
+(save "CoEqPPosNcTrans")
+
+;; EqPPosNcToCoEqPNc
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> CoEqPPosNc p^1 p^2)")
+(assume "p^1" "p^2" "EqPp1p2")
+(coind "EqPp1p2")
+(assume "p^3" "p^4" "EqPp3p4")
+(elim "EqPp3p4")
+;; 5-7
+(intro 0)
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 6
+(assume "p^5" "p^6" "EqPp5p6" "Disj")
+(elim "Disj")
+;; 12,13
+(drop "Disj")
+(assume "Conj")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 13
+(drop "Disj")
+(assume "Disj1")
+(elim "Disj1")
+;; 27,28
+(drop "Disj1")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^7" "p7Prop")
+(by-assume "p7Prop" "p^8" "p7p8Prop")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 28
+(drop "Disj1")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^7" "p7Prop")
+(by-assume "p7Prop" "p^8" "p7p8Prop")
+(intro 1)
+(intro 0)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 7
+(assume "p^5" "p^6" "EqPp5p6" "Disj")
+(elim "Disj")
+;; 64,65
+(drop "Disj")
+(assume "Conj")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 65
+(drop "Disj")
+(assume "Disj1")
+(elim "Disj1")
+;; 79,80
+(drop "Disj1")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^7" "p7Prop")
+(by-assume "p7Prop" "p^8" "p7p8Prop")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; 80
+(drop "Disj1")
+(assume "ExHyp")
+(by-assume "ExHyp" "p^7" "p7Prop")
+(by-assume "p7Prop" "p^8" "p7p8Prop")
+(intro 1)
+(intro 1)
+(intro 0 (pt "p^5"))
+(intro 0 (pt "p^6"))
+(split)
+(intro 1)
+(use "EqPp5p6")
+(split)
+(use "InitEqD")
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcToCoEqPNc")
+
+;; EqPPosNcRefl
+(set-goal "all p^(TotalPosNc p^ -> EqPPosNc p^ p^)")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(intro 0)
+;; 4
+(assume "p^1" "Tp1" "EqPHyp")
+(intro 1)
+(use "EqPHyp")
+;; 5
+(assume "p^1" "Tp1" "EqPHyp")
+(intro 2)
+(use "EqPHyp")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcRefl")
+
+;; EqPPosNcSym
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> EqPPosNc p^2 p^1)")
+(assume "p^1" "p^2" "EqPp1p2")
+(elim "EqPp1p2")
+;; 3-5
+(intro 0)
+;; 4
+(assume "p^3" "p^4" "Useless" "EqPp4p3")
+(intro 1)
+(use "EqPp4p3")
+;; 5
+(assume "p^3" "p^4" "Useless" "EqPp4p3")
+(intro 2)
+(use "EqPp4p3")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcSym")
+
+;; EqPPosNcToTotalNcLeft
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> TotalPosNc p^1)")
+(assume "p^1" "p^2" "EqPp1p2")
+(elim "EqPp1p2")
+;; 3-5
+(intro 0)
+;; 4
+(assume "p^3" "p^4" "EqPp3p4" "IH")
+(intro 1)
+(use "IH")
+;; 5
+(assume "p^3" "p^4" "EqPp3p4" "IH")
+(intro 2)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcToTotalNcLeft")
+
+;; EqPPosNcToTotalNcRight
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> TotalPosNc p^2)")
+(assume "p^1" "p^2" "EqPp1p2")
+(elim "EqPp1p2")
+;; 3-5
+(intro 0)
+;; 4
+(assume "p^3" "p^4" "EqPp3p4" "IH")
+(intro 1)
+(use "IH")
+;; 5
+(assume "p^3" "p^4" "EqPp3p4" "IH")
+(intro 2)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcToTotalNcRight")
+
+;; EqPPosNcToEqD
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> p^1 eqd p^2)")
+(assume "p^1" "p^2" "EqPp1p2")
+(elim "EqPp1p2")
+;; 3-5
+(use "InitEqD")
+;; 4
+(assume "p^3" "p^4" "Useless" "IH")
+(simp "IH")
+(use "InitEqD")
+;; 5
+(assume "p^3" "p^4" "Useless" "IH")
+(simp "IH")
+(use "InitEqD")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcToEqD")
+
+;; EqPPosNcTrans
+(set-goal
+ "all p^1,p^2,p^3(EqPPosNc p^1 p^2 -> EqPPosNc p^2 p^3 -> EqPPosNc p^1 p^3)")
+(assume "p^1" "p^2" "p^3" "EqPp1p2" "EqPp2p3")
+(simp (pf "p^1 eqd p^2"))
+(simp (pf "p^2 eqd p^3"))
+(use "EqPPosNcRefl")
+(use "EqPPosNcToTotalNcRight" (pt "p^2"))
+(use "EqPp2p3")
+(use "EqPPosNcToEqD")
+(use "EqPp2p3")
+(use "EqPPosNcToEqD")
+(use "EqPp1p2")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcTrans")
+
+;; EqPPosNcToEq
+(set-goal "all p^1,p^2(EqPPosNc p^1 p^2 -> p^1=p^2)")
+(assume "p^1" "p^2" "EqPp1p2")
+(elim "EqPp1p2")
+;; 3-5
+(use "Truth")
+;; 4
+(assume "p^3" "p^4" "Useless" "IH")
+(use "IH")
+;; 5
+(assume "p^3" "p^4" "Useless" "IH")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "EqPPosNcToEq")
 
 ;; EqPPosRefl
 (set-goal "all p^(TotalPos p^ -> EqPPos p^ p^)")
@@ -261,75 +905,6 @@
 (save "PosRecTotal")
 
 (remove-var-name "f")
-
-;; make-numeric-term-wrt-pos produces a pos object for a positive
-;; integer.
-
-(define (make-numeric-term-wrt-pos n)
-  (cond ((= n 1) (pt "One"))
-	((even? n) (make-term-in-app-form
-		    (make-term-in-const-form (constr-name-to-constr "SZero"))
-		    (make-numeric-term-wrt-pos (/ n 2))))
-	((odd? n) (make-term-in-app-form
-		   (make-term-in-const-form (constr-name-to-constr "SOne"))
-		   (make-numeric-term-wrt-pos (/ (- n 1) 2))))
-	(else
-	 (myerror "make-numeric-term-wrt-pos" "positive integer expected" n))))
-
-(define (make-numeric-term n)
-  (if NAT-NUMBERS
-      (make-numeric-term-wrt-nat n)
-      (make-numeric-term-wrt-pos n)))
-
-;; (define (make-numeric-term n)
-;;   (if (not (and (integer? n) (positive? n)))
-;;       (myerror "make-numeric-term" "positive integer expected" n)
-;;       (make-numeric-term-wrt-pos n)))
-(define is-numeric-term? is-numeric-term-wrt-pos?)
-(define numeric-term-to-number numeric-term-wrt-pos-to-number)
-
-;; To use external code in a pconst, we provide tests for numeral
-;; values and conversion operations from numerals values to numbers,
-;; for pos and nat.
-
-(define (pos-numeral-value? value)
-  (and (nbe-constr-value? value)
-       (let* ((name (nbe-constr-value-to-name value))
-	      (args (nbe-constr-value-to-args value))
-	      (vals (map nbe-object-to-value args)))
-	 (or (string=? "One" name)
-	     (and (or (string=? "SZero" name) (string=? "SOne" name))
-		  (pair? vals)
-		  (pos-numeral-value? (car vals)))))))
-
-(define (pos-numeral-value-to-number value)
-  (let* ((name (nbe-constr-value-to-name value))
-	 (args (nbe-constr-value-to-args value))
-	 (vals (map nbe-object-to-value args)))
-    (if (string=? "One" name)
-	1
-	(let ((prev (pos-numeral-value-to-number (car vals))))
-	  (if (string=? "SZero" name) (* 2 prev) (+ (* 2 prev) 1))))))
-
-(define (nat-numeral-value? value)
-  (and (nbe-constr-value? value)
-       (let* ((name (nbe-constr-value-to-name value))
-	      (args (nbe-constr-value-to-args value))
-	      (vals (map nbe-object-to-value args)))
-	 (or (string=? "Zero" name)
-	     (and (string=? "Succ" name)
-		  (pair? vals)
-		  (nat-numeral-value? (car vals)))))))
-
-(define (nat-numeral-value-to-number value)
-  (let* ((name (nbe-constr-value-to-name value))
-	 (args (nbe-constr-value-to-args value))
-	 (vals (map nbe-object-to-value args)))
-    (if (string=? "Zero" name)
-	1
-	(+ 1 (nat-numeral-value-to-number (car vals))))))
-
-;; Instead of the converse use pt.
 
 ;; 2. Parsing and display for arithmetical operations
 ;; ==================================================
@@ -558,20 +1133,42 @@
 ;; (cp)
 (save-totality)
 
-;; PosSEqP
-(set-goal "all p^,q^(EqPPos p^ q^ -> EqPPos(PosS p^)(PosS q^))")
+;; PosSTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalPosNc(PosS p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(ng #t)
+(intro 1)
+(intro 0)
+;; 4
+(assume "q^" "Tq" "TSq")
+(ng #t)
+(intro 2)
+(use "Tq")
+;; 5
+(assume "q^" "Tq" "TSq")
+(ng #t)
+(intro 1)
+(use "TSq")
+;; Proof finished.
+;; (cp)
+(save "PosSTotalNc")
+
+;; PosSEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPPosNc(PosS p^)(PosS q^))")
 (assume "p^" "q^" "EqPpq")
 (simp "<-" (pf "p^ eqd q^"))
-(use "EqPPosRefl")
+(use "EqPPosNcRefl")
 (use "PosSTotal")
-(use "EqPPosToTotalLeft" (pt "q^"))
+(use "EqPPosNcToTotalNcLeft" (pt "q^"))
 (use "EqPpq")
 ;; 4
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPpq")
 ;; Proof finished.
 ;; (cp)
-(save "PosSEqP")
+(save "PosSEqPNc")
 
 ;; Rules for PosPred
 
@@ -620,20 +1217,55 @@
 ;; (cp)
 (save-totality)
 
-;; PosPredEqP
-(set-goal "all p^,q^(EqPPos p^ q^ -> EqPPos(PosPred p^)(PosPred q^))")
+;; PosPredTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalPosNc(PosPred p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:TotalPosNc(PosPred 1)
+(intro 0)
+;; ?^4:all p^(TotalPosNc p^ -> TotalPosNc(PosPred p^) ->
+;; TotalPosNc(PosPred(SZero p^)))
+(assume "q^" "Tq" "TPq")
+(elim "Tq")
+;; 7-9
+(ng #t)
+(intro 0)
+;; 8
+(ng #t)
+(assume "p^1" "Tp1" "IH")
+(intro 2)
+(use "IH")
+;; 9
+(ng #t)
+(assume "p^1" "Tp1" "IH")
+(intro 2)
+(intro 1)
+(use "Tp1")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> TotalPosNc(PosPred p^) -> TotalPosNc(PosPred(SOne p^)))
+(assume "q^" "Tq" "TPq")
+(ng #t)
+(use "TotalPosNcSZero")
+(use "Tq")
+;; Proof finished.
+;; (cp)
+(save "PosPredTotalNc")
+
+;; PosPredEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPPosNc(PosPred p^)(PosPred q^))")
 (assume "p^" "q^" "EqPpq")
 (simp "<-" (pf "p^ eqd q^"))
-(use "EqPPosRefl")
-(use "PosPredTotal")
-(use "EqPPosToTotalLeft" (pt "q^"))
+(use "EqPPosNcRefl")
+(use "PosPredTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^"))
 (use "EqPpq")
 ;; 4
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPpq")
 ;; Proof finished.
 ;; (cp)
-(save "PosPredEqP")
+(save "PosPredEqPNc")
 
 ;; Rules for PosHalf
 
@@ -665,6 +1297,9 @@
 ;; (cp)
 (save-totality)
 
+;; PosHalfTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalPosNc(PosHalf p^))")
+
 ;; Rules for PosToNat
 
 (add-computation-rules
@@ -692,6 +1327,44 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; PosToNatTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalNatNc(PosToNat p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(ng #t)
+(intro 1)
+(intro 0)
+;; 4
+(assume "p^0" "Tp0" "IH")
+(ng #t)
+(use "NatDoubleTotalNc")
+(use "IH")
+;; 5
+(assume "p^0" "Tp0" "IH")
+(ng #t)
+(intro 1)
+(use "NatDoubleTotalNc")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "PosToNatTotalNc")
+
+;; PosToNatEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPNatNc(PosToNat p^)(PosToNat q^))")
+(assume "p^" "q^" "EqPpq")
+(simp "<-" (pf "p^ eqd q^"))
+(use "EqPNatNcRefl")
+(use "PosToNatTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^"))
+(use "EqPpq")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPpq")
+;; Proof finished.
+;; (cp)
+(save "PosToNatEqPNc")
 
 (replace-item-in-algebra-edge-to-embed-term-alist
  "pos" "nat"
@@ -791,41 +1464,6 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
-
-;; NatToPosTotalNatNc
-(set-goal "all n(TotalNatNc n -> TotalPosNc(NatToPos n))")
-(assume "n" "Tn")
-(use "CVIndPvarNc")
-;; 3,4
-(assume "Absurd" "n0")
-(use "EfTotalPos")
-(use "Absurd")
-;; 4
-(cases)
-;; 8,9
-(assume "Useless")
-(use "TotalVar")
-;; 9
-(cases)
-;; 10,11
-(assume "Useless")
-(use "TotalVar")
-;; 11
-(cases)
-;; 13,14
-(assume "Useless")
-(use "TotalVar")
-;; 14
-(assume "n0" "Prog")
-(use "NatToPosStep")
-(use "Truth")
-(assume "n1" "n1Bd")
-(use "Prog")
-(use "NatLeToLtSucc")
-(use "n1Bd")
-;; Proof finished.
-;; (cp)
-(save "NatToPosTotalNatNc")
 
 ;; We now aim at proving that NatToPos and PosToNat are inverse to each other.
 
@@ -1079,27 +1717,124 @@
 ;; (cp)
 (save-totality)
 
-;; PosPlusEqP
-(set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
- EqPPos(p^1+p^2)(q^1+q^2)))")
+;; PosPlusTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalPosNc(p^ +p^0)))")
+(assume "p^" "Tp")
+(elim "Tp")
+
+;; ?^3:all p^(TotalPosNc p^ -> TotalPosNc(1+p^))
+(assume "q^" "Tq")
+(elim "Tq")
+;; 7-9
+(ng #t)
+(use "TotalPosNcSZero")
+(use "TotalPosNcOne")
+;; 8
+(assume "q^1" "Tq1" "IHq1")
+(ng #t)
+(use "TotalPosNcSOne")
+(use "Tq1")
+;; 9
+(assume "q^1" "Tq1" "IHq1")
+(ng #t)
+(use "TotalPosNcSZero")
+(use "PosSTotalNc")
+(use "Tq1")
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ +p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SZero p^ +p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 20-22
+(ng #t)
+(intro 2)
+(use "Tq")
+;; 21
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; 22
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 2)
+(use "IHq")
+(use "Tq2")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ +p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SOne p^ +p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 34-36
+(ng #t)
+(intro 1)
+(use "PosSTotalNc")
+(use "Tq")
+;; 35
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 2)
+(use "IHq")
+(use "Tq2")
+;; 36
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 1)
+(use "PosSTotalNc")
+(use "IHq")
+(use "Tq2")
+;; Proof finished.
+;; (cp)
+(save "PosPlusTotalNc")
+
+;; PosPlusEqPNc
+(set-goal "all p^1,q^1(EqPPosNc p^1 q^1 -> all p^2,q^2(EqPPosNc p^2 q^2 ->
+ EqPPosNc(p^1+p^2)(q^1+q^2)))")
 (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
 (simp "<-" (pf "p^1 eqd q^1"))
 (simp "<-" (pf "p^2 eqd q^2"))
-(use "EqPPosRefl")
-(use "PosPlusTotal")
-(use "EqPPosToTotalLeft" (pt "q^1"))
+(use "EqPPosNcRefl")
+(use "PosPlusTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
 (use "EqPp1q1")
-(use "EqPPosToTotalLeft" (pt "q^2"))
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
 (use "EqPp2q2")
 ;; 6
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPp2q2")
 ;; 4
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPp1q1")
 ;; Proof finished.
 ;; (cp)
-(save "PosPlusEqP")
+(save "PosPlusEqPNc")
+
+;; Code discarded 2026-03-01
+;; ;; PosPlusEqP
+;; (set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
+;;  EqPPos(p^1+p^2)(q^1+q^2)))")
+;; (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+;; (simp "<-" (pf "p^1 eqd q^1"))
+;; (simp "<-" (pf "p^2 eqd q^2"))
+;; (use "EqPPosRefl")
+;; (use "PosPlusTotal")
+;; (use "EqPPosToTotalLeft" (pt "q^1"))
+;; (use "EqPp1q1")
+;; (use "EqPPosToTotalLeft" (pt "q^2"))
+;; (use "EqPp2q2")
+;; ;; 6
+;; (use "EqPPosToEqD")
+;; (use "EqPp2q2")
+;; ;; 4
+;; (use "EqPPosToEqD")
+;; (use "EqPp1q1")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PosPlusEqP")
 
 ;; SZeroPosPlus
 (set-goal "all p SZero p=p+p")
@@ -1331,7 +2066,7 @@
 ;; (cp)
 (save "NatToPosEqSOneNatToPosHalf")
 
-(pp "NatToPos2CompRule")
+;; (pp "NatToPos2CompRule")
 
 ;; all n^ 
 ;;  NatToPos(Succ(Succ n^))eqd
@@ -1339,7 +2074,7 @@
 ;;    (SZero(NatToPos(Succ(NatHalf n^))))
 ;;    (SOne(NatToPos(Succ(NatHalf n^))))]
 
-(display-pconst "PosS")
+;; (display-pconst "PosS")
 ;; 0	PosS 1	2
 ;; 1	PosS(SZero p)	SOne p
 ;; 2	PosS(SOne p)	SZero(PosS p)
@@ -1527,7 +2262,7 @@
 ;; (cp)
 (save "PosPlusComm")
 
-;; NatPlusAssoc
+;; PosPlusAssoc
 (set-goal "all p,q,r p+(q+r)=p+q+r")
 (assume "p" "q" "r")
 (assert "p+(q+r)=NatToPos(PosToNat(p+(q+r)))")
@@ -1613,7 +2348,6 @@
  "p*SZero q" "SZero(p*q)"
  "p*SOne q" "SZero(p*q)+p")
 
-;; PosTimesTotal
 (set-totality-goal "PosTimes")
 (assume "p^" "Tp" "q^" "Tq")
 (elim "Tq")
@@ -1636,27 +2370,74 @@
 ;; (cp)
 (save-totality)
 
-;; PosTimesEqP
-(set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
- EqPPos(p^1*p^2)(q^1*q^2)))")
+;; PosTimesTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all q^(TotalPosNc q^ -> TotalPosNc(p^ *q^)))")
+(assume "p^" "Tp" "q^" "Tq")
+(elim "Tq")
+;; 3-5
+(ng #t)
+(use "Tp")
+;; 4
+(assume "q^1" "Tq1" "IHq1")
+(ng #t)
+(intro 1)
+(use "IHq1")
+;; 5
+(assume "q^1" "Tq1" "IHq1")
+(ng #t)
+(use "PosPlusTotalNc")
+(intro 1)
+(use "IHq1")
+(use "Tp")
+;; Proof finished.
+;; (cp)
+(save "PosTimesTotalNc")
+
+;; PosTimesEqPNc
+(set-goal "all p^1,q^1(EqPPosNc p^1 q^1 -> all p^2,q^2(EqPPosNc p^2 q^2 ->
+ EqPPosNc(p^1*p^2)(q^1*q^2)))")
 (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
 (simp "<-" (pf "p^1 eqd q^1"))
 (simp "<-" (pf "p^2 eqd q^2"))
-(use "EqPPosRefl")
-(use "PosTimesTotal")
-(use "EqPPosToTotalLeft" (pt "q^1"))
+(use "EqPPosNcRefl")
+(use "PosTimesTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
 (use "EqPp1q1")
-(use "EqPPosToTotalLeft" (pt "q^2"))
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
 (use "EqPp2q2")
 ;; 6
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPp2q2")
 ;; 4
-(use "EqPPosToEqD")
+(use "EqPPosNcToEqD")
 (use "EqPp1q1")
 ;; Proof finished.
 ;; (cp)
-(save "PosTimesEqP")
+(save "PosTimesEqPNc")
+
+;; Code discarded 2026-03-01
+;; ;; PosTimesEqP
+;; (set-goal "all p^1,q^1(EqPPos p^1 q^1 -> all p^2,q^2(EqPPos p^2 q^2 ->
+;;  EqPPos(p^1*p^2)(q^1*q^2)))")
+;; (assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+;; (simp "<-" (pf "p^1 eqd q^1"))
+;; (simp "<-" (pf "p^2 eqd q^2"))
+;; (use "EqPPosRefl")
+;; (use "PosTimesTotal")
+;; (use "EqPPosToTotalLeft" (pt "q^1"))
+;; (use "EqPp1q1")
+;; (use "EqPPosToTotalLeft" (pt "q^2"))
+;; (use "EqPp2q2")
+;; ;; 6
+;; (use "EqPPosToEqD")
+;; (use "EqPp2q2")
+;; ;; 4
+;; (use "EqPPosToEqD")
+;; (use "EqPp1q1")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PosTimesEqP")
 
 (set-goal "all p One*p=p")
 (ind)
@@ -1874,6 +2655,44 @@
 ;; (cp)
 (save-totality)
 
+;; PosExpTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all n^(TotalNatNc n^ -> TotalPosNc(p^ **n^)))")
+(assume "p^" "Tp" "n^" "Tn")
+(elim "Tn")
+;; 3,4
+(ng #t)
+(intro 0)
+;; 4
+(assume "n^1" "Tn1" "IHn1")
+(ng #t)
+(use "PosTimesTotalNc")
+(use "IHn1")
+(use "Tp")
+;; Proof finished.
+;; (cp)
+(save "PosExpTotalNc")
+
+(display-pconst "PosExp")
+
+;; PosExpEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> 
+ all n^,m^(EqPNatNc n^ m^ -> EqPPosNc(p^ **n^)(q^ **m^)))")
+(assume "p^" "q^" "EqPpq" "n^" "m^" "EqPnm")
+(elim "EqPnm")
+;; 3,4
+(ng #t)
+(intro 0)
+;; 4
+(assume "n^1" "m^1" "EqPn1m1" "IH")
+(ng #t)
+(use "PosTimesEqPNc")
+(use "IH")
+(use "EqPpq")
+;; Proof finished.
+;; (cp)
+(save "PosExpEqPNc")
+
 ;; PosExpOne
 (set-goal "all n 1**n=1")
 (ind)
@@ -2031,6 +2850,174 @@
 ;; Proof finished.
 ;; (cp)
 (save "PosLeTotal")
+
+;; We now aim at PosLtTotalNc and PosLeTotalNc.  This needs
+;; PosLtPosLeTotalNcLemma
+
+;; PosLtPosLeTotalNcLemma
+(set-goal "all p^(TotalPosNc p^ -> all q^(TotalPosNc q^ ->
+ TotalBooleNc(p^ <q^) andnc TotalBooleNc(p^ <=q^)))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(assume "q^" "Tq")
+(split)
+;; 7,8
+(elim "Tq")
+;; 9-11
+(use "TotalBooleNcFalse")
+;; 10
+(assume "q^1" "Tq1" "Useless")
+(use "TotalBooleNcTrue")
+;; 11
+(assume "q^1" "Tq1" "Useless")
+(use "TotalBooleNcTrue")
+(elim "Tq")
+;; 14-16
+(use "TotalBooleNcTrue")
+;; 15
+(assume "q^1" "Tq1" "Useless")
+(use "TotalBooleNcTrue")
+;; 16
+(assume "q^1" "Tq1" "Useless")
+(use "TotalBooleNcTrue")
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      all q^(
+;;       TotalPosNc q^ -> TotalBooleNc(p^ <q^) andnc TotalBooleNc(p^ <=q^)) -> 
+;;      all q^(
+;;       TotalPosNc q^ -> 
+;;       TotalBooleNc(SZero p^ <q^) andnc TotalBooleNc(SZero p^ <=q^)))
+(assume "p^1" "Tp1" "IHp1" "q^" "Tq")
+(elim "Tq")
+;; 20-22
+(split)
+(use "TotalBooleNcFalse")
+(use "TotalBooleNcFalse")
+;; 21
+(assume "q^1" "Tq1" "Useless")
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(drop "IHp1")
+(split)
+(use "AndHyp")
+(use "AndHyp")
+;; 22
+(assume "q^1" "Tq1" "Useless")
+(split)
+(ng #t)
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(use "AndHyp")
+(ng #t)
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(use "AndHyp")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> 
+;;      all q^(
+;;       TotalPosNc q^ -> TotalBooleNc(p^ <q^) andnc TotalBooleNc(p^ <=q^)) -> 
+;;      all q^(
+;;       TotalPosNc q^ -> 
+;;       TotalBooleNc(SOne p^ <q^) andnc TotalBooleNc(SOne p^ <=q^)))
+(assume "p^1" "Tp1" "IHp1" "q^" "Tq")
+(elim "Tq")
+;; 41-43
+(split)
+(use "TotalBooleNcFalse")
+(use "TotalBooleNcFalse")
+;; 42
+(assume "q^1" "Tq1" "Useless")
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(drop "IHp1")
+(split)
+(use "AndHyp")
+(use "AndHyp")
+;; 43
+(assume "q^1" "Tq1" "Useless")
+(split)
+(ng #t)
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(use "AndHyp")
+(ng #t)
+(inst-with-to "IHp1" (pt "q^1") "Tq1" "AndHyp")
+(use "AndHyp")
+;; Proof finished.
+;; (cp)
+(save "PosLtPosLeTotaNcLemma")
+
+;; PosLtTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalBooleNc(p^ <p^0)))")
+(assume "p^" "Tp" "q^" "Tq")
+(assert "TotalBooleNc(p^ <q^) andnc TotalBooleNc(p^ <=q^)")
+(use "PosLtPosLeTotaNcLemma")
+(use "Tp")
+(use "Tq")
+(assume "AndHyp")
+(elim "AndHyp")
+(assume "Hyp1" "Hyp2")
+(use "Hyp1")
+;; Proof finished.
+;; (cp)
+(save "PosLtTotalNc")
+
+;; PosLtEqPNc
+(set-goal "all p^1,q^1(EqPPosNc p^1 q^1 -> all p^2,q^2(EqPPosNc p^2 q^2 ->
+ EqPBooleNc(p^1<p^2)(q^1<q^2)))")
+(assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+(simp "<-" (pf "p^1 eqd q^1"))
+(simp "<-" (pf "p^2 eqd q^2"))
+(use "EqPBooleNcRefl")
+(use "PosLtTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
+(use "EqPp1q1")
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
+(use "EqPp2q2")
+;; 6
+(use "EqPPosNcToEqD")
+(use "EqPp2q2")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosLtEqPNc")
+
+;; PosLeTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalBooleNc(p^ <=p^0)))")
+(assume "p^" "Tp" "q^" "Tq")
+(assert "TotalBooleNc(p^ <q^) andnc TotalBooleNc(p^ <=q^)")
+(use "PosLtPosLeTotaNcLemma")
+(use "Tp")
+(use "Tq")
+(assume "AndHyp")
+(elim "AndHyp")
+(assume "Hyp1" "Hyp2")
+(use "Hyp2")
+;; Proof finished.
+;; (cp)
+(save "PosLeTotalNc")
+
+;; PosLeEqPNc
+(set-goal "all p^1,q^1(EqPPosNc p^1 q^1 -> all p^2,q^2(EqPPosNc p^2 q^2 ->
+ EqPBooleNc(p^1<=p^2)(q^1<=q^2)))")
+(assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+(simp "<-" (pf "p^1 eqd q^1"))
+(simp "<-" (pf "p^2 eqd q^2"))
+(use "EqPBooleNcRefl")
+(use "PosLeTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
+(use "EqPp1q1")
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
+(use "EqPp2q2")
+;; 6
+(use "EqPPosNcToEqD")
+(use "EqPp2q2")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosLeEqPNc")
 
 ;; PosLtToLe
 (set-goal "all p,q(p<q -> p<=q)")
@@ -3443,6 +4430,7 @@
 (simp "<-" "PosToNatTimes")
 (simp "PosToNatLt")
 (use 1)
+;; Proof finished.
 ;; (cp)
 (save "PosLtTimesCancelL")
 
@@ -3466,6 +4454,7 @@
 (simp "<-" "PosToNatTimes")
 (simp "PosToNatLt")
 (use 1)
+;; Proof finished.
 ;; (cp)
 (save "PosLtTimesCancelR")
 
@@ -3662,6 +4651,106 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; PosMinusTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalPosNc(p^ --p^0)))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:all p^(TotalPosNc p^ -> TotalPosNc(1--p^))
+(assume "q^" "Tq")
+(elim "Tq")
+;; 7-9
+(ng #t)
+(intro 0)
+;; 8
+(assume "q^1" "Tq1" "Useless")
+(ng #t)
+(intro 0)
+;; 9
+(assume "q^1" "Tq1" "Useless")
+(ng #t)
+(intro 0)
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ --p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SZero p^ --p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 16-18
+(ng #t)
+(use "PosPredTotalNc")
+(intro 1)
+(use "Tq")
+;; 17
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; 18
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(use "PosPredTotalNc")
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ --p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SOne p^ --p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 32-34
+(ng #t)
+(intro 1)
+(use "Tq")
+;; 33
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+;; ?^38:TotalPosNc[if (q^ =q^2) 1 (SOne(q^ --q^2))]
+(use "BooleIfTotalNc")
+(use "PosEqTotalNc")
+(use "Tq")
+(use "Tq2")
+(intro 0)
+(intro 2)
+(use "IHq")
+(use "Tq2")
+;; 34
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+;; ?^47:TotalPosNc(SZero(q^ --q^2))
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; Proof finished.
+;; (cp)
+(save "PosMinusTotalNc")
+
+;; PosMinusEqPNc
+(set-goal "all p^,q^(
+ EqPPosNc p^ q^ -> 
+ all p^0,q^0(EqPPosNc p^0 q^0 -> EqPPosNc(p^ --p^0)(q^ --q^0)))")
+(assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+(simp "<-" (pf "p^1 eqd q^1"))
+(simp "<-" (pf "p^2 eqd q^2"))
+(use "EqPPosNcRefl")
+(use "PosMinusTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
+(use "EqPp1q1")
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
+(use "EqPp2q2")
+;; 6
+(use "EqPPosNcToEqD")
+(use "EqPp2q2")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosMinusEqPNc")
 
 (set-goal "all p PosS p--1=p")
 (cases)
@@ -4335,6 +5424,100 @@
 ;; (cp)
 (save-totality)
 
+;; PosMaxTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalPosNc(p^ max p^0)))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:all p^(TotalPosNc p^ -> TotalPosNc(1 max p^))
+(ng #t)
+(assume "q^" "Tq")
+(use "Tq")
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ max p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SZero p^ max p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 9-11
+(ng #t)
+(intro 1)
+(use "Tq")
+;; 10
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; 11
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(use "BooleIfTotalNc")
+;; 20-22
+(use "PosLeTotalNc")
+(use "Tq")
+(use "Tq2")
+;; 21
+(intro 2)
+(use "Tq2")
+;; 22
+(intro 1)
+(use "Tq")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ max p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SOne p^ max p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 28-30
+(ng #t)
+(intro 2)
+(use "Tq")
+;; 29
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(use "BooleIfTotalNc")
+(use "PosLeTotal")
+(use "Tq2")
+(use "Tq")
+(intro 2)
+(use "Tq")
+(intro 1)
+(use "Tq2")
+;; 30
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 2)
+(use "IHq")
+(use "Tq2")
+;; Proof finished.
+;; (cp)
+(save "PosMaxTotalNc")
+
+;; PosMaxEqPNc
+(set-goal "all p^,q^(
+ EqPPosNc p^ q^ -> 
+ all p^0,q^0(EqPPosNc p^0 q^0 -> EqPPosNc(p^ max p^0)(q^ max q^0)))")
+(assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+(simp "<-" (pf "p^1 eqd q^1"))
+(simp "<-" (pf "p^2 eqd q^2"))
+(use "EqPPosNcRefl")
+(use "PosMaxTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
+(use "EqPp1q1")
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
+(use "EqPp2q2")
+;; 6
+(use "EqPPosNcToEqD")
+(use "EqPp2q2")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosMaxEqPNc")
+
 (set-goal "all p p max One=p")
 (cases)
 (use "Truth")
@@ -4726,6 +5909,98 @@
 ;; (cp)
 (save-totality)
 
+;; PosMinTotalNc
+(set-goal
+ "all p^(TotalPosNc p^ -> all p^0(TotalPosNc p^0 -> TotalPosNc(p^ min p^0)))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:all p^(TotalPosNc p^ -> TotalPosNc(1 min p^))
+(ng #t)
+(assume "q^" "Tq")
+(intro 0)
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ max p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SZero p^ min p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 9-11
+(ng #t)
+(intro 0)
+;; 10
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 1)
+(use "IHq")
+(use "Tq2")
+;; 11
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(use "BooleIfTotalNc")
+;; 19-21
+(use "PosLeTotalNc")
+(use "Tq")
+(use "Tq2")
+;; 20
+(intro 1)
+(use "Tq")
+;; 21
+(intro 2)
+(use "Tq2")
+;; ?^5:all p^(
+;;      TotalPosNc p^ -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(p^ min p^0)) -> 
+;;      all p^0(TotalPosNc p^0 -> TotalPosNc(SOne p^ min p^0)))
+(assume "q^" "Tq" "IHq" "q^1" "Tq1")
+(elim "Tq1")
+;; 27-29
+(ng #t)
+(intro 0)
+;; 28
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(use "BooleIfTotalNc")
+(use "PosLeTotal")
+(use "Tq2")
+(use "Tq")
+(intro 1)
+(use "Tq2")
+(intro 2)
+(use "Tq")
+;; 29
+(assume "q^2" "Tq2" "Useless")
+(ng #t)
+(intro 2)
+(use "IHq")
+(use "Tq2")
+;; Proof finished.
+;; (cp)
+(save "PosMinTotalNc")
+
+;; PosMinEqPNc
+(set-goal "all p^,q^(
+ EqPPosNc p^ q^ -> 
+ all p^0,q^0(EqPPosNc p^0 q^0 -> EqPPosNc(p^ min p^0)(q^ min q^0)))")
+(assume "p^1" "q^1" "EqPp1q1" "p^2" "q^2" "EqPp2q2")
+(simp "<-" (pf "p^1 eqd q^1"))
+(simp "<-" (pf "p^2 eqd q^2"))
+(use "EqPPosNcRefl")
+(use "PosMinTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^1"))
+(use "EqPp1q1")
+(use "EqPPosNcToTotalNcLeft" (pt "q^2"))
+(use "EqPp2q2")
+;; 6
+(use "EqPPosNcToEqD")
+(use "EqPp2q2")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosMinEqPNc")
+
 (set-goal "all p p min One=One")
 (cases)
 (use "Truth")
@@ -5041,6 +6316,47 @@
 ;; (cp)
 (save-totality)
 
+;; NatExpTotalNc
+(set-goal
+ "all n^(TotalNatNc n^ -> all n^0(TotalNatNc n^0 -> TotalNatNc(n^ **n^0)))")
+(assume "n^" "Tn" "n^0" "Tn0")
+(elim "Tn0")
+;; 3,4
+(ng #t)
+(intro 1)
+(intro 0)
+;; 4
+(assume "n^1" "Tn1" "IH")
+(ng #t)
+(use "NatTimesTotalNc")
+(use "IH")
+(use "Tn")
+;; proof finished.
+;; (cp)
+(save "NatExpTotalNc")
+
+;; NatExpEqPNc
+(set-goal "all n^1,m^1(EqPNatNc n^1 m^1 -> all n^2,m^2(EqPNatNc n^2 m^2 ->
+ EqPNatNc(n^1**n^2)(m^1**m^2)))")
+(assume "n^1" "m^1" "EqPn1m1" "n^2" "m^2" "EqPn2m2")
+(simp "<-" (pf "n^1 eqd m^1"))
+(simp "<-" (pf "n^2 eqd m^2"))
+(use "EqPNatNcRefl")
+(use "NatExpTotalNc")
+(use "EqPNatNcToTotalNcLeft" (pt "m^1"))
+(use "EqPn1m1")
+(use "EqPNatNcToTotalNcLeft" (pt "m^2"))
+(use "EqPn2m2")
+;; 6
+(use "EqPNatNcToEqD")
+(use "EqPn2m2")
+;; 4
+(use "EqPNatNcToEqD")
+(use "EqPn1m1")
+;; Proof finished.
+;; (cp)
+(save "NatExpEqPNc")
+
 ;; NatLeOneTwoExp
 (set-goal "all n Succ Zero<=(Succ(Succ Zero))**n")
 (ind)
@@ -5118,26 +6434,71 @@
 ;; (pp (nt (pt "PosLog 8")))
 ;; Succ(Succ(Succ Zero))
 
-;; PosLogEqP
-(set-goal "all p^,q^(EqPPos p^ q^ -> EqPNat(PosLog p^)(PosLog q^))")
-(assume "p^" "q^" "EqPpq")
-(elim "EqPpq")
+;; PosLogTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalNatNc(PosLog p^))")
+(assume "p^" "Tp")
+(elim "Tp")
 ;; 3-5
 (ng #t)
-(use "EqPNatZero")
+(intro 0)
+;; 4
+(ng #t)
+(assume "p^0" "Tp0" "IH")
+(intro 1)
+(use "IH")
+;; 5
+(ng #t)
+(assume "p^0" "Tp0" "IH")
+(intro 1)
+(use "IH")
+;; Prooof finished.
+;; (cp)
+(save "PosLogTotalNc")
+
+;; PosLogEqPNc
+
+;; PosLogEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPNatNc(PosLog p^)(PosLog q^))")
+(assume "p^" "q^" "EqPpq")
+(elim "EqPpq")
+;; 3,4
+(ng #t)
+(intro 0)
 ;; 4
 (assume "p^1" "q^1" "EqPp1q1" "IH")
 (ng #t)
-(use "EqPNatSucc")
+(intro 1)
 (use "IH")
 ;; 5
 (assume "p^1" "q^1" "EqPp1q1" "IH")
 (ng #t)
-(use "EqPNatSucc")
+(intro 1)
 (use "IH")
 ;; Proof finished.
 ;; (cp)
-(save "PosLogEqP")
+(save "PosLogEqPNc")
+
+;; Code discarded 2026-03-02
+;; ;; PosLogEqP
+;; (set-goal "all p^,q^(EqPPos p^ q^ -> EqPNat(PosLog p^)(PosLog q^))")
+;; (assume "p^" "q^" "EqPpq")
+;; (elim "EqPpq")
+;; ;; 3-5
+;; (ng #t)
+;; (use "EqPNatZero")
+;; ;; 4
+;; (assume "p^1" "q^1" "EqPp1q1" "IH")
+;; (ng #t)
+;; (use "EqPNatSucc")
+;; (use "IH")
+;; ;; 5
+;; (assume "p^1" "q^1" "EqPp1q1" "IH")
+;; (ng #t)
+;; (use "EqPNatSucc")
+;; (use "IH")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "PosLogEqP")
 
 ;; PosLogZero
 (set-goal "all p (PosLog p=Zero)=(p=1)")
@@ -6163,6 +7524,42 @@
 ;; (cp)
 (save-totality)
 
+;; PosEvenTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalBooleNc(PosEven p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:TotalBooleNc(PosEven 1)
+(intro 1)
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      TotalBooleNc(PosEven p^) -> TotalBooleNc(PosEven(SZero p^)))
+(assume "q^" "Tq" "TPq")
+(ng #t)
+(intro 0)
+;; 5
+(assume "q^" "Tq" "TPq")
+(ng #t)
+(intro 1)
+;; Proof finished.
+;; (cp)
+(save "PosEvenTotalNc")
+
+;; PosEvenEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPBooleNc(PosEven p^)(PosEven q^))")
+(assume "p^" "q^" "EqPpq")
+(simp "<-" (pf "p^ eqd q^"))
+(use "EqPBooleNcRefl")
+(use "PosEvenTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^"))
+(use "EqPpq")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPpq")
+;; Proof finished.
+;; (cp)
+(save "PosEvenEqPNc")
+
 (add-program-constant "PosOdd" (py "pos=>boole"))
 (add-computation-rules
  "PosOdd 1" "True"
@@ -6183,6 +7580,42 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; PosOddTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalBooleNc(PosOdd p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+;; ?^3:TotalBooleNc(PosOdd 1)
+(intro 0)
+;; ?^4:all p^(
+;;      TotalPosNc p^ -> 
+;;      TotalBooleNc(PosOdd p^) -> TotalBooleNc(PosOdd(SZero p^)))
+(assume "q^" "Tq" "TPq")
+(ng #t)
+(intro 1)
+;; 5
+(assume "q^" "Tq" "TPq")
+(ng #t)
+(intro 0)
+;; Proof finished.
+;; (cp)
+(save "PosOddTotalNc")
+
+;; PosOddEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPBooleNc(PosOdd p^)(PosOdd q^))")
+(assume "p^" "q^" "EqPpq")
+(simp "<-" (pf "p^ eqd q^"))
+(use "EqPBooleNcRefl")
+(use "PosOddTotalNc")
+(use "EqPPosNcToTotalNcLeft" (pt "q^"))
+(use "EqPpq")
+;; 4
+(use "EqPPosNcToEqD")
+(use "EqPpq")
+;; Proof finished.
+;; (cp)
+(save "PosOddEqPNc")
 
 ;; In 2**n*p with p odd both n and p are uniquely determined.  They can
 ;; obtained by PosToExp and PosToOdd.
@@ -6212,6 +7645,46 @@
 ;; (cp)
 (save-totality)
 
+;; PosToExpTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalNatNc(PosToExp p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(ng #t)
+(intro 0)
+;; 4
+(ng #t)
+(assume "p^0" "Tp0" "IH")
+(intro 1)
+(use "IH")
+;; 5
+(ng #t)
+(assume "p^0" "Tp0" "Useless")
+(intro 0)
+;; Prooof finished.
+;; (cp)
+(save "PosToExpTotalNc")
+
+;; PosToExpEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPNatNc(PosToExp p^)(PosToExp q^))")
+(assume "p^" "q^" "EqPpq")
+(elim "EqPpq")
+;; 3,4
+(ng #t)
+(intro 0)
+;; 4
+(assume "p^1" "q^1" "EqPp1q1" "IH")
+(ng #t)
+(intro 1)
+(use "IH")
+;; 5
+(assume "p^1" "q^1" "EqPp1q1" "Useless")
+(ng #t)
+(intro 0)
+;; Proof finished.
+;; (cp)
+(save "PosToExpEqPNc")
+
 ;; PosToOdd returns the odd part of a positive number,
 (add-program-constant "PosToOdd" (py "pos=>pos"))
 (add-computation-rules
@@ -6233,6 +7706,52 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; PosToOddTotalNc
+(set-goal "all p^(TotalPosNc p^ -> TotalNatNc(PosToOdd p^))")
+(assume "p^" "Tp")
+(elim "Tp")
+;; 3-5
+(ng #t)
+(intro 1)
+(intro 0)
+;; 4
+(ng #t)
+(assume "p^0" "Tp0" "IH")
+(use "IH")
+;; 5
+(ng #t)
+(assume "p^0" "Tp0" "Useless")
+(intro 1)
+(use "NatDoubleTotalNc")
+(use "PosToNatTotalNc")
+(use "Tp0")
+;; Proof finished.
+;; (cp)
+(save "PosToOddTotalNc")
+
+;; PosToOddEqPNc
+(set-goal "all p^,q^(EqPPosNc p^ q^ -> EqPNatNc(PosToOdd p^)(PosToOdd q^))")
+(assume "p^" "q^" "EqPpq")
+(elim "EqPpq")
+;; 3,4
+(ng #t)
+(intro 1)
+(intro 0)
+;; 4
+(assume "p^1" "q^1" "EqPp1q1" "IH")
+(ng #t)
+(use "IH")
+;; 5
+(assume "p^1" "q^1" "EqPp1q1" "Useless")
+(ng #t)
+(intro 1)
+(use "NatDoubleEqPNc")
+(use "PosToNatEqPNc")
+(use "EqPp1q1")
+;; Proof finished.
+;; (cp)
+(save "PosToOddEqPNc")
 
 ;; PosTimesExpOddId
 (set-goal "all p 2**PosToExp p*PosToOdd p=p")
