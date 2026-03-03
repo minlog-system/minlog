@@ -1,4 +1,4 @@
-;; 2026-02-28.  nat.scm
+;; 2026-03-03,  nat.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -68,9 +68,9 @@
 (add-mr-ids "TotalNat")
 (add-co "TotalNatMR")
 
-;; (add-eqp "nat")
+(add-eqp "nat")
 (add-eqpnc "nat")
-;; (add-co "EqPNat")
+(add-co "EqPNat")
 (add-co "EqPNatNc")
 
 ;; (add-mr-ids "EqPNat")
@@ -107,6 +107,17 @@
 ;; TotalNatMRToTotalNcLeft
 ;; TotalNatMRToTotalNcRight
 ;; TotalNatMRRefl
+
+;; Next we collect properties of EqPNat.
+
+;; EfEqPNat
+
+;; EfCoEqPNat
+
+;; EqPNatRefl
+;; EqPNatSym
+;; EqPNatToTotalLeft
+;; EqPNatToTotalRight
 
 ;; Next we collect properties of EqPNatNc.
 
@@ -413,6 +424,118 @@
 ;; Proof finished.
 ;; (cp)
 (save "TotalNatMRRefl")
+
+;; EfEqPNat
+(set-goal "allnc n^1,n^2(F -> EqPNat n^1 n^2)")
+(assume "n^1" "n^2" "Absurd")
+(simp (pf "n^1 eqd 0"))
+(simp (pf "n^2 eqd 0"))
+(use "EqPNatZero")
+(use "EfEqD")
+(use "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfEqPNat")
+
+;; EfCoEqPNat
+(set-goal "allnc n^1,n^2(F -> CoEqPNat n^1 n^2)")
+(assume "n^1" "n^2" "Absurd")
+(coind "Absurd")
+(assume "n^3" "n^4" "Useless")
+(intro 0)
+(simp (pf "n^3 eqd 0"))
+(simp (pf "n^4 eqd 0"))
+(split)
+(use "InitEqD")
+(use "InitEqD")
+(use "EfEqD")
+(use "Absurd")
+(use "EfEqD")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "EfCoEqPNat")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(pp neterm)
+;; (CoRec nat)(DummyL nat ysumu)
+(pp (nt (undelay-delayed-corec neterm 1)))
+;; 0
+
+;; EqPNatRefl
+(set-goal "allnc n^(TotalNat n^ -> EqPNat n^ n^)")
+(assume "n^" "Tn")
+(elim "Tn")
+(use "EqPNatZero")
+(assume "n^1" "Tn1")
+(use "EqPNatSucc")
+;; Proof finished.
+;; (cp)
+(save "EqPNatRefl")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(pp (rename-variables neterm))
+;; [n](Rec nat=>nat)n Zero([n0]Succ)
+
+;; EqPNatSym
+(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> EqPNat n^2 n^1)")
+(assume "n^1" "n^2" "EqPn1n2")
+(elim "EqPn1n2")
+(use "EqPNatZero")
+(assume "n^3" "n^4" "Useless" "EqPn4n3")
+(use "EqPNatSucc")
+(use "EqPn4n3")
+;; Proof finished.
+;; (cp)
+(save "EqPNatSym")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(pp (rename-variables neterm))
+;; [n](Rec nat=>nat)n Zero([n0]Succ)
+
+;; EqPNatToTotalLeft
+(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^1)")
+(assume "n^1" "n^2" "EqPn1n2")
+(elim "EqPn1n2")
+;; 3,4
+(use "TotalNatZero")
+;; 4
+(assume "n^3" "n^4" "Useless" "IH")
+(use "TotalNatSucc")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "EqPNatToTotalLeft")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(pp neterm)
+;; [n](Rec nat=>nat)n Zero([n0]Succ)
+
+
+;; EqPNatToTotalRight
+(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^2)")
+(assume "n^1" "n^2" "EqPn1n2")
+(elim "EqPn1n2")
+;; 3,4
+(use "TotalNatZero")
+;; 4
+(assume "n^3" "n^4" "Useless" "IH")
+(use "TotalNatSucc")
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "EqPNatToTotalRight")
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+(pp neterm)
+;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EfEqPNatNc
 (set-goal "all n^1,n^2(F -> EqPNatNc n^1 n^2)")
@@ -2654,29 +2777,29 @@
 ;; (cp)
 (save "NatMaxEqPNc")
 
-;; Code discarded 2026-02-27
-;; ;; NatMaxEqP
-;; (set-goal "all n^1,m^1(EqPNat n^1 m^1 -> all n^2,m^2(EqPNat n^2 m^2 ->
-;;  EqPNat(n^1 max n^2)(m^1 max m^2)))")
-;; (assume "n^1" "m^1" "EqPn1m1" "n^2" "m^2" "EqPn2m2")
-;; (simp "<-" (pf "n^1 eqd m^1"))
-;; (simp "<-" (pf "n^2 eqd m^2"))
-;; (use "EqPNatRefl")
-;; (use "NatMaxTotal")
-;; (use "EqPNatToTotalLeft" (pt "m^1"))
-;; (use "EqPn1m1")
-;; (use "EqPNatToTotalLeft" (pt "m^2"))
-;; (use "EqPn2m2")
-;; ;; 6
-;; (use "EqPNatNcToEqD")
-;; (use "EqPn2m2")
-;; ;; 4
-;; (use "EqPNatNcToEqD")
-;; (use "EqPn1m1")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "NatMaxEqP")
+;; NatMaxEqP
+(set-goal "all n^1,m^1(EqPNat n^1 m^1 -> all n^2,m^2(EqPNat n^2 m^2 ->
+ EqPNat(n^1 max n^2)(m^1 max m^2)))")
+(assume "n^1" "m^1" "EqPn1m1" "n^2" "m^2" "EqPn2m2")
+(simp "<-" (pf "n^1 eqd m^1"))
+(simp "<-" (pf "n^2 eqd m^2"))
+(use "EqPNatRefl")
+(use "NatMaxTotal")
+(use "EqPNatToTotalLeft" (pt "m^1"))
+(use "EqPn1m1")
+(use "EqPNatToTotalLeft" (pt "m^2"))
+(use "EqPn2m2")
+;; 6
+(use "EqPNatNcToEqD")
+(use "EqPn2m2")
+;; 4
+(use "EqPNatNcToEqD")
+(use "EqPn1m1")
+;; Proof finished.
+;; (cp)
+(save "NatMaxEqP")
 
+;; Code discarded 2026-02-27
 ;; (define eterm (proof-to-extracted-term))
 ;; (define neterm (rename-variables (nt eterm)))
 ;; ;; (pp neterm)
@@ -5918,6 +6041,38 @@
 ;; Proof finished.
 ;; (cp)
 (save-totality)
+
+;; NatDoubleTotalNc
+(set-goal "all n^(TotalNatNc n^ -> TotalNatNc(NatDouble n^))")
+(assume "n^" "Tn")
+(elim "Tn")
+;; 3,4
+(intro 0)
+;; 4
+(assume "n^0" "Tn0" "IH")
+(ng #t)
+(intro 1)
+(intro 1)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatDoubleTotalNc")
+
+;; NatDoubleEqPNc
+(set-goal "all n^,m^(EqPNatNc n^ m^ -> EqPNatNc(NatDouble n^)(NatDouble m^))")
+(assume "n^" "m^" "EqPnm")
+(elim "EqPnm")
+;; 3,4
+(intro 0)
+;; 4
+(assume "n^1" "m^1" "EqPn1m1" "IH")
+(ng)
+(intro 1)
+(intro 1)
+(use "IH")
+;; Proof finished.
+;; (cp)
+(save "NatDoubleEqPNc")
 
 ;; NatMaxDouble
 (set-goal "all n,m NatDouble n max NatDouble m=NatDouble(n max m)")
