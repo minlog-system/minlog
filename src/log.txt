@@ -1,3 +1,26 @@
+Done in dev branch 2026-03-03
+
+In lib/nat.scm
+
+EqPNat reintroduced.  Theorems NatDoubleTotalNc NatDoubleEqPNc added.
+
+In lib/pos.scm
+
+TotalNc and EqPNc theorems PosEqTotalNc PosIfTotalNc PosSTotalNc
+PosSEqPNc PosPredTotalNc PosPredEqPNc PosPlusTotalNc PosPlusEqPNc
+PosTimesTotalNc PosTimesEqPNc PosExpTotalNc PosExpEqPNc PosLtTotalNc
+PosLtEqPNc PosLeTotalNc PosLeEqPNc PosPredTotalNc PosPredEqPNc
+PosMinusTotalNc PosMinusEqPNc PosMaxTotalNc PosMaxEqPNc PosMinTotalNc
+PosMinEqPNc NatExpTotalNc NatExpEqPNc PosLogTotalNc PosLogEqPNc
+PosEvenTotalNc PosEvenEqPNc PosOddTotalNc PosOddEqPNc PosToExpTotalNc
+PosToExpEqPNc PosToNatTotalNc PosToNatEqPNc PosToOddTotalNc
+PosToOddEqPNc added.  Remark.  If the goal is to only use n.c. lemmas
+in n.c. parts of a proof then one needs n.c. versions of the many
+arithmetical lemmata and rewrite rules in nat.scm and pos.scm.  This
+does not seem to be worth the effort.  Example: NotToPosTotalNc needs
+CVIndPvarNc
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-02-28
 
 In src/axiom.scm
