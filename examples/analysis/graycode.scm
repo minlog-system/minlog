@@ -1,4 +1,4 @@
-;; 2025-11-13.  examples/analysis/graycode.scm
+;; 2026-03-04.  examples/analysis/graycode.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -10,8 +10,8 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
 
