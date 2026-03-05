@@ -203,7 +203,7 @@
 	((null? l) *the-non-printing-object*)
       (deanimate (car l)))))
 
-;; Added 2026-02-15
+;; Added 2026-03-05
 (define (display-animation-rules . opt-thm-names)
   (if
    COMMENT-FLAG
@@ -225,7 +225,31 @@
 	       (comprule (car comprules)))
 	  (display rel-pconst-name)		
 	  (display tab)
-	  (dt (term-to-eta-nf (rule-to-rhs comprule)))
+	  (dt (rename-variables (term-to-eta-nf (rule-to-rhs comprule))))
+	  (newline))))
+    (display "not implemented"))
+   *the-non-printing-object*))
+
+(define (display-animated-theorem-pconsts . opt-thm-names)
+  (if
+   COMMENT-FLAG
+   (if
+    (null? opt-thm-names)
+    (let* ((rel-pconst-names
+	    (map car
+		 (list-transform-positive PROGRAM-CONSTANTS
+		   (lambda (x)
+		     (let ((name (car x)))
+		       (and (string=? "c" (substring name 0 1))
+			    (assoc (substring name 1 (string-length name))
+				   THEOREMS)
+			    (pair? (pconst-name-to-comprules name)))))))))
+      (do ((l rel-pconst-names (cdr l)))
+	  ((null? l) *the-non-printing-object*)
+	(let* ((rel-pconst-name (car l))
+	       (comprules (pconst-name-to-comprules rel-pconst-name))
+	       (comprule (car comprules)))
+	  (display rel-pconst-name)
 	  (newline))))
     (display "not implemented"))
    *the-non-printing-object*))
