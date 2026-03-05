@@ -1,4 +1,4 @@
-;; 2026-02-25.  ets.scm
+;; 2026-03-05.  ets.scm
 
 ;; 16. Extracted terms
 ;; ===================
@@ -245,8 +245,11 @@
     (remove-duplicates cthm-names)))
 
 (define (dep-tree cthm-name)
-  (let ((cthm-names (cthm-name-to-cthm-names cthm-name)))
-    (cons cthm-name (map dep-tree cthm-names))))
+  (if (formula-of-nulltype? (theorem-name-to-formula cthm-name))
+      (myerror "dep-tree"
+	       "computationally relevant theorem expected" cthm-name)
+      (let ((cthm-names (cthm-name-to-cthm-names cthm-name)))
+	(cons cthm-name (map dep-tree cthm-names)))))
 
 ;; To avoid repetitions of already expanded dependence trees we use
 
