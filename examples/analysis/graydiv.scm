@@ -1,4 +1,4 @@
-;; 2025-11-07.  examples/analysis/graydiv.scm
+;; 2026-03-05.  examples/analysis/graydiv.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -10,12 +10,12 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
-(load "~/git/minlog/examples/analysis/graycode.scm")
-(load "~/git/minlog/examples/analysis/JK.scm")
-(load "~/git/minlog/examples/analysis/grayavaux.scm")
-(load "~/git/minlog/examples/analysis/div.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
+(exload "analysis/graycode.scm")
+(exload "analysis/JK.scm")
+(exload "analysis/grayavaux.scm")
+(exload "analysis/div.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
 
@@ -141,14 +141,14 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [b]
-;;  (CoRec boole=>ag boole=>ah)b
-;;  ([b0]
-;;    [case b0
+;; [boole]
+;;  (CoRec boole=>ag boole=>ah)boole
+;;  ([boole0]
+;;    [case boole0
 ;;      (True -> InL(True pair InR False))
 ;;      (False -> InL(False pair InR False))])
-;;  ([b0]
-;;    [case b0
+;;  ([boole0]
+;;    [case boole0
 ;;      (True -> InL(True pair InR True))
 ;;      (False -> InL(False pair InR True))])
 
@@ -163,21 +163,10 @@
 (save "CoGOne")
 
 (define eterm (proof-to-extracted-term))
-(animate "PMOneToCoG")
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; (CoRec boole=>ag boole=>ah)True
-;; ([b]
-;;   [case b
-;;     (True -> InL(True pair InR False))
-;;     (False -> InL(False pair InR False))])
-;; ([b]
-;;   [case b
-;;     (True -> InL(True pair InR True))
-;;     (False -> InL(False pair InR True))])
-
-(deanimate "PMOneToCoG")
+;; cPMOneToCoG True
 
 ;; CoGIntNOne
 (set-goal "CoG(IntN 1)")
@@ -190,21 +179,10 @@
 (save "CoGIntNOne")
 
 (define eterm (proof-to-extracted-term))
-(animate "PMOneToCoG")
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; (CoRec boole=>ag boole=>ah)False
-;; ([b]
-;;   [case b
-;;     (True -> InL(True pair InR False))
-;;     (False -> InL(False pair InR False))])
-;; ([b]
-;;   [case b
-;;     (True -> InL(True pair InR True))
-;;     (False -> InL(False pair InR True))])
-
-(deanimate "PMOneToCoG")
+;; cPMOneToCoG False
 
 ;; CoGShiftAux1
 (set-goal "all x,y(Real x -> 
@@ -887,6 +865,44 @@
 (save "CoGShift")
 ;; (set! COMMENT-FLAG #t)
 
+(dep-tree "CoGShift")
+
+;; ("CoGShift" ("CoGIntNOne" ("PMOneToCoG"))
+;;   ("CoGUMinus"
+;;     ("PsdUMinus")
+;;     ("CoHCompat"
+;;       ("CoHClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoHClause"))
+;;     ("CoGClosure" ("Lft") ("Rht") ("CoGClause"))
+;;     ("CoHClosure" ("Lft") ("Rht") ("CoHClause")))
+;;   ("CoGCompat"
+;;     ("CoGClauseInv" ("Lft") ("Rht"))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoGClause"))
+;;   ("CoHToCoG" ("Lft")
+;;     ("CoGUMinus"
+;;       ("PsdUMinus")
+;;       ("CoHCompat"
+;;         ("CoHClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoHClause"))
+;;       ("CoGClosure" ("Lft") ("Rht") ("CoGClause"))
+;;       ("CoHClosure" ("Lft") ("Rht") ("CoHClause")))
+;;     ("CoGCompat"
+;;       ("CoGClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoGClause"))
+;;     ("Rht") ("CoHClosure" ("Lft") ("Rht") ("CoHClause"))
+;;     ("CoGClosure" ("Lft") ("Rht") ("CoGClause")))
+;;   ("CoGClosure" ("Lft") ("Rht") ("CoGClause"))
+;;   ("CoGOne" ("PMOneToCoG"))
+;;   ("CoHClosure" ("Lft") ("Rht") ("CoHClause")))
+
 (add-var-name "gb" (py "ag yprod boole"))
 (add-var-name "hb" (py "ah yprod boole"))
 
@@ -898,76 +914,30 @@
 ;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
 ;;  ([gb0]
 ;;    [case gb0
-;;      (ag pair b -> 
+;;      (ag pair boole -> 
 ;;      [case (cCoGClosure ag)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGIntNOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGIntNOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;        (InR ah -> InL(boole pair InR(cCoHToCoG ah pair False)))])])
 ;;  ([hb]
 ;;    [case hb
-;;      (ah pair b -> 
+;;      (ah pair boole -> 
 ;;      [case (cCoHClosure ah)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
-
-(animate "CoGClosure")
-(animate "CoHClosure")
-
-(define neterm (rename-variables (nt eterm)))
-;; (ppc neterm)
-
-;; [gb]
-;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)gb
-;;  ([gb0]
-;;    [case gb0
-;;      (ag pair b -> 
-;;      [case [case (DesYprod ag)
-;;               (InL bg -> 
-;;               InL
-;;               ([case bg (b0 pair ag0 -> b0)]pair[case bg (b0 pair ag0 -> ag0)]))
-;;               (InR ah -> InR ah)]
-;;        (InL bg -> 
-;;        InL
-;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGIntNOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
-;;          ag)])
-;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
-;;  ([hb]
-;;    [case hb
-;;      (ah pair b -> 
-;;      [case [case (DesYprod ah)
-;;               (InL bg -> 
-;;               InL
-;;               ([case bg (b0 pair ag -> b0)]pair[case bg (b0 pair ag -> ag)]))
-;;               (InR ah -> InR ah)]
-;;        (InL bg -> 
-;;        InL
-;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
-;;          ag)])
-;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
-
-(deanimate "CoGClosure")
-(deanimate "CoHClosure")
+;;        (InR ah0 -> InL(boole pair InR(cCoHToCoG ah0 pair True)))])])
 
 ;; As corollaries we obtain
 ;; CoGNegToCoGPlusOne
@@ -998,7 +968,13 @@
 (save "CoGNegToCoGPlusOne")
 
 (define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (ppc neterm)
+
+;; [ag]cCoGShift(ag pair True)
+
 (animate "CoGShift")
+
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
@@ -1006,30 +982,30 @@
 ;;  (CoRec ag yprod boole=>ag ah yprod boole=>ah)(ag pair True)
 ;;  ([gb]
 ;;    [case gb
-;;      (ag0 pair b -> 
+;;      (ag0 pair boole -> 
 ;;      [case (cCoGClosure ag0)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGIntNOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGIntNOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;        (InR ah -> InL(boole pair InR(cCoHToCoG ah pair False)))])])
 ;;  ([hb]
 ;;    [case hb
-;;      (ah pair b -> 
+;;      (ah pair boole -> 
 ;;      [case (cCoHClosure ah)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
+;;        (InR ah0 -> InL(boole pair InR(cCoHToCoG ah0 pair True)))])])
 
 (deanimate "CoGShift")
 
@@ -1082,30 +1058,30 @@
 ;;  (cCoGUMinus(cCoGCompat ag)pair False)
 ;;  ([gb]
 ;;    [case gb
-;;      (ag0 pair b -> 
+;;      (ag0 pair boole -> 
 ;;      [case (cCoGClosure ag0)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGIntNOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGIntNOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah -> InL(b pair InR(cCoHToCoG ah pair False)))])])
+;;        (InR ah -> InL(boole pair InR(cCoHToCoG ah pair False)))])])
 ;;  ([hb]
 ;;    [case hb
-;;      (ah pair b -> 
+;;      (ah pair boole -> 
 ;;      [case (cCoHClosure ah)
 ;;        (InL bg -> 
 ;;        InL
 ;;        [case bg
-;;          (b0 pair ag -> 
-;;          [case b0
-;;            (True -> [ag0]b pair InL cCoGOne)
-;;            (False -> [ag0]b pair InL(cCoGUMinus(cCoGCompat ag0)))]
+;;          (boole0 pair ag -> 
+;;          [case boole0
+;;            (True -> [ag0]boole pair InL cCoGOne)
+;;            (False -> [ag0]boole pair InL(cCoGUMinus(cCoGCompat ag0)))]
 ;;          ag)])
-;;        (InR ah0 -> InL(b pair InR(cCoHToCoG ah0 pair True)))])])
+;;        (InR ah0 -> InL(boole pair InR(cCoHToCoG ah0 pair True)))])])
 
 (deanimate "CoGShift")
 
@@ -1270,8 +1246,8 @@
 ;;  [case (cCoGClosure ag)
 ;;    (InL bg -> 
 ;;    [case bg
-;;      (b pair ag0 -> 
-;;      [case b
+;;      (boole pair ag0 -> 
+;;      [case boole
 ;;        (True -> cCoGCompat(cCoGNegToCoGPlusOne(cCoGUMinus(cCoGCompat ag0))))
 ;;        (False -> cCoGCompat(cCoGPosToCoGMinusOne ag0))])])
 ;;    (InR ah -> cCoGCompat(cCoHToCoG ah))]
@@ -1909,28 +1885,28 @@
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [ag,ag0] 
+;; [ag,ag0]
 ;;  [case (cCoGClosure ag)
 ;;    (InL bg -> 
 ;;    [case bg
-;;      (b pair ag1 -> 
-;;      [case b
+;;      (boole pair ag1 -> 
+;;      [case boole
 ;;        (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;        (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;    (InR ah -> 
 ;;    [case (cCoHClosure ah)
 ;;      (InL bg -> 
 ;;      [case bg
-;;        (b pair ag1 -> 
-;;        [case b
+;;        (boole pair ag1 -> 
+;;        [case boole
 ;;          (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;          (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;      (InR ah0 -> 
 ;;      [case (cCoHClosure ah0)
 ;;        (InL bg -> 
 ;;        [case bg
-;;          (b pair ag1 -> 
-;;          [case b
+;;          (boole pair ag1 -> 
+;;          [case boole
 ;;            (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;            (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;        (InR ah1 -> SdM pair cCoGToCoGDouble ag)])])]
@@ -1942,37 +1918,27 @@
 ;; (ppc neterm)
 
 ;; [ag,ag0]
-;;  [case [case (DesYprod ag)
-;;           (InL bg -> 
-;;           InL([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
-;;           (InR ah -> InR ah)]
+;;  [case (DesYprod ag)
 ;;    (InL bg -> 
 ;;    [case bg
-;;      (b pair ag1 -> 
-;;      [case b
+;;      (boole pair ag1 -> 
+;;      [case boole
 ;;        (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;        (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;    (InR ah -> 
-;;    [case [case (DesYprod ah)
-;;             (InL bg -> 
-;;             InL([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
-;;             (InR ah -> InR ah)]
+;;    [case (DesYprod ah)
 ;;      (InL bg -> 
 ;;      [case bg
-;;        (b pair ag1 -> 
-;;        [case b
+;;        (boole pair ag1 -> 
+;;        [case boole
 ;;          (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;          (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;      (InR ah0 -> 
-;;      [case [case (DesYprod ah0)
-;;               (InL bg -> 
-;;               InL
-;;               ([case bg (b pair ag1 -> b)]pair[case bg (b pair ag1 -> ag1)]))
-;;               (InR ah -> InR ah)]
+;;      [case (DesYprod ah0)
 ;;        (InL bg -> 
 ;;        [case bg
-;;          (b pair ag1 -> 
-;;          [case b
+;;          (boole pair ag1 -> 
+;;          [case boole
 ;;            (True -> SdR pair cCoGDivSatCoIClAuxR ag ag0)
 ;;            (False -> SdL pair cCoGDivSatCoIClAuxL ag ag0)])])
 ;;        (InR ah1 -> SdM pair cCoGToCoGDouble ag)])])]
@@ -1980,7 +1946,7 @@
 (deanimate "CoGClosure")
 (deanimate "CoHClosure")
 
-;; (set! COMMENT-FLAG #f)
+;;  (set! COMMENT-FLAG #f)
 ;; CoGDivAux
 (set-goal "allnc y(CoG y -> (1#4)<<=y -> allnc z(
  exr x(CoG x andi abs x<<=y andi z===x*RealUDiv y 3) -> CoG z))")
@@ -2328,13 +2294,13 @@
 ;;      (s pair ag2 -> 
 ;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag2)))
-;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag2(cPsdUMinus b))))])])
+;;        (Inr boole -> InL(boole pair InR(cCoGPsdTimes ag2(cPsdUMinus boole))))])])
 ;;  ([ah]
 ;;    [case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
 ;;      (s pair ag1 -> 
 ;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag1)))
-;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag1 b)))])])
+;;        (Inr boole -> InL(boole pair InR(cCoGPsdTimes ag1 boole)))])])
 
 ;; CoGDiv
 (set-goal
@@ -2376,13 +2342,13 @@
 ;;      (s pair ag2 -> 
 ;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag2)))
-;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag2(cPsdUMinus b))))])])
+;;        (Inr boole -> InL(boole pair InR(cCoGPsdTimes ag2(cPsdUMinus boole))))])])
 ;;  ([ah]
 ;;    [case (cCoGDivSatCoICl(cCoHToCoG ah)ag)
 ;;      (s pair ag1 -> 
 ;;      [case (cSdDisj s)
 ;;        (DummyL -> InR(InR(cCoGToCoH ag1)))
-;;        (Inr b -> InL(b pair InR(cCoGPsdTimes ag1 b)))])])
+;;        (Inr boole -> InL(boole pair InR(cCoGPsdTimes ag1 boole)))])])
 
 ;; Haskell translation
 ;; ===================
