@@ -1,3 +1,31 @@
+Done in dev branch 2026-03-05
+
+In ets.scm
+
+In dep-tree it is an error if cthm-name refers to an n.c. theorem.
+
+In examples/analysis/graycode.scm
+
+exload used instead of load with local path.
+
+In examples/analysis/grayavaux.scm
+
+exload used instead of load with local path.
+
+In examples/analysis/div.scm
+
+exload used instead of load with local path.
+
+In examples/analysis/graydiv.scm
+
+exload used instead of load with local path.
+
+In examples/analysis/sddiv.scm
+
+exload used instead of load with local path.  dep-tree applied and
+soundness proofs added.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-03-03
 
 In lib/nat.scm
