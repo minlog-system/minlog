@@ -1,6 +1,18 @@
 Done in dev branch 2026-03-05
 
-In ets.scm
+In src/ets.scm
+
+In display-animation-rules rename-variables added.
+display-animated-theorem-pconsts added.
+
+In examples/analysis/sddiv.scm
+
+display-animation-rules commented out
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Done in dev branch 2026-03-05
+
+In src/ets.scm
 
 In dep-tree it is an error if cthm-name refers to an n.c. theorem.
 
