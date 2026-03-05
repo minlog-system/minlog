@@ -1,4 +1,4 @@
-;; 2025-11-21.  examples/analysis/grayavaux.scm.
+;; 2026-03-04.  examples/analysis/grayavaux.scm.
 
 #|
 (load "~/git/minlog/init.scm")
@@ -10,11 +10,10 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
-;; (load "~/temp/graycode2.scm")
-(load "~/git/minlog/examples/analysis/graycode.scm")
-(load "~/git/minlog/examples/analysis/JK.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
+(exload "analysis/graycode.scm")
+(exload "analysis/JK.scm")
 ;; (set! COMMENT-FLAG #t)
 |#
 
