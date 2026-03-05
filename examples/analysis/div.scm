@@ -1,16 +1,17 @@
-;; 2021-02-25.  examples/analysis/div.scm
+;; 2026-03-04.  examples/analysis/div.scm
 
 ;; (load "~/git/minlog/init.scm")
 
-;; (set! COMMENT-FLAG #f)
-;; (libload "nat.scm")
-;; (libload "list.scm")
-;; (libload "pos.scm")
-;; (libload "int.scm")
-;; (libload "rat.scm")
-;; (remove-var-name "x" "y" "z")
-;; (libload "rea.scm")
-;; ;; (set! COMMENT-FLAG #t)
+#|
+(set! COMMENT-FLAG #f)
+(libload "nat.scm")
+(libload "list.scm")
+(libload "pos.scm")
+(libload "int.scm")
+(libload "rat.scm")
+(libload "rea.scm")
+;; (set! COMMENT-FLAG #t)
+|#
 
 (display "loading div.scm ...") (newline)
 
@@ -26,10 +27,10 @@
 (use "RealLeMonTimesR")
 (use "RatLeToRealLe")
 (use "Truth")
-;; ?_18:abs(x+ ~((1#2)*y))<<=(1#2)*y
+;; ?^18:abs(x+ ~((1#2)*y))<<=(1#2)*y
 (use "RealLeAbs")
-;; 19,20
-;; ?_19:x+ ~((1#2)*y)<<=(1#2)*y
+;; 20,21
+;; ?^20:x+ ~((1#2)*y)<<=(1#2)*y
 (use "RealLeTrans" (pt "y+ ~((1#2)*y)"))
 (use "RealLeMonPlusTwo")
 (use "x<<=y")
@@ -76,6 +77,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
+;; (cp)
 (save "DivAuxBdR")
 
 ;; DivAuxBdL
@@ -138,6 +140,7 @@
 (use "RealLeRefl")
 (autoreal)
 ;; Proof finished.
+;; (cp)
 (save "DivAuxBdL")
 
 ;; DivAuxEqR
@@ -185,7 +188,7 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "DivAuxEqR")
 
 ;; DivAuxEqL
@@ -219,6 +222,6 @@
 (use "RealLeToPosInst")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "DivAuxEqL")
 
