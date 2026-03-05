@@ -1,8 +1,8 @@
-;; 2025-10-24.  examples/analysis/sddiv.scm
+;; 2026-03-05.  examples/analysis/sddiv.scm
 ;; Uses material from Franziskus Wiesnet's Master thesis
 
-;; (load "~/git/minlog/init.scm")
-
+#|
+(load "~/git/minlog/init.scm")
 (set! COMMENT-FLAG #f)
 (libload "nat.scm")
 (libload "list.scm")
@@ -10,13 +10,13 @@
 (libload "int.scm")
 (libload "rat.scm")
 (libload "rea.scm")
+(exload "analysis/digits.scm")
+(exload "analysis/sdcode.scm")
+(exload "analysis/JK.scm")
+(exload "analysis/sdavaux.scm")
+(exload "analysis/div.scm")
 ;; (set! COMMENT-FLAG #t)
-
-(load "~/git/minlog/examples/analysis/digits.scm")
-(load "~/git/minlog/examples/analysis/sdcode.scm")
-(load "~/git/minlog/examples/analysis/JK.scm")
-(load "~/git/minlog/examples/analysis/sdavaux.scm")
-(load "~/git/minlog/examples/analysis/div.scm")
+|#
 
 ;; CoIOne
 (set-goal "CoI 1")
@@ -65,7 +65,7 @@
 (use "RatEqvToRealEq")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIOne")
 ;; ok, CoIOne has been added as a new theorem.
 ;; ok, program constant cCoIOne: ai
@@ -77,15 +77,14 @@
 ;; (CoRec rea=>ai)1([x]SdR pair(InR rea ai)x)
 
 (add-sound "CoIOne")
-;; > ok, CoIOneSound has been added as a new theorem:
-
-;; CoIMR 1 cCoIOne
-
-;; with computation rule
-
-;; cCoIOne eqd(CoRec rea=>ai)1([x]SdR pair(InR rea ai)x)
 
 ;; (cp "CoIOneSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIOneSound")))
+
+;; CoIMR 1((CoRec rea=>ai)1([x0]SdR pair(InR rea ai)x0))
+
+;; (display-animation-rules)
 
 (deanimate "CoIOne")
 
@@ -138,7 +137,7 @@
 (use "RatEqvToRealEq")
 (use "Truth")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIIntNOne")
 
 (define eterm (proof-to-extracted-term))
@@ -147,15 +146,14 @@
 ;; (CoRec rea=>ai)IntN 1([x]SdL pair(InR rea ai)x)
 
 (add-sound "CoIIntNOne")
-;; ok, CoIIntNOneSound has been added as a new theorem:
-
-;; CoIMR(IntN 1)cCoIIntNOne
-
-;; with computation rule
-
-;; cCoIIntNOne eqd(CoRec rea=>ai)IntN 1([x]SdL pair(InR rea ai)x)
 
 ;; (cp "CoIIntNOneSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIIntNOneSound")))
+
+;; CoIMR(IntN 1)((CoRec rea=>ai)IntN 1([x0]SdL pair(InR rea ai)x0))
+
+;; (display-animation-rules)
 
 (deanimate "CoIIntNOne")
 
@@ -373,15 +371,25 @@
 (use "RealEqToReal0" (pt "y+1"))
 (use "Conj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoINegToCoIPlusOne")
+
+(dep-tree "CoINegToCoIPlusOne")
+
+;; ("CoINegToCoIPlusOne"
+;;   ("CoIOne")
+;;   ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+
+;; (display-animation-rules)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [u](CoRec ai=>ai)u
-;;  ([u0][case (cCoIClosure u0)
+;; [u]
+;;  (CoRec ai=>ai)u
+;;  ([u0]
+;;    [case (DesYprod u0)
 ;;      (s pair u1 -> 
 ;;      [case s
 ;;        (SdR -> SdR pair InL cCoIOne)
@@ -389,30 +397,28 @@
 ;;        (SdL -> SdR pair InL u1)])])
 
 (add-sound "CoINegToCoIPlusOne")
-;; ok, CoINegToCoIPlusOneSound has been added as a new theorem:
 
-;; allnc x,u^(
+;; (cp "CoINegToCoIPlusOneSound")
+
+;; (pp (nf (theorem-name-to-formula "CoINegToCoIPlusOneSound")))
+
+;; all x,u^(
 ;;  (ExRTMR rea
 ;;    ai
 ;;    (cterm (y,u^0) 
 ;;    (AndLMR (cterm (u^1) CoIMR y u^1) (cterm () y<<=0 andnc x===y+1))u^0))
 ;;  u^ -> 
-;;  CoIMR x(cCoINegToCoIPlusOne u^))
-
-;; with computation rule
-
-;; cCoINegToCoIPlusOne eqd
-;; ([u]
-;;   (CoRec ai=>ai)u
+;;  CoIMR x
+;;  ((CoRec ai=>ai)u^
 ;;   ([u0]
-;;     [if (cCoIClosure u0)
-;;       ([s,u1]
-;;        [if s
+;;     [if (DesYprod u0)
+;;       ([s1,u2]
+;;        [if s1
 ;;          (SdR pair(InL ai ai)cCoIOne)
-;;          (SdR pair(InR ai ai)u1)
-;;          (SdR pair(InL ai ai)u1)])]))
+;;          (SdR pair(InR ai ai)u2)
+;;          (SdR pair(InL ai ai)u2)])])))
 
-;; (cp "CoINegToCoIPlusOneSound")
+;; (display-animation-rules)
 
 (deanimate "CoINegToCoIPlusOne")
 
@@ -605,46 +611,54 @@
 (autoreal)
 (use "Conj")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIPosToCoIMinusOne")
+
+(dep-tree "CoIPosToCoIMinusOne")
+
+;; ("CoIPosToCoIMinusOne"
+;;   ("CoIIntNOne")
+;;   ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [u](CoRec ai=>ai)u
-;;  ([u0][case (cCoIClosure u0)
+;; [u]
+;;  (CoRec ai=>ai)u
+;;  ([u0]
+;;    [case (DesYprod u0)
 ;;      (s pair u1 -> 
 ;;      [case s
 ;;        (SdR -> SdL pair InL u1)
 ;;        (SdM -> SdL pair InR u1)
 ;;        (SdL -> SdL pair InL cCoIIntNOne)])])
 
-(add-sound "CoIPosToCoIMinusOne")
-;; ok, CoIPosToCoIMinusOneSound has been added as a new theorem:
+;; (display-animation-rules)
 
-;; allnc x,u^(
+(add-sound "CoIPosToCoIMinusOne")
+
+;; (cp "CoIPosToCoIMinusOneSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIPosToCoIMinusOneSound")))
+
+;; all x,u^(
 ;;  (ExRTMR rea
 ;;    ai
 ;;    (cterm (y,u^0) 
-;;    (AndLMR (cterm (u^1) CoIMR y u^1) (cterm () 0<<=y andnc x===y+ ~1))u^0))
+;;    (AndLMR (cterm (u^1) CoIMR y u^1) (cterm () 0<<=y andnc x===y+IntN 1))u^0))
 ;;  u^ -> 
-;;  CoIMR x(cCoIPosToCoIMinusOne u^))
-
-;; with computation rule
-
-;; cCoIPosToCoIMinusOne eqd
-;; ([u]
-;;   (CoRec ai=>ai)u
+;;  CoIMR x
+;;  ((CoRec ai=>ai)u^
 ;;   ([u0]
-;;     [if (cCoIClosure u0)
-;;       ([s,u1]
-;;        [if s
-;;          (SdL pair(InL ai ai)u1)
-;;          (SdL pair(InR ai ai)u1)
-;;          (SdL pair(InL ai ai)cCoIIntNOne)])]))
+;;     [if (DesYprod u0)
+;;       ([s1,u2]
+;;        [if s1
+;;          (SdL pair(InL ai ai)u2)
+;;          (SdL pair(InR ai ai)u2)
+;;          (SdL pair(InL ai ai)cCoIIntNOne)])])))
 
-;; (cp "CoIPosToCoIMinusOneSound")
+;; (display-animation-rules)
 
 (deanimate "CoIPosToCoIMinusOne")
 
@@ -775,14 +789,33 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIToCoIDouble")
+
+(dep-tree "CoIToCoIDouble")
+
+;; ("CoIToCoIDouble"
+;;   ("CoICompat"
+;;     ("CoIClauseInv" ("Lft") ("Rht"))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClause"))
+;;   ("CoINegToCoIPlusOne"
+;;     ("CoIOne")
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;   ("CoIPosToCoIMinusOne"
+;;     ("CoIIntNOne")
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;   ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+
+;; (display-animation-rules)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
-;; [u][case (cCoIClosure u)
+;; [u]
+;;  [case (DesYprod u)
 ;;    (s pair u0 -> 
 ;;    [case s
 ;;      (SdR -> cCoICompat(cCoICompat(cCoICompat(cCoINegToCoIPlusOne u0))))
@@ -790,22 +823,20 @@
 ;;      (SdL -> cCoICompat(cCoICompat(cCoICompat(cCoIPosToCoIMinusOne u0))))])]
 
 (add-sound "CoIToCoIDouble")
-;; ok, CoIToCoIDoubleSound has been added as a new theorem:
-
-;; allnc x,u^(CoIMR x u^ -> abs x<<=(1#2) -> CoIMR(2*x)(cCoIToCoIDouble u^))
-
-;; with computation rule
-
-;; cCoIToCoIDouble eqd
-;; ([u]
-;;   [if (cCoIClosure u)
-;;     ([s,u0]
-;;      [if s
-;;        (cCoICompat(cCoICompat(cCoICompat(cCoINegToCoIPlusOne u0))))
-;;        (cCoICompat u0)
-;;        (cCoICompat(cCoICompat(cCoICompat(cCoIPosToCoIMinusOne u0))))])])
 
 ;; (cp "CoIToCoIDoubleSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIPosToCoIMinusOneSound")))
+
+;; all x,u^(
+;;  (ExRTMR rea
+;;    ai
+;;    (cterm (y,u^0) 
+;;    (AndLMR (cterm (u^1) CoIMR y u^1) (cterm () 0<<=y andnc x===y+IntN 1))u^0))
+;;  u^ -> 
+;;  CoIMR x(cCoIPosToCoIMinusOne u^))
+
+;; (display-animation-rules)
 
 (deanimate "CoIToCoIDouble")
 
@@ -840,8 +871,32 @@
 (use "Truth")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIToCoIQuad")
+
+;; (dep-tree "CoIToCoIQuad")
+
+;; ("CoIToCoIQuad"
+;;   ("CoICompat"
+;;     ("CoIClauseInv" ("Lft") ("Rht"))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClause"))
+;;   ("CoIToCoIDouble"
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoINegToCoIPlusOne"
+;;       ("CoIOne")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;     ("CoIPosToCoIMinusOne"
+;;       ("CoIIntNOne")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+
+;; (display-animation-rules)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -850,19 +905,17 @@
 ;; [u]cCoICompat(cCoIToCoIDouble(cCoIToCoIDouble u))
 
 (add-sound "CoIToCoIQuad")
-;; ok, CoIToCoIQuad has been added as a new theorem.
-;; ok, program constant cCoIToCoIQuad: ai=>ai
-;; of t-degree 0 and arity 0 added
-;; > > > [u]cCoICompat(cCoIToCoIDouble(cCoIToCoIDouble u))
-;; > ok, CoIToCoIQuadSound has been added as a new theorem:
-
-;; allnc x,u^(CoIMR x u^ -> abs x<<=(1#4) -> CoIMR(4*x)(cCoIToCoIQuad u^))
-
-;; with computation rule
-
-;; cCoIToCoIQuad eqd([u]cCoICompat(cCoIToCoIDouble(cCoIToCoIDouble u)))
 
 ;; (cp "CoIToCoIQuadSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIToCoIQuadSound")))
+
+;; all x,u^(
+;;  CoIMR x u^ -> 
+;;  abs x<<=(1#4) -> 
+;;  CoIMR(4*x)(cCoICompat(cCoIToCoIDouble(cCoIToCoIDouble u^))))
+
+;; (display-animation-rules)
 
 (deanimate "CoIToCoIQuad")
 
@@ -882,7 +935,7 @@
 (simpreal "RealPlusZero")
 (use "RealEqRefl")
 (autoreal)
-;; ?_4:abs((1#2)*(x+ ~((1#2)*y)))<<=(1#4)
+;; ?^4:abs((1#2)*(x+ ~((1#2)*y)))<<=(1#4)
 (simpreal (pf "((1#2)*(x+ ~((1#2)*y)))===(1#4)*(4*((1#2)*(x+ ~((1#2)*y))))"))
 (simpreal "RealAbsTimes")
 (use "RealLeTrans" (pt "abs(1#4)*y"))
@@ -908,15 +961,75 @@
 (use "RatLeToRealLe")
 (use "Truth")
 (autoreal)
-;; ?_18:(1#2)*(x+ ~((1#2)*y))===(1#4)*(4*((1#2)*(x+ ~((1#2)*y))))
+;; ?^18:(1#2)*(x+ ~((1#2)*y))===(1#4)*(4*((1#2)*(x+ ~((1#2)*y))))
 (simpreal "RealTimesAssoc")
 (ng #t)
 (simpreal "RealOneTimes")
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIDivSatCoIClAuxR")
+
+;; (dep-tree "CoIDivSatCoIClAuxR")
+
+;; ("CoIDivSatCoIClAuxR"
+;;   ("CoIToCoIQuad"
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoIToCoIDouble"
+;;       ("CoICompat"
+;;         ("CoIClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClause"))
+;;       ("CoINegToCoIPlusOne"
+;;         ("CoIOne")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;       ("CoIPosToCoIMinusOne"
+;;         ("CoIIntNOne")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("CoIAverage" ("Id")
+;;     ("CoIAvcToCoI"
+;;       ("Id")
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIAvcSatCoICl"
+;;         ("CoIAvcSatCoIClAuxJ"
+;;           ("SdtwoInjElim")
+;;           ("SdtwoInjIntro")
+;;           ("SdInjIntro"))
+;;         ("Lft")
+;;         ("CoIAvcSatCoIClAuxK"
+;;           ("SdInjElim")
+;;           ("SdtwoInjIntro")
+;;           ("SdInjIntro"))
+;;         ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("Lft") ("Rht")
+;;     ("CoIAvToAvc"
+;;       ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("CoIUMinus" ("SdUMinus") ("Lft")
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;   ("CoICompat"
+;;     ("CoIClauseInv" ("Lft") ("Rht"))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClause"))
+;;   ("CoIClosureInv" ("CoIClauseInv" ("Lft") ("Rht"))))
+
+;; (display-animation-rules)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -927,24 +1040,24 @@
 ;;  (cCoIAverage u(cCoIUMinus(cCoICompat(cCoICompat(cCoIClosureInv SdM u0)))))
 
 (add-sound "CoIDivSatCoIClAuxR")
-;; ok, CoIDivSatCoIClAuxRSound has been added as a new theorem:
 
-;; allnc x,y,u^(
+;; (cp "CoIDivSatCoIClAuxRSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIDivSatCoIClAuxRSound")))
+
+;; all x,y,u^(
 ;;  CoIMR x u^ -> 
-;;  allnc u^0(
+;;  all u^0(
 ;;   CoIMR y u^0 -> 
 ;;   (1#4)<<=y -> 
 ;;   abs x<<=y -> 
-;;   0<<=x -> CoIMR(4*((1#2)*(x+ ~((1#2)*y))))(cCoIDivSatCoIClAuxR u^ u^0)))
+;;   0<<=x -> 
+;;   CoIMR(4*((1#2)*(x+ ~((1#2)*y))))
+;;   (cCoIToCoIQuad
+;;    (cCoIAverage u^
+;;     (cCoIUMinus(cCoICompat(cCoICompat(cCoIClosureInv SdM u^0))))))))
 
-;; with computation rule
-
-;; cCoIDivSatCoIClAuxR eqd
-;; ([u,u0]
-;;   cCoIToCoIQuad
-;;   (cCoIAverage u(cCoIUMinus(cCoICompat(cCoICompat(cCoIClosureInv SdM u0))))))
-
-;; (cp "CoIDivSatCoIClAuxRSound")
+;; (display-animation-rules)
 
 (deanimate "CoIDivSatCoIClAuxR")
 
@@ -962,7 +1075,7 @@
 (simpreal "RealPlusZero")
 (use "RealEqRefl")
 (autoreal)
-;; ?_4:abs((1#2)*(x+(1#2)*y))<<=(1#4)
+;; ?^4:abs((1#2)*(x+(1#2)*y))<<=(1#4)
 (simpreal (pf "((1#2)*(x+(1#2)*y))===(1#4)*(4*((1#2)*(x+(1#2)*y)))"))
 (simpreal "RealAbsTimes")
 (use "RealLeTrans" (pt "abs(1#4)*y"))
@@ -993,8 +1106,61 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIDivSatCoIClAuxL")
+
+;; (dep-tree "CoIDivSatCoIClAuxL")
+
+;; ("CoIDivSatCoIClAuxL"
+;;   ("CoIToCoIQuad"
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoIToCoIDouble"
+;;       ("CoICompat"
+;;         ("CoIClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClause"))
+;;       ("CoINegToCoIPlusOne"
+;;         ("CoIOne")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;       ("CoIPosToCoIMinusOne"
+;;         ("CoIIntNOne")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("CoIAverage" ("Id")
+;;     ("CoIAvcToCoI"
+;;       ("Id")
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIAvcSatCoICl"
+;;         ("CoIAvcSatCoIClAuxJ"
+;;           ("SdtwoInjElim")
+;;           ("SdtwoInjIntro")
+;;           ("SdInjIntro"))
+;;         ("Lft")
+;;         ("CoIAvcSatCoIClAuxK"
+;;           ("SdInjElim")
+;;           ("SdtwoInjIntro")
+;;           ("SdInjIntro"))
+;;         ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("Lft") ("Rht")
+;;     ("CoIAvToAvc"
+;;       ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;   ("CoICompat"
+;;     ("CoIClauseInv" ("Lft") ("Rht"))
+;;     ("Lft")
+;;     ("Rht")
+;;     ("CoIClause"))
+;;   ("CoIClosureInv" ("CoIClauseInv" ("Lft") ("Rht"))))
+
+;; (display-animation-rules)
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -1003,22 +1169,22 @@
 ;; [u,u0]cCoIToCoIQuad(cCoIAverage u(cCoICompat(cCoIClosureInv SdM u0)))
 
 (add-sound "CoIDivSatCoIClAuxL")
-;; ok, CoIDivSatCoIClAuxLSound has been added as a new theorem:
 
-;; allnc x,y,u^(
+;; (cp "CoIDivSatCoIClAuxLSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIDivSatCoIClAuxLSound")))
+
+;; all x,y,u^(
 ;;  CoIMR x u^ -> 
-;;  allnc u^0(
+;;  all u^0(
 ;;   CoIMR y u^0 -> 
 ;;   (1#4)<<=y -> 
 ;;   abs x<<=y -> 
-;;   x<<=0 -> CoIMR(4*((1#2)*(x+(1#2)*y)))(cCoIDivSatCoIClAuxL u^ u^0)))
+;;   x<<=0 -> 
+;;   CoIMR(4*((1#2)*(x+(1#2)*y)))
+;;   (cCoIToCoIQuad(cCoIAverage u^(cCoICompat(cCoIClosureInv SdM u^0))))))
 
-;; with computation rule
-
-;; cCoIDivSatCoIClAuxL eqd
-;; ([u,u0]cCoIToCoIQuad(cCoIAverage u(cCoICompat(cCoIClosureInv SdM u0))))
-
-;; (cp "CoIDivSatCoIClAuxLSound")
+;; (display-animation-rules)
 
 (deanimate "CoIDivSatCoIClAuxL")
 
@@ -1475,25 +1641,146 @@
 (autoreal)
 (use "yLBd")
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIDivSatCoICl")
+
+;; (dep-tree "CoIDivSatCoICl")
+
+;; ("CoIDivSatCoICl"
+;;   ("CoIDivSatCoIClAuxR"
+;;     ("CoIToCoIQuad"
+;;       ("CoICompat"
+;;         ("CoIClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClause"))
+;;       ("CoIToCoIDouble"
+;;         ("CoICompat"
+;;           ("CoIClauseInv" ("Lft") ("Rht"))
+;;           ("Lft")
+;;           ("Rht")
+;;           ("CoIClause"))
+;;         ("CoINegToCoIPlusOne"
+;;           ("CoIOne")
+;;           ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;         ("CoIPosToCoIMinusOne"
+;;           ("CoIIntNOne")
+;;           ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("CoIAverage" ("Id")
+;;       ("CoIAvcToCoI"
+;;         ("Id")
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIAvcSatCoICl"
+;;           ("CoIAvcSatCoIClAuxJ"
+;;             ("SdtwoInjElim")
+;;             ("SdtwoInjIntro")
+;;             ("SdInjIntro"))
+;;           ("Lft")
+;;           ("CoIAvcSatCoIClAuxK"
+;;             ("SdInjElim")
+;;             ("SdtwoInjIntro")
+;;             ("SdInjIntro"))
+;;           ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;       ("Lft") ("Rht")
+;;       ("CoIAvToAvc"
+;;         ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("CoIUMinus" ("SdUMinus") ("Lft")
+;;       ("CoICompat"
+;;         ("CoIClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClause"))
+;;       ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoIClosureInv" ("CoIClauseInv" ("Lft") ("Rht"))))
+;;   ("CoIToCoIDouble"
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoINegToCoIPlusOne"
+;;       ("CoIOne")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;     ("CoIPosToCoIMinusOne"
+;;       ("CoIIntNOne")
+;;       ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;     ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;   ("CoIDivSatCoIClAuxL"
+;;     ("CoIToCoIQuad"
+;;       ("CoICompat"
+;;         ("CoIClauseInv" ("Lft") ("Rht"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClause"))
+;;       ("CoIToCoIDouble"
+;;         ("CoICompat"
+;;           ("CoIClauseInv" ("Lft") ("Rht"))
+;;           ("Lft")
+;;           ("Rht")
+;;           ("CoIClause"))
+;;         ("CoINegToCoIPlusOne"
+;;           ("CoIOne")
+;;           ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;         ("CoIPosToCoIMinusOne"
+;;           ("CoIIntNOne")
+;;           ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("CoIAverage" ("Id")
+;;       ("CoIAvcToCoI"
+;;         ("Id")
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIAvcSatCoICl"
+;;           ("CoIAvcSatCoIClAuxJ"
+;;             ("SdtwoInjElim")
+;;             ("SdtwoInjIntro")
+;;             ("SdInjIntro"))
+;;           ("Lft")
+;;           ("CoIAvcSatCoIClAuxK"
+;;             ("SdInjElim")
+;;             ("SdtwoInjIntro")
+;;             ("SdInjIntro"))
+;;           ("Rht") ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;       ("Lft") ("Rht")
+;;       ("CoIAvToAvc"
+;;         ("IntPlusSdToSdtwo" ("SdtwoInjElim") ("SdInjIntro"))
+;;         ("Lft")
+;;         ("Rht")
+;;         ("CoIClosure" ("Lft") ("Rht") ("CoIClause"))))
+;;     ("CoICompat"
+;;       ("CoIClauseInv" ("Lft") ("Rht"))
+;;       ("Lft")
+;;       ("Rht")
+;;       ("CoIClause"))
+;;     ("CoIClosureInv" ("CoIClauseInv" ("Lft") ("Rht"))))
+;;   ("CoIClosure" ("Lft") ("Rht") ("CoIClause")))
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
 ;; (ppc neterm)
 
 ;; [u,u0]
-;;  [case (cCoIClosure u)
+;;  [case (DesYprod u)
 ;;    (s pair u1 -> 
 ;;    [case s
 ;;      (SdR -> SdR pair cCoIDivSatCoIClAuxR u u0)
 ;;      (SdM -> 
-;;      [case (cCoIClosure u1)
+;;      [case (DesYprod u1)
 ;;        (s0 pair u2 -> 
 ;;        [case s0
 ;;          (SdR -> SdR pair cCoIDivSatCoIClAuxR u u0)
 ;;          (SdM -> 
-;;          [case (cCoIClosure u2)
+;;          [case (DesYprod u2)
 ;;            (s1 pair u3 -> 
 ;;            [case s1
 ;;              (SdR -> SdR pair cCoIDivSatCoIClAuxR u u0)
@@ -1502,55 +1789,15 @@
 ;;          (SdL -> SdL pair cCoIDivSatCoIClAuxL u u0)])])
 ;;      (SdL -> SdL pair cCoIDivSatCoIClAuxL u u0)])]
 
-;; (set! COMMENT-FLAG #t)
-
 (add-sound "CoIDivSatCoICl")
-;; ok, CoIDivSatCoIClSound has been added as a new theorem:
-
-;; allnc x,y,u^(
-;;  CoIMR x u^ -> 
-;;  allnc u^0(
-;;   CoIMR y u^0 -> 
-;;   (1#4)<<=y -> 
-;;   abs x<<=y -> 
-;;   (ExRTMR int
-;;     sd yprod ai
-;;     (cterm (d,su^) 
-;;     (ExRTMR rea
-;;       sd yprod ai
-;;       (cterm (x0,su^0) 
-;;       (AndDMR (cterm (s^) SdMR d s^)
-;;         (cterm (u^1) 
-;;         (AndLMR (cterm (u^2) CoIMR x0 u^2)
-;;           (cterm () 
-;;           abs x0<<=y andnc x*RealUDiv y 3===(1#2)*(x0*RealUDiv y 3+d)))
-;;         u^1))
-;;       su^0))
-;;     su^))
-;;   (cCoIDivSatCoICl u^ u^0)))
-
-;; with computation rule
-
-;; cCoIDivSatCoICl eqd
-;; ([u,u0]
-;;   [if (cCoIClosure u)
-;;     ([s,u1]
-;;      [if s
-;;        (SdR pair cCoIDivSatCoIClAuxR u u0)
-;;        [if (cCoIClosure u1)
-;;         ([s0,u2]
-;;          [if s0
-;;            (SdR pair cCoIDivSatCoIClAuxR u u0)
-;;            [if (cCoIClosure u2)
-;;             ([s1,u3]
-;;              [if s1
-;;                (SdR pair cCoIDivSatCoIClAuxR u u0)
-;;                (SdM pair cCoIToCoIDouble u)
-;;                (SdL pair cCoIDivSatCoIClAuxL u u0)])]
-;;            (SdL pair cCoIDivSatCoIClAuxL u u0)])]
-;;        (SdL pair cCoIDivSatCoIClAuxL u u0)])])
 
 ;; (cp "CoIDivSatCoIClSound")
+;; error: equal formulas expected.
+;; Source: ([s^](Rec ...)s^) and (Rec ...) are not recognized as equal.
+;; This happened inside first AndLMR and then AndDMR.  Postponed until
+;; a simpler example is found
+
+;; (display-animation-rules)
 
 (deanimate "CoIDivSatCoICl")
 
@@ -1648,8 +1895,11 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIDivAux")
+
+;; (dep-tree "CoIDivAux")
+;; ~80 lines
 
 (define eterm (proof-to-extracted-term))
 (define neterm (rename-variables (nt eterm)))
@@ -1659,12 +1909,15 @@
 ;;  ([u1][case (cCoIDivSatCoICl u1 u) (s pair u2 -> s pair InR u2)])
 
 (add-sound "CoIDivAux")
-;; ok, CoIDivAuxSound has been added as a new theorem:
 
-;; allnc y,u^(
+;; (cp "CoIDivAuxSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIDivAuxSound")))
+
+;; all y,u^(
 ;;  CoIMR y u^ -> 
 ;;  (1#4)<<=y -> 
-;;  allnc z,u^0(
+;;  all z,u^0(
 ;;   (ExRTMR rea
 ;;     ai
 ;;     (cterm (x,u^1) 
@@ -1672,16 +1925,11 @@
 ;;       (cterm () abs x<<=y andnc z===x*RealUDiv y 3))
 ;;     u^1))
 ;;   u^0 -> 
-;;   CoIMR z(cCoIDivAux u^ u^0)))
+;;   CoIMR z
+;;   ((CoRec ai=>ai)u^0
+;;    ([u1][if (cCoIDivSatCoICl u1 u^) ([s2,u3]s2 pair(InR ai ai)u3)]))))
 
-;; with computation rule
-
-;; cCoIDivAux eqd
-;; ([u,u0]
-;;   (CoRec ai=>ai)u0
-;;   ([u1][if (cCoIDivSatCoICl u1 u) ([s,u2]s pair(InR ai ai)u2)]))
-
-;; (cp "CoIDivAuxSound")
+;; (display-animation-rules)
 
 (deanimate "CoIDivAux")
 
@@ -1710,23 +1958,31 @@
 (use "RealEqRefl")
 (autoreal)
 ;; Proof finished.
-;; (cdp)
+;; (cp)
 (save "CoIDiv")
 
+;; (dep-tree "CoIDiv")
+;; ~120 lines
+
+;; (display-animation-rules)
+
+(define eterm (proof-to-extracted-term))
+(define neterm (rename-variables (nt eterm)))
+;; (pp neterm)
+
+;; [u,u0]cCoIDivAux u0 u
+
 (add-sound "CoIDiv")
-;; ok, CoIDivSound has been added as a new theorem:
-
-;; allnc x,y,u^(
-;;  CoIMR x u^ -> 
-;;  allnc u^0(
-;;   CoIMR y u^0 -> 
-;;   (1#4)<<=y -> abs x<<=y -> CoIMR(x*RealUDiv y 3)(cCoIDiv u^ u^0)))
-
-;; with computation rule
-
-;; cCoIDiv eqd([u,u0]cCoIDivAux u0 u)
 
 ;; (cp "CoIDivSound")
+
+;; (pp (nf (theorem-name-to-formula "CoIDivSound")))
+
+;; all x,y,u^(
+;;  CoIMR x u^ -> 
+;;  all u^0(
+;;   CoIMR y u^0 -> 
+;;   (1#4)<<=y -> abs x<<=y -> CoIMR(x*RealUDiv y 3)(cCoIDivAux u^0 u^)))
 
 (deanimate "CoIDiv")
 
@@ -1736,24 +1992,31 @@
 (define CoIDiv-neterm (rename-variables (nt CoIDiv-eterm)))
 ;; (ppc CoIDiv-neterm)
 
-;; [u,u0](CoRec ai=>ai)u
-;;  ([u1][case (cCoIClosure u1)
-;;      (s pair u2 -> [case s
-;;        (SdR -> SdR pair InR(cCoIDivSatCoIClAuxR u1 u0))
-;;        (SdM -> [case (cCoIClosure u2)
-;;          (s0 pair u3 -> [case s0
-;;            (SdR -> SdR pair InR(cCoIDivSatCoIClAuxR u1 u0))
-;;            (SdM -> [case (cCoIClosure u3)
-;;              (s1 pair u4 -> [case s1
-;;                (SdR -> SdR pair InR(cCoIDivSatCoIClAuxR u1 u0))
-;;                (SdM -> SdM pair InR(cCoIToCoIDouble u1))
-;;                (SdL -> SdL pair InR(cCoIDivSatCoIClAuxL u1 u0))])])
-;;            (SdL -> SdL pair InR(cCoIDivSatCoIClAuxL u1 u0))])])
-;;        (SdL -> SdL pair InR(cCoIDivSatCoIClAuxL u1 u0))])])
+;; [u,u0]
+;;  (CoRec ai=>ai)u
+;;  ([u1]
+;;    [case [case (DesYprod u1)
+;;             (s pair u2 -> 
+;;             [case s
+;;               (SdR -> SdR pair cCoIDivSatCoIClAuxR u1 u0)
+;;               (SdM -> 
+;;               [case (DesYprod u2)
+;;                 (s0 pair u3 -> 
+;;                 [case s0
+;;                   (SdR -> SdR pair cCoIDivSatCoIClAuxR u1 u0)
+;;                   (SdM -> 
+;;                   [case (DesYprod u3)
+;;                     (s1 pair u4 -> 
+;;                     [case s1
+;;                       (SdR -> SdR pair cCoIDivSatCoIClAuxR u1 u0)
+;;                       (SdM -> SdM pair cCoIToCoIDouble u1)
+;;                       (SdL -> SdL pair cCoIDivSatCoIClAuxL u1 u0)])])
+;;                   (SdL -> SdL pair cCoIDivSatCoIClAuxL u1 u0)])])
+;;               (SdL -> SdL pair cCoIDivSatCoIClAuxL u1 u0)])]
+;;      (s pair u2 -> s pair InR u2)])
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Haskell translation
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; ===================
 
 ;; terms-to-haskell-program (written by Fredrik Nordvall-Forsberg)
 ;; generates a Haskell file (here sddivtest.hs).  To run it, in a
