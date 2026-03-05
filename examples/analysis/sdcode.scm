@@ -1064,13 +1064,13 @@ are checked for correctness.
 ;;                   ([u^]u^))
 ;;                  ([u^]u^))))))))))))))
 
-(display-animation-rules)
+;; (display-animation-rules)
 
 (deanimate "CoIClauseInv")
 (deanimate "Lft")
 (deanimate "Rht")
 
-(display-animation-rules)
+;; (display-animation-rules)
 
 ;; We show that CoI satisfies the clause of I
 
