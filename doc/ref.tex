@@ -1,5 +1,5 @@
 %% ref.tex
-%% 2025-08-08
+%% 2026-03-08
 
 \documentclass[11pt,a4paper]{amsart}
 \RequirePackage[latin1]{inputenc}
@@ -100,6 +100,7 @@
 \newcommand{\cons}{\mathrm{Cons}}
 %% \newcommand{\cons}{\mathrm{cons}}
 \newcommand{\constr}{\mathrm{C}}
+\newcommand{\destr}{\C{D}}
 \newcommand{\emp}{\mathrm{Empty}}
 \newcommand{\even}{\mathrm{even}}
 \newcommand{\evenodd}{\mathrm{evenodd}}
@@ -136,29 +137,29 @@
 %% Types
 \newcommand{\Ty}{\mathrm{Ty}}
 \newcommand{\constrtypes}[1]{\mathrm{KT}_{#1}}
-\newcommand{\typeB}{\mathbf{B}}
-\newcommand{\typeBin}{\mathbf{D}}
-\newcommand{\typeEv}{\mathbf{Ev}}
-\newcommand{\typeIntv}{\mathbf{I}} %standard rational intervals
+\newcommand{\typeB}{\mathbb{B}}
+\newcommand{\typeBin}{\mathbb{Y}}
+\newcommand{\typeEv}{\mathbb{E}\mathrm{v}}
+\newcommand{\typeIntv}{\mathbb{I}} %standard rational intervals
 \newcommand{\typeInTo}{\hookrightarrow}
-\newcommand{\typeL}[1]{\mathbf{L}(#1)}
-\newcommand{\typeN}{\mathbf{N}}
-\newcommand{\typeOd}{\mathbf{Od}}
-\newcommand{\typeOrd}{\mathbf{O}}
+\newcommand{\typeL}[1]{\mathbb{L}(#1)}
+\newcommand{\typeN}{\mathbb{N}}
+\newcommand{\typeOd}{\mathbb{O}\mathrm{d}}
+\newcommand{\typeOrd}{\mathbb{O}}
 \newcommand{\typeOutTo}{\to}
-\newcommand{\typeP}{\mathbf{P}}
+\newcommand{\typeP}{\mathbb{P}}
 \newcommand{\typePrimProd}{\mathrm{@@}}
 \newcommand{\typeProd}{\times}
-\newcommand{\typeRead}{\mathbf{R}}
-\newcommand{\typeSD}{\mathbf{SD}}
+\newcommand{\typeRead}{\mathbb{R}}
+\newcommand{\typeSD}{\mathbb{SD}}
 \newcommand{\typeSum}{+}
 %% \newcommand{\typeTensor}{\times}
-\newcommand{\typeTlist}{\mathbf{Ts}}
+\newcommand{\typeTlist}{\mathbb{T}\mathrm{s}}
 \newcommand{\typeTo}{\to} %Stans proposal
-\newcommand{\typeTree}{\mathbf{T}}
-\newcommand{\typeUnit}{\mathbf{U}}
-\newcommand{\typeW}{\mathbf{W}}
-\newcommand{\typeWrite}{\mathbf{W}}
+\newcommand{\typeTree}{\mathbb{T}}
+\newcommand{\typeUnit}{\mathbb{U}}
+\newcommand{\typeW}{\mathbb{W}}
+\newcommand{\typeWrite}{\mathbb{W}}
 
 %% Systems
 \newcommand{\EAIO}{\mathrm{EA({;})}} %Elementary arithmetic
@@ -302,7 +303,6 @@
 \newcommand{\defeq}{:=}
 \newcommand{\defequiv}{:=}
 \newcommand{\dep}[1]{\mathrm{dp}(#1)} %depth of a formula or proof tree
-\newcommand{\destr}{\mathrm{D}}
 \newcommand{\dom}{\mathrm{dom}}
 \newcommand{\Efq}{\mathrm{Efq}}
 \newcommand{\Eq}{\mathrm{EqD}}
@@ -532,7 +532,7 @@
   \item Michael Bopp\index{Bopp} (program development by proof
     transformation),
   \item Wilfried Buchholz\index{Buchholz} (translation of classical
-    proofs into intuitionistic ones),
+    proofs into intuitionistic ones, admissible substitutions),
   \item Luca Chiarabini\index{Chiarabini} (program development by
     proof transformation),
   \item Laura Crosilla\index{Crosilla} (tutorial),
@@ -567,7 +567,8 @@
   \item Klaus Weich\index{Weich} (proof search, the Fibonacci
     numbers example),
   \item Franziskus Wiesnet\index{Wiesnet} (constructive analysis with
-    exact real numbers, documentation),
+    exact real numbers, verified program extraction in number heory,
+    documentation),
   \item Wolfgang Zuber\index{Zuber} (documentation).
   \end{itemize}
 \end{acknowledgement*}
@@ -590,12 +591,12 @@ functionals can be defined as a subset of partial ones.  In fact, as
 observed by Kreisel, they form a dense subset w.r.t.\ the Scott
 topology.  The next step is to build a theory, with the partial
 continuous functionals as the intended range of its (typed) variables.
-The constants of this \inquotes{theory of computable functionals}
+The constants of this \inquotes{theory of continuous functionals}
 $\TCF$ denote computable functionals.  It suffices to restrict the
 prime formulas to those built with inductively defined predicates.
 For instance, falsity\index{$\falsityF$}%
-\index{falsity $\falsityF$} can be defined by $\falsityF \defeq \eqd
-{\false} {\true}$, where $\Eq$ is the inductively defined Leibniz
+\index{falsity $\falsityF$} can be defined by $\falsityF \defeq (\eqd
+{\false} {\true})$, where $\Eq$ is the inductively defined Leibniz
 equality\index{equality!Leibniz}%
 \index{Leibniz equality}.  The only logical connectives are
 implication and universal quantification: existence, conjunction and
@@ -611,7 +612,8 @@ interpretation and the so-called $A$-translation of Friedman
 \cite{Dragalin79}\index{Dragalin}.  The difference of $\TCF$ to
 well-established theories like Martin-Löf's \cite{MartinLoef84}
 intuitionistic type theory or the theory of constructions underlying
-the Coq proof assistant \nocite{Coq09} is that $\TCF$ treats partial
+the Rocq (formerly Coq) proof assistant \nocite{Coq09} is that $\TCF$
+treats partial
 continuous functionals as first class citizens.  Since they are the
 mathematically correct domain of computable functionals, it seems that
 this is a reasonable step to take.
@@ -747,7 +749,7 @@ variables.  This amounts to an abbreviation of
 \subsection{Primitive recursion, computable functionals}
 The elimination constants corresponding to the constructors are called
 primitive recursion operators $\rec$.  They are described in detail in
-section~\ref{S:Pconst}.  In this setup, every closed term reduces to a
+Section~\ref{S:Pconst}.  In this setup, every closed term reduces to a
 numeral.
 
 However, we shall also use constants for rather arbitrary computable
@@ -786,16 +788,21 @@ or \cite{TroelstraSchwichtenberg00}.  A description of the theory
 behind the present implementation can be found in
 \cite{SchwichtenbergWainer12}.
 
-\subsection{Comparison with Coq and Isabelle}
-\label{SS:Coq}
-Coq \cite{Coq09} has evolved from a calculus of constructions defined
+\subsection{Comparison with Rocq and Isabelle}
+\label{SS:Rocq}
+Rocq \cite{Coq09} has evolved from a calculus of constructions defined
 by Huet\index{Huet} and Coquand\index{Coquand}.  It is a constructive,
-but impredicative system based on type theory.  More recently it has
+but impredicative system based on type theory. It has
 been extended by Paulin-Mohring%
 \index{Paulin-Mohring} to also include inductively defined predicates.
 Program extraction from proofs has been implemented by Paulin-Mohring,
 Filliatre\index{Filliatre} and Letouzey\index{Letouzey}, in the sense
-that Ocaml programs are extracted from proofs.
+that Ocaml or Scheme programs are extracted from proofs.
+
+More recently, a variant Lean\index{Lean} of the proof assistant Rocq
+became popular.  Many interesting theorems of recent mathematics have
+been formally proved in Lean.  The constructive aspects of Rocq are still
+present in Lean but somewhat hidden.
 
 The Isabelle/HOL system of Paulson\index{Paulson} and
 Nipkow\index{Nipkow} has its roots in Church's theory of simple types
@@ -806,17 +813,17 @@ has been explored by Berghofer in his thesis \cite{Berghofer03}.
 
 Compared with the Minlog system, the following points are of interest.
 \begin{enumeratei}
-\item The fact that in Coq a formula is just a map into the type
+\item The fact that in Rocq a formula is just a map into the type
   \texttt{Prop} (and in Isabelle into the type \texttt{bool}) can be
   used to define such a function by what is called \emph{strong
     elimination}, say by $f(\true) \defeq A$ and $f(\false) \defeq B$ with
   fixed formulas $A$ and $B$.  The problem is that then it is
   impossible to assign an ordinary type (say in the sense of ML) to a
   proof.  It is not clear how this problem for program extraction can
-  be avoided (in a clean way) for both Coq and Isabelle.  In Minlog it
+  be avoided (in a clean way) for both Rocq and Isabelle.  In Minlog it
   does not exist due to the separation of terms and formulas.
 \item The impredicativity (in the sense of quantification over
-  predicate variables) built into Coq and Isabelle has as a
+  predicate variables) built into Rocq and Isabelle has as a
   consequence that extracted programs need to abstract over type
   variables, which is not allowed in program languages of the ML
   family.  Therefore one can only allow outer universal quantification
@@ -829,18 +836,15 @@ Compared with the Minlog system, the following points are of interest.
 \item The distinction between properties with and without
   computational content seems to be crucial for a reasonable program
   extraction environment; this feature is available in all three
-  systems.  However, it also seems to be necessary to distinguish
-  between universal quantifiers with and without computational
-  content, as in \cite{Berger93a}.  At present this feature is
-  available in the Minlog system only.
-\item Coq has records, whose fields may contain proofs and
+  systems.
+\item Rocq has records, whose fields may contain proofs and
   may depend on earlier fields.  This can be useful, but does not seem
   to be really essential.  If desired, in Minlog one can use
   products for this purpose; however, proof objects have to be
   introduced explicitly via assumptions.
-\item Minlog's automated proof search \texttt{search} tool is
+\item Minlog's automated proof search tool \texttt{search} is
   based on \cite{Miller91b}\index{Miller}; it produces
-  proofs in minimal logic.  In addition, Coq has many strong
+  proofs in minimal logic.  In addition, Rocq has many strong
   tactics, for instance \texttt{Omega} for quantifier free
   Presburger\index{Presburger} arithmetic, \texttt{Arith} for
   proving simple arithmetic properties and \texttt{Ring} for proving
@@ -852,55 +856,18 @@ Compared with the Minlog system, the following points are of interest.
   with the same normal form w.r.t.\ these rules.
 \item In Isabelle as well as in Minlog the extracted programs are
   provided as terms within the language, and a soundness proof can be
-  generated automatically.  For Coq (and similarly for Nuprl) such a
+  generated automatically.  For Rocq (and similarly for Nuprl) such a
   feature could at present only be achieved by means of some form of
   reflection.
 \end{enumeratei}
 
-\section{Types, with simultaneous free algebras as base types}
-\label{S:Types}
-Generally we consider typed theories only.  Types are built from type
-variables and type constants by algebra type formation \texttt{(alg
-  $\rho_1 \dots \rho_n$)} and arrow type formation $\rho \typeTo
-\sigma$.  Product types $\rho \typeProd \sigma$ and sum types $\rho
-\typeSum \sigma$ can be seen as algebras with parameters.  However,
-for efficiency reasons\footnote{Usage of a primitive product will
-  increase efficiency when normalizing proofs via
-  normalization-by-evaluation.  This is done by first translating a
-  proof into a term, then normalizing the term and finally translating
-  it back into a proof.  When translating a proof into a term, for
-  instance at existence introduction a term of product type is formed,
-  whose components need to be accessed.  Such computations will be
-  done at the object level (since we use normalization-by-evaluation)
-  and therefore be faster when primitive pairing is used(pp.}  Minlog
-also has a primitive product type formation.
+\section{Admissible substitutions}
+%% \subsection{Generalities for substitutions, type substitutions}
+\label{S:GenSubst}
+A detailed treatment of substitutions is often suppressed in texts on
+proof theory.  However, for an implementation of a proof assistant it
+is mandatory to be more precise here.
 
-We have type constants \texttt{atomic}, \texttt{existential},
-\texttt{prop} and \texttt{nulltype}.  They will be used to assign
-types to formulas.  E.g., $\forall_n (n=0)$ receives the type
-$\texttt{nat} \to \texttt{atomic}$, and $\forall_{n,m} \ex_k(n+m=k)$
-receives the type $\texttt{nat} \to \texttt{nat} \to
-\texttt{existential}$.  The type \texttt{prop} is used for predicate
-variables, e.g., $R$ of arity \texttt{nat,nat -> prop}.  Types of
-formulas will be necessary for normalization by evaluation of proof
-terms.  The type \texttt{nulltype}\index{nulltype} (written
-$\nulltype$ in text and displayed $\verb#eps#$ in Minlog) will be
-useful when assigning to a formula the type of a program to be
-extracted from a proof of this formula.  Types not involving the types
-\texttt{atomic}, \texttt{existential}, \texttt{prop} and
-\texttt{nulltype} are called object types.
-
-%% \subsection{Type variables and constants}
-Type variable\index{type variable} names are $\texttt{alpha},
-\texttt{beta} \dots$; $\texttt{alpha}$ is provided by default.  To
-have infinitely many type variables available, we allow appended
-indices: $\texttt{alpha}1, \texttt{alpha}2, \texttt{alpha}3 \dots$
-will be type variables.  The only type constants%
-\index{type constant} are $\texttt{atomic}, \texttt{existential},
-\texttt{prop}$ and $\texttt{nulltype}$.
-
-\subsection{Generalities for substitutions, type substitutions}
-\label{SS:GenSubst}
 Generally, a substitution is a list $((x_1\ t_1) \dots (x_n\ t_n))$ of
 lists of length two, with distinct variables $x_i$ and such that for
 each $i$, $x_i$ is different from $t_i$.  It is understood as
@@ -925,7 +892,7 @@ substitutions we have
 &\texttt{empty-subst}.\index{empty-subst@\texttt{empty-subst}}
 \end{alignat*}
 Accessing a substitution is done via the usual access operations
-for association list: \texttt{assoc} and \texttt{assoc-wrt}.
+for association lists: \texttt{assoc} and \texttt{assoc-wrt}.
 We also provide
 \begin{alignat*}{2}
   &\texttt{(restrict-substitution-wrt \textsl{subst} \textsl{test?})},%
@@ -1052,8 +1019,9 @@ As display function for type substitutions one can use the general
 We add here some notions and observations on substitutions%
 \index{substitution} $\vartheta$ for type, object, predicate and
 assumption variables (or topa-substitutions).  Our treatment is based
-on (unpublished) work of Buchholz\index{Buchholz}, who introduced the
-concept we call \inquotes{admissibility} for substitutions.
+on (unpublished) work of Wilfried Buchholz\index{Buchholz}, who
+introduced the concept we call \inquotes{admissibility} for
+substitutions.
 
 Let
 \begin{equation*}
@@ -1254,14 +1222,12 @@ As test for the admissibility of a substitution we provide
   \index{admissible-substitution?@\texttt{admissible-substitution?}}
 \end{align*}
 
-\subsection{Type unification and matching}
-\label{SS:TypeUnifMatch}
 We need type unification for object types only, that is, types built
 from type variables and algebra types by arrow and star.  However, the
 type constants \texttt{atomic}, \texttt{existential}, \texttt{prop}
 and \texttt{nulltype} do not do any harm and can be included.
 
-\texttt{type-unify} checks whether two terms can be unified.  It
+\texttt{type-unify} checks whether two types can be unified.  It
 returns \texttt{\#f}, if this is impossible, and a most general unifier
 otherwise.  \texttt{type-unify-list} does the same for lists of terms.
 We provide
@@ -1296,6 +1262,48 @@ We provide
   &\texttt{(type-match-list \textsl{patterns} \textsl{instances})}.%
   \index{type-match-list@\texttt{type-match-list}}
 \end{alignat*}
+
+\section{Types, with simultaneous free algebras as base types}
+\label{S:Types}
+Generally we consider typed theories only.  Types are built from type
+variables and type constants by algebra type formation \texttt{(alg
+  $\rho_1 \dots \rho_n$)} and arrow type formation $\rho \typeTo
+\sigma$.  Product types $\rho \typeProd \sigma$ and sum types $\rho
+\typeSum \sigma$ can be seen as algebras with parameters.  However,
+for efficiency reasons\footnote{Usage of a primitive product will
+  increase efficiency when normalizing proofs via
+  normalization-by-evaluation.  This is done by first translating a
+  proof into a term, then normalizing the term and finally translating
+  it back into a proof.  When translating a proof into a term, for
+  instance at existence introduction a term of product type is formed,
+  whose components need to be accessed.  Such computations will be
+  done at the object level (since we use normalization-by-evaluation)
+  and therefore be faster when primitive pairing is used.}  Minlog
+also has a primitive product type formation.
+
+We have type constants \texttt{atomic}, \texttt{existential},
+\texttt{prop} and \texttt{nulltype}.  They will be used to assign
+types to formulas.  E.g., $\forall_n (n=0)$ receives the type
+$\texttt{nat} \to \texttt{atomic}$, and $\forall_{n,m} \ex_k(n+m=k)$
+receives the type $\texttt{nat} \to \texttt{nat} \to
+\texttt{existential}$.  The type \texttt{prop} is used for predicate
+variables, e.g., $R$ of arity \texttt{nat,nat -> prop}.  Types of
+formulas will be necessary for normalization by evaluation of proof
+terms.  The type \texttt{nulltype}\index{nulltype} (written
+$\nulltype$ in text and displayed $\verb#eps#$ in Minlog) will be
+useful when assigning to a formula the type of a program to be
+extracted from a proof of this formula.  Types not involving the types
+\texttt{atomic}, \texttt{existential}, \texttt{prop} and
+\texttt{nulltype} are called object types.
+
+%% \subsection{Type variables and constants}
+Type variable\index{type variable} names are $\texttt{alpha},
+\texttt{beta}, \texttt{gamma}$.  To
+have infinitely many type variables available, we allow appended
+indices: $\texttt{alpha}1, \texttt{alpha}2, \texttt{alpha}3 \dots$
+are type variables.  The only type constants%
+\index{type constant} are $\texttt{atomic}, \texttt{existential},
+\texttt{prop}$ and $\texttt{nulltype}$.
 
 \subsection{Algebras and types}
 \label{SS:AlgsTypes}
@@ -1383,10 +1391,10 @@ algebra $\iota$ is called \emph{nested}\index{algebra!nested} if it
 has a constructor with at least one nested recursive argument type,
 and \emph{unnested}\index{algebra!unnested} otherwise.
 
-Every type $\rho$ should have a \emph{total inhabitant}%
+Many types $\rho$ have a \emph{total inhabitant}%
 \index{inhabitant!total}, i.e., a closed term of this type built
-solely from constructors, variables and assumed total inhabitants of
-some of its (type) variables.  To ensure this we have required
+solely from constructors and assumed total inhabitants of
+some of its (type) variables.  A way to ensure this is to require
 that for every algebra $\mu_{\xi} ((\rho_{i\nu})_{\nu<n_i} \typeTo
 \xi)_{i<k}$ the initial $(\rho_{0\nu})_{\nu<n_0} \typeTo \xi$ has
 no recursive argument types.  Note that it might not be necessary to
@@ -1410,7 +1418,7 @@ Here are some examples of algebras.
   \qquad \hbox{(positive numbers, binary)},
   \\
   &\typeBin &&\defeq \mu_{\xi} (\xi, \xi \typeTo \xi \typeTo \xi)
-  \qquad \hbox{(binary trees, or derivations)},
+  \qquad \hbox{(binary trees)},
   \\
   &\typeOrd &&\defeq \mu_{\xi} (\xi, \xi \typeTo \xi, (\typeN \typeTo
   \xi) \typeTo \xi) \qquad \hbox{(ordinals)},
@@ -1480,7 +1488,7 @@ some cases they have standard names, for instance
   &\branch \colon \typeL{\typeTree} \typeTo \typeTree \quad \hbox{for
     the type $\typeTree$ of finitely branching trees}.
 \end{alignat*}
-We denote the constructors of the type $\typeBin$ of derivations by
+We denote the constructors of the type $\typeBin$ of binary trees by
 $0^{\typeBin}$ (axiom) and $\constr^{\typeBin \typeTo \typeBin \typeTo
   \typeBin}$ (rule).  Another example uses the parametrized algebra
 \begin{equation*}
@@ -1684,17 +1692,17 @@ Here are some examples.
 \end{align*}
 
 A slightly more complex example is the nested algebra
-$\textbf{T}(\alpha)$ with the single constructor $\constr \colon
-\typeL{\alpha \typeSum \textbf{T}(\alpha)} \typeTo
-\textbf{T}(\alpha)$:
+$\typeTree(\alpha)$ with the single constructor $\constr \colon
+\typeL{\alpha \typeSum \typeTree(\alpha)} \typeTo
+\typeTree(\alpha)$:
 \begin{equation*}
-  \Map_{\textbf{T}(\sigma)}^{\tau}
-  (\constr x^{\typeL{\sigma \typeSum \textbf{T}(\sigma)}}) f \defeq
+  \Map_{\typeTree(\sigma)}^{\tau}
+  (\constr x^{\typeL{\sigma \typeSum \typeTree(\sigma)}}) f \defeq
   \constr'( \Map_{\lambda_{\alpha, \beta}\typeL{\alpha \typeSum \beta}}^
-          {\sigma,\textbf{T}(\sigma) \to \tau, \textbf{T}(\tau)} x f g)
+          {\sigma,\typeTree(\sigma) \to \tau, \typeTree(\tau)} x f g)
 \end{equation*}
-with $g \colon \textbf{T}(\sigma) \typeTo \textbf{T}(\tau)$ defined by
-$\Map_{\textbf{T}(\sigma)}^{\tau} \cdot f$.
+with $g \colon \typeTree(\sigma) \typeTo \typeTree(\tau)$ defined by
+$\Map_{\typeTree(\sigma)}^{\tau} \cdot f$.
 
 To add and remove names for type variables, we use
 \begin{align*}
@@ -1906,12 +1914,12 @@ which is defined by
 \label{SS:Coercion}
 To develop analysis we use a subtype relation generated from
 $\mathtt{pos} < \mathtt{nat} < \mathtt{int} < \mathtt{rat} <
-\mathtt{real} < \mathtt{cpx}$.  We view
+\mathtt{rea} < \mathtt{cpx}$.  We view
 \texttt{pos}\index{pos@\texttt{pos}},
 \texttt{nat}\index{nat@\texttt{nat}},
 \texttt{int}\index{int@\texttt{int}},
 \texttt{rat}\index{rat@\texttt{rat}},
-\texttt{real}\index{real@\texttt{real}},
+\texttt{rea}\index{real@\texttt{rea}},
 \texttt{cpx}\index{cpx@\texttt{cpx}} as algebras with the following
 constructors and destructors.
 \begin{align*}
@@ -1933,7 +1941,7 @@ constructors and destructors.
   \mathtt{RatN}\index{RatN@\texttt{RatN}},\
   \mathtt{RatD}\index{RatD@\texttt{RatD}},
   \\
-  &\mathtt{real} \colon
+  &\mathtt{rea} \colon
   \mathtt{RealConstr}\index{RealConstr@\texttt{RealConstr}}\ \hbox{and
     destructors}\ \mathtt{RealSeq}\index{RealSeq@\texttt{RealSeq}},\
   \mathtt{RealMod}\index{RealMod@\texttt{realMod}},
@@ -1982,7 +1990,7 @@ of a given type, e.g., $\texttt{n}, \texttt{m}$ for variables of type
 \texttt{nat}.  Then also $\texttt{n0}, \texttt{n1}, \texttt{n2},
 \dots, \texttt{m0}, \dots$ can be used for the same purpose.
 
-In most cases we need to argue about existing (i.e., total) objects
+In most cases we need to argue about total objects
 only.  For the notion of totality we have to refer to \cite[Chapter
   8.3]{Stoltenberg94}; particularly relevant here is exercise 8.5.7.
 To make formal arguments with quantifiers relativized to total objects
@@ -2160,9 +2168,9 @@ the type changes by a type substitution.
 \subsection{Structural recursion operators and Gödel's $\T$}
 \label{SS:StrucRec}
 Recall the definition of types and constructor types in
-section~\ref{S:Types}, and the examples given there.  The (structural)
-higher type \emph{recursion operators}%
-\index{recursion!operator} $\rec_{\iota}^{\tau}$ (introduced by Gödel
+Section~\ref{S:Types}, and the examples given there.  The (structural)
+higher type \emph{recursion operators}\index{recursion!operator}
+$\rec_{\iota}^{\tau}$ (introduced by Hilbert and again by Gödel
 \cite{Goedel58}) are used to construct maps from the algebra $\iota$
 to $\tau$, by recursion on the structure of $\iota$.  For instance,
 $\rec_{\typeN}^{\tau}$ has type
@@ -2205,8 +2213,8 @@ The recursion argument is of type $\iota$.
   (\inquotes{duplication}\index{duplication}).
 \end{remark*}
 
-For some common algebras listed in \ref{SS:AlgsTypes} we spell out the
-type of their recursion operators:
+For some common algebras listed in Subsection~\ref{SS:AlgsTypes} we spell
+out the type of their recursion operators:
 \begin{align*}
   &\rec_{\typeB}^{\tau} \colon \typeB \typeTo \tau \typeTo \tau \typeTo
   \tau,
@@ -2334,18 +2342,10 @@ a \emph{$D$-redex}\index{conversion!$D$-}.
 
 Let us look at some examples of what can be defined in Gödel's $\T$.
 We define the \emph{canonical inhabitant}%
-\index{canonical inhabitant} $\nullterm^{\rho}$ of a type $\rho \in
-\Ty$:
-\begin{equation*}
-  \nullterm^{\iota_j} \defeq \constr_{i_j}^{\vec{\iota}} \nullterm^{\vec{\rho}}
-  (\lambda_{\vec{x}_1} \nullterm^{\iota_{j_1}})
-  \dots
-  (\lambda_{\vec{x}_n} \nullterm^{\iota_{j_n}}),
-  \quad
-  \nullterm^{\rho \typeTo \sigma} \defeq
-  \lambda_x \nullterm^{\sigma}.
-\end{equation*}
-
+\index{canonical inhabitant} $\nullterm^{\rho}$ of an algebra as
+its first nullary constructor if there is one, or else as a constant
+without computation rules.  For an arrow type we define
+$\nullterm^{\rho \typeTo \sigma} \defeq \lambda_x \nullterm^{\sigma}$.
 The \emph{projections} of a pair to its components can be defined
 easily:
 \begin{equation*}
@@ -2670,7 +2670,7 @@ isomorphic to
   \typeTo \tau.
 \end{equation*}
 Dually for the algebra $\iota$ the type of its \emph{destructor}%
-\index{destructor type} $D_{\iota}$ (defined below) is
+\index{destructor type} $\destr_{\iota}$ (defined below) is
 \begin{equation*}
   \iota \typeTo \sum_{i<k} \prod_{\nu < n_i} \rho_{i \nu}(\iota).
 \end{equation*}
@@ -2959,7 +2959,7 @@ isomorphic to
   \typeTo \tau_j.
 \end{equation*}
 Dually for the algebras $\vec{\iota}$ the types of the \emph{destructor}%
-\index{destructor type} $D_j^{\vec{\iota}}$ (defined below) for the algebra
+\index{destructor type} $\destr_j^{\vec{\iota}}$ (defined below) for the algebra
 $\iota_j$ is
 \begin{equation*}
   \iota_j \typeTo \sum_{m_j \le i < m_{j+1}} \prod_{\nu < n_i}
@@ -3219,24 +3219,24 @@ constants:
 Another example is the \emph{destructor}\index{destructor} function,
 disassembling a constructor-built argument into its parts.  For the
 type $\typeTree_1 \defeq \mu_{\xi}(\xi, (\typeN \typeTo \xi) \typeTo
-\xi)$ the destructor $D_{\typeTree_1}$ has type
+\xi)$ the destructor $\destr_{\typeTree_1}$ has type
 \begin{equation*}
-  D_{\typeTree_1} \colon \typeTree_1 \typeTo
+  \destr_{\typeTree_1} \colon \typeTree_1 \typeTo
   \typeUnit \typeSum (\typeN \typeTo \typeTree_1)
 \end{equation*}
 and is defined by the computation rules
 \begin{equation*}
-  D_{\typeTree_1} 0 = \termSumIntroLeft(\termUnit),
+  \destr_{\typeTree_1} 0 = \termSumIntroLeft(\termUnit),
   \qquad
-  D_{\typeTree_1}(\Sup (f)) = \termSumIntroRight(f).
+  \destr_{\typeTree_1}(\Sup (f)) = \termSumIntroRight(f).
 \end{equation*}
-Generally, the type of the destructor $D_{\iota}$ function for $\iota
+Generally, the type of the destructor $\destr_{\iota}$ function for $\iota
 \defeq \mu_{\xi}(\kappa_0, \dots, \kappa_{k-1})$ with $\kappa_i =
 \vec{\rho}_i \typeTo \iota$ is
 \begin{equation*}
   \iota \typeTo \sum_{i<k} \prod_{\nu < n_i} \rho_{i \nu}(\iota).
 \end{equation*}
-Its conversion rules map $D_{\iota}(\constr_i \vec{x}\,)$ to the
+Its conversion rules map $\destr_{\iota}(\constr_i \vec{x}\,)$ to the
 $i$-th injection into the sum type of the product of the $\vec{x}$.
 
 \subsection{Implementation}
@@ -3612,7 +3612,7 @@ GRecGuard ts mu xs G False u -> Efq u
 Note that this variant is only used to normalize proofs.  Here we need
 that Efq is a constant.  Induction:
 \begin{verbatim}
-GInd : allnc zs all mu,xs(Prog_mu{xs|A(xs)} ->
+GInd : all zs all mu,xs(Prog_mu{xs|A(xs)} ->
          all boole(atom(boole) -> A(xs))), where
 Prog_mu{xs|A(xs)} =
 all xs(all ys(mu ys<mu xs -> A(ys)) -> A(xs))
@@ -3812,7 +3812,7 @@ We also allow \emph{predicate constants}%%
 that sometimes we want axiomatized predicates, which are \emph{not}
 placeholders for formulas.  The main example is the totality predicate
 constant, intended to denote the set of total objects of a given type.
-We will see below (in section~\ref{SS:IDPredConsts}) that in case this
+We will see below (in Section~\ref{SS:IDPredConsts}) that in case this
 type is (i) an algebra we can define the totality predicate
 inductively, and (ii) an arrow or a pair type we can define it
 explicitly.  However, we also allow type variables $\alpha$ (and
@@ -3827,7 +3827,7 @@ type: $\GTotal_{\iota} r$ unfolds by means of the inductively defined
 totality predicate for the algebra $\iota$, and
 \begin{align*}
   &\GTotal_{\rho \typeTo \sigma} r \defeq
-  \allnc_{\hat{x}} (\GTotal_{\rho} \hat{x} \to \GTotal_{\sigma}(r \hat{x})),
+  \forall_{\hat{x}} (\GTotal_{\rho} \hat{x} \to \GTotal_{\sigma}(r \hat{x})),
   \\
   &\GTotal_{\rho \typeProd \sigma} r \defeq
   \GTotal_{\rho} r_0 \land \GTotal_{\sigma} r_1.
@@ -3849,7 +3849,7 @@ algebra $\iota$.  Therefore it is mandatory to consider
 $\GTotal_{\rho}$ as c.r.\ as well, and let $\rho$ be the type of its
 witnesses.
 
-When later (in section~\ref{S:ExtrTerms}) we consider realizability it
+When later (in Section~\ref{S:ExtrTerms}) we consider realizability it
 will be necessary to define what $t \mr \GTotal_{\rho} s$ means.
 Since again $\GTotal_{\alpha}$ is unknown we provide another predicate
 constant $\GTotal^{\mrind}_{\rho}$ and define $t \mr \GTotal_{\rho} s
@@ -3860,7 +3860,7 @@ unfolds by means of an inductively defined predicate for the algebra
 $\iota$, and
 \begin{align*}
   &\GTotal^{\mrind}_{\rho \typeTo \sigma} t s \defeq
-  \allnc_{\hat{x}, \hat{y}} (\GTotal^{\mrind}_{\rho} \hat{x} \hat{y} \to
+  \forall_{\hat{x}, \hat{y}} (\GTotal^{\mrind}_{\rho} \hat{x} \hat{y} \to
   \GTotal^{\mrind}_{\sigma}(t \hat{x}, s \hat{y})),
   \\
   &\GTotal^{\mrind}_{\rho \typeProd \sigma} t s \defeq
@@ -3931,7 +3931,7 @@ uninstantiated arity of $P$.
 When we want to make propositions about computable functionals and
 their domains of partial continuous functionals, it is perfectly
 natural to take, as initial propositions, ones formed inductively or
-coinductively.  However, for simplicity we omit the treatment of
+coinductively.  However, for simplicity we postpone the treatment of
 coinductive definitions and deal with inductive definitions only.  For
 example, in the algebra $\typeN$ we can inductively define
 \emph{totality}\index{totality}%
@@ -4082,7 +4082,7 @@ types.
 
   Here $\vec{A} \to B$ means $A_0 \to \dots \to A_{n-1} \to B$,
   associated to the right.  The terms $\vec{r}$ are those introduced
-  in section~\ref{S:Terms}, i.e., typed terms built from variables and
+  in Section~\ref{S:Terms}, i.e., typed terms built from variables and
   constants by abstraction and application, and (importantly) those
   with a common reduct are identified.  In $\forall_{\vec{x}}
   ((A_{\nu}(X))_{\nu < n} \to X \vec{r}\,)$ we call $A_{\nu}(X)$ a
@@ -4106,9 +4106,9 @@ We identify $\set {\vec{x}} {C(\vec{x}\,)}\vec{r}$ with
 $C(\vec{r}\,)$.  An inductively defined predicate is \emph{finitary}
 if its clauses have recursive premises of the form $X \vec{s}$ only.
 
-\begin{definition*}[Theory of computable functionals, $\TCF$]
+\begin{definition*}[Theory of continuous functionals, $\TCF$]
   $\TCF$\index{$\TCF$} is the system in minimal logic for $\to$ and
-  $\forall$, whose formulas are those in $\formulas$ above, and whose
+  $\forall$, whose formulas are those defined above, and whose
   axioms are the following.  For each inductively defined predicate,
   there are \inquotes{closure} or introduction axioms, together with a
   \inquotes{least-fixed-point}%
@@ -4141,10 +4141,10 @@ need to distinguish four separate, but closely related equalities.
 \item Secondly, we have Leibniz equality $\Eq$ inductively defined
   below.
 \item Thirdly, pointwise equality between partial continuous
-  functionals will be defined inductively as well.
+  functionals, as defined in \cite{Schwichtenberg25}.
 \item Fourthly, if $l$ and $r$ have a finitary algebra as their type,
   $l=r$ can be read as a boolean term, where $=$ is the decidable
-  equality \index{equality!decidable} defined in section~\ref{S:Terms}
+  equality \index{equality!decidable} defined in Section~\ref{S:Terms}
   as a boolean-valued binary function.
 \end{enumeratei}
 
@@ -4234,61 +4234,62 @@ but this time with the understanding that it is a formula.  Then
 first.  Consequently there is no need to prove the implication $\suc r
 =_{\typeN} \suc s \to r =_{\typeN} s$ explicitly.
 
-\subsubsection*{Pointwise equality\index{equality!pointwise} $=_{\rho}$}
-For every constructor $\constr_i$ of an algebra $\iota$ we have an
-introduction axiom
-\begin{equation*}
-  \forall_{\vec{y}, \vec{z}} (
-  \vec{y}^{P} =_{\vec{\rho}} \vec{z}^{P} \to
-  ( \forall_{\vec{x}_{\nu}}
-  (y^{R}_{m+\nu} \vec{x}_{\nu} =_{\iota}
-  z^{R}_{m+\nu} \vec{x}_{\nu}) )_{\nu < n} \to
-  \constr_i \vec{y}^{P}\vec{y}^{R} =_{\iota} \constr_i \vec{z}^{P}\vec{z}^{R}\,).
-\end{equation*}
-For an arrow type $\rho \typeTo \sigma$ the introduction axiom is
-explicit, in the sense that it has no recursive premise:
-\begin{equation*}
-  \forall_{x_1, x_2} (
-  \forall_y (x_1 y =_{\sigma} x_2 y) \to
-   x_1 =_{\rho \typeTo \sigma} x_2 ).
-\end{equation*}
+%% \subsubsection*{Pointwise equality\index{equality!pointwise} $=_{\rho}$}
+%% For every constructor $\constr_i$ of an algebra $\iota$ we have an
+%% introduction axiom
+%% \begin{equation*}
+%%   \forall_{\vec{y}, \vec{z}} (
+%%   \vec{y}^{P} =_{\vec{\rho}} \vec{z}^{P} \to
+%%   ( \forall_{\vec{x}_{\nu}}
+%%   (y^{R}_{m+\nu} \vec{x}_{\nu} =_{\iota}
+%%   z^{R}_{m+\nu} \vec{x}_{\nu}) )_{\nu < n} \to
+%%   \constr_i \vec{y}^{P}\vec{y}^{R} =_{\iota} \constr_i \vec{z}^{P}\vec{z}^{R}\,).
+%% \end{equation*}
+%% For an arrow type $\rho \typeTo \sigma$ the introduction axiom is
+%% explicit, in the sense that it has no recursive premise:
+%% \begin{equation*}
+%%   \forall_{x_1, x_2} (
+%%   \forall_y (x_1 y =_{\sigma} x_2 y) \to
+%%    x_1 =_{\rho \typeTo \sigma} x_2 ).
+%% \end{equation*}
 
-For example, $=_{\typeN}$ is inductively defined by
-\begin{equation*}
-  \begin{split}
-    &0 =_{\typeN} 0,
-    \\
-    &\forall_{n_1, n_2 } (n_1 =_{\typeN} n_2 \to
-    \suc n_1 =_{\typeN} \suc n_2),
-  \end{split}
-\end{equation*}
-and the elimination axiom is
-\begin{equation*}
-  \begin{split}
-    \forall_{n_1, n_2} (n_1 =_{\typeN} n_2 \to {}
-    &X 0 0 \to
-    \\
-    &\forall_{n_1, n_2} (n_1 =_{\typeN} n_2 \to
-    X n_1 n_2 \to
-    X(\suc n_1, \suc n_2)) \to {}
-    \\
-    &X n_1 n_2 ).
-  \end{split}
-\end{equation*}
-The main purpose of pointwise equality is that it allows to formulate
-the extensionality axiom: we express the extensionality%
-\index{axiom!of extensionality} of our intended model by stipulating
-that pointwise equality is equivalent to Leibniz
-equality\index{equality!Leibniz}%
-\index{Leibniz equality}.
+%% For example, $=_{\typeN}$ is inductively defined by
+%% \begin{equation*}
+%%   \begin{split}
+%%     &0 =_{\typeN} 0,
+%%     \\
+%%     &\forall_{n_1, n_2 } (n_1 =_{\typeN} n_2 \to
+%%     \suc n_1 =_{\typeN} \suc n_2),
+%%   \end{split}
+%% \end{equation*}
+%% and the elimination axiom is
+%% \begin{equation*}
+%%   \begin{split}
+%%     \forall_{n_1, n_2} (n_1 =_{\typeN} n_2 \to {}
+%%     &X 0 0 \to
+%%     \\
+%%     &\forall_{n_1, n_2} (n_1 =_{\typeN} n_2 \to
+%%     X n_1 n_2 \to
+%%     X(\suc n_1, \suc n_2)) \to {}
+%%     \\
+%%     &X n_1 n_2 ).
+%%   \end{split}
+%% \end{equation*}
+%% The main purpose of pointwise equality is that it allows to formulate
+%% the extensionality axiom: we express the extensionality%
+%% \index{axiom!of extensionality} of our intended model by stipulating
+%% that pointwise equality is equivalent to Leibniz
+%% equality\index{equality!Leibniz}%
+%% \index{Leibniz equality}.
 
-\begin{axiom*}[Extensionality]
-  $\forall_{x_1, x_2}
-  (x_1 =_{\rho} x_2 \leftrightarrow \eqd {x_1} {x_2})$.
-\end{axiom*}
+%% \begin{axiom*}[Extensionality]
+%%   $\forall_{x_1, x_2}
+%%   (x_1 =_{\rho} x_2 \leftrightarrow \eqd {x_1} {x_2})$.
+%% \end{axiom*}
 
-We write $\ETCF$ when the extensionality axioms are present.  --- One
-of the main points of $\TCF$ is that it allows the logical connectives
+%% We write $\ETCF$ when the extensionality axioms are present.
+
+One of the main points of $\TCF$ is that it allows the logical connectives
 existence, conjunction and disjunction to be inductively defined as
 predicates.  This was first discovered by Martin-Löf
 \cite{MartinLoef71}\index{Martin-Löf}.
@@ -4468,7 +4469,7 @@ be inferred from the context.  Clearly the partial continuous
 functionals with $\Total_{\typeN}$ interpreted as the total ideals for
 $\typeN$ provide a model of $\TCF$ extended by these axioms.
 
-For the algebra $\typeBin$ of derivations totality is inductively
+For the algebra $\typeBin$ of binary trees totality is inductively
 defined by the clauses
 \begin{equation*}
   \Total_{\typeBin} 0^{\typeBin},
@@ -4491,7 +4492,7 @@ with least-fixed-point axiom
 \end{align*}
 Again, the partial continuous functionals with $\Total_{\typeBin}$
 interpreted as the total ideals for $\typeBin$ (i.e., the finite
-derivations) provide a model.
+binary trees) provide a model.
 
 Generally we define $\RTotal_{\rho}$ called \emph{relative totality}%
 \index{totality!relative}, and its special case
@@ -4698,7 +4699,7 @@ for $\typeN$ provide a model of $\TCF$ extended by these axioms.  The
 greatest-fixed-point axiom is called the
 \emph{coinduction}\index{coinduction} axiom for natural numbers.
 
-Similarly, for the algebra $\typeBin$ of derivations with constructors
+Similarly, for the algebra $\typeBin$ of binary trees with constructors
 $0^{\typeBin}$ and $\constr^{\typeBin \typeTo \typeBin \typeTo
   \typeBin}$ cototality is coinductively defined by the clause
 \begin{equation*}
@@ -4872,7 +4873,7 @@ To introduce inductively defined predicates we use \texttt{add-ids}%
 \begin{verbatim}
 (add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
          '("Even 0" "InitEven")
-         '("allnc n^(Even n^ -> Even(n^ +2))" "GenEven"))
+         '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
 \end{verbatim}
 This introduces the inductively defined predicate constant
 \texttt{Even}, by the clauses given.  The presence of an algebra name
@@ -4896,8 +4897,8 @@ $\prec$ is taken into account or not.  If not we take
 (add-ids
  (list (list "RTClNc" (make-arity (py "alpha") (py "alpha"))
        "nat"))
- '("allnc x^(RTClNc x^ x^)" "InitRTClNc")
- '("allnc x^,y^,z^(R y^ z^ --> RTClNc x^ y^ -> RTClNc x^ z^)"
+ '("all x^(RTClNc x^ x^)" "InitRTClNc")
+ '("all x^,y^,z^(R y^ z^ --> RTClNc x^ y^ -> RTClNc x^ z^)"
    "GenRTClNc"))
 \end{verbatim}
 and otherwise
@@ -4905,13 +4906,13 @@ and otherwise
 (add-ids
  (list (list "TClCr" (make-arity (py "alpha") (py "alpha"))
        "list"))
- '("allnc x^(TClCr x^ x^)" "InitTClCr")
- '("allnc x^,y^,z^(R y^ z^ -> TClCr x^ y^ -> TClCr x^ z^)"
+ '("all x^(TClCr x^ x^)" "InitTClCr")
+ '("all x^,y^,z^(R y^ z^ -> TClCr x^ y^ -> TClCr x^ z^)"
    "GenTClCr"))
 \end{verbatim}
 The difference between the \inquotes{non-computational implication}
 (displayed $\verb#-->#$) and the computational one (displayed
-$\verb#->#$) is explained in section~\ref{SS:Deco}.
+$\verb#->#$) is explained in Section~\ref{SS:Deco}.
 
 For an inductive definition of the accessible part of a binary
 relation $\pred$ we consider the case that the relation $\prec$
@@ -4922,8 +4923,8 @@ $\verb#r^#$
  (list (list "Acc" (make-arity (py "alpha=>alpha=>boole")
                                (py "alpha"))
              "algAcc"))
- '("allnc r^,x^(F -> Acc r^ x^)" "EfqAcc")
- '("allnc r^,x^(all y^(r^ y^ x^ -> Acc r^ y^) -> Acc r^ x^)"
+ '("all r^,x^(F -> Acc r^ x^)" "EfqAcc")
+ '("all r^,x^(all y^(r^ y^ x^ -> Acc r^ y^) -> Acc r^ x^)"
 	   "GenAccSup"))
 \end{verbatim}
 
@@ -4965,8 +4966,8 @@ inductively defined predicates:
 (add-ids (list (list "Ev" (make-arity (py "nat")) "algEv")
                (list "Od" (make-arity (py "nat")) "algOd"))
 	 '("Ev 0" "InitEv")
-	 '("allnc n^(Od n^ -> Ev(n^ +1))" "GenEv")
-	 '("allnc n^(Ev n^ -> Od(n^ +1))" "GenOd"))
+	 '("all n^(Od n^ -> Ev(n^ +1))" "GenEv")
+	 '("all n^(Ev n^ -> Od(n^ +1))" "GenOd"))
 \end{verbatim}
 However, for simplicity we have restricted the discussion above to the
 non-simultaneous case.
@@ -5005,7 +5006,7 @@ corresponding inductively defined predicate constants.  Realizers for
 cototality predicates are the cototal ideals of the algebra.
 
 The Minlog command for coinduction is $\texttt{coind}$%
-\index{coind@\texttt{coind}} (cf.\ section~\ref{SS:coind}).
+\index{coind@\texttt{coind}} (cf.\ Section~\ref{SS:coind}).
 
 \section{Terms and objects}
 \label{S:Terms}
@@ -5624,7 +5625,7 @@ complete test returning an error if the argument is not a term.
 
 \subsection{Substitution}
 Recall the generalities on substitutions\index{substitution} in
-section~\ref{SS:GenSubst}.  Under the conditions stated there on
+Section~\ref{S:GenSubst}.  Under the conditions stated there on
 admissibility we define
 \begin{alignat*}{2}
   &\texttt{(term-substitute \textsl{term} \textsl{tosubst})},%
@@ -5721,13 +5722,9 @@ prime formulas by
 \item \texttt{(excl (\textsl{x1} \dots \textsl{xn}) \textsl{formula})}
   \index{excl@\texttt{excl}} classical existential quantification
   (with the logical form of falsity $\falsum$),
-\item \texttt{(excu (\textsl{x1} \dots \textsl{xn}) \textsl{formula})}
-  \index{excu@\texttt{excu}} classical existential quantification
-  (with the logical form of falsity $\falsum$, and using $\allnc$
-  rather than $\forall$ in the unfolded form),
 \item \texttt{(tensor \textsl{formula1} \textsl{formula2})} tensor%
   \index{tensor}, for proper unfolding of formulas containing
-  \texttt{exca}, \texttt{excl} or \texttt{excu}.
+  \texttt{exca} or \texttt{excl}.
 \end{enumeratei}
 We allow that quantified variables are formed without \verb#^#,
 i.e., range over total objects only.
@@ -5813,9 +5810,6 @@ Tests:
   \\
   &\texttt{(excl-form?\ \textsl{formula})},%
   \index{excl-form?@\texttt{excl-form?}}
-  \\
-  &\texttt{(excu-form?\ \textsl{formula})}%
-  \index{excu-form?@\texttt{excu-form?}}
 \end{align*}
 and also
 \begin{align*}
@@ -5994,22 +5988,7 @@ existentially quantified formulas in the sense of classical logic
   \\
   &\texttt{(excl-form-to-kernel \textsl{excl-formula})}
   \index{excl-form-to-kernel@\texttt{excl-form-to-kernel}}
-  && \text{accessor},
-\end{alignat*}
-existentially quantified formulas in the sense of classical logic w.r.t.\
-$\allnc$
-\begin{alignat*}{2}
-  &\texttt{(make-excu \textsl{var} \textsl{formula})}
-  \index{make-excu@\texttt{make-excu}}
-  &\quad& \text{constructor},
-  \\
-  &\texttt{(excu-form-to-var \textsl{excu-formula})}
-  \index{excu-form-to-var@\texttt{excu-form-to-var}}
-  && \text{accessor},
-  \\
-  &\texttt{(excu-form-to-kernel \textsl{excu-formula})}
-  \index{excu-form-to-kernel@\texttt{excu-form-to-kernel}}
-  && \text{accessor.}
+  && \text{accessor}.
 \end{alignat*}
 
 By means of inductively defined predicate constants, we have defined
@@ -6084,11 +6063,7 @@ For convenience we have as generalized constructors
   \\
   &\texttt{(mk-excl \textsl{var1} {\dots}\ \textsl{formula})}%%
   \index{mk-excl@\texttt{mk-excl}}
-  && \text{classical ex-formula (logical)},
-  \\
-  &\texttt{(mk-excu \textsl{var1} {\dots}\ \textsl{formula})}%%
-  \index{mk-excu@\texttt{mk-excu}}
-  && \text{classical ex-formula (logical, n.c.)}.
+  && \text{classical ex-formula (logical)}.
 \end{alignat*}
 and similar for the computationally sensitive logical connectives:
 \texttt{mk-exd}\index{mk-exd@\texttt{mk-exd}},
@@ -6584,7 +6559,26 @@ formula different from all assumption variables that have ever been
 returned by any of the specified functions so far.
 
 \section{Assumption constants}
-\label{SS:AssConst}
+\label{S:AssConsts}
+Recall that $\TCF$ has an intended model, in Scott-Ershov model of
+partial continuous functionals.  We single out certain propositions
+true in the model and view them as axioms of the formal theory $\TCF$.
+This is done in such a way that from a formal derivation of a
+c.r.\ formula from the axioms we can extract its
+\inquotes{computational content} as a term in $\TCF$.  It will then be
+possible to formally prove in $\TCF$ that the extracted term
+\inquotes{realizes} the claimed formula.  These axioms are
+\begin{itemize}
+\item introduction and elimination axioms for all (co)inductively defined
+  predicates,
+\item \emph{bisimilarity axioms}\index{bisimilarity axioms} and
+\item \emph{invariance axioms}\index{invariance axioms}.
+\end{itemize}
+as described in \cite{Schwichtenberg25}.  These axioms are called
+assumption constants.
+
+\subsection{Assumption constants in Minlog}
+\label{SS:AssConstsMinlog}
 An assumption constant appears in a proof, as an axiom, a theorem or a
 global assumption.  Its formula is given as an
 \inquotes{uninstantiated formula}\index{formula!uninstantiated}, where
@@ -6708,29 +6702,11 @@ We also provide
 
 \subsection{Axioms}
 \label{SS:Axioms}
-In $\TCF$ the only axioms are the clauses and the least- or
-greatest-fixed-point axioms of inductively or coinductively defined
-predicates, and equality axioms stating the (Leibniz) equality of
-both sides of a computation rule.  However, as long as (i) we allow
-free type parameters and (ii) make use of convenient abbreviations, we
-need to allow corresponding additional axioms.
-
-Recall that we require nullary constructors in every free algebra;
-hence, it has a \inquotes{canonical inhabitant}%%
-\index{canonical inhabitant}\index{inhabitant!canonical}.  Since we
-allow free type parameters $\alpha$, we provide a constant
-$\Inhab_{\alpha}$ intended to denote the canonical inhabitant of the
-(unknown) type $\alpha$.  When finally we substitute a closed type
-$\rho$ for the type parameter $\alpha$, we can give a value to
-$\Inhab_{\rho}$ by adding an appropriate computation rule; an example
-is
-\begin{verbatim}
-  (add-computation-rule (pt "(Inhab nat)") (pt "0")).
-\end{verbatim}
-Since for closed types the canonical inhabitant is total, we add an
-axiom stating the totality of $\Inhab_{\alpha}$; it appears among the
-initial theorems under the name InhabTotal%
-\index{Inhabtotal@\texttt{Inhabtotal}}.
+In addition to the axioms listed above we have equality axioms stating
+the (Leibniz) equality of both sides of a computation rule.  However,
+as long as (i) we allow free type parameters and (ii) make use of
+convenient abbreviations, we need to allow corresponding additional
+axioms.
 
 Recall that in order to make formal arguments with quantifiers
 relativized to total objects more managable, we use a special sort of
@@ -6741,10 +6717,10 @@ range over total natural numbers, and $\verb#n^#, \verb#n^0#, \verb#n^1#,
 Formally this is done by providing the abbreviating axioms
 \begin{align*}
   \mathtt{AllTotalElim}\index{AllTotalElim@\texttt{AllTotalElim}} \colon
-  &\forall_x P x \to \allnc_{\hat{x}}(\GTotal \hat{x} \to P \hat{x}),
+  &\forall_x P x \to \forall_{\hat{x}}(\GTotal \hat{x} \to P \hat{x}),
   \\
   \mathtt{AllncTotalElim}\index{AllncTotalElim@\texttt{AllncTotalElim}} \colon
-  &\allnc_x P x \to \allnc_{\hat{x}}(\GTotal \hat{x} \tonc P \hat{x})
+  &\allnc_x P x \to \forall_{\hat{x}}(\GTotal \hat{x} \tonc P \hat{x})
 \end{align*}
 and their converses $\mathtt{AllTotalIntro}$%
 \index{AllTotalIntro@\texttt{AllTotalIntro}} and $\mathtt{AllncTotalIntro}$%
@@ -6791,8 +6767,8 @@ case.  Similarly, $(\mathtt{elim}\ \mathtt{Hyp})$ with a hypothesis
 $\mathtt{Hyp} \colon \GTotal r$ and a goal $A(r)$ uses the elimination
 axiom
 \begin{equation*}
-  \allnc_{\hat{n}}(\GTotal \hat{n} \to A(0) \to
-  \allnc_{\hat{n}}(A(\hat{n}) \to A(\suc \hat{n})) \to A(\hat{n}))
+  \forall_{\hat{n}}(\GTotal \hat{n} \to A(0) \to
+  \forall_{\hat{n}}(A(\hat{n}) \to A(\suc \hat{n})) \to A(\hat{n}))
 \end{equation*}
 with the term $r$, the hypothesis $\mathtt{Hyp}$ and two new goals for
 the base and the step case.  The resulting proofs clearly can be
@@ -6910,9 +6886,9 @@ We also provide
     \index{formula-to-efq-aconst@\texttt{formula-to-efq-aconst}},
 \end{equation*}
 which is conceived as a global assumption (of $\falsityF \to A$).  As
-we have seen in section~\ref{SS:IDPredConsts}, it can be proved if the
+we have seen in Section~\ref{SS:IDPredConsts}, it can be proved if the
 formula $A$ has no stricly positive occurrences of predicate variables
-(cf.\ section~\ref{SS:BasicProofConstr}).
+(cf.\ Section~\ref{SS:BasicProofConstr}).
 
 For the introduction and elimination axioms
 \texttt{ExIntro}\index{ExIntro@\texttt{ExIntro}} and
@@ -7812,7 +7788,7 @@ In a proof we can substitute\index{substitution}
 All these substitutions can be packed together, as an argument
 \texttt{topasubst} for \texttt{proof-substitute}.  It is assumed that
 \texttt{topasubst} is admissible\index{substitution!admissible},
-in the sense of section~\ref{SS:GenSubst}.
+in the sense of Section~\ref{S:GenSubst}.
 \begin{align*}
   &\texttt{(aconst-substitute \textsl{aconst} \textsl{topsubst})},%
   \index{aconst-substitute@\texttt{aconst-substitute}}
@@ -7919,7 +7895,7 @@ suppress some of the information \texttt{cdp} is providing.  Initially
 \texttt{(proof-of-stab-at
   \textsl{formula})}\index{proof-of-stab-at@\texttt{proof-of-stab-at}}
 generates a proof of $((A \to \falsityF) \to \falsityF) \to A$.  For
-$\falsityF$, $T$ one takes the obvious proof, and for other atomic
+$\falsityF$ and truth one takes the obvious proof, and for other atomic
 formulas the proof using cases on booleans.  For all other prime or
 existential formulas one takes an instance of the global assumption
 \texttt{Stab}: $((P \to \falsityF) \to \falsityF) \to P$.  Here the
@@ -7945,21 +7921,21 @@ proof involving classical existential quantifiers in another one
 without, i.e., in minimal logic.  The Exc-Intro and Exc-Elim theorems
 are replaced by their proofs, using \texttt{expand-theorems}.
 
-We now consider the Gödel-Gentzen translation%
-\index{Goedel-Gentzen translation@Gödel-Gentzen translation}, also
+We now consider the Gentzen translation%
+\index{Gentzen translation@Gentzen translation}, also
 known as negative translation%
 \index{negative translation}.  It allows embed classical logic into
 minimal logic; more precisely into its \inquotes{negative fragment}
-involving only $\to$ and $\forall$.  First we define the Gödel-Gentzen
+involving only $\to$ and $\forall$.  First we define the Gentzen
 translation of formulas:
 \begin{align*}
-  &\texttt{(formula-to-goedel-gentzen-translation \textsl{formula})}.%
-  \index{formula-to-goedel-gentzen-translation@\texttt{for{\dots}-goedel-gentzen-translation}}
+  &\texttt{(formula-to-gentzen-translation \textsl{formula})}.%
+  \index{formula-to-gentzen-translation@\texttt{for{\dots}-gentzen-translation}}
 \end{align*}
 We do not consider $\excl$, because it can be unfolded (is not needed
 for program extraction).
 
-Finally we will define the Gödel-Gentzen translation of proofs.  To
+Finally we will define the Gentzen translation of proofs.  To
 this end we introduce a further observation (due to
 Leivant\index{Leivant}; see Troelstra and van Dalen \cite[Ch.2,
 Sec.3]{TroelstravanDalen88}) which will be particularly useful for
@@ -7979,7 +7955,7 @@ holders for comprehension terms, i.e., formulas with distinguished
 variables.  We use the notation $\subst{A}{X}{\set{\vec{x}}{B}}$ or
 shortly $A[\set{\vec{x}}{B}]$ or even $A[B]$ for substitution of a
 comprehension term $\set{\vec{x}}{B}$ for the predicate variable $X$.
-Recall that the Gödel-Gentzen translation of $X \vec{t}$ is $\neg \neg
+Recall that the Gentzen translation of $X \vec{t}$ is $\neg \neg
 X \vec{t}$.
 
 Recall also that we view an assumption constant as consisting of an
@@ -8193,11 +8169,11 @@ isolating) formulas.
     \AxiomC{$I_1^g {\land} I_2^g$}
     \UnaryInfC{$I_1^g$}
     \BinaryInfC{$\neg \neg I_1$}
-    \AxiomC{$\neg (I_1 \land I_2)$}
+    \AxiomC{$\neg (I_1 {\land} I_2)$}
     \AxiomC{$I_1$}
     \AxiomC{$I_2$}
     \insertBetweenHyps{\hspace{.5em}}
-    \BinaryInfC{$I_1 \land I_2$}
+    \BinaryInfC{$I_1 {\land} I_2$}
     \BinaryInfC{$\falsum$}
     %% \RightLabel{$\impI w_1$}
     \UnaryInfC{$\neg I_1$}
@@ -8238,18 +8214,18 @@ wiping\index{formula!wiping}%
     \textsl{opt-psubst})}.%
   \index{isolating-formula-to-proof@\texttt{isolating-formula-to-proof}}
 \end{align*}
-Using these we can define the Gödel-Gentzen translation:
+Using these we can define the Gentzen translation:
 \begin{align*}
-  &\texttt{(proof-to-goedel-gentzen-translation \textsl{proof})}.%
-  \index{proof-to-goedel-gentzen-translation@\texttt{proof-to-goedel-gentzen-translation}}
+  &\texttt{(proof-to-gentzen-translation \textsl{proof})}.%
+  \index{proof-to-gentzen-translation@\texttt{proof-to-gentzen-translation}}
 \end{align*}
-Notice that the Gödel-Gentzen translation double negates every atom,
+Notice that the Gentzen translation double negates every atom,
 and hence may produce triple negations.  However, we can
 systematically replace triple negations by single ones.  The final result
 then is
 \begin{align*}
-  &\texttt{(proof-to-reduced-goedel-gentzen-translation \textsl{proof})}.%
-  \index{proof-to-reduced-goedel-gentzen-translation@\texttt{proof-to-reduced-goedel-gentzen-transl..}}
+  &\texttt{(proof-to-reduced-gentzen-translation \textsl{proof})}.%
+  \index{proof-to-reduced-gentzen-translation@\texttt{proof-to-reduced-gentzen-transl..}}
 \end{align*}
 
 \subsection{Existence formulas}
@@ -9792,7 +9768,7 @@ generalization of) the existence elimination scheme
   \exE_{x,A,B} \colon \exists_x A \to \forall_x(A \to B) \to B
 \end{equation*}
 to $\C{P}$.  Then start the search algorithm as described in
-section~\ref{SS:Search}.  The normal form theorem for the natural
+Section~\ref{SS:Search}.  The normal form theorem for the natural
 deduction system of minimal logic with $\exists$ then guarantees
 completeness.
 
@@ -9952,7 +9928,7 @@ $\varphi$-substituted (first) sequent originally considered by
 \texttt{intro-search}.
 
 \subsection{Notes}
-The present treatment benefitted from a presentation of Miller's
+The present treatment is based on a presentation of Miller's
 \cite{Miller91b} given by Ulrich Berger, in a logic seminar in
 M\"unchen in 1991.  The type of restriction to higher order terms
 described in the text has been introduced in \cite{Miller91b}; it has
@@ -9971,7 +9947,7 @@ following.
 \item Instead of arbitrarily mixed prefixes we only use those of
   the form $\forall \ex \forall$.  Nipkow in \cite{Nipkow91} already
   had presented a version of Miller's pattern unification algorithm for
-  such prefixes, and Miller in \cite[section~9.2]{Miller91b} notes that
+  such prefixes, and Miller in \cite[Section~9.2]{Miller91b} notes that
   in such a situation any two unifiers can be transformed into each
   other by a variable renaming substitution.  Here we restrict ourselves
   to $\forall \ex \forall$-prefixes throughout, i.e., in the proof
@@ -10074,8 +10050,6 @@ is animated.  However, in some cases
 \texttt{theorem-to-extracted-term} directly gives short and meaningful
 terms:
 \begin{alignat*}{2}
-  \mathtt{InhabTotal} &\mapsto \mathtt{(Inhab\ rho)},
-  \\
   \mathtt{AllAllPartial, AllPartialAll} &\mapsto \mathtt{[x]x},
   %% \\
   %% \mathtt{AllPartialAll} &\mapsto \mathtt{[x]x},
@@ -10097,47 +10071,15 @@ terms:
   \mathtt{Id} &\mapsto \mathtt{[x]x},
   \quad\hbox{if \texttt{unfold-let-flag} is true}.
 \end{alignat*}
-Here is an example.  It is easy to prove \texttt{NatEqTotal}:
-\begin{equation*}
-  \allnc_{\hat{n}}(\GTotal_{\typeN} \hat{n} \to
-  \allnc_{\hat{m}}(\GTotal_{\typeN} \hat{m} \to
-  \GTotal_{\typeB}(\hat{n}=\hat{m})))
-\end{equation*}
-Since the proof is by induction (or rather elimination for
-\texttt{TotalNat}), the extracted term will involve recursion:
-\begin{verbatim}
-[n](Rec nat=>nat=>boole)n([n0][if n0 True ([n1]False)])
-   ([n0,(nat=>boole),n1][if n1 False (nat=>boole)])
-\end{verbatim}
-However, we can prove that $\lambda_{n,m}(n=m)$ realizes the formula
-as well:
-\begin{verbatim}
-;; NatEqTotalSound
-(set-goal (real-and-formula-to-mr-formula
-	   (pt "[n,m]n=m")
-	   (proof-to-formula (theorem-name-to-proof "NatEqTotal"))))
-(assume "n^" "n^0" "TMRn0n")
-(elim "TMRn0n")
-(assume "m^" "m^0" "TMRm0m")
-(elim "TMRm0m")
-(use "TotalBooleTrueMR")
-(assume "m^1" "m^10" "Useless1" "Useless2")
-(use "TotalBooleFalseMR")
-(assume "m^" "m^0" "Useless1" "IH" "m^1" "m^10" "TMRm10m1")
-(elim "TMRm10m1")
-(use "TotalBooleFalseMR")
-(assume "m^2" "m^20" "TMRm20m2" "Useless2")
-(use "IH")
-(use "TMRm20m2")
-;; Proof finished.
-(save "NatEqTotalSound")
-\end{verbatim}
-Hence we are allowed to change the extracted term of
-\texttt{NatEqTotal} into $\lambda_{n,m}(n=m)$.
+All present animations are removed by \texttt{deanimate-all}
+\index{deanimate-all@\texttt{deanimate-all}}.  One can
+display all present animations by \texttt{display-animation-rules}
+\index{display-animation-rules@\texttt{display-animation-rules}}.
 
-Generally, \texttt{proof-to-soundness-proof} at \texttt{FinAlgEqTotal}
-looks for a therem with name \texttt{FinAlgEqTotalSound} and uses it.
-An error is raised if \texttt{FinAlgEqTotalSound} does not exist.
+For a name \texttt{cthm-name} of a c.r.\ theorem one can display its
+dependence tree showing with appropriate indentions all c.r.\
+auxiliary theorems used in the proof by \texttt{(dep-tree cthm-name)}
+\index{dep-tree@\texttt{dep-tree}}.
 
 The following table gives the symbols of Minlog's output and the
 corresponding notation in the $\lambda$-calculus.
@@ -10183,24 +10125,38 @@ corresponding notation in the $\lambda$-calculus.
 
 \subsection{Soundness}
 \label{SS:Sound}
-One can prove that every theorem in $\TCF + \Ax_{\nci}$ has a
-realizer: the extracted term of its proof.  Here $(\Ax_{\nci})$ is an
-arbitrary set of non-computational invariant formulas viewed as
-axioms.
+As already discussed in Subsection~\ref{SS:ExtrTerms} one can extract
+from a proof of a c.r.\ theorem a term and then formally prove in
+Minlog a soundness theorem stating that this term realizes the formula
+of the theorem:
 
-\begin{theorem*}[Soundness%
-  \index{soundness theorem!for realizability}]
-  Let $M$ be a derivation of $A$ from assumptions $u_i \colon C_i$
-  ($i<n$).  Then we can derive $\extrTer{M} \mr A$ from assumptions
-  $x_{u_i} \mr C_i$ (with $x_{u_i} \defeq \nullterm$ in case $C_i$
-  is n.c.).
-\end{theorem*}
+\begin{theorem}[Soundness]%
+    \index{soundness theorem!for realizability}
+  \label{T:Soundness}
+  Let $M$ be an $\mr$-free derivation of a formula $A$ from
+  assumptions $u_i \colon C_i$ (\,$i<n$).  Then we can derive
+  \begin{equation*}
+    \begin{cases}
+      \extrTer{M} \mr A &\hbox{if $A$ is c.r.}
+      \\
+      A &\hbox{if $A$ is n.c.}
+    \end{cases}
+  \end{equation*}
+  from assumptions
+  \begin{equation*}
+    \begin{cases}
+      z_{u_i} \mr C_i &\hbox{if $C_i$ is c.r.}
+      \\
+      C_i &\hbox{if $C_i$ is n.c.}
+    \end{cases}
+  \end{equation*}
+\end{theorem}
 
 The proof is by induction on $M$, and can be traced back to early work
 of Kleene\index{Kleene}, Kreisel\index{Kreisel} and
 Troelstra\index{Troelstra}.  References and a detailed exposition
 close to the present terminology can be found in
-\cite[7.2.8]{SchwichtenbergWainer12}.
+\cite[7.2.8]{SchwichtenbergWainer12} and in \cite{Schwichtenberg25}.
 
 We clearly want that \texttt{proof-to-soundness-proof} does not unfold
 the auxiliary propositions used in the proof.  Let a theorem
@@ -10419,7 +10375,7 @@ Moreover, \texttt{atr-expand-theorems}%
 non-definite theorems.  This only makes sense before substituting for
 $\falsum$.
 
-See section \ref{S:ExtrTerms} for an interpretation of the symbols of
+See Section \ref{S:ExtrTerms} for an interpretation of the symbols of
 the extracted terms in Minlog's output.
 
 \subsection{Gödel's Dialectica interpretation}
@@ -10928,7 +10884,7 @@ token type \verb#quantor#, in the usual form: quantor, list of
 variables, formula.  Again, we have a notation using a period after
 the list of variables, making the scope of the quantor as large as
 possible.  Predefined quantors are \texttt{all}, \texttt{ex},
-\texttt{allnc}, \texttt{excl}, \texttt{exca}, and \texttt{excu}.
+\texttt{allnc}, \texttt{excl} and \texttt{exca}.
 
 The remaining junctors are binary junctors written in infix form.  In
 order of decreasing binding strength we have:
@@ -10974,12 +10930,12 @@ and obtains
 \begin{verbatim}
 NatPlus
   comprules
-	nat+0	nat
-	nat1+Succ nat2	Succ(nat1+nat2)
+0       n+0            n
+1       n+Succ m       Succ(n+m)
   rewrules
-	0+nat	nat
-	Succ nat1+nat2	Succ(nat1+nat2)
-	nat1+(nat2+nat3)	nat1+nat2+nat3
+0       0+n            n
+1       Succ n+m       Succ(n+m)
+2       n+(m+l)        n+m+l
 \end{verbatim}
 The file also contains often used theorems and their proofs.  To
 review them the \texttt{search-about} command is recommended.
@@ -10990,14 +10946,26 @@ use
 \end{verbatim}
 The result contains
 \begin{verbatim}
+NatMaxDouble
+all n,m NatDouble n max NatDouble m=NatDouble(n max m)
+
+NatMaxEq2
+all n,m(n<=m -> n max m=m)
+
+NatMaxEq1
+all n,m(m<=n -> n max m=n)
+
 NatMaxLUB
-all nat1,nat2,nat3(nat1<=nat3 -> nat2<=nat3 -> nat1 max nat2<=nat3)
+all n,m,l(n<=l -> m<=l -> n max m<=l)
+
 NatMaxUB2
-all nat1,nat2 nat2<=nat1 max nat2
+all n,m m<=n max m
+
 NatMaxUB1
-all nat1,nat2 nat1<=nat1 max nat2
+all n,m n<=n max m
+
 NatMaxComm
-all nat1,nat2 nat1 max nat2=nat2 max nat1
+all n,m n max m=m max n
 \end{verbatim}
 To see which theorems relating to case distinctions are available type
 \begin{verbatim}
@@ -11005,17 +10973,17 @@ To see which theorems relating to case distinctions are available type
 \end{verbatim}
 One obtains the following theorems with their names:
 \begin{verbatim}
+NatLeLeCases
+all n,m((n<=m -> Pvar) -> (m<=n -> Pvar) -> Pvar)
+
 NatLeLtCases
-all nat1,nat2((nat1<=nat2 -> Pvar) ->
-              (nat2<nat1 -> Pvar) -> Pvar)
+all n,m((n<=m -> Pvar) -> (m<n -> Pvar) -> Pvar)
+
 NatLeCases
-all nat1,nat2(nat1<=nat2 -> 
-              (nat1<nat2 -> Pvar) ->
-              (nat1=nat2 -> Pvar) -> Pvar)
+all n,m(n<=m -> (n<m -> Pvar) -> (n=m -> Pvar) -> Pvar)
+
 NatLtSuccCases
-all nat1,nat2(nat1<Succ nat2 ->
-              (nat1<nat2 -> Pvar) ->
-              (nat1=nat2 -> Pvar) -> Pvar)
+all n,m(n<Succ m -> (n<m -> Pvar) -> (n=m -> Pvar) -> Pvar)
 \end{verbatim}
 As another example, to check the available transitivity theorems type
 \begin{verbatim}
@@ -11024,17 +10992,26 @@ As another example, to check the available transitivity theorems type
 The result is
 \begin{verbatim}
 NatLtLtSuccTrans
-all nat1,nat2,nat3(nat1<nat2 -> nat2<Succ nat3 -> nat1<nat3)
+all n,m,l(n<m -> m<Succ l -> n<l)
+
 NatLeLtTrans
-all nat1,nat2,nat3(nat1<=nat2 -> nat2<nat3 -> nat1<nat3)
+all n,m,l(n<=m -> m<l -> n<l)
+
 NatLtLeTrans
-all nat1,nat2,nat3(nat1<nat2 -> nat2<=nat3 -> nat1<nat3)
+all n,m,l(n<m -> m<=l -> n<l)
+
 NatLeTrans
-all nat1,nat2,nat3(nat1<=nat2 -> nat2<=nat3 -> nat1<=nat3)
+all n,m,l(n<=m -> m<=l -> n<=l)
+
 NatLtTrans
-all nat1,nat2,nat3(nat1<nat2 -> nat2<nat3 -> nat1<nat3)
+all n,m,l(n<m -> m<l -> n<l)
+
 NatEqTrans
-all nat1,nat2,nat3(nat1=nat2 -> nat2=nat3 -> nat1=nat3)
+all n,m,l(n=m -> m=l -> n=l)
+
+EqDTrans
+all alpha^1,alpha^2,alpha^3(
+ alpha^1 eqd alpha^2 -> alpha^2 eqd alpha^3 -> alpha^1 eqd alpha^3)
 \end{verbatim}
 Yet another example is
 \begin{verbatim}
@@ -11103,8 +11080,8 @@ Clearly $\mu_0^n g = \mu_n g$.  Generally we have
 
 \frenchspacing
 \bibliographystyle{amsplain}
-\bibliography{minlog}
-%% \bibliography{a-z}
+%% \bibliography{minlog}
+\bibliography{../../../bib/a-z}
 %% \bibliographystyle{plain}
 
 \printindex
