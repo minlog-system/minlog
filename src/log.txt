@@ -1,3 +1,18 @@
+Done in dev branch 2026-03-08
+
+In src/proof.scm
+
+goedel-gentzen replaced by gentzen.
+
+In src/log.txt
+
+Typo corrected.
+
+In doc/ref.tex
+
+Major update.  excu removed.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-03-05
 
 In src/ets.scm
@@ -235,7 +250,7 @@ one of them suffices, and for prod we need both.  Use CoRec to define
 the canonical inhabitant of for instance inf.  For simultaneously
 defined algebras like tree and tlist follow inhabcrits.  We assume
 that the constructor types of an algebra are ordered such that the
-parameter argument types come brfore the recursive parameter types,
+parameter argument types come before the recursive parameter types,
 and both are ordered by increasing arity.  In particular for nat Zero
 comes first, and for list Nil comes first.  make-injection added
 
