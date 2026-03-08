@@ -1,4 +1,4 @@
-;; 2026-02-18.  proof.scm
+;; 2026-03-08.  proof.scm
 
 ;; 10. Proofs
 ;; ==========
@@ -9266,11 +9266,11 @@
 			   "ExclElim"))))))
     (expand-theorems proof name-test?)))
 
-;; We now define the Goedel-Gentzen translation of formulas.  We do not
+;; We now define the Gentzen translation of formulas.  We do not
 ;; consider $\exc$, because it can be unfolded (is not needed for
 ;; program extraction).
 
-(define (formula-to-goedel-gentzen-translation formula)
+(define (formula-to-gentzen-translation formula)
   (case (tag formula)
     ((atom predicate)
      (if (formula=? falsity-log formula)
@@ -9279,33 +9279,33 @@
     ((imp)
      (let* ((prem (imp-form-to-premise formula))
 	    (concl (imp-form-to-conclusion formula))
-	    (prev1 (formula-to-goedel-gentzen-translation prem))
-	    (prev2 (formula-to-goedel-gentzen-translation concl)))
+	    (prev1 (formula-to-gentzen-translation prem))
+	    (prev2 (formula-to-gentzen-translation concl)))
        (make-imp prev1 prev2)))
     ((impnc)
      (let* ((prem (impnc-form-to-premise formula))
 	    (concl (impnc-form-to-conclusion formula))
-	    (prev1 (formula-to-goedel-gentzen-translation prem))
-	    (prev2 (formula-to-goedel-gentzen-translation concl)))
+	    (prev1 (formula-to-gentzen-translation prem))
+	    (prev2 (formula-to-gentzen-translation concl)))
        (make-impnc prev1 prev2)))
     ((and)
      (let* ((left (and-form-to-left formula))
 	    (right (and-form-to-right formula))
-	    (prev1 (formula-to-goedel-gentzen-translation left))
-	    (prev2 (formula-to-goedel-gentzen-translation right)))
+	    (prev1 (formula-to-gentzen-translation left))
+	    (prev2 (formula-to-gentzen-translation right)))
        (make-and prev1 prev2)))
     ((all)
      (let* ((var (all-form-to-var formula))
 	    (kernel (all-form-to-kernel formula))
-	    (prev (formula-to-goedel-gentzen-translation kernel)))
+	    (prev (formula-to-gentzen-translation kernel)))
        (make-all var prev)))
     ((allnc)
      (let* ((var (allnc-form-to-var formula))
 	    (kernel (allnc-form-to-kernel formula))
-	    (prev (formula-to-goedel-gentzen-translation kernel)))
+	    (prev (formula-to-gentzen-translation kernel)))
        (make-allnc var prev)))
     (else
-     (myerror "formula-to-goedel-gentzen-translation" "unexpected formula"
+     (myerror "formula-to-gentzen-translation" "unexpected formula"
 	      formula))))
 
 ;; We introduce a further observation (due to Leivant;; see Troelstra and
@@ -9390,53 +9390,53 @@
 
 ;; For a spreading formula S we can derive S[A^g] -> S[A]^g.
 ;; opt-topsubst contains of some X -> A.  The other pvars in S are
-;; substituted automatically by their Goedel-Gentzen translations.
+;; substituted automatically by their Gentzen translations.
 
 (define (spreading-formula-to-proof formula . opt-topsubst)
   (let* ((orig-topsubst
 	  (if (null? opt-topsubst) empty-subst (car opt-topsubst)))
-	 (orig-topsubst-gg
+	 (orig-topsubst-g
 	  (map (lambda (item)
 		 (if (pvar-form? (car item))
 		     (let* ((pvar (car item))
 			    (cterm (cadr item))
 			    (vars (cterm-to-vars cterm))
 			    (formula (cterm-to-formula cterm))
-			    (formula-gg
-			     (formula-to-goedel-gentzen-translation formula)))
+			    (formula-g
+			     (formula-to-gentzen-translation formula)))
 		       (list pvar (apply make-cterm
-					 (append vars (list formula-gg)))))
+					 (append vars (list formula-g)))))
 		     item))
 	       orig-topsubst))
 	 (pvars (remove (predicate-form-to-predicate falsity-log)
 			(formula-to-pvars formula)))
 	 (extra-pvars (set-minus pvars (map car orig-topsubst)))
-	 (extra-psubst-gg
+	 (extra-psubst-g
 	  (map (lambda (pvar)
 		 (let* ((arity (pvar-to-arity pvar))
 			(types (arity-to-types arity))
 			(vars (map type-to-new-partial-var types))
 			(varterms (map make-term-in-var-form vars))
 			(formula (apply make-predicate-formula pvar varterms))
-			(formula-gg (make-negation-log
+			(formula-g (make-negation-log
 				     (make-negation-log formula))))
 		   (list pvar
 			 (apply make-cterm
-				(append vars (list formula-gg))))))
+				(append vars (list formula-g))))))
 	       extra-pvars))
-	 (topsubst-gg (append orig-topsubst-gg extra-psubst-gg)))
-    (spreading-formula-to-proof-aux formula orig-topsubst topsubst-gg)))
+	 (topsubst-g (append orig-topsubst-g extra-psubst-g)))
+    (spreading-formula-to-proof-aux formula orig-topsubst topsubst-g)))
 
-;; Now use topsubst-gg (X -> A^g, Y -> ~~Y) for all (orig) formulas.
+;; Now use topsubst-g (X -> A^g, Y -> ~~Y) for all (orig) formulas.
 ;; Recall topsubst: X -> A
 
-(define (spreading-formula-to-proof-aux formula topsubst topsubst-gg)
+(define (spreading-formula-to-proof-aux formula topsubst topsubst-g)
   (case (tag formula)
     ((atom predicate)
      (if (and (predicate-form? formula)
 	      (pvar? (predicate-form-to-predicate formula)))
-	 (let* ((subst-formula-gg (formula-substitute formula topsubst-gg))
-		(u (formula-to-new-avar subst-formula-gg)))
+	 (let* ((subst-formula-g (formula-substitute formula topsubst-g))
+		(u (formula-to-new-avar subst-formula-g)))
 	   (make-proof-in-imp-intro-form
 	    u (make-proof-in-avar-form u)))
 	 (let* ((tosubst (list-transform-positive topsubst
@@ -9452,73 +9452,73 @@
     ((imp)
      (let* ((subst-formula (formula-substitute formula topsubst)) ;I[A] -> S[A]
 	    (gg-subst-formula ;I[A^g] -> S[A^g]
-	     (formula-substitute formula topsubst-gg))
+	     (formula-substitute formula topsubst-g))
 	    (prem (imp-form-to-premise formula))
 	    (subst-prem (imp-form-to-premise subst-formula))
-	    (subst-prem-gg ;I[A]^g
-	     (formula-to-goedel-gentzen-translation subst-prem))
+	    (subst-prem-g ;I[A]^g
+	     (formula-to-gentzen-translation subst-prem))
 	    (gg-subst-prem ;I[A^g]
 	     (imp-form-to-premise gg-subst-formula))
 	    (concl (imp-form-to-conclusion formula))
 	    (subst-concl (imp-form-to-conclusion subst-formula))
-	    (subst-concl-gg ;S[A]^g
-	     (formula-to-goedel-gentzen-translation subst-concl))
+	    (subst-concl-g ;S[A]^g
+	     (formula-to-gentzen-translation subst-concl))
 	    (gg-subst-concl ;S[A^g]
 	     (imp-form-to-conclusion gg-subst-formula))
 	    (u (formula-to-new-avar gg-subst-formula))
-	    (v (formula-to-new-avar subst-prem-gg))
-	    (w1 (formula-to-new-avar (mk-neg-log subst-concl-gg)))
+	    (v (formula-to-new-avar subst-prem-g))
+	    (w1 (formula-to-new-avar (mk-neg-log subst-concl-g)))
 	    (w2 (formula-to-new-avar gg-subst-prem)))
        (mk-proof-in-intro-form
 	u v (make-proof-in-imp-elim-form
-	     (proof-of-stab-log-at subst-concl-gg)
+	     (proof-of-stab-log-at subst-concl-g)
 	     (make-proof-in-imp-intro-form
 	      w1 (mk-proof-in-elim-form
-		  (isolating-formula-to-proof-aux prem topsubst topsubst-gg)
+		  (isolating-formula-to-proof-aux prem topsubst topsubst-g)
 		  (make-proof-in-avar-form v)
 		  (make-proof-in-imp-intro-form
 		   w2 (make-proof-in-imp-elim-form
 		       (make-proof-in-avar-form w1)
 		       (make-proof-in-imp-elim-form
 			(spreading-formula-to-proof-aux
-			 concl topsubst topsubst-gg)
+			 concl topsubst topsubst-g)
 			(make-proof-in-imp-elim-form
 			 (make-proof-in-avar-form u)
 			 (make-proof-in-avar-form w2)))))))))))
     ((impnc)
      (let* ((subst-formula (formula-substitute formula topsubst)) ;I[A] -> S[A]
 	    (gg-subst-formula ;I[A^g] -> S[A^g]
-	     (formula-substitute formula topsubst-gg))
+	     (formula-substitute formula topsubst-g))
 	    (prem (impnc-form-to-premise formula))
 	    (subst-prem (impnc-form-to-premise subst-formula))
-	    (subst-prem-gg ;I[A]^g
-	     (formula-to-goedel-gentzen-translation subst-prem))
+	    (subst-prem-g ;I[A]^g
+	     (formula-to-gentzen-translation subst-prem))
 	    (gg-subst-prem ;I[A^g]
 	     (impnc-form-to-premise gg-subst-formula))
 	    (concl (impnc-form-to-conclusion formula))
 	    (subst-concl (impnc-form-to-conclusion subst-formula))
-	    (subst-concl-gg ;S[A]^g
-	     (formula-to-goedel-gentzen-translation subst-concl))
+	    (subst-concl-g ;S[A]^g
+	     (formula-to-gentzen-translation subst-concl))
 	    (gg-subst-concl ;S[A^g]
 	     (impnc-form-to-conclusion gg-subst-formula))
 	    (u (formula-to-new-avar gg-subst-formula))
-	    (v (formula-to-new-avar subst-prem-gg))
-	    (w1 (formula-to-new-avar (mk-neg-log subst-concl-gg)))
+	    (v (formula-to-new-avar subst-prem-g))
+	    (w1 (formula-to-new-avar (mk-neg-log subst-concl-g)))
 	    (w2 (formula-to-new-avar gg-subst-prem)))
        (make-proof-in-imp-intro-form
 	u (make-proof-in-impnc-intro-form
 	   v (make-proof-in-imp-elim-form
-	      (proof-of-stab-log-at subst-concl-gg)
+	      (proof-of-stab-log-at subst-concl-g)
 	      (make-proof-in-imp-intro-form
 	       w1 (mk-proof-in-elim-form
-		   (isolating-formula-to-proof-aux prem topsubst topsubst-gg)
+		   (isolating-formula-to-proof-aux prem topsubst topsubst-g)
 		   (make-proof-in-avar-form v)
 		   (make-proof-in-imp-intro-form
 		    w2 (make-proof-in-imp-elim-form
 			(make-proof-in-avar-form w1)
 			(make-proof-in-imp-elim-form
 			 (spreading-formula-to-proof-aux
-			  concl topsubst topsubst-gg)
+			  concl topsubst topsubst-g)
 			 (make-proof-in-impnc-elim-form
 			  (make-proof-in-avar-form u)
 			  (make-proof-in-avar-form w2))))))))))))
@@ -9529,16 +9529,16 @@
 	(mk-proof-in-intro-form
 	 u (make-proof-in-and-intro-form
 	    (make-proof-in-imp-elim-form
-	     (spreading-formula-to-proof-aux left topsubst topsubst-gg)
+	     (spreading-formula-to-proof-aux left topsubst topsubst-g)
 	     (make-proof-in-and-elim-left-form
 	      (make-proof-in-avar-form u)))
 	    (make-proof-in-imp-elim-form
-	     (spreading-formula-to-proof-aux right topsubst topsubst-gg)
+	     (spreading-formula-to-proof-aux right topsubst topsubst-g)
 	     (make-proof-in-and-elim-right-form
 	      (make-proof-in-avar-form u)))))))
      ((all)
       (let* ((gg-subst-formula ;(all x S)[A^g]
-	      (formula-substitute formula topsubst-gg))
+	      (formula-substitute formula topsubst-g))
 	     (u (formula-to-new-avar gg-subst-formula))
 	     (var (all-form-to-var formula))
 	     (kernel (all-form-to-kernel formula))
@@ -9562,12 +9562,12 @@
 				  (lambda (x)
 				    (or (var-form? (car x))
 					(pvar-form? (car x)))))))))
-	     (new-topsubst-gg
+	     (new-topsubst-g
 	      (if type-unchanged?
-		  topsubst-gg
+		  topsubst-g
 		  (append tsubst
 			  (cons (list var (make-term-in-var-form new-var))
-				(list-transform-positive topsubst-gg
+				(list-transform-positive topsubst-g
 				  (lambda (x)
 				    (or (var-form? (car x))
 					(pvar-form? (car x))))))))))
@@ -9575,13 +9575,13 @@
 	 u (make-proof-in-all-intro-form
 	    new-var (make-proof-in-imp-elim-form
 		     (spreading-formula-to-proof-aux
-		      kernel new-topsubst new-topsubst-gg)
+		      kernel new-topsubst new-topsubst-g)
 		     (make-proof-in-all-elim-form
 		      (make-proof-in-avar-form u)
 		      (make-term-in-var-form new-var)))))))
      ((allnc)
       (let* ((gg-subst-formula ;(allnc x S)[A^g]
-	      (formula-substitute formula topsubst-gg))
+	      (formula-substitute formula topsubst-g))
 	     (u (formula-to-new-avar gg-subst-formula))
 	     (var (allnc-form-to-var formula))
 	     (kernel (allnc-form-to-kernel formula))
@@ -9605,12 +9605,12 @@
 				  (lambda (x)
 				    (or (var-form? (car x))
 					(pvar-form? (car x)))))))))
-	     (new-topsubst-gg
+	     (new-topsubst-g
 	      (if type-unchanged?
-		  topsubst-gg
+		  topsubst-g
 		  (append tsubst
 			  (cons (list var (make-term-in-var-form new-var))
-				(list-transform-positive topsubst-gg
+				(list-transform-positive topsubst-g
 				  (lambda (x)
 				    (or (var-form? (car x))
 					(pvar-form? (car x))))))))))
@@ -9618,7 +9618,7 @@
 	 u (make-proof-in-allnc-intro-form
 	    new-var (make-proof-in-imp-elim-form
 		     (spreading-formula-to-proof-aux
-		      kernel new-topsubst new-topsubst-gg)
+		      kernel new-topsubst new-topsubst-g)
 		     (make-proof-in-allnc-elim-form
 		      (make-proof-in-avar-form u)
 		      (make-term-in-var-form new-var)))))))
@@ -9628,44 +9628,44 @@
 (define (wiping-formula-to-proof formula . opt-topsubst)
   (let* ((orig-topsubst
 	  (if (null? opt-topsubst) empty-subst (car opt-topsubst)))
-	 (orig-topsubst-gg
+	 (orig-topsubst-g
 	  (map (lambda (item)
 		 (if (pvar-form? (car item))
 		     (let* ((pvar (car item))
 			    (cterm (cadr item))
 			    (vars (cterm-to-vars cterm))
 			    (formula (cterm-to-formula cterm))
-			    (formula-gg
-			     (formula-to-goedel-gentzen-translation formula)))
+			    (formula-g
+			     (formula-to-gentzen-translation formula)))
 		       (list pvar (apply make-cterm
-					 (append vars (list formula-gg)))))
+					 (append vars (list formula-g)))))
 		     item))
 	       orig-topsubst))
 	 (pvars (remove (predicate-form-to-predicate falsity-log)
 			(formula-to-pvars formula)))
 	 (extra-pvars (set-minus pvars (map car orig-topsubst)))
-	 (extra-psubst-gg
+	 (extra-psubst-g
 	  (map (lambda (pvar)
 		 (let* ((arity (pvar-to-arity pvar))
 			(types (arity-to-types arity))
 			(vars (map type-to-new-partial-var types))
 			(varterms (map make-term-in-var-form vars))
 			(formula (apply make-predicate-formula pvar varterms))
-			(formula-gg (make-negation-log
+			(formula-g (make-negation-log
 				     (make-negation-log formula))))
 		   (list pvar
 			 (apply make-cterm
-				(append vars (list formula-gg))))))
+				(append vars (list formula-g))))))
 	       extra-pvars))
-	 (topsubst-gg (append orig-topsubst-gg extra-psubst-gg)))
-    (wiping-formula-to-proof-aux formula orig-topsubst topsubst-gg)))
+	 (topsubst-g (append orig-topsubst-g extra-psubst-g)))
+    (wiping-formula-to-proof-aux formula orig-topsubst topsubst-g)))
 
-(define (wiping-formula-to-proof-aux formula topsubst topsubst-gg)
+(define (wiping-formula-to-proof-aux formula topsubst topsubst-g)
   (case (tag formula)
     ((atom predicate)
      (if (and (predicate-form? formula)
 	      (pvar? (predicate-form-to-predicate formula)))
-	 (let* ((gg-subst-formula (formula-substitute formula topsubst-gg))
+	 (let* ((gg-subst-formula (formula-substitute formula topsubst-g))
 		(u (formula-to-new-avar gg-subst-formula)))
 	   (make-proof-in-imp-intro-form
 	    u (make-proof-in-avar-form u)))
@@ -9676,62 +9676,62 @@
 	     (formula-substitute formula topsubst))
 	    (prem (imp-form-to-premise formula))
 	    (subst-prem (imp-form-to-premise subst-formula))
-	    (subst-prem-gg ;S[A]^g
-	     (formula-to-goedel-gentzen-translation subst-prem))
+	    (subst-prem-g ;S[A]^g
+	     (formula-to-gentzen-translation subst-prem))
 	    (gg-subst-prem ;S[A^g]
-	     (formula-substitute prem topsubst-gg))
+	     (formula-substitute prem topsubst-g))
 	    (concl (imp-form-to-conclusion formula))
 	    (subst-concl (imp-form-to-conclusion subst-formula))
-	    (subst-concl-gg ;W[A]^g
-	     (formula-to-goedel-gentzen-translation subst-concl))
-	    (u (formula-to-new-avar (make-imp subst-prem-gg subst-concl-gg)))
+	    (subst-concl-g ;W[A]^g
+	     (formula-to-gentzen-translation subst-concl))
+	    (u (formula-to-new-avar (make-imp subst-prem-g subst-concl-g)))
 	    (v (formula-to-new-avar gg-subst-prem)))
        (mk-proof-in-intro-form
 	u v (make-proof-in-imp-elim-form
-	     (wiping-formula-to-proof-aux concl topsubst topsubst-gg)
+	     (wiping-formula-to-proof-aux concl topsubst topsubst-g)
 	     (make-proof-in-imp-elim-form
 	      (make-proof-in-avar-form u)
 	      (make-proof-in-imp-elim-form
-	       (spreading-formula-to-proof-aux prem topsubst topsubst-gg)
+	       (spreading-formula-to-proof-aux prem topsubst topsubst-g)
 	       (make-proof-in-avar-form v)))))))
     ((impnc)
      (let* ((subst-formula ;S[A] -> W[A]
 	     (formula-substitute formula topsubst))
 	    (prem (impnc-form-to-premise formula))
 	    (subst-prem (impnc-form-to-premise subst-formula))
-	    (subst-prem-gg ;S[A]^g
-	     (formula-to-goedel-gentzen-translation subst-prem))
+	    (subst-prem-g ;S[A]^g
+	     (formula-to-gentzen-translation subst-prem))
 	    (gg-subst-prem ;S[A^g]
-	     (formula-substitute prem topsubst-gg))
+	     (formula-substitute prem topsubst-g))
 	    (concl (impnc-form-to-conclusion formula))
 	    (subst-concl (impnc-form-to-conclusion subst-formula))
-	    (subst-concl-gg ;W[A]^g
-	     (formula-to-goedel-gentzen-translation subst-concl))
-	    (u (formula-to-new-avar (make-impnc subst-prem-gg subst-concl-gg)))
+	    (subst-concl-g ;W[A]^g
+	     (formula-to-gentzen-translation subst-concl))
+	    (u (formula-to-new-avar (make-impnc subst-prem-g subst-concl-g)))
 	    (v (formula-to-new-avar gg-subst-prem)))
        (make-proof-in-imp-intro-form
 	u (make-proof-in-impnc-intro-form
 	   v (make-proof-in-imp-elim-form
-	      (wiping-formula-to-proof-aux concl topsubst topsubst-gg)
+	      (wiping-formula-to-proof-aux concl topsubst topsubst-g)
 	      (make-proof-in-impnc-elim-form
 	       (make-proof-in-avar-form u)
 	       (make-proof-in-imp-elim-form
-		(spreading-formula-to-proof-aux prem topsubst topsubst-gg)
+		(spreading-formula-to-proof-aux prem topsubst topsubst-g)
 		(make-proof-in-avar-form v))))))))
     ((and)
      (let* ((gg-subst-formula ;(W1 & W2)^g
-	     (formula-substitute formula topsubst-gg))
+	     (formula-substitute formula topsubst-g))
 	    (u (formula-to-new-avar gg-subst-formula))
 	    (left (and-form-to-left formula))
 	    (right (and-form-to-right formula)))
        (mk-proof-in-intro-form
 	u (make-proof-in-and-intro-form
 	   (make-proof-in-imp-elim-form
-	    (wiping-formula-to-proof-aux left topsubst topsubst-gg)
+	    (wiping-formula-to-proof-aux left topsubst topsubst-g)
 	    (make-proof-in-and-elim-left-form
 	     (make-proof-in-avar-form u)))
 	   (make-proof-in-imp-elim-form
-	    (wiping-formula-to-proof-aux right topsubst topsubst-gg)
+	    (wiping-formula-to-proof-aux right topsubst topsubst-g)
 	    (make-proof-in-and-elim-right-form
 	     (make-proof-in-avar-form u)))))))
     ((all)
@@ -9757,24 +9757,24 @@
 				 (lambda (x)
 				   (or (var-form? (car x))
 				       (pvar-form? (car x)))))))))
-	    (new-topsubst-gg
+	    (new-topsubst-g
 	     (if type-unchanged?
-		 topsubst-gg
+		 topsubst-g
 		 (append tsubst
 			 (cons (list var (make-term-in-var-form new-var))
-			       (list-transform-positive topsubst-gg
+			       (list-transform-positive topsubst-g
 				 (lambda (x)
 				   (or (var-form? (car x))
 				       (pvar-form? (car x)))))))))
 	    (subst-kernel (formula-substitute kernel topsubst))
-	    (subst-kernel-gg ;W[A]^g
-	     (formula-to-goedel-gentzen-translation subst-kernel))
-	    (u (formula-to-new-avar (make-all new-var subst-kernel-gg))))
+	    (subst-kernel-g ;W[A]^g
+	     (formula-to-gentzen-translation subst-kernel))
+	    (u (formula-to-new-avar (make-all new-var subst-kernel-g))))
        (make-proof-in-imp-intro-form
 	u (make-proof-in-all-intro-form
 	   new-var (make-proof-in-imp-elim-form
 		    (wiping-formula-to-proof-aux
-		     kernel new-topsubst new-topsubst-gg)
+		     kernel new-topsubst new-topsubst-g)
 		    (make-proof-in-all-elim-form
 		     (make-proof-in-avar-form u)
 		     (make-term-in-var-form new-var)))))))
@@ -9801,24 +9801,24 @@
 				 (lambda (x)
 				   (or (var-form? (car x))
 				       (pvar-form? (car x)))))))))
-	    (new-topsubst-gg
+	    (new-topsubst-g
 	     (if type-unchanged?
-		 topsubst-gg
+		 topsubst-g
 		 (append tsubst
 			 (cons (list var (make-term-in-var-form new-var))
-			       (list-transform-positive topsubst-gg
+			       (list-transform-positive topsubst-g
 				 (lambda (x)
 				   (or (var-form? (car x))
 				       (pvar-form? (car x)))))))))
 	    (subst-kernel (formula-substitute kernel topsubst))
-	    (subst-kernel-gg ;W[A]^g
-	     (formula-to-goedel-gentzen-translation subst-kernel))
-	    (u (formula-to-new-avar (make-allnc new-var subst-kernel-gg))))
+	    (subst-kernel-g ;W[A]^g
+	     (formula-to-gentzen-translation subst-kernel))
+	    (u (formula-to-new-avar (make-allnc new-var subst-kernel-g))))
        (make-proof-in-imp-intro-form
 	u (make-proof-in-allnc-intro-form
 	   new-var (make-proof-in-imp-elim-form
 		    (wiping-formula-to-proof-aux
-		     kernel new-topsubst new-topsubst-gg)
+		     kernel new-topsubst new-topsubst-g)
 		    (make-proof-in-allnc-elim-form
 		     (make-proof-in-avar-form u)
 		     (make-term-in-var-form new-var)))))))
@@ -9828,53 +9828,53 @@
 (define (isolating-formula-to-proof formula . opt-topsubst)
   (let* ((orig-topsubst
 	  (if (null? opt-topsubst) empty-subst (car opt-topsubst)))
-	 (orig-topsubst-gg
+	 (orig-topsubst-g
 	  (map (lambda (item)
 		 (if (pvar-form? (car item))
 		     (let* ((pvar (car item))
 			    (cterm (cadr item))
 			    (vars (cterm-to-vars cterm))
 			    (formula (cterm-to-formula cterm))
-			    (formula-gg
-			     (formula-to-goedel-gentzen-translation formula)))
+			    (formula-g
+			     (formula-to-gentzen-translation formula)))
 		       (list pvar (apply make-cterm
-					 (append vars (list formula-gg)))))
+					 (append vars (list formula-g)))))
 		     item))
 	       orig-topsubst))
 	 (pvars (remove (predicate-form-to-predicate falsity-log)
 			(formula-to-pvars formula)))
 	 (extra-pvars (set-minus pvars (map car orig-topsubst)))
-	 (extra-psubst-gg
+	 (extra-psubst-g
 	  (map (lambda (pvar)
 		 (let* ((arity (pvar-to-arity pvar))
 			(types (arity-to-types arity))
 			(vars (map type-to-new-partial-var types))
 			(varterms (map make-term-in-var-form vars))
 			(formula (apply make-predicate-formula pvar varterms))
-			(formula-gg (make-negation-log
+			(formula-g (make-negation-log
 				     (make-negation-log formula))))
 		   (list pvar
 			 (apply make-cterm
-				(append vars (list formula-gg))))))
+				(append vars (list formula-g))))))
 	       extra-pvars))
-	 (topsubst-gg (append orig-topsubst-gg extra-psubst-gg)))
-    (isolating-formula-to-proof-aux formula orig-topsubst topsubst-gg)))
+	 (topsubst-g (append orig-topsubst-g extra-psubst-g)))
+    (isolating-formula-to-proof-aux formula orig-topsubst topsubst-g)))
 
-(define (isolating-formula-to-proof-aux formula topsubst topsubst-gg)
+(define (isolating-formula-to-proof-aux formula topsubst topsubst-g)
   (cond
    ((wiping-formula? formula)
     (let* ((subst-formula (formula-substitute formula topsubst))
-	   (subst-formula-gg ;W[A]^g
-	    (formula-to-goedel-gentzen-translation subst-formula))
+	   (subst-formula-g ;W[A]^g
+	    (formula-to-gentzen-translation subst-formula))
 	   (gg-subst-formula ;W[A^g]
-	    (formula-substitute formula topsubst-gg))
-	   (u (formula-to-new-avar subst-formula-gg))
+	    (formula-substitute formula topsubst-g))
+	   (u (formula-to-new-avar subst-formula-g))
 	   (v (formula-to-new-avar (mk-neg-log gg-subst-formula))))
       (mk-proof-in-intro-form
        u v (make-proof-in-imp-elim-form
 	    (make-proof-in-avar-form v)
 	    (make-proof-in-imp-elim-form
-	     (wiping-formula-to-proof-aux formula topsubst topsubst-gg)
+	     (wiping-formula-to-proof-aux formula topsubst topsubst-g)
 	     (make-proof-in-avar-form u))))))
    ((prime-form? formula)
     (let* ((tosubst (list-transform-positive topsubst
@@ -9886,9 +9886,9 @@
        u (make-proof-in-avar-form u))))
    ((and-form? formula)
     (let* ((subst-formula (formula-substitute formula topsubst))
-	   (subst-formula-gg ;(I1 & I2)[A]^g
-	    (formula-to-goedel-gentzen-translation subst-formula))
-	   (u (formula-to-new-avar subst-formula-gg))
+	   (subst-formula-g ;(I1 & I2)[A]^g
+	    (formula-to-gentzen-translation subst-formula))
+	   (u (formula-to-new-avar subst-formula-g))
 	   (left (and-form-to-left formula))
 	   (right (and-form-to-right formula))
 	   (v (formula-to-new-avar (make-negation-log formula)))
@@ -9896,12 +9896,12 @@
 	   (w2 (formula-to-new-avar right)))
       (mk-proof-in-intro-form
        u v (mk-proof-in-elim-form
-	    (isolating-formula-to-proof-aux right topsubst topsubst-gg)
+	    (isolating-formula-to-proof-aux right topsubst topsubst-g)
 	    (make-proof-in-and-elim-right-form
 	     (make-proof-in-avar-form u))
 	    (make-proof-in-imp-intro-form
 	     w2 (mk-proof-in-elim-form
-		 (isolating-formula-to-proof-aux left topsubst topsubst-gg)
+		 (isolating-formula-to-proof-aux left topsubst topsubst-g)
 		 (make-proof-in-and-elim-left-form
 		  (make-proof-in-avar-form u))
 		 (make-proof-in-imp-intro-form
@@ -9913,30 +9913,30 @@
    (else (myerror "isolating-formula-to-proof-aux" "unexpected formula"
 		  formula))))
 
-;; Now we can define the Goedel-Gentzen translation.
+;; Now we can define the Gentzen translation.
 
-(define (proof-to-goedel-gentzen-translation proof)
-  (let ((avar-to-goedel-gentzen-avar
+(define (proof-to-gentzen-translation proof)
+  (let ((avar-to-gentzen-avar
 	 (let ((assoc-list '()))
 	   (lambda (avar)
 	     (let ((info (assoc-wrt avar=? avar assoc-list)))
 	       (if info
 		   (cadr info)
 		   (let ((new-avar (formula-to-new-avar
-				    (formula-to-goedel-gentzen-translation
+				    (formula-to-gentzen-translation
 				     (avar-to-formula avar)))))
 		     (set! assoc-list (cons (list avar new-avar) assoc-list))
 		     new-avar)))))))
-    (proof-to-goedel-gentzen-translation-aux
-     proof avar-to-goedel-gentzen-avar)))
+    (proof-to-gentzen-translation-aux
+     proof avar-to-gentzen-avar)))
 
-(define (proof-to-goedel-gentzen-translation-aux proof
-						 avar-to-goedel-gentzen-avar)
+(define (proof-to-gentzen-translation-aux proof
+						 avar-to-gentzen-avar)
   (case (tag proof)
     ((proof-in-avar-form)
      (let ((avar (proof-in-avar-form-to-avar proof)))
        (make-proof-in-avar-form
-	(avar-to-goedel-gentzen-avar avar))))
+	(avar-to-gentzen-avar avar))))
     ((proof-in-aconst-form)
      (let* ((aconst (proof-in-aconst-form-to-aconst proof))
 	    (name (aconst-to-name aconst))
@@ -9960,7 +9960,7 @@
 	 (let* ((pvars (remove (predicate-form-to-predicate falsity-log)
 			       (formula-to-pvars uninst-formula)))
 		(extra-pvars (set-minus pvars (map car topsubst)))
-		(extra-psubst-gg
+		(extra-psubst-g
 		 (map (lambda (pvar)
 			(let* ((arity (pvar-to-arity pvar))
 			       (types (arity-to-types arity))
@@ -9968,31 +9968,31 @@
 			       (varterms (map make-term-in-var-form vars))
 			       (formula (apply make-predicate-formula
 					       pvar varterms))
-			       (formula-gg (make-negation-log
+			       (formula-g (make-negation-log
 					    (make-negation-log formula))))
 			  (list pvar
 				(apply make-cterm
-				       (append vars (list formula-gg))))))
+				       (append vars (list formula-g))))))
 		      extra-pvars))
-		(orig-topsubst-gg
+		(orig-topsubst-g
 		 (map (lambda (item)
 			(if (pvar-form? (car item))
 			    (let* ((pvar (car item))
 				   (cterm (cadr item))
 				   (vars (cterm-to-vars cterm))
 				   (formula (cterm-to-formula cterm))
-				   (formula-gg
-				    (formula-to-goedel-gentzen-translation
+				   (formula-g
+				    (formula-to-gentzen-translation
 				     formula)))
 			      (list pvar
 				    (apply make-cterm
-					   (append vars (list formula-gg)))))
+					   (append vars (list formula-g)))))
 			    item))
 		      topsubst))
-		(topsubst-gg (append orig-topsubst-gg extra-psubst-gg))
+		(topsubst-g (append orig-topsubst-g extra-psubst-g))
 		(subst-aconst
 		 (apply make-aconst
-			name kind uninst-formula topsubst-gg
+			name kind uninst-formula topsubst-g
 			repro-data)))
 	   (apply
 	    mk-proof-in-nc-intro-form
@@ -10004,89 +10004,89 @@
 			   (make-proof-in-aconst-form subst-aconst)
 			   (map make-term-in-var-form free))))))))
 	((eq? 'theorem kind)
-	 (proof-to-goedel-gentzen-translation-aux
-	  (theorem-name-to-proof name) avar-to-goedel-gentzen-avar))
-	(else (myerror "proof-to-goedel-gentzen-translation-aux"
+	 (proof-to-gentzen-translation-aux
+	  (theorem-name-to-proof name) avar-to-gentzen-avar))
+	(else (myerror "proof-to-gentzen-translation-aux"
 		       "unexpected aconst of kind" kind "with formula"
 		       formula)))))
     ((proof-in-imp-intro-form)
      (let* ((avar (proof-in-imp-intro-form-to-avar proof))
-	    (u (avar-to-goedel-gentzen-avar avar))
+	    (u (avar-to-gentzen-avar avar))
 	    (kernel (proof-in-imp-intro-form-to-kernel proof)))
        (make-proof-in-imp-intro-form
-	u (proof-to-goedel-gentzen-translation-aux
-	   kernel avar-to-goedel-gentzen-avar))))
+	u (proof-to-gentzen-translation-aux
+	   kernel avar-to-gentzen-avar))))
     ((proof-in-imp-elim-form)
      (let* ((op (proof-in-imp-elim-form-to-op proof))
 	    (arg (proof-in-imp-elim-form-to-arg proof))
-	    (prev-op (proof-to-goedel-gentzen-translation-aux
-		      op avar-to-goedel-gentzen-avar))
-	    (prev-arg (proof-to-goedel-gentzen-translation-aux
-		       arg avar-to-goedel-gentzen-avar)))
+	    (prev-op (proof-to-gentzen-translation-aux
+		      op avar-to-gentzen-avar))
+	    (prev-arg (proof-to-gentzen-translation-aux
+		       arg avar-to-gentzen-avar)))
        (make-proof-in-imp-elim-form prev-op prev-arg)))
     ((proof-in-impnc-intro-form)
      (let* ((avar (proof-in-impnc-intro-form-to-avar proof))
-	    (u (avar-to-goedel-gentzen-avar avar))
+	    (u (avar-to-gentzen-avar avar))
 	    (kernel (proof-in-impnc-intro-form-to-kernel proof)))
        (make-proof-in-impnc-intro-form
-	u (proof-to-goedel-gentzen-translation-aux
-	   kernel avar-to-goedel-gentzen-avar))))
+	u (proof-to-gentzen-translation-aux
+	   kernel avar-to-gentzen-avar))))
     ((proof-in-impnc-elim-form)
      (let* ((op (proof-in-impnc-elim-form-to-op proof))
 	    (arg (proof-in-impnc-elim-form-to-arg proof))
-	    (prev-op (proof-to-goedel-gentzen-translation-aux
-		      op avar-to-goedel-gentzen-avar))
-	    (prev-arg (proof-to-goedel-gentzen-translation-aux
-		       arg avar-to-goedel-gentzen-avar)))
+	    (prev-op (proof-to-gentzen-translation-aux
+		      op avar-to-gentzen-avar))
+	    (prev-arg (proof-to-gentzen-translation-aux
+		       arg avar-to-gentzen-avar)))
        (make-proof-in-impnc-elim-form prev-op prev-arg)))
     ((proof-in-and-intro-form)
      (make-proof-in-and-intro-form
-      (proof-to-goedel-gentzen-translation-aux
+      (proof-to-gentzen-translation-aux
        (proof-in-and-intro-form-to-left proof)
-       avar-to-goedel-gentzen-avar)
-      (proof-to-goedel-gentzen-translation-aux
+       avar-to-gentzen-avar)
+      (proof-to-gentzen-translation-aux
        (proof-in-and-intro-form-to-right proof)
-       avar-to-goedel-gentzen-avar)))
+       avar-to-gentzen-avar)))
     ((proof-in-and-elim-left-form)
      (make-proof-in-and-elim-left-form
-      (proof-to-goedel-gentzen-translation-aux
+      (proof-to-gentzen-translation-aux
        (proof-in-and-elim-left-form-to-kernel proof)
-       avar-to-goedel-gentzen-avar)))
+       avar-to-gentzen-avar)))
     ((proof-in-and-elim-right-form)
      (make-proof-in-and-elim-right-form
-      (proof-to-goedel-gentzen-translation-aux
+      (proof-to-gentzen-translation-aux
        (proof-in-and-elim-right-form-to-kernel proof)
-       avar-to-goedel-gentzen-avar)))
+       avar-to-gentzen-avar)))
     ((proof-in-all-intro-form)
      (let* ((var (proof-in-all-intro-form-to-var proof))
 	    (kernel (proof-in-all-intro-form-to-kernel proof)))
        (make-proof-in-all-intro-form
-	var (proof-to-goedel-gentzen-translation-aux
-	     kernel avar-to-goedel-gentzen-avar))))
+	var (proof-to-gentzen-translation-aux
+	     kernel avar-to-gentzen-avar))))
     ((proof-in-all-elim-form)
      (let ((op (proof-in-all-elim-form-to-op proof))
 	   (arg (proof-in-all-elim-form-to-arg proof)))
        (make-proof-in-all-elim-form
-	(proof-to-goedel-gentzen-translation-aux
-	 op avar-to-goedel-gentzen-avar)
+	(proof-to-gentzen-translation-aux
+	 op avar-to-gentzen-avar)
 	arg)))
     ((proof-in-allnc-intro-form)
      (let* ((var (proof-in-allnc-intro-form-to-var proof))
 	    (kernel (proof-in-allnc-intro-form-to-kernel proof)))
        (make-proof-in-allnc-intro-form
-	var (proof-to-goedel-gentzen-translation-aux
-	     kernel avar-to-goedel-gentzen-avar))))
+	var (proof-to-gentzen-translation-aux
+	     kernel avar-to-gentzen-avar))))
     ((proof-in-allnc-elim-form)
      (let ((op (proof-in-allnc-elim-form-to-op proof))
 	   (arg (proof-in-allnc-elim-form-to-arg proof)))
        (make-proof-in-allnc-elim-form
-	(proof-to-goedel-gentzen-translation-aux
-	 op avar-to-goedel-gentzen-avar)
+	(proof-to-gentzen-translation-aux
+	 op avar-to-gentzen-avar)
 	arg)))
-    (else (myerror "proof-to-goedel-gentzen-translation-aux"
+    (else (myerror "proof-to-gentzen-translation-aux"
 		   "proof tag expected" (tag proof)))))
 
-;; Notice that the Goedel-Gentzen translation double negates every
+;; Notice that the Gentzen translation double negates every
 ;; atom, and hence may produce triple negations.  However, we can
 ;; systematically replace triple negations by single ones.
 
@@ -10341,26 +10341,26 @@
 	     "formula-to-rm-triple-negations-log-proof2" "unexpected formula"
 	     formula)))))
 
-;; Now we can refine the Goedel-Gentzen translation accordingly.
+;; Now we can refine the Gentzen translation accordingly.
 
-(define (proof-to-reduced-goedel-gentzen-translation proof)
-  (let* ((avar-to-goedel-gentzen-avar
+(define (proof-to-reduced-gentzen-translation proof)
+  (let* ((avar-to-gentzen-avar
 	  (let ((assoc-list '()))
 	    (lambda (avar)
 	      (let ((info (assoc-wrt avar=? avar assoc-list)))
 		(if info
 		    (cadr info)
 		    (let ((new-avar (formula-to-new-avar
-				     (formula-to-goedel-gentzen-translation
+				     (formula-to-gentzen-translation
 				      (avar-to-formula avar)))))
 		      (set! assoc-list (cons (list avar new-avar) assoc-list))
 		      new-avar))))))
-	 (proof-gg (proof-to-goedel-gentzen-translation-aux
-		    proof avar-to-goedel-gentzen-avar))
-	 (formula-gg (proof-to-formula proof-gg))
-	 (proof1 ;of formula-gg -> formula-gg*
-	  (formula-to-rm-triple-negations-log-proof1 formula-gg)))
-    (make-proof-in-imp-elim-form proof1 proof-gg)))
+	 (proof-g (proof-to-gentzen-translation-aux
+		    proof avar-to-gentzen-avar))
+	 (formula-g (proof-to-formula proof-g))
+	 (proof1 ;of formula-g -> formula-g*
+	  (formula-to-rm-triple-negations-log-proof1 formula-g)))
+    (make-proof-in-imp-elim-form proof1 proof-g)))
 
 ;; 10-7. Existence formulas
 ;; ========================
