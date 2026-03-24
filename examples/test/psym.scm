@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(exload "test/names.scm") 
+(exload "test/names.scm")
 
 (define testidpcs
   (list
