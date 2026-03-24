@@ -1,4 +1,4 @@
-;; 2026-02-25.  axiom.scm
+;; 2026-03-22.  axiom.scm
 
 ;; 8. Assumption variables and axioms
 ;; ==================================
@@ -202,7 +202,11 @@
 			   (first-args (rdc args)))
 		      (map term-in-var-form-to-var first-args))))
 	      (formula-to-free inst-formula))))
+    ;; (apply mk-all (append free (list inst-formula)))))
     ;; (apply mk-allnc (append free (list inst-formula)))))
+    ;; (apply (if (or nc-aconst? (for-each t-deg-zero? (map var-to-t-deg free)))
+    ;; 	       mk-all mk-allnc)
+    ;; 	   (append free (list inst-formula)))))
     (apply (if nc-aconst? mk-all mk-allnc)
 	   (append free (list inst-formula)))))
 
@@ -2486,8 +2490,12 @@
 		      (else (myerror "and-ex-fla-to-shortened-fla"
 				     "unexpected formula" fla))))))
 	       (apply
-		(if nc-coidpc? mk-all mk-allnc)
-		;; mk-allnc ;was mk-all
+		;; (if (or nc-coidpc?
+		;; 	(for-each t-deg-zero? (map var-to-t-deg vars)))
+		;;     mk-all mk-allnc)
+		;; (if nc-coidpc? mk-all mk-allnc)
+		;; mk-allnc
+		mk-all
 		(append
 		 vars (list (make-imp
 			     (apply make-predicate-formula
@@ -2562,8 +2570,9 @@
 				(myerror "ord, orl or ornc form expected"
 					 disj)))))
 		   (apply
-		    (if nc-coidpc? mk-all mk-allnc)
-		    ;; mk-allnc ;was mk-all
+		    ;; (if nc-coidpc? mk-all mk-allnc)
+		    ;; mk-allnc
+		    mk-all
 		    (append vars (list (make-imp right-disjunct str-concl))))))
 	       prelim-subst-sorted-shortened-coclauses))
 	 (uninst-gfp-formulas
