@@ -1,12 +1,84 @@
-Done in dev branch 2026-03-08
+Done in dev branch 2026-03-24
+
+In src/psym.scm
+
+In term-to-unfolded-totality-formula in case (arrow-form? type) make-allnc
+replaced by make-all
+
+In src/axiom.scm
+
+In imp-formulas-to-uninst-gfp-formulas-etc nc-coidpc? replaced by
+(or nc-coidpc?(for-each t-deg-zero? (map var-to-t-deg vars))).  Taken back.
+mk-all used now.  Taken back.  Again mk-allnc.  Taken back.  Now
+In aconst-to-formula at the end
+(apply (if nc-aconst? mk-all mk-allnc) (append free (list inst-formula)))
 
 In src/proof.scm
 
+unfold-total-variables and fold-total-variables rewritten:
+
+(unfold-total-variables expr . vars) removes quantification over total
+variables x in expr by an expr with quantification over general
+variables x^.  vars are total variables to be replaced by their
+general from.  This replacement has to be done everywhere, and hence
+the first argument can be a variable, a term, a formula or a cterm.
+fold-total-variables applied to A' returns A.
+
+Assume that A is folded, in the sense that quantification is over
+total variables only.  Let A' be the result of unfolding A:
+
+all x B(x) unfolds to all x^(T x^ -> B'(x^))
+allnc x B(x) unfolds to all x^(Tnc x^ -> B'(x^))
+exdt x B(x) unfolds to exr x^(T x^ andd B'(x^))
+exlt x B(x) unfolds to exr x^(T x^ andl B'(x^))
+exrt x B(x) unfolds to exr x^(Tnc x^ andr B'(x^))
+exnct x B(x) unfolds to exr x^(Tnc x^ andnc B'(x^))
+ex x B(x) unfolds to ex x^(Tnc x^ & B'(x^))
+
 goedel-gentzen replaced by gentzen.
+
+In pconst-to-totality-proof make-proof-in-allnc-intro-form replaced
+by make-proof-in-all-intro-form
+
+In src/pproof.scm
+
+In set-totality-goal and set-unfolded-totality-goal mk-and replaced by
+mk-andd
+
+In src/ets.scm
+
+In eqd-compat-proof and eqd-compat-rev-proof mk-proof-in-nc-intro-form
+replaced by mk-proof-in-intro-form.  Taken back.  It caused an error
+in nat.scm at ExBNatElim
+
+In src/prop.scm
+
+In (prop) in case no proof is found (newline) inserted.
+
+In lib/nat.scm
+
+allnc replaced by all in EfEqPNat EfCoEqPNat EqPNatRefl EqPNatSym
+EqPNatToTotalLeft EqPNatToTotalRight
 
 In src/log.txt
 
 Typo corrected.
+
+In examples/test/names.scm
+
+EvenNc added.
+
+In examples/test/typ.scm etc
+
+(exload test/file.scm) instead of (load test/file.scm)
+
+In examples/test/pconst.scm
+
+Variable names ns xs replaced by nl xl
+
+In examples/test/formula.scm
+
+Variable names ns xs replaced by nl xl
 
 In doc/ref.tex
 
