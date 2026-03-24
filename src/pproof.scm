@@ -1,4 +1,4 @@
-;; 2026-02-25.  pproof.scm
+;; 2026-03-20.  pproof.scm
 
 ;; 11. Partial proofs
 ;; ==================
@@ -386,7 +386,7 @@
 	 (terms (map make-term-in-const-form pconsts))
 	 (totality-formulas (map term-to-totality-formula terms))
 	 (renamed-totality-formulas (map rename-variables totality-formulas)))
-    (set-goal (apply mk-and renamed-totality-formulas))))
+    (set-goal (apply mk-andd renamed-totality-formulas))))
 
 (define (set-unfolded-totality-goal . pconst-names)
   (let* ((pconsts (map pconst-name-to-pconst pconst-names))
@@ -395,7 +395,7 @@
 	  (map term-to-unfolded-totality-formula terms))
 	 (renamed-unfolded-totality-formulas
 	  (map rename-variables unfolded-totality-formulas)))
-    (set-goal (apply mk-and renamed-unfolded-totality-formulas))))
+    (set-goal (apply mk-andd renamed-unfolded-totality-formulas))))
 
 ;; We initially supply our axioms as theorems, and also
 ;; AtomTrue: all boole(boole -> boole=True)
