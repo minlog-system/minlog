@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(load "names.scm")
+(exload "test/names.scm")
 
 ; 7. Formulas and comprehension terms
 ; ===================================
@@ -53,8 +53,6 @@
 	    (for-each pp (map make-term-in-var-form (formula-to-free fla))))
 	  testformulas)
 
-
-
 (for-each (lambda (fla) (for-each pp (formula-to-tvars fla))) testformulas)
 
 ;; Tests for totality-predicate?
@@ -77,7 +75,7 @@
 
 ;; Tests for unfold-totality
 
-(add-var-name "ns" (py "list nat"))
+(add-var-name "nl" (py "list nat"))
 
 (pp (unfold-totality (pf "Total x^")))
 ;; Total x^
@@ -85,33 +83,33 @@
 (pp (unfold-totality (pf "Total n^")))
 ;; TotalNat n^
 
-(pp (rename-variables (unfold-totality (pf "Total xs^"))))
-;; (RTotalList (cterm (x^) Total x^))xs^
+(pp (rename-variables (unfold-totality (pf "Total xl^"))))
+;; (RTotalList (cterm (x^) Total x^))xl^
 
-(pp (rename-variables (unfold-totality (pf "TotalList xs^"))))
-;; (RTotalList (cterm (x^) Total x^))xs^
+(pp (rename-variables (unfold-totality (pf "TotalList xl^"))))
+;; (RTotalList (cterm (x^) Total x^))xl^
 
-(pp (rename-variables (unfold-totality (pf "Total ns^"))))
-;; (RTotalList (cterm (n^) TotalNat n^))ns^
+(pp (rename-variables (unfold-totality (pf "Total nl^"))))
+;; (RTotalList (cterm (n^) TotalNat n^))nl^
 
-(pp (rename-variables (unfold-totality (pf "TotalList ns^"))))
-;; (RTotalList (cterm (n^) TotalNat n^))ns^
+(pp (rename-variables (unfold-totality (pf "TotalList nl^"))))
+;; (RTotalList (cterm (n^) TotalNat n^))nl^
 
 ;; unfold-totality is needed when normalizing proofs with elim for
 ;; totality.
 
-(pp (nbe-formula-to-type (pf "(RTotalList (cterm (x^) T)) xs^")))
+(pp (nbe-formula-to-type (pf "(RTotalList (cterm (x^) T)) xl^")))
 ;; nbeRTotalList alpha atomic
 
-(pp (nbe-formula-to-type (pf "Total xs^"))) ;prop
+(pp (nbe-formula-to-type (pf "Total xl^"))) ;prop
 ;; should be (nbeTotalList alpha)
 
-(pp (nbe-formula-to-type (pf "TotalList ns^")))
+(pp (nbe-formula-to-type (pf "TotalList nl^")))
 ;; nbeTotalList nat
 
-(pp (nbe-formula-to-type (pf "Total ns^"))) ;prop
+(pp (nbe-formula-to-type (pf "Total nl^"))) ;prop
 
-(remove-var-name "ns")
+(remove-var-name "nl")
 
 ;; Tests for formula-substitute
 
