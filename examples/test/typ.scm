@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(load "names.scm")
+(exload "test/names.scm")
 
 ;; 1. Preliminaries
 ;; ================
