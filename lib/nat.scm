@@ -1,4 +1,4 @@
-;; 2026-03-03,  nat.scm
+;; 2026-03-21.  nat.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -426,7 +426,7 @@
 (save "TotalNatMRRefl")
 
 ;; EfEqPNat
-(set-goal "allnc n^1,n^2(F -> EqPNat n^1 n^2)")
+(set-goal "all n^1,n^2(F -> EqPNat n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (simp (pf "n^1 eqd 0"))
 (simp (pf "n^2 eqd 0"))
@@ -440,7 +440,7 @@
 (save "EfEqPNat")
 
 ;; EfCoEqPNat
-(set-goal "allnc n^1,n^2(F -> CoEqPNat n^1 n^2)")
+(set-goal "all n^1,n^2(F -> CoEqPNat n^1 n^2)")
 (assume "n^1" "n^2" "Absurd")
 (coind "Absurd")
 (assume "n^3" "n^4" "Useless")
@@ -466,7 +466,7 @@
 ;; 0
 
 ;; EqPNatRefl
-(set-goal "allnc n^(TotalNat n^ -> EqPNat n^ n^)")
+(set-goal "all n^(TotalNat n^ -> EqPNat n^ n^)")
 (assume "n^" "Tn")
 (elim "Tn")
 (use "EqPNatZero")
@@ -482,7 +482,7 @@
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatSym
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> EqPNat n^2 n^1)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> EqPNat n^2 n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 (use "EqPNatZero")
@@ -499,7 +499,7 @@
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
 ;; EqPNatToTotalLeft
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^1)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^1)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
@@ -517,9 +517,8 @@
 (pp neterm)
 ;; [n](Rec nat=>nat)n Zero([n0]Succ)
 
-
 ;; EqPNatToTotalRight
-(set-goal "allnc n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^2)")
+(set-goal "all n^1,n^2(EqPNat n^1 n^2 -> TotalNat n^2)")
 (assume "n^1" "n^2" "EqPn1n2")
 (elim "EqPn1n2")
 ;; 3,4
