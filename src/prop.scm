@@ -216,8 +216,10 @@
 		  (begin (display "  The active goal now is") (newline)
 			 (display-num-goal
 			  (car (pproof-state-to-num-goals)))))))
-	   (display-comment
-	    "Not provable in classical propositional logic"))))))))
+	   (begin
+	     (display-comment
+	      "Not provable in classical propositional logic.")
+	     (if COMMENT-FLAG (newline))))))))))
 
 (define (prop-m-intern num-goals proof maxgoal)
   (let* ((num-goal (car num-goals))
