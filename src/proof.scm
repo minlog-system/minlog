@@ -1,4 +1,4 @@
-;; 2026-03-08.  proof.scm
+;; 2026-03-19.  proof.scm
 
 ;; 10. Proofs
 ;; ==========
@@ -12029,13 +12029,13 @@
 ;; Assume that A is folded, in the sense that quantification is over
 ;; total variables only.  Let A' be the result of unfolding A:
 
-;; all x B(x) unfolds to allnc x^(T x^ -> B'(x^))
-;; allnc x B(x) unfolds to allnc x^(T x^ --> B'(x^))
-;; exd x B(x) unfolds to exr x^(T x^ andd B'(x^))
-;; exl x B(x) unfolds to exr x^(T x^ andl B'(x^))
-;; exr x B(x) unfolds to exr x^(T x^ andr B'(x^))
-;; exnc x B(x) unfolds to exr x^(T x^ andnc B'(x^))
-;; ex x B(x) unfolds to exr x^(T x^ & B'(x^))
+;; all x B(x) unfolds to all x^(T x^ -> B'(x^))
+;; allnc x B(x) unfolds to all x^(Tnc x^ -> B'(x^))
+;; exdt x B(x) unfolds to exr x^(T x^ andd B'(x^))
+;; exlt x B(x) unfolds to exr x^(T x^ andl B'(x^))
+;; exrt x B(x) unfolds to exr x^(Tnc x^ andr B'(x^))
+;; exnct x B(x) unfolds to exr x^(Tnc x^ andnc B'(x^))
+;; ex x B(x) unfolds to ex x^(Tnc x^ & B'(x^))
 
 ;; unfold-total-variables applied to A returns A'.  The total variables
 ;; x to be replaced by x^ are optional arguments.  This replacement has
@@ -12059,8 +12059,8 @@
    ((term-in-abst-form? expr)
     (let ((var (term-in-abst-form-to-var expr))
 	  (kernel (term-in-abst-form-to-kernel expr)))
-      (make-term-in-abst-form (apply unfold-total-variables var vars)
-			      (apply unfold-total-variables kernel vars))))
+      (make-term-in-abst-form
+       var (apply unfold-total-variables kernel (remove var vars)))))
    ((term-in-app-form? expr)
     (let ((op (term-in-app-form-to-op expr))
 	  (arg (term-in-app-form-to-arg expr)))
@@ -12106,25 +12106,35 @@
 	   (totality-fla
 	    (term-to-totality-formula (make-term-in-var-form partial-var)))
 	   (totalnc-fla
-	    (term-to-totalnc-formula (make-term-in-var-form partial-var)))
-	   (unfolded-kernel
-	    (apply unfold-total-variables kernel var vars)))
+	    (term-to-totalnc-formula (make-term-in-var-form partial-var))))
       (cond
        ((all-form? expr)
 	(if (t-deg-one? (var-to-t-deg var))
-	    (make-all partial-var (make-imp totality-fla unfolded-kernel))
+	    (make-all partial-var
+		      (make-imp
+		       (if (formula-of-nulltype? kernel)
+			   totalnc-fla
+			   totality-fla)
+		       (apply unfold-total-variables kernel var vars)))
 	    (make-all var (apply unfold-total-variables kernel vars))))
        ((allnc-form? expr)
 	(if (t-deg-one? (var-to-t-deg var))
-	    (make-all partial-var (make-imp totalnc-fla unfolded-kernel))
+	    (make-all partial-var
+		      (make-imp
+		       totalnc-fla
+		       (apply unfold-total-variables kernel var vars)))
 	    (make-all var (apply unfold-total-variables kernel vars))))
        ((exdt-form? expr)
-	(make-exr partial-var (make-andd totality-fla unfolded-kernel)))
+	(make-exr partial-var
+		  (make-andd totality-fla
+			     (apply unfold-total-variables kernel var vars))))
        ((exlt-form? expr)
 	(if (t-deg-one? (var-to-t-deg var))
 	    (if (formula-of-nulltype? kernel)
 		(make-exr
-		 partial-var (make-andl totality-fla unfolded-kernel))
+		 partial-var
+		 (make-andl totality-fla
+			    (apply unfold-total-variables kernel var vars)))
 		(myerror "unfold-total-variables" "n.c. formula expected"
 			 kernel))
 	    (myerror "unfold-total-variables" "total variable expected in"
@@ -12134,20 +12144,28 @@
 	    (if (formula-of-nulltype? kernel)
 		(myerror "unfold-total-variables" "c.r. formula expected"
 			 kernel)
-		(make-exr partial-var (make-andr totalnc-fla unfolded-kernel)))
+		(make-exr
+		 partial-var
+		 (make-andr totalnc-fla
+			    (apply unfold-total-variables kernel var vars))))
 	    (myerror "unfold-total-variables" "total variable expected in"
 		     expr)))
        ((exnct-form? expr)
 	(if (t-deg-one? (var-to-t-deg var))
 	    (if (formula-of-nulltype? kernel)
-		(make-exnc partial-var (make-andnc totalnc-fla unfolded-kernel))
+		(make-exnc
+		 partial-var
+		 (make-andnc totalnc-fla
+			     (apply unfold-total-variables kernel var vars)))
 		(myerror "unfold-total-variables" "n.c. formula expected"
 			 kernel))
 	    (myerror "unfold-total-variables" "total variable expected in"
 		     expr)))
        ((ex-form? expr)
-	(make-ex var (apply unfold-total-variables  vars)))
-;;	(make-exr partial-var (make-and totality-fla unfolded-kernel)))
+	(make-ex partial-var
+		 (make-and
+		  totalnc-fla
+		  (apply unfold-total-variables kernel var vars))))
        ((or (exca-form? expr)
 	    (excl-form? expr)
 	    (excu-form? expr))
@@ -12199,19 +12217,45 @@
 		  "variable, term, formula or cterm expected"
 		  expr))))
 
-;; Tests
-;; (pp (unfold-total-variables (pf "all boole (Pvar boole)boole")))
-;; all boole^(TotalBoole boole^ -> (Pvar boole)boole^)
-;; (pp (unfold-total-variables (pf "allnc boole (Pvar boole)boole")))
-;; all boole^(TotalBooleNc boole^ -> (Pvar boole)boole^)
-;; (pp (unfold-total-variables (pf "exd boole (Pvar boole)boole")))
-;; exr boole^(TotalBoole boole^ andd (Pvar boole)boole^)
-;; (pp (unfold-total-variables (pf "exl boole (Pvar boole)^ boole")))
-;; exr boole^(TotalBoole boole^ andl (Pvar boole)^ boole^)
-;; (pp (unfold-total-variables (pf "exr boole (Pvar boole)boole")))
-;; exr boole^(TotalBooleNc boole^ andr (Pvar boole)boole^)
-;; (pp (unfold-total-variables (pf "exnc boole (Pvar boole)^ boole")))
-;; exnc boole^(TotalBooleNc boole^ andnc (Pvar boole)^ boole^)
+#|
+(add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
+	 '("Even 0" "InitEven")
+	 '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
+
+(add-ids (list (list "EvenNc" (make-arity (py "nat"))))
+	 '("EvenNc 0" "InitEvenNc")
+'("all n^(EvenNc n^ -> EvenNc(n^ +2))" "GenEvenNc"))
+|#
+
+;; (var-to-string (apply unfold-total-variables (pv "n") (list (pv "n")))) ;"n^"
+;; (pp (apply unfold-total-variables (pt "n") (list (pv "n")))) ;"n^"
+;; (pp (apply unfold-total-variables (pt "[n]ns n") (list (pv "n")))) ;[n]ns n
+;; (pp (unfold-total-variables (pf "all n Even n")))
+;; all n^(TotalNat n^ -> Even n^)
+;; (pp (unfold-total-variables (pf "all n EvenNc n")))
+;; all n^(TotalNatNc n^ -> EvenNc n^)
+;; (pp (unfold-total-variables (pf "allnc n Even n")))
+;; all n^(TotalNatNc n^ -> Even n^)
+;; (pp (unfold-total-variables (pf "allnc n EvenNc n")))
+;; all n^(TotalNatNc n^ -> EvenNc n^)  allnc not needed
+;; (pp (unfold-total-variables (pf "exd n Even n")))
+;; exr n^(TotalNat n^ andd Even n^)
+;; (pp (unfold-total-variables (pf "exl n EvenNc n")))
+;; exr n^(TotalNat n^ andl EvenNc n^)
+;; (pp (unfold-total-variables (pf "exr n Even n")))
+;; exr n^(TotalNatNc n^ andr Even n^)
+;; (pp (unfold-total-variables (pf "exnc n EvenNc n")))
+;; exnc n^(TotalNatNc n^ andnc EvenNc n^)
+;; (pp (unfold-total-variables (pf "ex n Even n")))
+;; ex n^(TotalNatNc n^ & Even n^)
+;; (pp (unfold-total-variables (pf "ex n EvenNc n")))
+;; ex n^(TotalNatNc n^ & EvenNc n^)
+
+;; (pp (formula-to-et-type (pf "ex n^(TotalNatNc n^ & Even n^)"))) ;nat@@nat
+;; (pp (formula-to-et-type (pf "ex n Even n"))) ;nat@@nat
+
+;; (pp (formula-to-et-type (pf "ex n^(TotalNatNc n^ & EvenNc n^)"))) ;nat
+;; (pp (formula-to-et-type (pf "ex n EvenNc n"))) ;nat
 
 (define (fold-total-variables expr . vars)
   (cond
@@ -12256,6 +12300,59 @@
 	     (map (lambda (x)
 		    (apply fold-total-variables x vars))
 		  (append alts rest)))))
+   ((quant-form? expr)
+    (let* ((quant (quant-form-to-quant expr))
+	   (var (car (quant-form-to-vars expr)))
+	   (kernel (quant-form-to-kernel expr))
+	   (total-var (list 'var
+			    (var-to-type var)
+			    (var-to-index var)
+			    t-deg-one
+			    (var-to-name var)))
+	   (totality-fla
+	    (term-to-totality-formula (make-term-in-var-form var)))
+	   (totalnc-fla
+	    (term-to-totalnc-formula (make-term-in-var-form var))))
+      (cond
+       ((and (all-form? expr)
+	     (imp-form? kernel)
+	     (formula=? (imp-form-to-premise kernel) totality-fla))
+	(make-all
+	 total-var
+	 (apply fold-total-variables (imp-form-to-conclusion kernel) var vars)))
+       ((and (exr-form? expr)
+	     (andd-form? kernel)
+	     (formula=? (andd-form-to-left kernel) totality-fla))
+	(make-exdt
+	 total-var
+	 (apply fold-total-variables (andd-form-to-right kernel) var vars)))
+       ((and (exr-form? expr)
+	     (andl-form? kernel)
+	     (formula=? (andl-form-to-left kernel) totality-fla))
+	(make-exlt
+	 total-var
+	 (apply fold-total-variables (andl-form-to-right kernel) var vars)))
+       ((and (exr-form? expr)
+	     (andr-form? kernel)
+	     (formula=? (andr-form-to-left kernel) totalnc-fla))
+	(make-exrt
+	 total-var
+	 (apply fold-total-variables (andr-form-to-right kernel) var vars)))
+       ((and (exnc-form? expr)
+	     (andnc-form? kernel)
+	     (formula=? (andnc-form-to-left kernel) totalnc-fla))
+	(make-exnct
+	 total-var
+	 (apply fold-total-variables (andnc-form-to-right kernel) var vars)))
+       ((and (ex-form? expr)
+	     (and-form? kernel)
+	     (formula=? (and-form-to-left kernel) totalnc-fla))
+	(make-ex
+	 total-var
+	 (apply fold-total-variables (and-form-to-right kernel) var vars)))
+       (else
+	(make-quant quant (list var)
+		    (apply fold-total-variables kernel vars))))))
    ((bicon-form? expr) ;to be done before inductively defined predicates
     (let ((bicon (bicon-form-to-bicon expr))
 	  (left (bicon-form-to-left expr))
@@ -12263,116 +12360,27 @@
       (make-bicon bicon
 		  (apply fold-total-variables left vars)
 		  (apply fold-total-variables right vars))))
-   ((quant-form? expr) ;to be done before inductively defined predicates
-    (let* ((quant (quant-form-to-quant expr))
-	   (var (car (quant-form-to-vars expr)))
-	   (kernel (quant-form-to-kernel expr))
-	   (total-var (if (t-deg-zero? (var-to-t-deg var))
-			  (make-var (var-to-type var)
-				    (var-to-index var)
-				    t-deg-one
-				    (var-to-name var))
-			  var))
-	   (totality-fla
-	    (term-to-totality-formula (make-term-in-var-form var)))
-	   (totalnc-fla
-	    (term-to-totalnc-formula (make-term-in-var-form var))))
-      (cond
-       ((and (all-allnc-form? expr)
-	     (imp-form? kernel)
-	     (t-deg-zero? (var-to-t-deg var))
-	     (formula=? (imp-form-to-premise kernel) totality-fla))
-	(make-all total-var (apply fold-total-variables
-				   (imp-form-to-conclusion kernel) var vars)))
-       ((and (all-allnc-form? expr)
-	     (imp-form? kernel)
-	     (t-deg-zero? (var-to-t-deg var))
-	     (formula=? (imp-form-to-premise kernel) totalnc-fla))
-	(make-allnc total-var (apply fold-total-variables
-				     (imp-form-to-conclusion kernel) var vars)))
-       ((all-form? expr)
-	(make-all var (apply fold-total-variables kernel vars)))
-       ((allnc-form? expr)
-	(make-allnc var (apply fold-total-variables kernel vars)))
-       ((and (exr-form? expr)
-	     (t-deg-zero? (var-to-t-deg var)))
-	(cond
-	 ((and (andd-form? kernel)
-	       (formula=? (andd-form-to-left kernel) totality-fla))
-	  (make-exdt total-var (apply fold-total-variables
-				      (andd-form-to-right kernel) var vars)))
-	 ((and (andl-form? kernel)
-	       (formula=? (andl-form-to-left kernel) totality-fla))
-	  (make-exlt total-var (apply fold-total-variables
-				      (andl-form-to-left kernel) var vars)))
-	 ((and (andr-form? kernel)
-	       (formula=? (andr-form-to-left kernel) totalnc-fla))
-	  (make-exrt total-var (apply fold-total-variables
-				      (andr-form-to-right kernel) var vars)))
-	 (else (make-exrt var (apply fold-total-variables kernel vars)))))
-       ((and (exnc-form? expr)
-	     (t-deg-zero? (var-to-t-deg var))
-	     (andnc-form? kernel)
-	     (formula=? (andnc-form-to-left kernel) totalnc-fla))
-	(make-exnct total-var (apply fold-total-variables
-				     (andnc-form-to-right kernel) var vars)))
-       ((and (exrt-form? expr)
-	     (t-deg-one? (var-to-t-deg var)))
-	(make-exrt var (apply fold-total-variables kernel vars)))
-       ((ex-form? expr)
-	(make-ex var (apply fold-total-variables kernel vars)))
-       ((or (exca-form? expr)
-	    (excl-form? expr)
-	    (excu-form? expr))
-	(myerror "fold-total-variables" "quantifier" quant
-		 "should be unfolded"))
-       (else (myerror "fold-total-variables" "quantifier expected" quant)))))
-   ((predicate-form? expr) ;not an inductively defined bicon or quant
+   ((predicate-form? expr)
     (let ((pred (predicate-form-to-predicate expr))
 	  (args (predicate-form-to-args expr)))
-      (cond
-       ((or (pvar-form? pred) (predconst-form? pred))
-	(apply make-predicate-formula
-	       pred (map (lambda (arg)
-			   (apply fold-total-variables arg vars))
-			 args)))
-       ((idpredconst-form? pred)
-	(let* ((name (idpredconst-to-name pred))
-	       (types (idpredconst-to-types pred))
-	       (cterms (idpredconst-to-cterms pred))
-	       (idpc (make-idpredconst
-		      name types
-		      (map (lambda (cterm)
-			     (apply fold-total-variables cterm vars))
-			   cterms))))
-	  (apply make-predicate-formula
-		 idpc (map (lambda (arg)
-			     (apply fold-total-variables arg vars))
-			   args))))
-       (else (myerror "fold-total-variables" "predicate expected" pred)))))
-   ((predicate-form? expr) ;not an inductively defined bicon or quant
-    (let ((pred (predicate-form-to-predicate expr))
-	  (args (predicate-form-to-args expr)))
-      (cond
-       ((or (pvar-form? pred) (predconst-form? pred))
-	(apply make-predicate-formula
-	       pred (map (lambda (arg)
-			   (apply unfold-total-variables arg vars))
-			 args)))
-       ((idpredconst-form? pred)
-	(let* ((name (idpredconst-to-name pred))
-	       (types (idpredconst-to-types pred))
-	       (cterms (idpredconst-to-cterms pred))
-	       (idpc (make-idpredconst
-		      name types
-		      (map (lambda (cterm)
-			     (apply unfold-total-variables cterm vars))
-			   cterms))))
-	  (apply make-predicate-formula
-		 idpc (map (lambda (arg)
-			     (apply unfold-total-variables arg vars))
-			   args))))
-       (else (myerror "unfold-total-variables" "predicate expected" pred)))))
+      (if
+       (idpredconst-form? pred)
+       (let* ((name (idpredconst-to-name pred))
+	      (types (idpredconst-to-types pred))
+	      (cterms (idpredconst-to-cterms pred))
+	      (idpc (make-idpredconst
+		     name types
+		     (map (lambda (cterm)
+			    (apply fold-total-variables cterm vars))
+			  cterms))))
+	 (apply make-predicate-formula
+		idpc
+		(map (lambda (arg) (apply fold-total-variables arg vars))
+		     args)))
+       ;; else, i.e., (or (pvar-form? pred) (predconst-form? pred))
+       (apply make-predicate-formula
+	      pred (map (lambda (arg) (apply fold-total-variables arg vars))
+			args)))))
    ((atom-form? expr)
     (let ((kernel (atom-form-to-kernel expr)))
       (make-atomic-formula (apply fold-total-variables kernel vars))))
@@ -12386,6 +12394,392 @@
    (else (myerror "fold-total-variables"
 		  "variable, term, formula or cterm expected"
 		  expr))))
+
+;; Test of fold-total-variables.  Examples where folding happens:
+
+;; (pp (fold-total-variables (pf "all n^(TotalNat n^ -> Even n^)")))
+;; all n Even n
+;; (pp (fold-total-variables (pf "all n^(TotalNat n^ -> EvenNc n^)")))
+;; all n EvenNc n
+;; (pp (fold-total-variables (pf "exr n^(TotalNat n^ andd Even n^)")))
+;; exd n Even n
+;; (pp (fold-total-variables (pf "exr n^(TotalNat n^ andl EvenNc n^)")))
+;; exl n EvenNc n
+;; (pp (fold-total-variables (pf "exr n^(TotalNatNc n^ andr Even n^)")))
+;; exr n Even n
+;; (pp (fold-total-variables (pf "exnc n^(TotalNatNc n^ andnc EvenNc n^)")))
+;; exnc n EvenNc n
+;; (pp (fold-total-variables (pf "ex n^(TotalNatNc n^ & Even n^)")))
+;; ex n Even n
+;; (pp (fold-total-variables (pf "ex n^(TotalNatNc n^ & EvenNc n^)")))
+;; ex n EvenNc n
+
+;; Example where folding should not occur:
+
+;; (pp (fold-total-variables (pf "all n^(TotalNatNc n^ -> Even n^)")))
+;; all n^(TotalNatNc n^ -> Even n^)
+
+;; Code discarded 2026-03-19
+;; Assume that A is folded, in the sense that quantification is over
+;; total variables only.  Let A' be the result of unfolding A:
+
+;; all x B(x) unfolds to allnc x^(T x^ -> B'(x^))
+;; allnc x B(x) unfolds to allnc x^(T x^ --> B'(x^))
+;; exd x B(x) unfolds to exr x^(T x^ andd B'(x^))
+;; exl x B(x) unfolds to exr x^(T x^ andl B'(x^))
+;; exr x B(x) unfolds to exr x^(T x^ andr B'(x^))
+;; exnc x B(x) unfolds to exr x^(T x^ andnc B'(x^))
+;; ex x B(x) unfolds to exr x^(T x^ & B'(x^))
+
+;; unfold-total-variables applied to A returns A'.  The total variables
+;; x to be replaced by x^ are optional arguments.  This replacement has
+;; to be done everywhere, and hence the first argument can be a
+;; variable, a term, a formula or a cterm.  fold-total-variables
+;; applied to A' returns A.
+
+;; (define (unfold-total-variables expr . vars)
+;;   (cond
+;;    ((var-form? expr)
+;;     (if (member expr vars)
+;; 	(make-var (var-to-type expr)
+;; 		  (var-to-index expr)
+;; 		  t-deg-zero
+;; 		  (var-to-name expr))
+;; 	expr))
+;;    ((term-in-var-form? expr)
+;;     (let ((var (term-in-var-form-to-var expr)))
+;;       (make-term-in-var-form (apply unfold-total-variables var vars))))
+;;    ((term-in-const-form? expr) expr)
+;;    ((term-in-abst-form? expr)
+;;     (let ((var (term-in-abst-form-to-var expr))
+;; 	  (kernel (term-in-abst-form-to-kernel expr)))
+;;       (make-term-in-abst-form (apply unfold-total-variables var vars)
+;; 			      (apply unfold-total-variables kernel vars))))
+;;    ((term-in-app-form? expr)
+;;     (let ((op (term-in-app-form-to-op expr))
+;; 	  (arg (term-in-app-form-to-arg expr)))
+;;       (make-term-in-app-form (apply unfold-total-variables op vars)
+;; 			     (apply unfold-total-variables arg vars))))
+;;    ((term-in-pair-form? expr)
+;;     (let ((left (term-in-pair-form-to-left expr))
+;; 	  (right (term-in-pair-form-to-right expr)))
+;;       (make-term-in-pair-form (apply unfold-total-variables left vars)
+;; 			      (apply unfold-total-variables right vars))))
+;;    ((term-in-lcomp-form? expr)
+;;     (let ((kernel (term-in-lcomp-form-to-kernel expr)))
+;;       (make-term-in-lcomp-form (apply unfold-total-variables kernel vars))))
+;;    ((term-in-rcomp-form? expr)
+;;     (let ((kernel (term-in-rcomp-form-to-kernel expr)))
+;;       (make-term-in-rcomp-form (apply unfold-total-variables kernel vars))))
+;;    ((term-in-if-form? expr)
+;;     (let ((test (term-in-if-form-to-test expr))
+;; 	  (alts (term-in-if-form-to-alts expr))
+;; 	  (rest (term-in-if-form-to-rest expr)))
+;;       (apply make-term-in-if-form
+;; 	     (apply unfold-total-variables test vars)
+;; 	     (map (lambda (x)
+;; 		    (apply unfold-total-variables x vars))
+;; 		  (append alts rest)))))
+;;    ((bicon-form? expr) ;to be done before inductively defined predicates
+;;     (let ((bicon (bicon-form-to-bicon expr))
+;; 	  (left (bicon-form-to-left expr))
+;; 	  (right (bicon-form-to-right expr)))
+;;       (make-bicon bicon
+;; 		  (apply unfold-total-variables left vars)
+;; 		  (apply unfold-total-variables right vars))))
+;;    ((quant-form? expr) ;to be done before inductively defined predicates
+;;     (let* ((quant (quant-form-to-quant expr))
+;; 	   (var (car (quant-form-to-vars expr)))
+;; 	   (kernel (quant-form-to-kernel expr))
+;; 	   (partial-var (if (t-deg-one? (var-to-t-deg var))
+;; 			    (make-var (var-to-type var)
+;; 				      (var-to-index var)
+;; 				      t-deg-zero
+;; 				      (var-to-name var))
+;; 			    var))
+;; 	   (totality-fla
+;; 	    (term-to-totality-formula (make-term-in-var-form partial-var)))
+;; 	   (totalnc-fla
+;; 	    (term-to-totalnc-formula (make-term-in-var-form partial-var)))
+;; 	   (unfolded-kernel
+;; 	    (apply unfold-total-variables kernel var vars)))
+;;       (cond
+;;        ((all-form? expr)
+;; 	(if (t-deg-one? (var-to-t-deg var))
+;; 	    (make-all partial-var (make-imp totality-fla unfolded-kernel))
+;; 	    (make-all var (apply unfold-total-variables kernel vars))))
+;;        ((allnc-form? expr)
+;; 	(if (t-deg-one? (var-to-t-deg var))
+;; 	    (make-all partial-var (make-imp totalnc-fla unfolded-kernel))
+;; 	    (make-all var (apply unfold-total-variables kernel vars))))
+;;        ((exdt-form? expr)
+;; 	(make-exr partial-var (make-andd totality-fla unfolded-kernel)))
+;;        ((exlt-form? expr)
+;; 	(if (t-deg-one? (var-to-t-deg var))
+;; 	    (if (formula-of-nulltype? kernel)
+;; 		(make-exr
+;; 		 partial-var (make-andl totality-fla unfolded-kernel))
+;; 		(myerror "unfold-total-variables" "n.c. formula expected"
+;; 			 kernel))
+;; 	    (myerror "unfold-total-variables" "total variable expected in"
+;; 		     expr)))
+;;        ((exrt-form? expr)
+;; 	(if (t-deg-one? (var-to-t-deg var))
+;; 	    (if (formula-of-nulltype? kernel)
+;; 		(myerror "unfold-total-variables" "c.r. formula expected"
+;; 			 kernel)
+;; 		(make-exr partial-var (make-andr totalnc-fla unfolded-kernel)))
+;; 	    (myerror "unfold-total-variables" "total variable expected in"
+;; 		     expr)))
+;;        ((exnct-form? expr)
+;; 	(if (t-deg-one? (var-to-t-deg var))
+;; 	    (if (formula-of-nulltype? kernel)
+;; 		(make-exnc partial-var (make-andnc totalnc-fla unfolded-kernel))
+;; 		(myerror "unfold-total-variables" "n.c. formula expected"
+;; 			 kernel))
+;; 	    (myerror "unfold-total-variables" "total variable expected in"
+;; 		     expr)))
+;;        ((ex-form? expr)
+;; 	(make-ex var (apply unfold-total-variables  vars)))
+;; ;;	(make-exr partial-var (make-and totality-fla unfolded-kernel)))
+;;        ((or (exca-form? expr)
+;; 	    (excl-form? expr)
+;; 	    (excu-form? expr))
+;; 	(myerror "unfold-total-variables" "quantifier" quant
+;; 		 "should be unfolded"))
+;;        ((or (exd-form? expr)
+;; 	    (exl-form? expr)
+;; 	    (exr-form? expr)
+;; 	    (exnc-form? expr))
+;; 	(myerror "unfold-total-variables" "total quantified variable expected"
+;; 		 expr))
+;; 	(else
+;; 	 (myerror "unfold-total-variables" "quantifier expected" quant)))))
+;;    ((predicate-form? expr) ;not an inductively defined bicon or quant
+;;     (let ((pred (predicate-form-to-predicate expr))
+;; 	  (args (predicate-form-to-args expr)))
+;;       (cond
+;;        ((or (pvar-form? pred) (predconst-form? pred))
+;; 	(apply make-predicate-formula
+;; 	       pred (map (lambda (arg)
+;; 			   (apply unfold-total-variables arg vars))
+;; 			 args)))
+;;        ((idpredconst-form? pred)
+;; 	(let* ((name (idpredconst-to-name pred))
+;; 	       (types (idpredconst-to-types pred))
+;; 	       (cterms (idpredconst-to-cterms pred))
+;; 	       (idpc (make-idpredconst
+;; 		      name types
+;; 		      (map (lambda (cterm)
+;; 			     (apply unfold-total-variables cterm vars))
+;; 			   cterms))))
+;; 	  (apply make-predicate-formula
+;; 		 idpc (map (lambda (arg)
+;; 			     (apply unfold-total-variables arg vars))
+;; 			   args))))
+;;        (else (myerror "unfold-total-variables" "predicate expected" pred)))))
+;;    ((atom-form? expr)
+;;     (let ((kernel (atom-form-to-kernel expr)))
+;;       (make-atomic-formula (apply unfold-total-variables kernel vars))))
+;;    ((cterm-form? expr)
+;;     (apply
+;;      make-cterm
+;;      (append (map (lambda (var)
+;; 		    (apply unfold-total-variables var vars))
+;; 		  (cterm-to-vars expr))
+;; 	     (list (apply unfold-total-variables
+;; 			  (cterm-to-formula expr) vars)))))
+;;    (else (myerror "unfold-total-variables"
+;; 		  "variable, term, formula or cterm expected"
+;; 		  expr))))
+
+;; Tests
+;; (pp (unfold-total-variables (pf "all boole (Pvar boole)boole")))
+;; all boole^(TotalBoole boole^ -> (Pvar boole)boole^)
+;; (pp (unfold-total-variables (pf "allnc boole (Pvar boole)boole")))
+;; all boole^(TotalBooleNc boole^ -> (Pvar boole)boole^)
+;; (pp (unfold-total-variables (pf "exd boole (Pvar boole)boole")))
+;; exr boole^(TotalBoole boole^ andd (Pvar boole)boole^)
+;; (pp (unfold-total-variables (pf "exl boole (Pvar boole)^ boole")))
+;; exr boole^(TotalBoole boole^ andl (Pvar boole)^ boole^)
+;; (pp (unfold-total-variables (pf "exr boole (Pvar boole)boole")))
+;; exr boole^(TotalBooleNc boole^ andr (Pvar boole)boole^)
+;; (pp (unfold-total-variables (pf "exnc boole (Pvar boole)^ boole")))
+;; exnc boole^(TotalBooleNc boole^ andnc (Pvar boole)^ boole^)
+
+;; (define (fold-total-variables expr . vars)
+;;   (cond
+;;    ((var-form? expr)
+;;     (if (member expr vars)
+;; 	(make-var (var-to-type expr)
+;; 		  (var-to-index expr)
+;; 		  t-deg-one
+;; 		  (var-to-name expr))
+;; 	expr))
+;;    ((term-in-var-form? expr)
+;;     (let ((var (term-in-var-form-to-var expr)))
+;;       (make-term-in-var-form (apply fold-total-variables var vars))))
+;;    ((term-in-const-form? expr) expr)
+;;    ((term-in-abst-form? expr)
+;;     (let ((var (term-in-abst-form-to-var expr))
+;; 	  (kernel (term-in-abst-form-to-kernel expr)))
+;;       (make-term-in-abst-form (apply fold-total-variables var vars)
+;; 			      (apply fold-total-variables kernel vars))))
+;;    ((term-in-app-form? expr)
+;;     (let ((op (term-in-app-form-to-op expr))
+;; 	  (arg (term-in-app-form-to-arg expr)))
+;;       (make-term-in-app-form (apply fold-total-variables op vars)
+;; 			     (apply fold-total-variables arg vars))))
+;;    ((term-in-pair-form? expr)
+;;     (let ((left (term-in-pair-form-to-left expr))
+;; 	  (right (term-in-pair-form-to-right expr)))
+;;       (make-term-in-pair-form (apply fold-total-variables left vars)
+;; 			      (apply fold-total-variables right vars))))
+;;    ((term-in-lcomp-form? expr)
+;;     (let ((kernel (term-in-lcomp-form-to-kernel expr)))
+;;       (make-term-in-lcomp-form (apply fold-total-variables kernel vars))))
+;;    ((term-in-rcomp-form? expr)
+;;     (let ((kernel (term-in-rcomp-form-to-kernel expr)))
+;;       (make-term-in-rcomp-form (apply fold-total-variables kernel vars))))
+;;    ((term-in-if-form? expr)
+;;     (let ((test (term-in-if-form-to-test expr))
+;; 	  (alts (term-in-if-form-to-alts expr))
+;; 	  (rest (term-in-if-form-to-rest expr)))
+;;       (apply make-term-in-if-form
+;; 	     (apply fold-total-variables test vars)
+;; 	     (map (lambda (x)
+;; 		    (apply fold-total-variables x vars))
+;; 		  (append alts rest)))))
+;;    ((bicon-form? expr) ;to be done before inductively defined predicates
+;;     (let ((bicon (bicon-form-to-bicon expr))
+;; 	  (left (bicon-form-to-left expr))
+;; 	  (right (bicon-form-to-right expr)))
+;;       (make-bicon bicon
+;; 		  (apply fold-total-variables left vars)
+;; 		  (apply fold-total-variables right vars))))
+;;    ((quant-form? expr) ;to be done before inductively defined predicates
+;;     (let* ((quant (quant-form-to-quant expr))
+;; 	   (var (car (quant-form-to-vars expr)))
+;; 	   (kernel (quant-form-to-kernel expr))
+;; 	   (total-var (if (t-deg-zero? (var-to-t-deg var))
+;; 			  (make-var (var-to-type var)
+;; 				    (var-to-index var)
+;; 				    t-deg-one
+;; 				    (var-to-name var))
+;; 			  var))
+;; 	   (totality-fla
+;; 	    (term-to-totality-formula (make-term-in-var-form var)))
+;; 	   (totalnc-fla
+;; 	    (term-to-totalnc-formula (make-term-in-var-form var))))
+;;       (cond
+;;        ((and (all-allnc-form? expr)
+;; 	     (imp-form? kernel)
+;; 	     (t-deg-zero? (var-to-t-deg var))
+;; 	     (formula=? (imp-form-to-premise kernel) totality-fla))
+;; 	(make-all total-var (apply fold-total-variables
+;; 				   (imp-form-to-conclusion kernel) var vars)))
+;;        ((and (all-allnc-form? expr)
+;; 	     (imp-form? kernel)
+;; 	     (t-deg-zero? (var-to-t-deg var))
+;; 	     (formula=? (imp-form-to-premise kernel) totalnc-fla))
+;; 	(make-allnc total-var (apply fold-total-variables
+;; 				     (imp-form-to-conclusion kernel) var vars)))
+;;        ((all-form? expr)
+;; 	(make-all var (apply fold-total-variables kernel vars)))
+;;        ((allnc-form? expr)
+;; 	(make-allnc var (apply fold-total-variables kernel vars)))
+;;        ((and (exr-form? expr)
+;; 	     (t-deg-zero? (var-to-t-deg var)))
+;; 	(cond
+;; 	 ((and (andd-form? kernel)
+;; 	       (formula=? (andd-form-to-left kernel) totality-fla))
+;; 	  (make-exdt total-var (apply fold-total-variables
+;; 				      (andd-form-to-right kernel) var vars)))
+;; 	 ((and (andl-form? kernel)
+;; 	       (formula=? (andl-form-to-left kernel) totality-fla))
+;; 	  (make-exlt total-var (apply fold-total-variables
+;; 				      (andl-form-to-left kernel) var vars)))
+;; 	 ((and (andr-form? kernel)
+;; 	       (formula=? (andr-form-to-left kernel) totalnc-fla))
+;; 	  (make-exrt total-var (apply fold-total-variables
+;; 				      (andr-form-to-right kernel) var vars)))
+;; 	 (else (make-exrt var (apply fold-total-variables kernel vars)))))
+;;        ((and (exnc-form? expr)
+;; 	     (t-deg-zero? (var-to-t-deg var))
+;; 	     (andnc-form? kernel)
+;; 	     (formula=? (andnc-form-to-left kernel) totalnc-fla))
+;; 	(make-exnct total-var (apply fold-total-variables
+;; 				     (andnc-form-to-right kernel) var vars)))
+;;        ((and (exrt-form? expr)
+;; 	     (t-deg-one? (var-to-t-deg var)))
+;; 	(make-exrt var (apply fold-total-variables kernel vars)))
+;;        ((ex-form? expr)
+;; 	(make-ex var (apply fold-total-variables kernel vars)))
+;;        ((or (exca-form? expr)
+;; 	    (excl-form? expr)
+;; 	    (excu-form? expr))
+;; 	(myerror "fold-total-variables" "quantifier" quant
+;; 		 "should be unfolded"))
+;;        (else (myerror "fold-total-variables" "quantifier expected" quant)))))
+;;    ((predicate-form? expr) ;not an inductively defined bicon or quant
+;;     (let ((pred (predicate-form-to-predicate expr))
+;; 	  (args (predicate-form-to-args expr)))
+;;       (cond
+;;        ((or (pvar-form? pred) (predconst-form? pred))
+;; 	(apply make-predicate-formula
+;; 	       pred (map (lambda (arg)
+;; 			   (apply fold-total-variables arg vars))
+;; 			 args)))
+;;        ((idpredconst-form? pred)
+;; 	(let* ((name (idpredconst-to-name pred))
+;; 	       (types (idpredconst-to-types pred))
+;; 	       (cterms (idpredconst-to-cterms pred))
+;; 	       (idpc (make-idpredconst
+;; 		      name types
+;; 		      (map (lambda (cterm)
+;; 			     (apply fold-total-variables cterm vars))
+;; 			   cterms))))
+;; 	  (apply make-predicate-formula
+;; 		 idpc (map (lambda (arg)
+;; 			     (apply fold-total-variables arg vars))
+;; 			   args))))
+;;        (else (myerror "fold-total-variables" "predicate expected" pred)))))
+;;    ((predicate-form? expr) ;not an inductively defined bicon or quant
+;;     (let ((pred (predicate-form-to-predicate expr))
+;; 	  (args (predicate-form-to-args expr)))
+;;       (cond
+;;        ((or (pvar-form? pred) (predconst-form? pred))
+;; 	(apply make-predicate-formula
+;; 	       pred (map (lambda (arg)
+;; 			   (apply unfold-total-variables arg vars))
+;; 			 args)))
+;;        ((idpredconst-form? pred)
+;; 	(let* ((name (idpredconst-to-name pred))
+;; 	       (types (idpredconst-to-types pred))
+;; 	       (cterms (idpredconst-to-cterms pred))
+;; 	       (idpc (make-idpredconst
+;; 		      name types
+;; 		      (map (lambda (cterm)
+;; 			     (apply unfold-total-variables cterm vars))
+;; 			   cterms))))
+;; 	  (apply make-predicate-formula
+;; 		 idpc (map (lambda (arg)
+;; 			     (apply unfold-total-variables arg vars))
+;; 			   args))))
+;;        (else (myerror "unfold-total-variables" "predicate expected" pred)))))
+;;    ((atom-form? expr)
+;;     (let ((kernel (atom-form-to-kernel expr)))
+;;       (make-atomic-formula (apply fold-total-variables kernel vars))))
+;;    ((cterm-form? expr)
+;;     (apply
+;;      make-cterm
+;;      (append (map (lambda (var)
+;; 		    (apply fold-total-variables var vars))
+;; 		  (cterm-to-vars expr))
+;; 	     (list (apply fold-total-variables (cterm-to-formula expr) vars)))))
+;;    (else (myerror "fold-total-variables"
+;; 		  "variable, term, formula or cterm expected"
+;; 		  expr))))
 
 ;; Tests
 ;; (pp (fold-total-variables
@@ -12409,6 +12803,7 @@
 
 ;; fold-to-unfold expects a proof M of a total formula A.  It returns a
 ;; proof (containing M) of the unfolded formula A'.
+;; End of code discarded 2026-03-19
 
 (define (fold-to-unfold proof . vars)
   (let ((fla (proof-to-formula proof)))
@@ -12622,7 +13017,7 @@
 	 (subst-aconst (aconst-substitute alltotal-intro-aconst tpsubst))
 	 (aconst-proof (make-proof-in-aconst-form subst-aconst))
 	 (avar (make-avar totality-formula -1 "u"))
-	 (intro-proof (make-proof-in-allnc-intro-form
+	 (intro-proof (make-proof-in-all-intro-form
 		       var (make-proof-in-imp-intro-form
 			    avar (make-proof-in-avar-form avar))))
 	 (total-var-proof ;similar to boole-total-var-proof in ets.scm
