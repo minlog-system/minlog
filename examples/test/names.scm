@@ -1,4 +1,4 @@
-;; 2025-10-16.  names.scm
+;; 2026-03-19.  names.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -24,9 +24,8 @@
 (add-pvar-name "Q" (make-arity (py "alpha")))
 (add-pvar-name "R" (make-arity (py "alpha") (py "alpha")))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Examples for algebras.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Examples for algebras
+;; =====================
 
 ;; Nullary constructors are not required.
 (add-algs "inf" '("Gen" "inf=>inf"))
@@ -246,9 +245,8 @@
    (py "nptree alpha")
    ))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Examples of idpredconsts.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Examples of idpredconsts
+;; ========================
 
 ;; We distinguish nullary / non-nullary ones, and those with no /
 ;; nullary / non-nullary parameter predicates.  For the last item, a
@@ -258,6 +256,10 @@
 (add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
 	 '("Even 0" "InitEven")
 	 '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
+
+(add-ids (list (list "EvenNc" (make-arity (py "nat"))))
+	 '("EvenNc 0" "InitEvenNc")
+	 '("all n^(EvenNc n^ -> EvenNc(n^ +2))" "GenEvenNc"))
 
 (add-ids (list (list "Ev" (make-arity (py "nat")) "algEv")
 	       (list "Od" (make-arity (py "nat")) "algOd"))
