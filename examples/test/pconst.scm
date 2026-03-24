@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(load "names.scm")
+(exload "test/names.scm")
 
 ; 4. Constants
 ; ============
@@ -43,7 +43,7 @@
 ;; Tests for rec-at when used for normalizing proofs with Elim/Intro.
 
 (add-var-name "k" "i" "j" (py "nat"))
-(add-var-name "ns" (py "list nat"))
+(add-var-name "nl" (py "list nat"))
 (add-pvar-name "P" (make-arity (py "nat")))
 
 ;; PList is RTotalList instantiated with nat.
@@ -51,18 +51,18 @@
 (add-ids
  (list (list "PList" (make-arity (py "list nat")) "list"))
  '("PList(Nil nat)" "PListNil")
- '("allnc n^(P n^ -> allnc ns^(PList ns^ -> PList(n^ ::ns^)))" "PListCons"))
+ '("allnc n^(P n^ -> allnc nl^(PList nl^ -> PList(n^ ::nl^)))" "PListCons"))
 
 (display-idpc "PList")
 ;; PList
 ;; 	PListNil:	(PList (cterm (n^) P n^))(Nil nat)
 ;; 	PListCons:	allnc n^(
 ;;  P n^ ->
-;;  allnc ns^(
-;;   (PList (cterm (n^0) P n^0))ns^ -> (PList (cterm (n^0) P n^0))(n^ ::ns^)))
+;;  allnc nl^(
+;;   (PList (cterm (n^0) P n^0))nl^ -> (PList (cterm (n^0) P n^0))(n^ ::nl^)))
 
 ;; Instantiate P with a predicate depending on a parameter m^:
-;; (pp (pf "(PList (cterm (n^) ex n^1 n^1*m^ eqd n^))ns^"))
+;; (pp (pf "(PList (cterm (n^) ex n^1 n^1*m^ eqd n^))nl^"))
 
 ;; Check that the idpc-cterm-var m^ is generalized outside in
 ;; intro-aconsts
@@ -80,36 +80,36 @@
 (pp (rename-variables (aconst-to-formula aconst1)))
 ;; allnc m^,n^(
 ;;  ex n^0 n^0*m^ eqd n^ ->
-;;  allnc ns^(
-;;   (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))ns^ ->
-;;   (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))(n^ ::ns^)))
+;;  allnc nl^(
+;;   (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))nl^ ->
+;;   (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))(n^ ::nl^)))
 
 ;; Check that in the elim-aconst variables are generalized in the
 ;; order idpc-arg-vars idpc-cterm-vars competitor-extra-vars
 
-;; The competitor predicate P(k^) says for a list ns^ that there is
-;; l>=k^ such that no n_i in ns^ divides l
+;; The competitor predicate P(k^) says for a list nl^ that there is
+;; l>=k^ such that no n_i in nl^ divides l
 
 (define imp-formula
-  (pf "(PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))ns^ ->
-       ex l(k^ <=l & all i(i<Lh ns^ -> ex j(j*(i thof ns^) eqd l -> F)))"))
+  (pf "(PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))nl^ ->
+       ex l(k^ <=l & all i(i<Lh nl^ -> ex j(j*(i thof nl^) eqd l -> F)))"))
 
 (define aconst (imp-formulas-to-elim-aconst imp-formula))
 (pp (rename-variables (aconst-to-formula aconst)))
 
-;; allnc ns^,m^,k^(
-;;  (PList (cterm (n^) ex n^0 n^0*m^ eqd n^))ns^ ->
+;; allnc nl^,m^,k^(
+;;  (PList (cterm (n^) ex n^0 n^0*m^ eqd n^))nl^ ->
 ;;  ex l(k^ <=l & all i(i<Lh(Nil nat) -> ex j(j*(i thof(Nil nat))eqd l -> F))) ->
 ;;  allnc n^(
 ;;   ex n^0 n^0*m^ eqd n^ ->
-;;   allnc ns^0(
-;;    (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))ns^0 ->
-;;    ex l(k^ <=l & all i(i<Lh ns^0 -> ex j(j*(i thof ns^0)eqd l -> F))) ->
+;;   allnc nl^0(
+;;    (PList (cterm (n^0) ex n^1 n^1*m^ eqd n^0))nl^0 ->
+;;    ex l(k^ <=l & all i(i<Lh nl^0 -> ex j(j*(i thof nl^0)eqd l -> F))) ->
 ;;    ex l(
-;;     k^ <=l & all i(i<Lh(n^ ::ns^0) -> ex j(j*(i thof n^ ::ns^0)eqd l -> F))))) ->
-;;  ex l(k^ <=l & all i(i<Lh ns^ -> ex j(j*(i thof ns^)eqd l -> F))))
+;;     k^ <=l & all i(i<Lh(n^ ::nl^0) -> ex j(j*(i thof n^ ::nl^0)eqd l -> F))))) ->
+;;  ex l(k^ <=l & all i(i<Lh nl^ -> ex j(j*(i thof nl^)eqd l -> F))))
 
-(remove-var-name "k" "i" "j" "ns")
+(remove-var-name "k" "i" "j" "nl")
 (remove-pvar-name "P")
 
 ;; Tests of number-and-pconst-to-comp-aconst
@@ -574,7 +574,7 @@
 ;;    ([(alpha@@(list alpha ysum beta))_1]
 ;;     left(alpha@@(list alpha ysum beta))_1::
 ;;     [if (right(alpha@@(list alpha ysum beta))_1)
-;;       ([xs]xs)
+;;       ([xl]xl)
 ;;       ([beta_2]
 ;;        (CoRec beta=>list alpha)beta_2
 ;;        (beta=>uysum(alpha@@(list alpha ysum beta)))_0)])]
