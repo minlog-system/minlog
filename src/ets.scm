@@ -2475,131 +2475,133 @@
 ;; We need to (re)define proof-to-extracted-term-aux here to correctly
 ;; extract a term from eqd-compat-proof .
 
-(define (proof-to-extracted-term-aux proof avar-to-var unfold-let-flag)
-  (case (tag proof)
-    ((proof-in-avar-form)
-     (make-term-in-var-form
-      (avar-to-var (proof-in-avar-form-to-avar proof))))
-    ((proof-in-aconst-form)
-     (let ((aconst (proof-in-aconst-form-to-aconst proof)))
-       (case (aconst-to-kind aconst)
-	 ((axiom) (axiom-to-extracted-term aconst))
-	 ((theorem) (theorem-to-extracted-term aconst unfold-let-flag))
-	 ((global-assumption)
-	  (global-assumption-to-extracted-term aconst avar-to-var))
-	 (else (myerror "proof-to-extracted-term-aux"
-			"unknown kind of aconst"
-			(aconst-to-kind aconst))))))
-    ((proof-in-imp-intro-form)
-     (let* ((avar (proof-in-imp-intro-form-to-avar proof))
-	    (kernel (proof-in-imp-intro-form-to-kernel proof))
-	    (kernel-term (proof-to-extracted-term-aux
-			  kernel avar-to-var unfold-let-flag)))
-       (if (formula-of-nulltype? (avar-to-formula avar))
-	   kernel-term
-	   (make-term-in-abst-form (avar-to-var avar) kernel-term))))
-    ((proof-in-imp-elim-form)
-     (let* ((op (proof-in-imp-elim-form-to-op proof))
-	    (arg (proof-in-imp-elim-form-to-arg proof))
-	    (arg-fla (proof-to-formula arg))
-	    (op-term (proof-to-extracted-term-aux
-		      op avar-to-var unfold-let-flag)))
-       (if (formula-with-mr-predicates? arg-fla)
-	   (myerror "proof-to-extracted-term-aux"
-		    "mr-free formula expected" arg-fla))
-       (if (formula-of-nulltype? arg-fla)
-	   op-term
-	   (make-term-in-app-form
-	    op-term (proof-to-extracted-term-aux
-		     arg avar-to-var unfold-let-flag)))))
-    ((proof-in-impnc-intro-form) ;obsolete
-     (proof-to-extracted-term-aux
-      (proof-in-impnc-intro-form-to-kernel proof)
-      avar-to-var unfold-let-flag))
-    ((proof-in-impnc-elim-form) ;obsolete
-     (proof-to-extracted-term-aux
-      (proof-in-impnc-elim-form-to-op proof) avar-to-var unfold-let-flag))
-    ((proof-in-and-intro-form)
-     (let* ((left (proof-in-and-intro-form-to-left proof))
-	    (right (proof-in-and-intro-form-to-right proof))
-	    (left-fla (proof-to-formula left))
-	    (right-fla (proof-to-formula right)))
-       (if (formula-of-nulltype? left-fla)
-	   (proof-to-extracted-term-aux right avar-to-var unfold-let-flag)
-	   (if (formula-of-nulltype? right-fla)
-	       (proof-to-extracted-term-aux
-		left avar-to-var unfold-let-flag)
-	       (make-term-in-pair-form
-		(proof-to-extracted-term-aux
-		 left avar-to-var unfold-let-flag)
-		(proof-to-extracted-term-aux
-		 right avar-to-var unfold-let-flag))))))
-    ((proof-in-and-elim-left-form)
-     (let* ((kernel (proof-in-and-elim-left-form-to-kernel proof))
-	    (kernel-fla (proof-to-formula kernel))
-	    (left-fla (and-form-to-left kernel-fla))
-	    (right-fla (and-form-to-right kernel-fla)))
-       (if (formula-with-mr-predicates? right-fla)
-	   (myerror "proof-to-extracted-term-aux"
-		    "mr-free formula expected" right-fla))
-       (let ((kernel-term (proof-to-extracted-term-aux
-			   kernel avar-to-var unfold-let-flag)))
-	 (if (or (formula-of-nulltype? left-fla)
-		 (formula-of-nulltype? right-fla))
-	     kernel-term
-	     (make-term-in-lcomp-form kernel-term)))))
-    ((proof-in-and-elim-right-form)
-     (let* ((kernel (proof-in-and-elim-right-form-to-kernel proof))
-	    (kernel-fla (proof-to-formula kernel))
-	    (left-fla (and-form-to-left kernel-fla))
-	    (right-fla (and-form-to-right kernel-fla)))
-       (if (formula-with-mr-predicates? left-fla)
-	   (myerror "proof-to-extracted-term-aux"
-		    "mr-free formula expected" left-fla))
-       (let ((kernel-term (proof-to-extracted-term-aux
-			   kernel avar-to-var unfold-let-flag)))
-	 (if (or (formula-of-nulltype? left-fla)
-		 (formula-of-nulltype? right-fla))
-	     kernel-term
-	     (make-term-in-rcomp-form kernel-term)))))
-    ((proof-in-all-intro-form)
-     (let ((var (proof-in-all-intro-form-to-var proof))
-	   (kernel (proof-in-all-intro-form-to-kernel proof)))
-       (if (t-deg-zero? (var-to-t-deg var))
-	   (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)
-	   (make-term-in-abst-form
-	    var
-	    (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))))
-    ((proof-in-all-elim-form)
-     (let* ((op (proof-in-all-elim-form-to-op proof))
-	    (arg (proof-in-all-elim-form-to-arg proof))
-	    (all-fla (proof-to-formula op))
-	    (t-deg (var-to-t-deg (all-form-to-var all-fla)))
-	    ;; (t-deg (all-form-to-t-deg all-fla))
-	    (eterm-op
-	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
-       (if (t-deg-zero? t-deg)
-	   eterm-op
-	   (make-term-in-app-form eterm-op arg))))
-    ;; ((proof-in-all-elim-form)
-    ;;  (let* ((op (proof-in-all-elim-form-to-op proof))
-    ;; 	    (arg (proof-in-all-elim-form-to-arg proof))
-    ;; 	    (eterm-op
-    ;; 	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag))
-    ;; 	    (all-fla (proof-to-formula op))
-    ;; 	    (var (all-form-to-var all-fla))
-    ;; 	    (t-deg (var-to-t-deg var)))
-    ;;    (if (t-deg-zero? t-deg)
-    ;; 	   eterm-op
-    ;; 	   (make-term-in-app-form eterm-op arg))))
-    ((proof-in-allnc-intro-form) ;obsolete
-     (let ((kernel (proof-in-allnc-intro-form-to-kernel proof)))
-       (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))
-    ((proof-in-allnc-elim-form) ;obsolete
-     (let ((op (proof-in-allnc-elim-form-to-op proof)))
-       (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
-    (else (myerror "proof-to-extracted-term-aux"
-		   "proof tag expected" (tag proof)))))
+;; Code discarded 2026-03-22.  Kept here to compare.  The only change was
+;; that mk-proof-in-nc-intro-form is replaced by mk-proof-in-intro-form
+;; (define (proof-to-extracted-term-aux proof avar-to-var unfold-let-flag)
+;;   (case (tag proof)
+;;     ((proof-in-avar-form)
+;;      (make-term-in-var-form
+;;       (avar-to-var (proof-in-avar-form-to-avar proof))))
+;;     ((proof-in-aconst-form)
+;;      (let ((aconst (proof-in-aconst-form-to-aconst proof)))
+;;        (case (aconst-to-kind aconst)
+;; 	 ((axiom) (axiom-to-extracted-term aconst))
+;; 	 ((theorem) (theorem-to-extracted-term aconst unfold-let-flag))
+;; 	 ((global-assumption)
+;; 	  (global-assumption-to-extracted-term aconst avar-to-var))
+;; 	 (else (myerror "proof-to-extracted-term-aux"
+;; 			"unknown kind of aconst"
+;; 			(aconst-to-kind aconst))))))
+;;     ((proof-in-imp-intro-form)
+;;      (let* ((avar (proof-in-imp-intro-form-to-avar proof))
+;; 	    (kernel (proof-in-imp-intro-form-to-kernel proof))
+;; 	    (kernel-term (proof-to-extracted-term-aux
+;; 			  kernel avar-to-var unfold-let-flag)))
+;;        (if (formula-of-nulltype? (avar-to-formula avar))
+;; 	   kernel-term
+;; 	   (make-term-in-abst-form (avar-to-var avar) kernel-term))))
+;;     ((proof-in-imp-elim-form)
+;;      (let* ((op (proof-in-imp-elim-form-to-op proof))
+;; 	    (arg (proof-in-imp-elim-form-to-arg proof))
+;; 	    (arg-fla (proof-to-formula arg))
+;; 	    (op-term (proof-to-extracted-term-aux
+;; 		      op avar-to-var unfold-let-flag)))
+;;        (if (formula-with-mr-predicates? arg-fla)
+;; 	   (myerror "proof-to-extracted-term-aux"
+;; 		    "mr-free formula expected" arg-fla))
+;;        (if (formula-of-nulltype? arg-fla)
+;; 	   op-term
+;; 	   (make-term-in-app-form
+;; 	    op-term (proof-to-extracted-term-aux
+;; 		     arg avar-to-var unfold-let-flag)))))
+;;     ((proof-in-impnc-intro-form) ;obsolete
+;;      (proof-to-extracted-term-aux
+;;       (proof-in-impnc-intro-form-to-kernel proof)
+;;       avar-to-var unfold-let-flag))
+;;     ((proof-in-impnc-elim-form) ;obsolete
+;;      (proof-to-extracted-term-aux
+;;       (proof-in-impnc-elim-form-to-op proof) avar-to-var unfold-let-flag))
+;;     ((proof-in-and-intro-form)
+;;      (let* ((left (proof-in-and-intro-form-to-left proof))
+;; 	    (right (proof-in-and-intro-form-to-right proof))
+;; 	    (left-fla (proof-to-formula left))
+;; 	    (right-fla (proof-to-formula right)))
+;;        (if (formula-of-nulltype? left-fla)
+;; 	   (proof-to-extracted-term-aux right avar-to-var unfold-let-flag)
+;; 	   (if (formula-of-nulltype? right-fla)
+;; 	       (proof-to-extracted-term-aux
+;; 		left avar-to-var unfold-let-flag)
+;; 	       (make-term-in-pair-form
+;; 		(proof-to-extracted-term-aux
+;; 		 left avar-to-var unfold-let-flag)
+;; 		(proof-to-extracted-term-aux
+;; 		 right avar-to-var unfold-let-flag))))))
+;;     ((proof-in-and-elim-left-form)
+;;      (let* ((kernel (proof-in-and-elim-left-form-to-kernel proof))
+;; 	    (kernel-fla (proof-to-formula kernel))
+;; 	    (left-fla (and-form-to-left kernel-fla))
+;; 	    (right-fla (and-form-to-right kernel-fla)))
+;;        (if (formula-with-mr-predicates? right-fla)
+;; 	   (myerror "proof-to-extracted-term-aux"
+;; 		    "mr-free formula expected" right-fla))
+;;        (let ((kernel-term (proof-to-extracted-term-aux
+;; 			   kernel avar-to-var unfold-let-flag)))
+;; 	 (if (or (formula-of-nulltype? left-fla)
+;; 		 (formula-of-nulltype? right-fla))
+;; 	     kernel-term
+;; 	     (make-term-in-lcomp-form kernel-term)))))
+;;     ((proof-in-and-elim-right-form)
+;;      (let* ((kernel (proof-in-and-elim-right-form-to-kernel proof))
+;; 	    (kernel-fla (proof-to-formula kernel))
+;; 	    (left-fla (and-form-to-left kernel-fla))
+;; 	    (right-fla (and-form-to-right kernel-fla)))
+;;        (if (formula-with-mr-predicates? left-fla)
+;; 	   (myerror "proof-to-extracted-term-aux"
+;; 		    "mr-free formula expected" left-fla))
+;;        (let ((kernel-term (proof-to-extracted-term-aux
+;; 			   kernel avar-to-var unfold-let-flag)))
+;; 	 (if (or (formula-of-nulltype? left-fla)
+;; 		 (formula-of-nulltype? right-fla))
+;; 	     kernel-term
+;; 	     (make-term-in-rcomp-form kernel-term)))))
+;;     ((proof-in-all-intro-form)
+;;      (let ((var (proof-in-all-intro-form-to-var proof))
+;; 	   (kernel (proof-in-all-intro-form-to-kernel proof)))
+;;        (if (t-deg-zero? (var-to-t-deg var))
+;; 	   (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)
+;; 	   (make-term-in-abst-form
+;; 	    var
+;; 	    (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))))
+;;     ((proof-in-all-elim-form)
+;;      (let* ((op (proof-in-all-elim-form-to-op proof))
+;; 	    (arg (proof-in-all-elim-form-to-arg proof))
+;; 	    (all-fla (proof-to-formula op))
+;; 	    (t-deg (var-to-t-deg (all-form-to-var all-fla)))
+;; 	    ;; (t-deg (all-form-to-t-deg all-fla))
+;; 	    (eterm-op
+;; 	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
+;;        (if (t-deg-zero? t-deg)
+;; 	   eterm-op
+;; 	   (make-term-in-app-form eterm-op arg))))
+;;     ;; ((proof-in-all-elim-form)
+;;     ;;  (let* ((op (proof-in-all-elim-form-to-op proof))
+;;     ;; 	    (arg (proof-in-all-elim-form-to-arg proof))
+;;     ;; 	    (eterm-op
+;;     ;; 	     (proof-to-extracted-term-aux op avar-to-var unfold-let-flag))
+;;     ;; 	    (all-fla (proof-to-formula op))
+;;     ;; 	    (var (all-form-to-var all-fla))
+;;     ;; 	    (t-deg (var-to-t-deg var)))
+;;     ;;    (if (t-deg-zero? t-deg)
+;;     ;; 	   eterm-op
+;;     ;; 	   (make-term-in-app-form eterm-op arg))))
+;;     ((proof-in-allnc-intro-form) ;obsolete
+;;      (let ((kernel (proof-in-allnc-intro-form-to-kernel proof)))
+;;        (proof-to-extracted-term-aux kernel avar-to-var unfold-let-flag)))
+;;     ((proof-in-allnc-elim-form) ;obsolete
+;;      (let ((op (proof-in-allnc-elim-form-to-op proof)))
+;;        (proof-to-extracted-term-aux op avar-to-var unfold-let-flag)))
+;;     (else (myerror "proof-to-extracted-term-aux"
+;; 		   "proof tag expected" (tag proof)))))
 
 (define eqd-compat-proof
   (let* ((tvar (make-tvar -1 DEFAULT-TVAR-NAME))
@@ -2616,6 +2618,7 @@
 	 (aconst (imp-formulas-to-elim-aconst imp-fla))
 	 (u (formula-to-new-avar eqd-fla "u"))
 	 (u1 (formula-to-new-avar fla1 "u")))
+    ;; (mk-proof-in-intro-form
     (mk-proof-in-nc-intro-form
      var1 var2 (make-proof-in-imp-intro-form
 		u (mk-proof-in-elim-form
@@ -2649,6 +2652,7 @@
 	 (aconst (imp-formulas-to-elim-aconst imp-fla))
 	 (u (formula-to-new-avar eqd-fla "u"))
 	 (u2 (formula-to-new-avar fla2 "u")))
+    ;; (mk-proof-in-intro-form
     (mk-proof-in-nc-intro-form
      var1 var2 (make-proof-in-imp-intro-form
 		u (mk-proof-in-elim-form
