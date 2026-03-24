@@ -1,4 +1,4 @@
-;; 2026-01-22.  psym.scm
+;; 2026-03-23.  psym.scm
 ;; 5. Predicates
 ;; =============
 
@@ -2893,7 +2893,7 @@
 	     (appterm (make-term-in-app-form term varterm))
 	     (arg-formula (term-to-unfolded-totality-formula varterm))
 	     (val-formula (term-to-unfolded-totality-formula appterm)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left (if (term-in-pair-form? term)
 		      (term-in-pair-form-to-left term)
