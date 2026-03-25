@@ -1,4 +1,4 @@
-;; 2026-03-19.  names.scm
+;; 2026-03-25.  names.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -106,7 +106,7 @@
 ;; Binary trees, or derivations
 
 (add-algs "bin"
-	  '("bin" "BinNil")
+	  '("bin" "BinRoot")
 	  '("bin=>bin=>bin" "BinBranch"))
 
 ;; Standard intervals
@@ -255,17 +255,17 @@
 
 (add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
 	 '("Even 0" "InitEven")
-	 '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
+	 '("all n^(Even n^ -> Even(Succ(Succ n^)))" "GenEven"))
 
 (add-ids (list (list "EvenNc" (make-arity (py "nat"))))
 	 '("EvenNc 0" "InitEvenNc")
-	 '("all n^(EvenNc n^ -> EvenNc(n^ +2))" "GenEvenNc"))
+	 '("all n^(EvenNc n^ -> EvenNc(Succ(Succ n^)))" "GenEvenNc"))
 
 (add-ids (list (list "Ev" (make-arity (py "nat")) "algEv")
 	       (list "Od" (make-arity (py "nat")) "algOd"))
 	 '("Ev 0" "InitEv")
-	 '("all n^(Od n^ -> Ev(n^ +1))" "GenEv")
-	 '("all n^(Ev n^ -> Od(n^ +1))" "GenOd"))
+	 '("all n^(Od n^ -> Ev(Succ n^))" "GenEv")
+	 '("all n^(Ev n^ -> Od(Succ n^))" "GenOd"))
 
 ;; PiOne stands for projection on the first component.  PiOne is
 ;; definable from ExD, since (PiOne (cterm (x^ ,y^) R x^ y^))x^ is
