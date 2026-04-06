@@ -74,7 +74,7 @@
 ;; Nil and branch labelled binary trees
 
 (add-algs "nbbin"
-	  '("alpha=>nbbin" "NbbinNil")
+	  '("alpha=>nbbin" "NbbinRoot")
 	  '("beta=>nbbin=>nbbin=>nbbin" "NbbinBranch"))
 (add-rtotality "nbbin")
 ;; (display-idpc "RTotalNbbin")
@@ -82,7 +82,7 @@
 ;; Labelled binary trees
 
 (add-algs "lbin"
-	  '("alpha=>lbin" "LbinNil")
+	  '("alpha=>lbin" "LbinRoot")
 	  '("alpha=>lbin=>lbin=>lbin" "LbinBranch"))
 (add-rtotality "lbin")
 ;; (display-idpc "RTotalLbin")
@@ -90,7 +90,7 @@
 ;; Nil labelled binary trees
 
 (add-algs "nbin"
-	  '("alpha=>nbin" "NbinNil")
+	  '("alpha=>nbin" "NbinRoot")
 	  '("nbin=>nbin=>nbin" "NbinBranch"))
 (add-rtotality "nbin")
 ;; (display-idpc "RTotalNbin")
@@ -98,7 +98,7 @@
 ;; Branch labelled binary trees
 
 (add-algs "bbin"
-	  '("bbin" "BbinNil")
+	  '("bbin" "BbinRoot")
 	  '("alpha=>bbin=>bbin=>bbin" "BbinBranch"))
 (add-rtotality "bbin")
 ;; (display-idpc "RTotalBbin")
