@@ -545,7 +545,7 @@
 
 ;; [x,(alpha=>nat ysum nat@@(lbin nat ysum alpha)@@(lbin nat ysum alpha))]
 ;;  [if ((alpha=>nat ysum nat@@(lbin nat ysum alpha)@@(lbin nat ysum alpha))x)
-;;    (LbinNil nat)
+;;    (LbinRoot nat)
 ;;    ([(nat@@(lbin nat ysum alpha)@@(lbin nat ysum alpha))_0]
 ;;     (LbinBranch nat)
 ;;     left(nat@@(lbin nat ysum alpha)@@(lbin nat ysum alpha))_0
