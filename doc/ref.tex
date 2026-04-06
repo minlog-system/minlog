@@ -1,5 +1,5 @@
 %% ref.tex
-%% 2026-03-08
+%% 2026-04-03
 
 \documentclass[11pt,a4paper]{amsart}
 \RequirePackage[latin1]{inputenc}
@@ -9095,10 +9095,10 @@ assumptions to the context).  If it does not succeed again, it does
 the same for classical propositional logic (by adding stability
 assumptions to the context).
 
-\subsection{efproof}
-\texttt{efproof}\index{efproof@\texttt{efproof}} constructs a proof of
-the present goal from falsity \texttt{F}, which must be part of the
-context.
+%% \subsection{efproof}
+%% \texttt{efproof}\index{efproof@\texttt{efproof}} constructs a proof of
+%% the present goal from falsity \texttt{F}, which must be part of the
+%% context.
 
 \subsection{def, defnc}
 \texttt{def}\index{def@\texttt{def}} is used to introduce an
@@ -9108,6 +9108,14 @@ variable and the second for the term.  This adds a context item
 \texttt{x=t} with name \texttt{xDef}.
 \texttt{defnc}\index{defnc@\texttt{defnc}} does the same, with $x$ a
 non-computational variable.
+
+\subsection{fold-alltotal, fold-alltotalnc}
+\texttt{fold-alltotal}\index{fold-alltotal@\texttt{fold-alltotal}}
+expects a goal of the form $\allnc_{\hat{z}}(\Total \hat{z} \to
+A(\hat{z}))$.  Using \texttt{AllTotalElim} internally it produces a
+new goal $\forall_z A(z)$.
+\texttt{fold-alltotalnc}\index{fold-alltotalnc@\texttt{fold-alltotalnc}}
+does the same for $\Total^{\mathrm{nc}} \hat{z}$.
 
 \section{Unification and proof search}
 \label{S:UnifSearch}
