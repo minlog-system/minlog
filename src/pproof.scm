@@ -1,4 +1,4 @@
-;; 2026-03-20.  pproof.scm
+;; 2026-04-03.  pproof.scm
 
 ;; 11. Partial proofs
 ;; ==================
@@ -8322,67 +8322,68 @@
       (apply name-hyp-intern
 	     (append pproof-state1 (list maxhyp name))))))
 
-;; (efproof) constructs a proof of the present goal from falsity, which should
-;; be present in the  context.
+;; Code discarded 2026-04-03
+;; ;; (efproof) constructs a proof of the present goal from falsity, which should
+;; ;; be present in the  context.
 
-(define (efproof)
-  (let* ((num-goals (pproof-state-to-num-goals))
-	 (proof (pproof-state-to-proof))
-	 (maxgoal (pproof-state-to-maxgoal))
-	 (number
-	  (num-goal-to-number
-	   (if (pair? num-goals) (car num-goals) (myerror "goal missing"))))
-	 (search-result (efproof-intern num-goals proof maxgoal)))
-    (if (not search-result)
-	(begin (display-comment "no proof found")
-	       (if COMMENT-FLAG (newline)))
-	(begin
-	  (set! PPROOF-STATE search-result)
-	  (pproof-state-history-push PPROOF-STATE)
-	  (if
-	   COMMENT-FLAG
-	   (begin
-	     (display-comment "ok, " DEFAULT-GOAL-NAME "_"
-			      (number-to-string number)
-			      " is proved.")
-	     (if (null? (pproof-state-to-num-goals))
-		 (begin (display "  Proof finished.") (newline))
-		 (begin (display "  The active goal now is") (newline)
-			(display-num-goal
-			 (car (pproof-state-to-num-goals)))))))))))  
+;; (define (efproof)
+;;   (let* ((num-goals (pproof-state-to-num-goals))
+;; 	 (proof (pproof-state-to-proof))
+;; 	 (maxgoal (pproof-state-to-maxgoal))
+;; 	 (number
+;; 	  (num-goal-to-number
+;; 	   (if (pair? num-goals) (car num-goals) (myerror "goal missing"))))
+;; 	 (search-result (efproof-intern num-goals proof maxgoal)))
+;;     (if (not search-result)
+;; 	(begin (display-comment "no proof found")
+;; 	       (if COMMENT-FLAG (newline)))
+;; 	(begin
+;; 	  (set! PPROOF-STATE search-result)
+;; 	  (pproof-state-history-push PPROOF-STATE)
+;; 	  (if
+;; 	   COMMENT-FLAG
+;; 	   (begin
+;; 	     (display-comment "ok, " DEFAULT-GOAL-NAME "_"
+;; 			      (number-to-string number)
+;; 			      " is proved.")
+;; 	     (if (null? (pproof-state-to-num-goals))
+;; 		 (begin (display "  Proof finished.") (newline))
+;; 		 (begin (display "  The active goal now is") (newline)
+;; 			(display-num-goal
+;; 			 (car (pproof-state-to-num-goals)))))))))))  
 
-(define (efproof-intern num-goals proof maxgoal)
-  (let* ((num-goal
-	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
-	 (goal (num-goal-to-goal num-goal))
-	 (context (goal-to-context goal))
-	 (formula (goal-to-formula goal))
- 	 (proof1 (context-and-formula-to-efproof context formula)))
-    (if (not proof1)
-	#f
-	(make-pproof-state (cdr num-goals)
-			   (goal-subst proof goal proof1)
-			   maxgoal))))
+;; (define (efproof-intern num-goals proof maxgoal)
+;;   (let* ((num-goal
+;; 	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+;; 	 (goal (num-goal-to-goal num-goal))
+;; 	 (context (goal-to-context goal))
+;; 	 (formula (goal-to-formula goal))
+;;  	 (proof1 (context-and-formula-to-efproof context formula)))
+;;     (if (not proof1)
+;; 	#f
+;; 	(make-pproof-state (cdr num-goals)
+;; 			   (goal-subst proof goal proof1)
+;; 			   maxgoal))))
 
-(define (context-and-formula-to-efproof context formula)
-  (if (not (formula-of-nulltype? formula))
-	(myerror "context-and-formula-to-efproof"
-		 "n.c. goal expected" formula))
-  (let* ((avars (context-to-avars context))
-	 (falsity-avars
-	  (list-transform-positive avars
-	    (lambda (avar)
-	      (formula=? (pf "F") (avar-to-formula avar))))))
-    (if (pair? falsity-avars)
-	(formula-and-falsity-avar-to-ef-proof formula (car falsity-avars))
-	(myerror "context-and-formula-to-ef-proof"
-		 "no falsity avar found in context"))))
+;; (define (context-and-formula-to-efproof context formula)
+;;   (if (not (formula-of-nulltype? formula))
+;; 	(myerror "context-and-formula-to-efproof"
+;; 		 "n.c. goal expected" formula))
+;;   (let* ((avars (context-to-avars context))
+;; 	 (falsity-avars
+;; 	  (list-transform-positive avars
+;; 	    (lambda (avar)
+;; 	      (formula=? (pf "F") (avar-to-formula avar))))))
+;;     (if (pair? falsity-avars)
+;; 	(formula-and-falsity-avar-to-ef-proof formula (car falsity-avars))
+;; 	(myerror "context-and-formula-to-ef-proof"
+;; 		 "no falsity avar found in context"))))
 
-;; Test
-;; (set-goal "all n(F -> n=n)")
-;; (assume "n" "Absurd")
-;; (efproof)
-;; (cp)
+;; ;; Test
+;; ;; (set-goal "all n(F -> n=n)")
+;; ;; (assume "n" "Absurd")
+;; ;; (efproof)
+;; ;; (cp)
 
 ;; (efq) constructs a proof of the present goal from falsity, which should
 ;; be inferable from the context.
