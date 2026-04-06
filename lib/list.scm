@@ -1,4 +1,4 @@
-;; 2025-10-11.  list.scm.
+;; 2026-03-30.  list.scm.
 
 #|
 (load "~/git/minlog/init.scm")
@@ -4173,10 +4173,10 @@
 ;; undelayed.  Extensionality w.r.t. colist alpha is a special case of
 ;; ListCoRecExtNc.
 
-(add-computation-rules
- "(Inhab list alpha)"
- "(CoRec unit=>list alpha)Dummy
-  ([unit]Inr((Inhab alpha)pair(InR unit (list alpha))unit))")
+;; (add-computation-rules
+;;  "(Inhab list alpha)"
+;;  "(CoRec unit=>list alpha)Dummy
+;;   ([unit]Inr((Inhab alpha)pair(InR unit (list alpha))unit))")
 
 ;; (pp (rename-variables (nt (undelay-delayed-corec (nt (pt "(Inhab list alpha)")) 3))))
 
