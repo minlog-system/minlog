@@ -101,13 +101,13 @@
 ;; 	ZnatZero:	alpha=>znat alpha
 ;; 	ZnatSucc:	znat alpha=>znat alpha
 ;; nbbin
-;; 	NbbinNil:	alpha=>nbbin alpha beta
+;; 	NbbinRoot:	alpha=>nbbin alpha beta
 ;; 	NbbinBranch:	beta=>nbbin alpha beta=>nbbin alpha beta=>nbbin alpha beta
 ;; lbin
-;; 	LbinNil:	alpha=>lbin alpha
+;; 	LbinRoot:	alpha=>lbin alpha
 ;; 	LbinBranch:	alpha=>lbin alpha=>lbin alpha=>lbin alpha
 ;; nbin
-;; 	NbinNil:	alpha=>nbin alpha
+;; 	NbinRoot:	alpha=>nbin alpha
 ;; 	NbinBranch:	nbin alpha=>nbin alpha=>nbin alpha
 ;; bin
 ;; 	BinNil:	bin
