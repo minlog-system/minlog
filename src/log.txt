@@ -1,3 +1,59 @@
+Done in dev branch 2026-04-06
+
+In src/proof.scm
+
+Correction of (check-proof-aux) in case allnc-intro-with-cvars: error
+message instead of warning.  Code for automated generation of
+ef-proofs commented out.  It does not work well for disjunction,
+existence and inductive predicates.
+
+In src/pproof.scm
+
+efproof commented out, since code for automated generation of
+ef-proofs was commented out in proof.scm.
+
+In lib/list.scm
+
+Computation rule for (Inhab list alpha) commented out.  Not used.
+
+In examples/test/names.scm
+
+binNil replaced by binRoot
+
+In examples/test/typ.scm
+
+binNil replaced by binRoot
+
+In examples/test/proof.scm
+
+(exload test/proof.scm) instead of (load test/proof.scm).  Adapted to
+changed definition of Even.  bbinNil replaced by binRoot.  Code for
+automated generation of ef-proofs commented out.  It does not work
+well for disjunction, existence and inductive predicates.
+
+In examples/test/pconst.scm
+
+binNil replaced by binRoot
+
+In examples/test/ets.scm
+
+binNil replaced by binRoot.  Code for automated generation of
+ef-proofs commented out.  It does not work well for disjunction,
+existence and inductive predicates.
+
+In examples/parsing/parens.scm
+
+Somewhat related with parsing is a new treatment of lists of
+parentheses L, R.  This might be an exercise.  The previous file is
+obsolete.  The problem is an incorrect proof of ClosureU: allnc-intro
+with cvars.  Note that one does not need the discarded
+formula-to-ef-proof .  Since the idpc U has InitU we can prove EfU
+
+In doc/ref.tex
+
+Subsection on efproof removed.  Subsection on fold-alltotal added.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-03-25
 
 In examples/test/names.scm
