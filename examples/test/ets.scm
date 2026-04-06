@@ -69,12 +69,12 @@
 ;;  (RTotalLtlist (cterm (n^) P n^))(ltlist nat)^ ->
 ;;  (RTotalLtree (cterm (n^) P n^))((LBranch nat)(ltlist nat)^))
 
-;; axiom-to-extracted-term is used when we extract a term from a proof
-;; obtained by formula-to-ef-proof
+;; Code discarded 2026-04-03
+;; ;; axiom-to-extracted-term is used when we extract a term from a proof
+;; ;; obtained by formula-to-ef-proof
 
-(define proof
-  (formula-to-ef-proof (pf "(RTotalLtlist (cterm (n^) P n^))(ltlist nat)^")))
-
+;; (define proof
+;;   (formula-to-ef-proof (pf "(RTotalLtlist (cterm (n^) P n^))(ltlist nat)^")))
 ;; (proof-to-expr-with-formulas proof)
 ;; Uses Intro: (RTotalLtlist (cterm (n^) P n^))(LEmpty nat)
 
@@ -230,7 +230,7 @@
 ;; Test for imp-formulas-to-mr-elim-proof with a binary idpc
 
 ;; (add-algs "bbin"
-;; 	  '("bbin" "BbinNil")
+;; 	  '("bbin" "BbinRoot")
 ;; 	  '("boole=>bbin=>bbin=>bbin" "BbinBranch"))
 
 (py "bbin boole")
@@ -242,7 +242,7 @@
 (add-pvar-name "Y" (make-arity (py "boole")))
 
 (add-ids (list (list "I" (make-arity (py "bbin boole")) "algI"))
-	 '("I(BbinNil boole)" "InitI")
+	 '("I(BbinRoot boole)" "InitI")
 	 '("allnc q,a,b(Y q -> I a -> q=True -> I b ->
            I((BbinBranch boole) q a b))"
 	   "GenI"))
