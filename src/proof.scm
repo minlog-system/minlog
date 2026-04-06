@@ -1,4 +1,4 @@
-;; 2026-03-19.  proof.scm
+;; 2026-03-31.  proof.scm
 
 ;; 10. Proofs
 ;; ==========
@@ -8117,7 +8117,7 @@
 	  (member var (apply union (map formula-to-free formulas)))
 	  (member var (apply union (map formula-to-free
 					(map normalize-formula formulas)))))
-	 (myerror "variable condition fails for" var)))
+	 (myerror "variable condition fails for " (var-to-string var))))
       (if (and (not new-ignore-deco-flag) (not (all-form? fla)))
 	  (myerror "at all-intro: all form expected" fla))
       (if (and new-ignore-deco-flag (not (all-allnc-form? fla)))
@@ -8157,13 +8157,6 @@
 		 (not (synt-total? arg)))
 	    (myerror "degrees of totality do not fit for variable"
 		     (all-form-to-var op-fla) "and term" arg))
-	;; (if (and (t-deg-one? (var-to-t-deg (all-form-to-var op-fla)))
-	;; 	 (let* ((free (term-to-free arg))
-	;; 		(types (map var-to-type free))
-	;; 		(lst (map totally-inhabited? types)))
-	;; 	   (member #f lst)))
-	;;     (myerror "totally inhabited types expected in the free variables of"
-	;; 	     arg))
 	(let ((var (all-form-to-var op-fla))
 	      (kernel (all-form-to-kernel op-fla)))
 	  (if (and (term-in-var-form? arg)
@@ -8192,16 +8185,14 @@
 	   (avars (context-to-avars context))
 	   (formulas (map avar-to-formula avars))
 	   (free (apply union (map formula-to-free formulas))))
-      (if
-       (or (and
-	    (member var (apply union (map formula-to-free formulas)))
-	    (member var (apply union (map formula-to-free
-					  (map normalize-formula formulas)))))
-	   (and (not (formula-of-nulltype? (proof-to-formula kernel)))
-		(member var cvars)))
-       (begin (display-comment "warning: allnc-intro with cvar "
-			       (var-to-string var))
-	      (newline)))
+      (if (and
+	   (member var (apply union (map formula-to-free formulas)))
+	   (member var (apply union (map formula-to-free
+					 (map normalize-formula formulas)))))
+	  (myerror "variable condition fails for " (var-to-string var)))
+      (if (and (not (formula-of-nulltype? (proof-to-formula kernel)))
+	       (member var cvars))
+	  (myerror "allnc-intro with cvar " (var-to-string var)))
       (check-proof-aux display-flag kernel (+ n 1) new-ignore-deco-flag)
       (check-formula fla)
       (if (and (not new-ignore-deco-flag) (not (allnc-form? fla)))
@@ -8243,13 +8234,6 @@
 		 (not (synt-total? arg)))
 	    (myerror "degrees of totality do not fit for variable"
 		     (allnc-form-to-var op-fla) "and term" arg))
-	;; (if (and (t-deg-one? (var-to-t-deg (all-form-to-var op-fla)))
-	;; 	 (let* ((free (term-to-free arg))
-	;; 		(types (map var-to-type free))
-	;; 		(lst (map totally-inhabited? types)))
-	;; 	   (member #f lst)))
-	;;     (myerror "totally inhabited types expected in the free variables of"
-	;; 	     arg))
 	(let ((op-var (allnc-form-to-var op-fla))
 	      (op-kernel (allnc-form-to-kernel op-fla)))
 	  (if (and (term-in-var-form? arg)
@@ -11304,264 +11288,266 @@
 ;; 10-8. Basic proof constructions
 ;; ===============================
 
-;; For every formula A, a proof of F -> A (i.e., ex-falso-quodlibet)
-;; is constructed, and also proofs that constructors are injective and
-;; have disjoint ranges.
+;; We prove that constructors are injective and have disjoint ranges.
 
-;; For every formula A, formula-to-ef-proof returns a proof of F -> A
-;; (i.e., ex-falso-quodlibet).
+;; Code discarded 2026-03-31.  Reason: automated generation of
+;; ef-proofs does not work well for disjunction, existence and
+;; generally for inductive predicates.
 
-(define (formula-to-ef-proof formula)
-  (let* ((u (formula-to-new-avar falsity))
-	 (ef-proof (formula-and-falsity-avar-to-ef-proof formula u)))
-    (make-proof-in-imp-intro-form u ef-proof)))
+;; ;; For every formula A, formula-to-ef-proof returns a proof of F -> A
+;; ;; (i.e., ex-falso-quodlibet).
 
-(define (formula-and-falsity-avar-to-ef-proof formula u)
-  (case (tag formula)
-    ((atom)
-     (cond
-      ((formula=? formula truth)
-       (let* ((idpc (make-idpredconst "EqD" (list (make-alg "boole")) '()))
-	      (initeqd-aconst ;all p p eqd p
-	       (number-and-idpredconst-to-intro-aconst 0 idpc)))
-	 (mk-proof-in-elim-form
-	  (make-proof-in-aconst-form ;all p(p eqd True -> p)
-	   eqd-true-to-atom-aconst)
-	  (make-term-in-const-form true-const)
-	  (mk-proof-in-elim-form
-	   (make-proof-in-aconst-form initeqd-aconst)
-	   (make-term-in-const-form true-const)))))
-      ((formula=? formula falsity)
-       (make-proof-in-avar-form u))
-      (else ;use EfAtom: F -> all boole^ boole^
-       (let* ((kernel (atom-form-to-kernel formula))
-	      (aconst (theorem-name-to-aconst "EfAtom")))
-	 (mk-proof-in-elim-form
-	  (make-proof-in-aconst-form aconst)
-	  (make-proof-in-avar-form u)
-	  kernel)))))
-    ((predicate)
-     (let ((pred (predicate-form-to-predicate formula))
-	   (args (predicate-form-to-args formula)))
-       (cond
-	((or (pvar-form? pred) (predconst-form? pred) ;use global ass. Efq
-	     (and (idpredconst-form? pred)
-		  (let ((name (idpredconst-to-name pred)))
-		    (and (assoc name COIDS)
-			 (not (assoc (string-append "Init" name) THEOREMS))))))
-	 (let* ((aconst (formula-to-efq-aconst formula))
-		(fla (aconst-to-formula aconst))
-		(vars (all-allnc-form-to-vars fla)))
-	   (apply
-	    mk-proof-in-elim-form
-	    (make-proof-in-aconst-form aconst)
-	    (append
-	     (map make-term-in-var-form vars)
-	     (list (make-proof-in-avar-form u))))))
-	((idpredconst-form? pred)
-	 (let ((name (idpredconst-to-name pred)))
-	   (cond
-	    ((string=? "EqD" name)
-	     (let* ((t (car args))
-		    (s (cadr args))
-		    (type (term-to-type t))
-		    (aconst ;F -> allnc alpha^,alpha^0 alpha^ eqd alpha^0
-		     (theorem-name-to-aconst "EfEqD"))
-		    (tvar (var-to-type
-			   (all-allnc-form-to-var
-			    (imp-form-to-conclusion
-			     (aconst-to-uninst-formula aconst)))))
-		    (subst-aconst (aconst-substitute
-				   aconst (make-subst tvar type))))
-	       (mk-proof-in-elim-form
-		(make-proof-in-aconst-form ;F -> allnc n,m n eqd m)
-		 subst-aconst)
-		(make-proof-in-avar-form u) t s)))
-	    ((assoc name IDS)
-	     (let* ((init-aconst
-		     (let ((info (assoc name COIDS)))
-		       (if info ;init-aconst available
-			   (let* ((init-name (string-append "Init" name))
-				  (info1 (assoc init-name THEOREMS)))
-			     (if info1 (cadr info1)
-				 (myerror
-				  "formula-and-falsity-avar-to-ef-proof"
-				  "Theorem expected" init-name)))
-			   (number-and-idpredconst-to-intro-aconst 0 pred))))
-		    (ef-idpc-proof ;of I ts from u:F
-		     (idpc-proof-and-falsity-avar-to-ef-idpc-proof
-		      (make-proof-in-aconst-form init-aconst) u))
-		    (concl-args (predicate-form-to-args
-				 (proof-to-formula ef-idpc-proof)))
-		    (eqd-proofs
-		     (map
-		      (lambda (t s)
-			(let* ((type (term-to-type t))
-			       (aconst (theorem-name-to-aconst "EfEqD"))
-			       (tvar (var-to-type
-				      (all-allnc-form-to-var
-				       (imp-form-to-conclusion
-					(aconst-to-uninst-formula aconst)))))
-			       (subst-aconst
-				(aconst-substitute
-				 aconst (make-subst tvar type))))
-			  (mk-proof-in-elim-form
-			   (make-proof-in-aconst-form;F -> allnc n,m n eqd m)
-			    subst-aconst)
-			   (make-proof-in-avar-form u) t s)))
-		      concl-args args)))
-	       (eqd-proofs-and-predicate-proof-to-proof
-		eqd-proofs ef-idpc-proof)))
-	    ;; Code discarded 2020-07-15.  Problem: unsharp subst in Gfp
-	    ;; ((assoc (idpredconst-to-name pred) COIDS)
-	    ;;  (let* ((coidpc-name (idpredconst-to-name pred))
-	    ;; 	    (sim-coidpc-names
-	    ;; 	     (idpredconst-name-to-simidpc-names coidpc-name))
-	    ;; 	    (types (idpredconst-to-types pred))
-	    ;; 	    (cterms (idpredconst-to-cterms pred))
-	    ;; 	    (sim-coidpcs-wo-coidpc
-	    ;; 	     (map
-	    ;; 	      (lambda (name)
-	    ;; 		(idpredconst-name-and-types-and-cterms-to-idpredconst
-	    ;; 		 name types cterms))
-	    ;; 	      (remove coidpc-name sim-coidpc-names)))
-	    ;; 	    (sorted-sim-coidpcs (cons pred sim-coidpcs-wo-coidpc))
-	    ;; 	    (concls
-	    ;; 	     (map
-	    ;; 	      (lambda (coidpc)
-	    ;; 		(let* ((arity (idpredconst-to-arity coidpc))
-	    ;; 		       (varterms
-	    ;; 			(map (lambda (type)
-	    ;; 			       (make-term-in-var-form
-	    ;; 				(type-to-new-partial-var type)))
-	    ;; 			     (arity-to-types arity))))
-	    ;; 		  (apply make-predicate-formula coidpc varterms)))
-	    ;; 	      sorted-sim-coidpcs))
-	    ;; 	    (imp-formulas
-	    ;; 	     (map (lambda (concl) (make-imp falsity concl))
-	    ;; 		  concls))
-	    ;; 	    (gfp-aconst
-	    ;; 	     (apply imp-formulas-to-gfp-aconst imp-formulas))
-	    ;; 	    (gfp-proof (make-proof-in-aconst-form gfp-aconst))
-	    ;; 	    (costep-formulas
-	    ;; 	     (imp-form-to-premises ;drop final conclusion
-	    ;; 	      (imp-form-to-conclusion ;drop competitor
-	    ;; 	       (all-allnc-form-to-final-kernel ;drop all-allnc
-	    ;; 		(aconst-to-inst-formula gfp-aconst)))))
-	    ;; 	    (costep-vars-list
-	    ;; 	     (map allnc-form-to-vars costep-formulas))
-	    ;; 	    (costep-prems ;falsities
-	    ;; 	     (map (lambda (fla) (imp-form-to-premise
-	    ;; 				 (allnc-form-to-final-kernel fla)))
-	    ;; 		  costep-formulas))
-	    ;; 	    (costep-prem-avars
-	    ;; 	     (map formula-to-new-avar costep-prems))
-	    ;; 	    (costep-concls (map (lambda (fla)
-	    ;; 				  (imp-form-to-final-conclusion
-	    ;; 				   (allnc-form-to-final-kernel fla)))
-	    ;; 				costep-formulas))
-	    ;; 	    (costep-proofs
-	    ;; 	     (map
-	    ;; 	      (lambda (costep-vars costep-prem-avar costep-concl)
-	    ;; 		(apply mk-proof-in-nc-intro-form
-	    ;; 		       (append
-	    ;; 			costep-vars
-	    ;; 			(list (make-proof-in-imp-intro-form
-	    ;; 			       costep-prem-avar
-	    ;; 			       (formula-and-falsity-avar-to-ef-proof
-	    ;; 				costep-concl costep-prem-avar))))))
-	    ;; 	      costep-vars-list costep-prem-avars costep-concls)))
-	    ;;    (apply mk-proof-in-elim-form
-	    ;; 	      gfp-proof
-	    ;; 	      (append args (cons (make-proof-in-avar-form u)
-	    ;; 				 costep-proofs)))))
-	    (else (myerror "formula-and-falsity-avar-to-ef-proof"
-			   "idpredconst expected" pred)))))
-	(else (myerror "formula-and-falsity-avar-to-ef-proof"
-		       "idpredconst form expected" pred)))))
-    ((imp)
-     (let* ((prem (imp-form-to-premise formula))
-	    (concl (imp-form-to-conclusion formula))
-	    (prev (formula-and-falsity-avar-to-ef-proof concl u))
-	    (v (formula-to-new-avar prem)))
-       (make-proof-in-imp-intro-form v prev)))
-    ((impnc)
-     (let* ((prem (impnc-form-to-premise formula))
-	    (concl (impnc-form-to-conclusion formula))
-	    (prev (formula-and-falsity-avar-to-ef-proof concl u))
-	    (v (formula-to-new-avar prem)))
-       (make-proof-in-impnc-intro-form v prev)))
-    ((and)
-     (let* ((left (and-form-to-left formula))
-	    (right (and-form-to-right formula))
-	    (prev1 (formula-and-falsity-avar-to-ef-proof left u))
-	    (prev2 (formula-and-falsity-avar-to-ef-proof right u)))
-       (make-proof-in-and-intro-form prev1 prev2)))
-    ((all)
-     (let* ((var (all-form-to-var formula))
-	    (kernel (all-form-to-kernel formula))
-	    (prev (formula-and-falsity-avar-to-ef-proof kernel u)))
-       (make-proof-in-all-intro-form var prev)))
-    ((allnc)
-     (let* ((var (allnc-form-to-var formula))
-	    (kernel (allnc-form-to-kernel formula))
-	    (prev (formula-and-falsity-avar-to-ef-proof kernel u)))
-       (make-proof-in-allnc-intro-form var prev)))
-    ((ex)
-     (let* ((var (ex-form-to-var formula))
-	    (kernel (ex-form-to-kernel formula))
-	    (inhab (type-to-canonical-inhabitant (var-to-type var)))
-	    (subst-kernel (formula-subst kernel var inhab))
-	    (prev (formula-and-falsity-avar-to-ef-proof subst-kernel u)))
-       (make-proof-in-ex-intro-form inhab formula prev)))
-    ((exca excl)
-     (formula-and-falsity-avar-to-ef-proof (unfold-formula formula) u))
-    (else (myerror "formula-and-falsity-avar-to-ef-proof" "formula expected"
-		   formula))))
+;; (define (formula-to-ef-proof formula)
+;;   (let* ((u (formula-to-new-avar falsity))
+;; 	 (ef-proof (formula-and-falsity-avar-to-ef-proof formula u)))
+;;     (make-proof-in-imp-intro-form u ef-proof)))
 
-;; idpc-proof-and-falsity-avar-to-ef-idpc-proof expects an idpc-proof
-;; of ...-> I ts and u:F.  It returns a proof of I ts from u:F, using
-;; formula-and-falsity-avar-to-ef-proof
+;; (define (formula-and-falsity-avar-to-ef-proof formula u)
+;;   (case (tag formula)
+;;     ((atom)
+;;      (cond
+;;       ((formula=? formula truth)
+;;        (let* ((idpc (make-idpredconst "EqD" (list (make-alg "boole")) '()))
+;; 	      (initeqd-aconst ;all p p eqd p
+;; 	       (number-and-idpredconst-to-intro-aconst 0 idpc)))
+;; 	 (mk-proof-in-elim-form
+;; 	  (make-proof-in-aconst-form ;all p(p eqd True -> p)
+;; 	   eqd-true-to-atom-aconst)
+;; 	  (make-term-in-const-form true-const)
+;; 	  (mk-proof-in-elim-form
+;; 	   (make-proof-in-aconst-form initeqd-aconst)
+;; 	   (make-term-in-const-form true-const)))))
+;;       ((formula=? formula falsity)
+;;        (make-proof-in-avar-form u))
+;;       (else ;use EfAtom: F -> all boole^ boole^
+;;        (let* ((kernel (atom-form-to-kernel formula))
+;; 	      (aconst (theorem-name-to-aconst "EfAtom")))
+;; 	 (mk-proof-in-elim-form
+;; 	  (make-proof-in-aconst-form aconst)
+;; 	  (make-proof-in-avar-form u)
+;; 	  kernel)))))
+;;     ((predicate)
+;;      (let ((pred (predicate-form-to-predicate formula))
+;; 	   (args (predicate-form-to-args formula)))
+;;        (cond
+;; 	((or (pvar-form? pred) (predconst-form? pred) ;use global ass. Efq
+;; 	     (and (idpredconst-form? pred)
+;; 		  (let ((name (idpredconst-to-name pred)))
+;; 		    (and (assoc name COIDS)
+;; 			 (not (assoc (string-append "Init" name) THEOREMS))))))
+;; 	 (let* ((aconst (formula-to-efq-aconst formula))
+;; 		(fla (aconst-to-formula aconst))
+;; 		(vars (all-allnc-form-to-vars fla)))
+;; 	   (apply
+;; 	    mk-proof-in-elim-form
+;; 	    (make-proof-in-aconst-form aconst)
+;; 	    (append
+;; 	     (map make-term-in-var-form vars)
+;; 	     (list (make-proof-in-avar-form u))))))
+;; 	((idpredconst-form? pred)
+;; 	 (let ((name (idpredconst-to-name pred)))
+;; 	   (cond
+;; 	    ((string=? "EqD" name)
+;; 	     (let* ((t (car args))
+;; 		    (s (cadr args))
+;; 		    (type (term-to-type t))
+;; 		    (aconst ;F -> allnc alpha^,alpha^0 alpha^ eqd alpha^0
+;; 		     (theorem-name-to-aconst "EfEqD"))
+;; 		    (tvar (var-to-type
+;; 			   (all-allnc-form-to-var
+;; 			    (imp-form-to-conclusion
+;; 			     (aconst-to-uninst-formula aconst)))))
+;; 		    (subst-aconst (aconst-substitute
+;; 				   aconst (make-subst tvar type))))
+;; 	       (mk-proof-in-elim-form
+;; 		(make-proof-in-aconst-form ;F -> allnc n,m n eqd m)
+;; 		 subst-aconst)
+;; 		(make-proof-in-avar-form u) t s)))
+;; 	    ((assoc name IDS)
+;; 	     (let* ((init-aconst
+;; 		     (let ((info (assoc name COIDS)))
+;; 		       (if info ;init-aconst available
+;; 			   (let* ((init-name (string-append "Init" name))
+;; 				  (info1 (assoc init-name THEOREMS)))
+;; 			     (if info1 (cadr info1)
+;; 				 (myerror
+;; 				  "formula-and-falsity-avar-to-ef-proof"
+;; 				  "Theorem expected" init-name)))
+;; 			   (number-and-idpredconst-to-intro-aconst 0 pred))))
+;; 		    (ef-idpc-proof ;of I ts from u:F
+;; 		     (idpc-proof-and-falsity-avar-to-ef-idpc-proof
+;; 		      (make-proof-in-aconst-form init-aconst) u))
+;; 		    (concl-args (predicate-form-to-args
+;; 				 (proof-to-formula ef-idpc-proof)))
+;; 		    (eqd-proofs
+;; 		     (map
+;; 		      (lambda (t s)
+;; 			(let* ((type (term-to-type t))
+;; 			       (aconst (theorem-name-to-aconst "EfEqD"))
+;; 			       (tvar (var-to-type
+;; 				      (all-allnc-form-to-var
+;; 				       (imp-form-to-conclusion
+;; 					(aconst-to-uninst-formula aconst)))))
+;; 			       (subst-aconst
+;; 				(aconst-substitute
+;; 				 aconst (make-subst tvar type))))
+;; 			  (mk-proof-in-elim-form
+;; 			   (make-proof-in-aconst-form;F -> allnc n,m n eqd m)
+;; 			    subst-aconst)
+;; 			   (make-proof-in-avar-form u) t s)))
+;; 		      concl-args args)))
+;; 	       (eqd-proofs-and-predicate-proof-to-proof
+;; 		eqd-proofs ef-idpc-proof)))
+;; 	    ;; Code discarded 2020-07-15.  Problem: unsharp subst in Gfp
+;; 	    ;; ((assoc (idpredconst-to-name pred) COIDS)
+;; 	    ;;  (let* ((coidpc-name (idpredconst-to-name pred))
+;; 	    ;; 	    (sim-coidpc-names
+;; 	    ;; 	     (idpredconst-name-to-simidpc-names coidpc-name))
+;; 	    ;; 	    (types (idpredconst-to-types pred))
+;; 	    ;; 	    (cterms (idpredconst-to-cterms pred))
+;; 	    ;; 	    (sim-coidpcs-wo-coidpc
+;; 	    ;; 	     (map
+;; 	    ;; 	      (lambda (name)
+;; 	    ;; 		(idpredconst-name-and-types-and-cterms-to-idpredconst
+;; 	    ;; 		 name types cterms))
+;; 	    ;; 	      (remove coidpc-name sim-coidpc-names)))
+;; 	    ;; 	    (sorted-sim-coidpcs (cons pred sim-coidpcs-wo-coidpc))
+;; 	    ;; 	    (concls
+;; 	    ;; 	     (map
+;; 	    ;; 	      (lambda (coidpc)
+;; 	    ;; 		(let* ((arity (idpredconst-to-arity coidpc))
+;; 	    ;; 		       (varterms
+;; 	    ;; 			(map (lambda (type)
+;; 	    ;; 			       (make-term-in-var-form
+;; 	    ;; 				(type-to-new-partial-var type)))
+;; 	    ;; 			     (arity-to-types arity))))
+;; 	    ;; 		  (apply make-predicate-formula coidpc varterms)))
+;; 	    ;; 	      sorted-sim-coidpcs))
+;; 	    ;; 	    (imp-formulas
+;; 	    ;; 	     (map (lambda (concl) (make-imp falsity concl))
+;; 	    ;; 		  concls))
+;; 	    ;; 	    (gfp-aconst
+;; 	    ;; 	     (apply imp-formulas-to-gfp-aconst imp-formulas))
+;; 	    ;; 	    (gfp-proof (make-proof-in-aconst-form gfp-aconst))
+;; 	    ;; 	    (costep-formulas
+;; 	    ;; 	     (imp-form-to-premises ;drop final conclusion
+;; 	    ;; 	      (imp-form-to-conclusion ;drop competitor
+;; 	    ;; 	       (all-allnc-form-to-final-kernel ;drop all-allnc
+;; 	    ;; 		(aconst-to-inst-formula gfp-aconst)))))
+;; 	    ;; 	    (costep-vars-list
+;; 	    ;; 	     (map allnc-form-to-vars costep-formulas))
+;; 	    ;; 	    (costep-prems ;falsities
+;; 	    ;; 	     (map (lambda (fla) (imp-form-to-premise
+;; 	    ;; 				 (allnc-form-to-final-kernel fla)))
+;; 	    ;; 		  costep-formulas))
+;; 	    ;; 	    (costep-prem-avars
+;; 	    ;; 	     (map formula-to-new-avar costep-prems))
+;; 	    ;; 	    (costep-concls (map (lambda (fla)
+;; 	    ;; 				  (imp-form-to-final-conclusion
+;; 	    ;; 				   (allnc-form-to-final-kernel fla)))
+;; 	    ;; 				costep-formulas))
+;; 	    ;; 	    (costep-proofs
+;; 	    ;; 	     (map
+;; 	    ;; 	      (lambda (costep-vars costep-prem-avar costep-concl)
+;; 	    ;; 		(apply mk-proof-in-nc-intro-form
+;; 	    ;; 		       (append
+;; 	    ;; 			costep-vars
+;; 	    ;; 			(list (make-proof-in-imp-intro-form
+;; 	    ;; 			       costep-prem-avar
+;; 	    ;; 			       (formula-and-falsity-avar-to-ef-proof
+;; 	    ;; 				costep-concl costep-prem-avar))))))
+;; 	    ;; 	      costep-vars-list costep-prem-avars costep-concls)))
+;; 	    ;;    (apply mk-proof-in-elim-form
+;; 	    ;; 	      gfp-proof
+;; 	    ;; 	      (append args (cons (make-proof-in-avar-form u)
+;; 	    ;; 				 costep-proofs)))))
+;; 	    (else (myerror "formula-and-falsity-avar-to-ef-proof"
+;; 			   "idpredconst expected" pred)))))
+;; 	(else (myerror "formula-and-falsity-avar-to-ef-proof"
+;; 		       "idpredconst form expected" pred)))))
+;;     ((imp)
+;;      (let* ((prem (imp-form-to-premise formula))
+;; 	    (concl (imp-form-to-conclusion formula))
+;; 	    (prev (formula-and-falsity-avar-to-ef-proof concl u))
+;; 	    (v (formula-to-new-avar prem)))
+;;        (make-proof-in-imp-intro-form v prev)))
+;;     ((impnc)
+;;      (let* ((prem (impnc-form-to-premise formula))
+;; 	    (concl (impnc-form-to-conclusion formula))
+;; 	    (prev (formula-and-falsity-avar-to-ef-proof concl u))
+;; 	    (v (formula-to-new-avar prem)))
+;;        (make-proof-in-impnc-intro-form v prev)))
+;;     ((and)
+;;      (let* ((left (and-form-to-left formula))
+;; 	    (right (and-form-to-right formula))
+;; 	    (prev1 (formula-and-falsity-avar-to-ef-proof left u))
+;; 	    (prev2 (formula-and-falsity-avar-to-ef-proof right u)))
+;;        (make-proof-in-and-intro-form prev1 prev2)))
+;;     ((all)
+;;      (let* ((var (all-form-to-var formula))
+;; 	    (kernel (all-form-to-kernel formula))
+;; 	    (prev (formula-and-falsity-avar-to-ef-proof kernel u)))
+;;        (make-proof-in-all-intro-form var prev)))
+;;     ((allnc)
+;;      (let* ((var (allnc-form-to-var formula))
+;; 	    (kernel (allnc-form-to-kernel formula))
+;; 	    (prev (formula-and-falsity-avar-to-ef-proof kernel u)))
+;;        (make-proof-in-allnc-intro-form var prev)))
+;;     ((ex)
+;;      (let* ((var (ex-form-to-var formula))
+;; 	    (kernel (ex-form-to-kernel formula))
+;; 	    (inhab (type-to-canonical-inhabitant (var-to-type var)))
+;; 	    (subst-kernel (formula-subst kernel var inhab))
+;; 	    (prev (formula-and-falsity-avar-to-ef-proof subst-kernel u)))
+;;        (make-proof-in-ex-intro-form inhab formula prev)))
+;;     ((exca excl)
+;;      (formula-and-falsity-avar-to-ef-proof (unfold-formula formula) u))
+;;     (else (myerror "formula-and-falsity-avar-to-ef-proof" "formula expected"
+;; 		   formula))))
 
-(define (idpc-proof-and-falsity-avar-to-ef-idpc-proof idpc-proof u)
-  (let ((formula (proof-to-formula idpc-proof)))
-    (if (not (formula-of-nulltype? formula))
-	(myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
-		 "n.c. goal expected" formula))
-    (case (tag formula)
-      ((predicate) idpc-proof)
-      ((imp) ;A -> B -> ... -> I ts
-       (let* ((prem (imp-form-to-premise formula)) ;A
-	      (concl (imp-form-to-conclusion formula)) ;B -> ... -> I ts
-	      (final-concl (imp-impnc-all-allnc-form-to-final-conclusion concl))
-	      (pred (if (predicate-form? final-concl)
-			(predicate-form-to-predicate final-concl)
-			(myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
-				 "predicate expected" final-concl)))
-	      (idpc-name
-	       (if (idpredconst-form? pred)
-		   (idpredconst-to-name pred)
-		   (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
-			    "idpc expected" final-concl)))
-	      (ef-prem-proof ;of A from u:F
-	       (formula-and-falsity-avar-to-ef-proof prem u))
-	      (prev-idpc-proof ;of B -> ... -> I ts from u:F
-               (if (not (formula-of-nulltype? prem))
-		   (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
-			    "initial clause of" idpc-name
-                            "has a c.r. premise" prem)
-		   (make-proof-in-imp-elim-form idpc-proof ef-prem-proof))))
-					;return proof of I ts from u:F
-	 (idpc-proof-and-falsity-avar-to-ef-idpc-proof prev-idpc-proof u)))
-      ((allnc all) ;allnc x^(... -> I ts)
-       (let* ((var (all-allnc-form-to-var formula)) ;x^
-	      (kernel (all-allnc-form-to-kernel formula)) ;... -> I ts
-	      (prev-idpc-proof ;of ... -> I ts from u:F
-	       (mk-proof-in-elim-form
-		idpc-proof (make-term-in-var-form var))))
-	 (idpc-proof-and-falsity-avar-to-ef-idpc-proof prev-idpc-proof u)))
-      (else (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
-		     "not implemented for" formula)))))
+;; ;; idpc-proof-and-falsity-avar-to-ef-idpc-proof expects an idpc-proof
+;; ;; of ...-> I ts and u:F.  It returns a proof of I ts from u:F, using
+;; ;; formula-and-falsity-avar-to-ef-proof
+
+;; (define (idpc-proof-and-falsity-avar-to-ef-idpc-proof idpc-proof u)
+;;   (let ((formula (proof-to-formula idpc-proof)))
+;;     (if (not (formula-of-nulltype? formula))
+;; 	(myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+;; 		 "n.c. goal expected" formula))
+;;     (case (tag formula)
+;;       ((predicate) idpc-proof)
+;;       ((imp) ;A -> B -> ... -> I ts
+;;        (let* ((prem (imp-form-to-premise formula)) ;A
+;; 	      (concl (imp-form-to-conclusion formula)) ;B -> ... -> I ts
+;; 	      (final-concl (imp-impnc-all-allnc-form-to-final-conclusion concl))
+;; 	      (pred (if (predicate-form? final-concl)
+;; 			(predicate-form-to-predicate final-concl)
+;; 			(myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+;; 				 "predicate expected" final-concl)))
+;; 	      (idpc-name
+;; 	       (if (idpredconst-form? pred)
+;; 		   (idpredconst-to-name pred)
+;; 		   (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+;; 			    "idpc expected" final-concl)))
+;; 	      (ef-prem-proof ;of A from u:F
+;; 	       (formula-and-falsity-avar-to-ef-proof prem u))
+;; 	      (prev-idpc-proof ;of B -> ... -> I ts from u:F
+;;                (if (not (formula-of-nulltype? prem))
+;; 		   (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+;; 			    "initial clause of" idpc-name
+;;                             "has a c.r. premise" prem)
+;; 		   (make-proof-in-imp-elim-form idpc-proof ef-prem-proof))))
+;; 					;return proof of I ts from u:F
+;; 	 (idpc-proof-and-falsity-avar-to-ef-idpc-proof prev-idpc-proof u)))
+;;       ((allnc all) ;allnc x^(... -> I ts)
+;;        (let* ((var (all-allnc-form-to-var formula)) ;x^
+;; 	      (kernel (all-allnc-form-to-kernel formula)) ;... -> I ts
+;; 	      (prev-idpc-proof ;of ... -> I ts from u:F
+;; 	       (mk-proof-in-elim-form
+;; 		idpc-proof (make-term-in-var-form var))))
+;; 	 (idpc-proof-and-falsity-avar-to-ef-idpc-proof prev-idpc-proof u)))
+;;       (else (myerror "idpc-proof-and-falsity-avar-to-ef-idpc-proof"
+;; 		     "not implemented for" formula)))))
 
 ;; Code discarded 2019-08-20.
 ;; ;; formula-to-efq-proof proves F -> A for every A.  To make this work
@@ -12220,11 +12206,11 @@
 #|
 (add-ids (list (list "Even" (make-arity (py "nat")) "nat"))
 	 '("Even 0" "InitEven")
-	 '("all n^(Even n^ -> Even(n^ +2))" "GenEven"))
+	 '("all n^(Even n^ -> Even(Succ(Succ n^)))" "GenEven"))
 
 (add-ids (list (list "EvenNc" (make-arity (py "nat"))))
 	 '("EvenNc 0" "InitEvenNc")
-'("all n^(EvenNc n^ -> EvenNc(n^ +2))" "GenEvenNc"))
+	 '("all n^(EvenNc n^ -> EvenNc(Succ(Succ n^)))" "GenEvenNc"))
 |#
 
 ;; (var-to-string (apply unfold-total-variables (pv "n") (list (pv "n")))) ;"n^"
