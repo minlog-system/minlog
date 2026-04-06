@@ -1,5 +1,5 @@
 ;; (load "~/git/minlog/init.scm")
-(load "names.scm")
+(exload "test/names.scm")
 
 ; 10. Proofs
 ; ==========
@@ -88,41 +88,42 @@
      (aconst-to-formula
       (imp-formulas-to-elim-aconst (pf "Even n^ -> S^ p n^")))))
 
-;; allnc n^,p(
+;; all n^,p(
 ;;  Even n^ -> 
-;;  S^ p 0 -> allnc n^0(Even n^0 -> S^ p n^0 -> S^ p(n^0+2)) -> S^ p n^)
+;;  S^ p 0 -> all n^0(Even n^0 -> S^ p n^0 -> S^ p(Succ(Succ n^0))) -> S^ p n^)
 
 ;; Note that the parameter p is bound after n^, not before (as with Ind)
 
-(define proof (mk-proof-in-elim-form
-	       (make-proof-in-aconst-form
-		(imp-formulas-to-elim-aconst (pf "Even n^ -> S^ p n^")))
-	       (pt "Succ(Succ n^)") (pt "negb p")
-	       (mk-proof-in-elim-form
-		(make-proof-in-aconst-form
-		 (number-and-idpredconst-to-intro-aconst
-		  1 (make-idpredconst "Even" '() '())))
-		(pt "n^")
-		(make-proof-in-avar-form
-		 (make-avar (pf "Even n^") -1 "w")))
-	       (make-proof-in-avar-form
-		(make-avar (pf "S^(negb p)0") -1 "u"))
-	       (make-proof-in-avar-form
-		(make-avar
-		 (pf "allnc n^0(
-                       Even n^0 -> S^(negb p)n^0 -> S^(negb p)(n^0+2))")
-		 -1 "v"))))
+(define proof
+  (mk-proof-in-elim-form
+   (make-proof-in-aconst-form
+    (imp-formulas-to-elim-aconst (pf "Even n^ -> S^ p n^")))
+   (pt "Succ(Succ n^)") (pt "negb p")
+   (mk-proof-in-elim-form
+    (make-proof-in-aconst-form
+     (number-and-idpredconst-to-intro-aconst
+      1 (make-idpredconst "Even" '() '())))
+    (pt "n^")
+    (make-proof-in-avar-form
+     (make-avar (pf "Even n^") -1 "w")))
+   (make-proof-in-avar-form
+    (make-avar (pf "S^(negb p)0") -1 "u"))
+   (make-proof-in-avar-form
+    (make-avar
+     (pf "all n^0(
+          Even n^0 -> S^(negb p)n^0 -> S^(negb p)(Succ(Succ n^0)))")
+     -1 "v"))))
 
 ;; (cdp proof)
 ;; (proof-to-expr-with-formulas proof)
 
-;; Elim: allnc n^,p(
+;; Elim: all n^,p(
 ;;  Even n^ -> 
-;;  S^ p 0 -> allnc n^0(Even n^0 -> S^ p n^0 -> S^ p(n^0+2)) -> S^ p n^)
-;; Intro: allnc n^(Even n^ -> Even(n^ +2))
+;;  S^ p 0 -> all n^0(Even n^0 -> S^ p n^0 -> S^ p(Succ(Succ n^0))) -> S^ p n^)
+;; Intro: all n^(Even n^ -> Even(Succ(Succ n^)))
 ;; w: Even n^
 ;; u: S^(negb p)0
-;; v: allnc n^(Even n^ -> S^(negb p)n^ -> S^(negb p)(n^ +2))
+;; v: all n^(Even n^ -> S^(negb p)n^ -> S^(negb p)(Succ(Succ n^)))
 
 ;; (((((Elim (+ (+ n^ 1) 1)) (not p)) ((Intro n^) w)) u) v)
 
@@ -134,10 +135,10 @@
 ;; (cdp nproof)
 ;; (proof-to-expr-with-formulas nproof)
 
-;; Elim: allnc n^,p(
+;; Elim: all n^,p(
 ;;  Even n^ -> 
-;;  S^ p 0 -> allnc n^0(Even n^0 -> S^ p n^0 -> S^ p(n^0+2)) -> S^ p n^)
-;; v: allnc n^(Even n^ -> S^(negb p)n^ -> S^(negb p)(n^ +2))
+;;  S^ p 0 -> all n^0(Even n^0 -> S^ p n^0 -> S^ p(Succ(Succ n^0))) -> S^ p n^)
+;; v: all n^(Even n^ -> S^(negb p)n^ -> S^(negb p)(Succ(Succ n^)))
 ;; w: Even n^
 ;; u: S^(negb p)0
 
@@ -182,30 +183,34 @@
    (make-proof-in-avar-form
     (make-avar (pf "allnc p^ S(negb q^)0") -1 "u"))
    (make-proof-in-avar-form
-    (make-avar (pf "allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(n^ +2))")
+    (make-avar
+     (pf "allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(Succ(Succ n^)))")
 	       -1 "v"))))
 
 ;; (cdp proof)
 ;; (proof-to-expr-with-formulas proof)
-;; Elim: allnc p^,n^,q^(
-;;  I p^ n^ ->
-;;  allnc p^0 S q^ 0 ->
-;;  allnc p^0,n^0(I p^0 n^0 -> S q^ n^0 -> S q^(n^0+2)) -> S q^ n^)
+
+;; Elim: allnc w^,n^,q^(
+;;  I w^ n^ -> 
+;;  allnc p^ S q^ 0 -> 
+;;  allnc p^,n^0(I p^ n^0 -> S q^ n^0 -> S q^(n^0+2)) -> S q^ n^)
 ;; Intro: allnc p^,n^(I p^ n^ -> I p^(n^ +2))
 ;; w: I p^ n^
 ;; u: allnc p^ S(negb q^)0
-;; v: allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(n^ +2))
+;; v: allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(Succ(Succ n^)))
 
-;; ((((((Elim p^) (+ n^ 2)) (not q^)) (((Intro p^) n^) w)) u) v)
+;; ((((((Elim p^) (+ n^ 2)) (not q^)) (((Intro p^) n^) w)) u)
+;;   v)
 
 (define nproof (np proof))
 ;; (cdp nproof)
 ;; (proof-to-expr-with-formulas nproof)
-;; Elim: allnc p^,n^,q^(
-;;  I p^ n^ ->
-;;  allnc p^0 S q^ 0 ->
-;;  allnc p^0,n^0(I p^0 n^0 -> S q^ n^0 -> S q^(n^0+2)) -> S q^ n^)
-;; v: allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(n^ +2))
+
+;; Elim: allnc w^,n^,q^(
+;;  I w^ n^ -> 
+;;  allnc p^ S q^ 0 -> 
+;;  allnc p^,n^0(I p^ n^0 -> S q^ n^0 -> S q^(n^0+2)) -> S q^ n^)
+;; v: allnc p^,n^(I p^ n^ -> S(negb q^)n^ -> S(negb q^)(Succ(Succ n^)))
 ;; w: I p^ n^
 ;; u: allnc p^ S(negb q^)0
 
@@ -226,16 +231,15 @@
    (pf "(RTotalBbin (cterm (n^) S m^ n^))a^ -> P l^ a^")))
 
 (pp (rename-variables (aconst-to-formula elim-aconst)))
-
 ;; allnc a^,m^,l^(
 ;;  (RTotalBbin (cterm (n^) S m^ n^))a^ -> 
-;;  P l^(BbinNil nat) -> 
-;;  allnc n^(
+;;  P l^(BbinRoot nat) -> 
+;;  all n^(
 ;;   S m^ n^ -> 
-;;   allnc a^0(
+;;   all a^0(
 ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
 ;;    P l^ a^0 -> 
-;;    allnc a^1(
+;;    all a^1(
 ;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^1 -> 
 ;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1)))) -> 
 ;;  P l^ a^)
@@ -250,118 +254,120 @@
 
 (pp (rename-variables (aconst-to-formula intro-aconst)))
 
-;; allnc m^,n^(
-;;  S m^ n^ ->
-;;  allnc a^(
-;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ ->
-;;   allnc a^0(
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))((BbinBranch nat)n^ a^ a^0))))
+;; allnc m^ 
+;;  all n^(
+;;   S m^ n^ -> 
+;;   all a^(
+;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^ -> 
+;;    all a^0(
+;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
+;;     (RTotalBbin (cterm (n^0) S m^ n^0))((BbinBranch nat)n^ a^ a^0))))
 
-;; Hand construction of a redex (as 2013-10-28)
+;; Code discarded 2026-03-25
+;; ;; Hand construction of a redex (as 2013-10-28)
 
-(define proof
-  (let ((u1 (make-avar (pf "S m^ n^") 1 "u"))
-	(u2 (make-avar (pf "(RTotalBbin (cterm (n^) S m^ n^))a^") 2 "u"))
-	(u3 (make-avar (pf "(RTotalBbin (cterm (n^) S m^ n^))b^") 3 "u"))
-	(v0 (make-avar (pf "P l^(BbinNil nat)") 0 "v"))
-	(v1 (make-avar (pf
-"allnc n^(
-  S m^ n^ ->
-  allnc a^0(
-   (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
-   P l^ a^0 ->
-   allnc a^1(
-    (RTotalBbin (cterm (n^0) S m^ n^0))a^1 ->
-    P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1))))") 1 "v")))
-    (mk-proof-in-elim-form
-     (make-proof-in-aconst-form elim-aconst)
-     (pt "(BbinBranch nat)n^ a^ b^") (pt "m^") (pt "l^")
-     (mk-proof-in-elim-form
-      (make-proof-in-aconst-form intro-aconst)
-      (pt "m^") (pt "n^") (make-proof-in-avar-form u1)
-      (pt "a^") (make-proof-in-avar-form u2)
-      (pt "b^") (make-proof-in-avar-form u3))
-     (make-proof-in-avar-form v0)
-     (make-proof-in-avar-form v1))))
-
-;; (cdp proof)
-;; (proof-to-expr-with-formulas proof)
-;; Elim: allnc a^,m^,l^(
-;;  (RTotalBbin (cterm (n^) S m^ n^))a^ ->
-;;  P l^(BbinNil nat) ->
-;;  allnc n^(
+;; (define proof
+;;   (let ((u1 (make-avar (pf "S m^ n^") 1 "u"))
+;; 	(u2 (make-avar (pf "(RTotalBbin (cterm (n^) S m^ n^))a^") 2 "u"))
+;; 	(u3 (make-avar (pf "(RTotalBbin (cterm (n^) S m^ n^))b^") 3 "u"))
+;; 	(v0 (make-avar (pf "P l^(BbinRoot nat)") 0 "v"))
+;; 	(v1 (make-avar (pf
+;; "allnc n^(
 ;;   S m^ n^ ->
 ;;   allnc a^0(
 ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
 ;;    P l^ a^0 ->
 ;;    allnc a^1(
 ;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^1 ->
-;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1)))) ->
-;;  P l^ a^)
-;; Intro: allnc m^,n^(
-;;  S m^ n^ ->
-;;  allnc a^(
-;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ ->
-;;   allnc a^0(
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))((BbinBranch nat)n^ a^ a^0))))
-;; u1: S m^ n^
-;; u2: (RTotalBbin (cterm (n^) S m^ n^))a^
-;; u3: (RTotalBbin (cterm (n^) S m^ n^))b^
-;; v0: P l^(BbinNil nat)
-;; v1: allnc n^(
-;;  S m^ n^ ->
-;;  allnc a^(
-;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ ->
-;;   P l^ a^ ->
-;;   allnc a^0(
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
-;;    P l^ a^0 -> P l^((BbinBranch nat)n^ a^ a^0))))
+;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1))))") 1 "v")))
+;;     (mk-proof-in-elim-form
+;;      (make-proof-in-aconst-form elim-aconst)
+;;      (pt "(BbinBranch nat)n^ a^ b^") (pt "m^") (pt "l^")
+;;      (mk-proof-in-elim-form
+;;       (make-proof-in-aconst-form intro-aconst)
+;;       (pt "m^") (pt "n^") (make-proof-in-avar-form u1)
+;;       (pt "a^") (make-proof-in-avar-form u2)
+;;       (pt "b^") (make-proof-in-avar-form u3))
+;;      (make-proof-in-avar-form v0)
+;;      (make-proof-in-avar-form v1))))
 
-;; ((((((Elim (((BbinBranch n^) a^) b^)) m^) l^)
-;;     (((((((Intro m^) n^) u1) a^) u2) b^) u3))
-;;    v0)
-;;   v1)
+;; ;; (cdp proof)
+;; ;; (proof-to-expr-with-formulas proof)
+;; ;; Elim: allnc a^,m^,l^(
+;; ;;  (RTotalBbin (cterm (n^) S m^ n^))a^ ->
+;; ;;  P l^(BbinRoot nat) ->
+;; ;;  allnc n^(
+;; ;;   S m^ n^ ->
+;; ;;   allnc a^0(
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
+;; ;;    P l^ a^0 ->
+;; ;;    allnc a^1(
+;; ;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^1 ->
+;; ;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1)))) ->
+;; ;;  P l^ a^)
+;; ;; Intro: allnc m^,n^(
+;; ;;  S m^ n^ ->
+;; ;;  allnc a^(
+;; ;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ ->
+;; ;;   allnc a^0(
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))((BbinBranch nat)n^ a^ a^0))))
+;; ;; u1: S m^ n^
+;; ;; u2: (RTotalBbin (cterm (n^) S m^ n^))a^
+;; ;; u3: (RTotalBbin (cterm (n^) S m^ n^))b^
+;; ;; v0: P l^(BbinRoot nat)
+;; ;; v1: allnc n^(
+;; ;;  S m^ n^ ->
+;; ;;  allnc a^(
+;; ;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ ->
+;; ;;   P l^ a^ ->
+;; ;;   allnc a^0(
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 ->
+;; ;;    P l^ a^0 -> P l^((BbinBranch nat)n^ a^ a^0))))
 
-(define nproof (np proof))
+;; ;; ((((((Elim (((BbinBranch n^) a^) b^)) m^) l^)
+;; ;;     (((((((Intro m^) n^) u1) a^) u2) b^) u3))
+;; ;;    v0)
+;; ;;   v1)
 
-;; (cdp nproof)
-(proof-to-expr-with-formulas nproof)
+;; (define nproof (np proof))
 
-;; Elim: allnc a^,m^,l^(
-;;  (RTotalBbin (cterm (n^) S m^ n^))a^ -> 
-;;  P l^(BbinNil nat) -> 
-;;  allnc n^(
-;;   S m^ n^ -> 
-;;   allnc a^0(
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
-;;    P l^ a^0 -> 
-;;    allnc a^1(
-;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^1 -> 
-;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1)))) -> 
-;;  P l^ a^)
-;; v1: allnc n^(
-;;  S m^ n^ -> 
-;;  allnc a^(
-;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ -> 
-;;   P l^ a^ -> 
-;;   allnc a^0(
-;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
-;;    P l^ a^0 -> P l^((BbinBranch nat)n^ a^ a^0))))
-;; u1: S m^ n^
-;; u2: (RTotalBbin (cterm (n^) S m^ n^))a^
-;; v0: P l^(BbinNil nat)
-;; u3: (RTotalBbin (cterm (n^) S m^ n^))b^
+;; ;; (cdp nproof)
+;; (proof-to-expr-with-formulas nproof)
 
-;; ((((((((v1 n^) u1) a^) u2)
-;;      ((((((Elim a^) m^) l^) u2) v0) v1))
-;;     b^)
-;;    u3)
-;;   ((((((Elim b^) m^) l^) u3) v0) v1))
+;; ;; Elim: allnc a^,m^,l^(
+;; ;;  (RTotalBbin (cterm (n^) S m^ n^))a^ -> 
+;; ;;  P l^(BbinRoot nat) -> 
+;; ;;  allnc n^(
+;; ;;   S m^ n^ -> 
+;; ;;   allnc a^0(
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
+;; ;;    P l^ a^0 -> 
+;; ;;    allnc a^1(
+;; ;;     (RTotalBbin (cterm (n^0) S m^ n^0))a^1 -> 
+;; ;;     P l^ a^1 -> P l^((BbinBranch nat)n^ a^0 a^1)))) -> 
+;; ;;  P l^ a^)
+;; ;; v1: allnc n^(
+;; ;;  S m^ n^ -> 
+;; ;;  allnc a^(
+;; ;;   (RTotalBbin (cterm (n^0) S m^ n^0))a^ -> 
+;; ;;   P l^ a^ -> 
+;; ;;   allnc a^0(
+;; ;;    (RTotalBbin (cterm (n^0) S m^ n^0))a^0 -> 
+;; ;;    P l^ a^0 -> P l^((BbinBranch nat)n^ a^ a^0))))
+;; ;; u1: S m^ n^
+;; ;; u2: (RTotalBbin (cterm (n^) S m^ n^))a^
+;; ;; v0: P l^(BbinRoot nat)
+;; ;; u3: (RTotalBbin (cterm (n^) S m^ n^))b^
 
-;; Note that in the elim-aconst variables are generalized in the order
-;; idpc-arg-vars idpc-cterm-vars competitor-extra-vars
+;; ;; ((((((((v1 n^) u1) a^) u2)
+;; ;;      ((((((Elim a^) m^) l^) u2) v0) v1))
+;; ;;     b^)
+;; ;;    u3)
+;; ;;   ((((((Elim b^) m^) l^) u3) v0) v1))
+
+;; ;; Note that in the elim-aconst variables are generalized in the order
+;; ;; idpc-arg-vars idpc-cterm-vars competitor-extra-vars
 
 (remove-var-name "t" "a" "b")
 (remove-pvar-name "P" "S")
@@ -377,14 +383,14 @@
 ;; normalizing proofs with elim for totality.  Example:
 
 (set-goal
- "allnc xs^((RTotalList (cterm (x^) Total x^)) xs^ -> exl n n=Lh(xs^))")
-(assume "xs^" "Txs")
-(elim "Txs")
+ "allnc xl^((RTotalList (cterm (x^) Total x^)) xl^ -> exl n n=Lh(xl^))")
+(assume "xl^" "Txl")
+(elim "Txl")
 ;; Base
 (intro 0 (pt "0"))
 (use "Truth")
 ;; Step
-(assume "x^" "Tx" "xs^1" "Txs1" "IH")
+(assume "x^" "Tx" "xl^1" "Txl1" "IH")
 (by-assume "IH" "n" "IHn")
 (intro 0 (pt "Succ n"))
 (ng #t)
@@ -415,7 +421,7 @@
 
 (add-pvar-name "P" (make-arity (py "nat")))
 
-(set-goal "P 0 -> allnc n^(Even n^ -> P n^ -> P(n^ +2)) -> P 4")
+(set-goal "P 0 -> all n^(Even n^ -> P n^ -> P(Succ(Succ n^))) -> P 4")
 (assume "Base" "Step")
 (use (make-proof-in-aconst-form
       (imp-formulas-to-elim-aconst (pf "Even n^ -> P n^"))))
@@ -428,11 +434,12 @@
 
 (proof-to-expr-with-formulas)
 
-;; Elim: allnc n^(Even n^ -> P 0 -> allnc n^0(Even n^0 -> P n^0 -> P(n^0+2)) -> P n^)
-;; Intro: allnc n^(Even n^ -> Even(n^ +2))
+;; Elim: allnc n^(
+;;  Even n^ -> P 0 -> all n^0(Even n^0 -> P n^0 -> P(Succ(Succ n^0))) -> P n^)
+;; Intro: all n^(Even n^ -> Even(Succ(Succ n^)))
 ;; Intro: Even 0
 ;; Base: P 0
-;; Step: allnc n^(Even n^ -> P n^ -> P(n^ +2))
+;; Step: all n^(Even n^ -> P n^ -> P(Succ(Succ n^)))
 
 ;; (lambda (Base)
 ;;   (lambda (Step)
@@ -476,160 +483,167 @@
    npterm var-genavar-alist '() (unfold-formula formula)))
 (proof-to-expr-with-formulas nproof)
 
-;; Intro: allnc n^(Even n^ -> Even(n^ +2))
+;; Intro: all n^(Even n^ -> Even(Succ(Succ n^)))
 ;; Intro: Even 0
 ;; u: P 0
-;; u0: allnc n^(Even n^ -> P n^ -> P(n^ +2))
+;; u0: all n^(Even n^ -> P n^ -> P(Succ(Succ n^)))
 
 ;; (lambda (u)
 ;;   (lambda (u0)
 ;;     (((u0 2) ((Intro 0) Intro)) (((u0 0) Intro) u))))
+;;     (((u0 2) ((Intro 0) Intro)) (((u0 0) Intro) u))))
 
 ;; (cdp nproof)
 
-;; .....allnc n^(Even n^ -> P n^ -> P(n^ +2)) by assumption u2183
+;; .....all n^(Even n^ -> P n^ -> P(Succ(Succ n^))) by assumption u7291
 ;; .....2
-;; ....Even 2 -> P 2 -> P(2+2) by allnc elim
-;; ......allnc n^(Even n^ -> Even(n^ +2)) by axiom Intro
+;; ....Even 2 -> P 2 -> P 4 by all elim
+;; ......all n^(Even n^ -> Even(Succ(Succ n^))) by axiom Intro
 ;; ......0
-;; .....Even 0 -> Even(0+2) by allnc elim
+;; .....Even 0 -> Even 2 by all elim
 ;; .....Even 0 by axiom Intro
-;; ....Even(0+2) by imp elim
-;; ...P 2 -> P(2+2) by imp elim
-;; ......allnc n^(Even n^ -> P n^ -> P(n^ +2)) by assumption u2183
+;; ....Even 2 by imp elim
+;; ...P 2 -> P 4 by imp elim
+;; ......all n^(Even n^ -> P n^ -> P(Succ(Succ n^))) by assumption u7291
 ;; ......0
-;; .....Even 0 -> P 0 -> P(0+2) by allnc elim
+;; .....Even 0 -> P 0 -> P 2 by all elim
 ;; .....Even 0 by axiom Intro
-;; ....P 0 -> P(0+2) by imp elim
-;; ....P 0 by assumption u2182
-;; ...P(0+2) by imp elim
-;; ..P(2+2) by imp elim
-;; .allnc n^(Even n^ -> P n^ -> P(n^ +2)) -> P(2+2) by imp intro u2183
-;; P 0 -> allnc n^(Even n^ -> P n^ -> P(n^ +2)) -> P(2+2) by imp intro u2182
+;; ....P 0 -> P 2 by imp elim
+;; ....P 0 by assumption u7290
+;; ...P 2 by imp elim
+;; ..P 4 by imp elim
+;; .all n^(Even n^ -> P n^ -> P(Succ(Succ n^))) -> P 4 by imp intro u7291
+;; P 0 -> all n^(Even n^ -> P n^ -> P(Succ(Succ n^))) -> P 4 by imp intro u7290
+;; Ok, proof is correct.
+;; No free assumption variables.
+;; No global assumptions used.
+;; No implicit global assumptions (unproven rewrite rules).
+;; No theorems used.
 
 (remove-pvar-name "P")
 
-;; Tests for remove-predecided-if-theorems
+;; Code discarded 2026-03-25.  If not a theorem any more
+;; ;; Tests for remove-predecided-if-theorems
 
-(add-var-name "i" "j" (py "nat"))
+;; (add-var-name "i" "j" (py "nat"))
 
-;; TestThm
-(set-goal "all i,j ex l(i<=l & j<=l)")
-(assume "i" "j")
-(use "If" (pt "i<=j"))
-(assume "PosHyp1")
-(ex-intro "j")
-(split)
-(use "PosHyp1")
-(use "Truth")
-(assume "NegHyp1")
-(use "If" (pt "i<=j"))
-(assume "PosHyp2")
-(use "Efq")
-(use "NegHyp1")
-(use "PosHyp2")
-(assume "NegHyp2")
-(ex-intro "i")
-(split)
-(use "Truth")
-(use "NatLtToLe")
-(use "NatNotLeToLt")
-(use "NegHyp2")
-;; Proof finished
-(save "TestThm")
+;; ;; TestThm
+;; (set-goal "all i,j ex l(i<=l & j<=l)")
+;; (assume "i" "j")
+;; (use "If" (pt "i<=j"))
+;; (assume "PosHyp1")
+;; (ex-intro "j")
+;; (split)
+;; (use "PosHyp1")
+;; (use "Truth")
+;; (assume "NegHyp1")
+;; (use "If" (pt "i<=j"))
+;; (assume "PosHyp2")
+;; (use "Efq")
+;; (use "NegHyp1")
+;; (use "PosHyp2")
+;; (assume "NegHyp2")
+;; (ex-intro "i")
+;; (split)
+;; (use "Truth")
+;; (use "NatLtToLe")
+;; (use "NatNotLeToLt")
+;; (use "NegHyp2")
+;; ;; Proof finished
+;; (save "TestThm")
 
-(define testproof (theorem-name-to-proof "TestThm"))
-(proof-to-expr-with-formulas testproof)
-(pp (rename-variables (nt (proof-to-extracted-term testproof))))
-;; [n,n0](cIf nat)(n<=n0)n0((cIf nat)(n<=n0)0 n)
+;; (define testproof (theorem-name-to-proof "TestThm"))
+;; (proof-to-expr-with-formulas testproof)
+;; (pp (rename-variables (nt (proof-to-extracted-term testproof))))
+;; ;; [n,n0](cIf nat)(n<=n0)n0((cIf nat)(n<=n0)0 n)
 
-(define rem-testproof (remove-predecided-if-theorems testproof))
-(proof-to-expr rem-testproof)
-(pp (rename-variables (nt (proof-to-extracted-term rem-testproof))))
-;; [n,n0](cIf nat)(n<=n0)n0 n
+;; (define rem-testproof (remove-predecided-if-theorems testproof))
+;; (proof-to-expr rem-testproof)
+;; (pp (rename-variables (nt (proof-to-extracted-term rem-testproof))))
+;; ;; [n,n0](cIf nat)(n<=n0)n0 n
 
-;; TestThm1
-(set-goal "all i,j ex l(i<=l & j<=l)")
-(assume "i" "j")
-(use "If" (pt "i<=j"))
-(assume "PosHyp1")
-(ex-intro "j")
-(split)
-(use "PosHyp1")
-(use "Truth")
-(assume "NegHyp1")
-(use "If" (pt "i<=j--Pred i"))
-(assume "PosHyp2")
-(use "Efq")
-(use "NegHyp1")
-(use "NatLeTrans" (pt "j--Pred i"))
-(use "PosHyp2")
-(ng)
-(use "Truth")
-(assume "NegHyp2")
-(ex-intro "i")
-(split)
-(use "Truth")
-(use "NatLtToLe")
-(use "NatNotLeToLt")
-(use "NegHyp1")
-;; Proof finished
-(save "TestThm1")
+;; ;; TestThm1
+;; (set-goal "all i,j ex l(i<=l & j<=l)")
+;; (assume "i" "j")
+;; (use "If" (pt "i<=j"))
+;; (assume "PosHyp1")
+;; (ex-intro "j")
+;; (split)
+;; (use "PosHyp1")
+;; (use "Truth")
+;; (assume "NegHyp1")
+;; (use "If" (pt "i<=j--Pred i"))
+;; (assume "PosHyp2")
+;; (use "Efq")
+;; (use "NegHyp1")
+;; (use "NatLeTrans" (pt "j--Pred i"))
+;; (use "PosHyp2")
+;; (ng)
+;; (use "Truth")
+;; (assume "NegHyp2")
+;; (ex-intro "i")
+;; (split)
+;; (use "Truth")
+;; (use "NatLtToLe")
+;; (use "NatNotLeToLt")
+;; (use "NegHyp1")
+;; ;; Proof finished
+;; (save "TestThm1")
 
-(define testproof1 (theorem-name-to-proof "TestThm1"))
-(proof-to-expr-with-formulas testproof1)
-(pp (rename-variables (nt (proof-to-extracted-term testproof1))))
-;; [n,n0](cIf nat)(n<=n0)n0((cIf nat)(n<=n0--Pred n)0 n)
+;; (define testproof1 (theorem-name-to-proof "TestThm1"))
+;; (proof-to-expr-with-formulas testproof1)
+;; (pp (rename-variables (nt (proof-to-extracted-term testproof1))))
+;; ;; [n,n0](cIf nat)(n<=n0)n0((cIf nat)(n<=n0--Pred n)0 n)
 
-(define rem-testproof1 (remove-predecided-if-theorems testproof1))
-(proof-to-expr rem-testproof1)
-(pp (nt (proof-to-extracted-term rem-testproof1)))
-;; [n0,n1](cIf nat)(n0<=n1)n1 n0
+;; (define rem-testproof1 (remove-predecided-if-theorems testproof1))
+;; (proof-to-expr rem-testproof1)
+;; (pp (nt (proof-to-extracted-term rem-testproof1)))
+;; ;; [n0,n1](cIf nat)(n0<=n1)n1 n0
 
-;; TestThm2
-(set-goal "all i,j ex l(i<=l & j<=l)")
-(assume "i" "j")
-(use "If" (pt "i<=j--Pred i"))
-(assume "PosHyp1")
-(ex-intro "j")
-(split)
-(use "NatLeTrans" (pt "j--Pred i"))
-(use "PosHyp1")
-(ng)
-(use "Truth")
-(use "Truth")
-(assume "NegHyp1")
-(use "If" (pt "i<=j--Pred i--Pred(Pred i)"))
-(assume "PosHyp2")
-(use "Efq")
-(use "NegHyp1")
-(use "NatLeTrans" (pt "j--Pred i--Pred(Pred i)"))
-(use "PosHyp2")
-(use "NatLeTrans" (pt "j--Pred i--0"))
-(use "NatLeMonMinus")
-(use "Truth")
-(use "Truth")
-(use "Truth")
-(assume "NegHyp2")
-(ex-intro "i+j")
-(split)
-(ng)
-(use "Truth")
-(ng)
-(use "Truth")
-;; Proof finished
-(save "TestThm2")
+;; ;; TestThm2
+;; (set-goal "all i,j ex l(i<=l & j<=l)")
+;; (assume "i" "j")
+;; (use "If" (pt "i<=j--Pred i"))
+;; (assume "PosHyp1")
+;; (ex-intro "j")
+;; (split)
+;; (use "NatLeTrans" (pt "j--Pred i"))
+;; (use "PosHyp1")
+;; (ng)
+;; (use "Truth")
+;; (use "Truth")
+;; (assume "NegHyp1")
+;; (use "If" (pt "i<=j--Pred i--Pred(Pred i)"))
+;; (assume "PosHyp2")
+;; (use "Efq")
+;; (use "NegHyp1")
+;; (use "NatLeTrans" (pt "j--Pred i--Pred(Pred i)"))
+;; (use "PosHyp2")
+;; (use "NatLeTrans" (pt "j--Pred i--0"))
+;; (use "NatLeMonMinus")
+;; (use "Truth")
+;; (use "Truth")
+;; (use "Truth")
+;; (assume "NegHyp2")
+;; (ex-intro "i+j")
+;; (split)
+;; (ng)
+;; (use "Truth")
+;; (ng)
+;; (use "Truth")
+;; ;; Proof finished
+;; (save "TestThm2")
 
-(define testproof2 (theorem-name-to-proof "TestThm2"))
-(proof-to-expr-with-formulas testproof2)
-(pp (rename-variables (nt (proof-to-extracted-term testproof2))))
-;; [n,n0]
-;;  (cIf nat)(n<=n0--Pred n)n0((cIf nat)(n<=n0--(Pred n+Pred(Pred n)))0(n+n0))
+;; (define testproof2 (theorem-name-to-proof "TestThm2"))
+;; (proof-to-expr-with-formulas testproof2)
+;; (pp (rename-variables (nt (proof-to-extracted-term testproof2))))
+;; ;; [n,n0]
+;; ;;  (cIf nat)(n<=n0--Pred n)n0((cIf nat)(n<=n0--(Pred n+Pred(Pred n)))0(n+n0))
 
-(define rem-testproof2 (remove-predecided-if-theorems testproof2))
-(proof-to-expr rem-testproof2)
-(pp (rename-variables (nt (proof-to-extracted-term rem-testproof2))))
-;; [n,n0](cIf nat)(n<=n0--Pred n)n0(n+n0)
+;; (define rem-testproof2 (remove-predecided-if-theorems testproof2))
+;; (proof-to-expr rem-testproof2)
+;; (pp (rename-variables (nt (proof-to-extracted-term rem-testproof2))))
+;; ;; [n,n0](cIf nat)(n<=n0--Pred n)n0(n+n0)
 
 ;; Code discarded 2020-07-14.  Nested idpredconstd not admitted any more
 ;; ;; Tests for proof-to-one-step-reduct formula-and-psubsts-to-mon-proof
@@ -688,12 +702,12 @@
 
 (pp (aconst-to-uninst-formula alltotal-elim-aconst))
 
-;; all alpha (Pvar alpha)alpha ->
-;; allnc alpha^(Total alpha^ -> (Pvar alpha)alpha^)
+;; all alpha (Pvar alpha)alpha -> 
+;; all alpha^(Total alpha^ -> (Pvar alpha)alpha^)
 
 (pp (aconst-to-uninst-formula alltotal-intro-aconst))
 
-;; allnc alpha^(Total alpha^ -> (Pvar alpha)alpha^) ->
+;; all alpha^(Total alpha^ -> (Pvar alpha)alpha^) -> 
 ;; all alpha (Pvar alpha)alpha
 
 (define topsubst
@@ -712,11 +726,13 @@
 
 (pp (rename-variables
      (aconst-to-formula (aconst-substitute alltotal-elim-aconst topsubst))))
-;; all n (Pvar nat)n -> allnc n^(TotalNat n^ -> (Pvar nat)n^)
+;; all n (Pvar nat)n -> all n^(TotalNat n^ -> (Pvar nat)n^)
 
 (pp (rename-variables
      (aconst-to-formula (aconst-substitute alltotal-intro-aconst topsubst))))
-;; allnc n^(TotalNat n^ -> (Pvar nat)n^) -> all n (Pvar nat)n
+;; all n^(TotalNat n^ -> (Pvar nat)n^) -> all n (Pvar nat)n
+
+;; 2025-03-25.  Donee up to this point.
 
 ;; Tests for proof-substitute for an aconst.
 
@@ -729,7 +745,7 @@
   (make-aconst
    "Cases"
    'axiom
-   (pf "all xs(P(Nil alpha) -> all x,xs P(x::xs) -> P xs)")
+   (pf "all xl(P(Nil alpha) -> all x,xl P(x::xl) -> P xl)")
    (list (list (py "alpha") (py "list beta"))
 	 (list (make-pvar (make-arity (py "list alpha"))
 			  -1 h-deg-zero n-deg-zero "P")
@@ -896,61 +912,65 @@
 ;; 10-8. Basic proof constructions
 ;; ===============================
 
-;; Tests for formula-to-ef-proof
+;; 2026-03-31.  Code for automated generation of ef-proofs commented
+;; out.  It does not work well for disjunction, existence and
+;; inductive predicates.
 
-(define testproofs
-  (list
-   (formula-to-ef-proof (pf "T"))
-   (formula-to-ef-proof (pf "F"))
-   (formula-to-ef-proof (pf "TotalNat n^"))
+;; ;; Tests for formula-to-ef-proof
 
-   (formula-to-ef-proof (pf "exl n n=0"))
-   (formula-to-ef-proof (pf "exd n Even n"))
-   (formula-to-ef-proof (pf "exr n Even n"))
-   (formula-to-ef-proof (pf "exr n^ Even n^"))
+;; (define testproofs
+;;   (list
+;;    (formula-to-ef-proof (pf "T"))
+;;    (formula-to-ef-proof (pf "F"))
+;;    (formula-to-ef-proof (pf "TotalNat n^"))
 
-   (formula-to-ef-proof (pf "Ev n ord Od n"))
-   (formula-to-ef-proof (pf "Ev n orl n=0"))
-   (formula-to-ef-proof (pf "n=0 orr Od n"))
-   (formula-to-ef-proof (pf "n=0 oru n=1"))
-   (formula-to-ef-proof (pf "n=0 ornc n=1"))
+;;    (formula-to-ef-proof (pf "exl n n=0"))
+;;    (formula-to-ef-proof (pf "exd n Even n"))
+;;    (formula-to-ef-proof (pf "exr n Even n"))
+;;    (formula-to-ef-proof (pf "exr n^ Even n^"))
 
-   (formula-to-ef-proof (pf "Ev n andd Od n"))
-   (formula-to-ef-proof (pf "Ev n andl n=0"))
-   (formula-to-ef-proof (pf "n=0 andr Od n"))
-   (formula-to-ef-proof (pf "n=0 andnc n=1"))
+;;    (formula-to-ef-proof (pf "Ev n ord Od n"))
+;;    (formula-to-ef-proof (pf "Ev n orl n=0"))
+;;    (formula-to-ef-proof (pf "n=0 orr Od n"))
+;;    (formula-to-ef-proof (pf "n=0 oru n=1"))
+;;    (formula-to-ef-proof (pf "n=0 ornc n=1"))
 
-   (formula-to-ef-proof (pf "Ev n^"))
-   (formula-to-ef-proof (pf "Od n^"))
-   ))
+;;    (formula-to-ef-proof (pf "Ev n andd Od n"))
+;;    (formula-to-ef-proof (pf "Ev n andl n=0"))
+;;    (formula-to-ef-proof (pf "n=0 andr Od n"))
+;;    (formula-to-ef-proof (pf "n=0 andnc n=1"))
 
-(for-each (lambda (pf)
-	    (begin (display (map aconst-to-name (proof-to-aconsts pf)))
-		   (newline)))
-	  testproofs)
+;;    (formula-to-ef-proof (pf "Ev n^"))
+;;    (formula-to-ef-proof (pf "Od n^"))
+;;    ))
 
-;; ()
-;; (EqDCompat EfEqD EqDCompat Intro)
-;; (EqDCompat EfEqD Intro)
-;; (Intro EfAtom)
-;; (Intro EqDCompat EfEqD Intro)
-;; (Intro EqDCompat EfEqD Intro)
-;; (Intro EqDCompat EfEqD Intro)
-;; (Intro EqDCompat EfEqD Intro)
-;; (Intro EqDCompat EfEqD Intro)
-;; (Intro EfAtom)
-;; (Intro EfAtom)
-;; (Intro EfAtom)
-;; (Intro EqDCompat EfEqD Intro EqDCompat Intro)
-;; (Intro EqDCompat EfEqD Intro EfAtom)
-;; (Intro EfAtom EqDCompat EfEqD Intro EqDCompat Intro)
-;; (Intro EfAtom)
-;; (EqDCompat EfEqD Intro)
-;; (EqDCompat EfEqD Intro EqDCompat Intro)
+;; (for-each (lambda (pf)
+;; 	    (begin (display (map aconst-to-name (proof-to-aconsts pf)))
+;; 		   (newline)))
+;; 	  testproofs)
 
-(define proof (formula-to-ef-proof (pf "Even 0")))
+;; ;; ()
+;; ;; (EqDCompat EfEqD EqDCompat Intro)
+;; ;; (EqDCompat EfEqD Intro)
+;; ;; (Intro EfAtom)
+;; ;; (Intro EqDCompat EfEqD Intro)
+;; ;; (Intro EqDCompat EfEqD Intro)
+;; ;; (Intro EqDCompat EfEqD Intro)
+;; ;; (Intro EqDCompat EfEqD Intro)
+;; ;; (Intro EqDCompat EfEqD Intro)
+;; ;; (Intro EfAtom)
+;; ;; (Intro EfAtom)
+;; ;; (Intro EfAtom)
+;; ;; (Intro EqDCompat EfEqD Intro EqDCompat Intro)
+;; ;; (Intro EqDCompat EfEqD Intro EfAtom)
+;; ;; (Intro EfAtom EqDCompat EfEqD Intro EqDCompat Intro)
+;; ;; (Intro EfAtom)
+;; ;; (EqDCompat EfEqD Intro)
+;; ;; (EqDCompat EfEqD Intro EqDCompat Intro)
 
-;; (cdp proof)
+;; (define proof (formula-to-ef-proof (pf "Even 0")))
+
+;; ;; (cdp proof)
 
 (add-co "Even")
 
@@ -1079,13 +1099,14 @@
 ;; ;; (cdp)
 ;; (save "EvenToCoEven")
 
-(define proof (formula-to-ef-proof (pf "CoEven 2")))
-;; (cdp proof)
+;; Code discarded 2026-04-03
+;; (define proof (formula-to-ef-proof (pf "CoEven 2")))
+;; ;; (cdp proof)
 
-(define nproof (np proof))
-;; (cdp nproof)
-(pp (nt (proof-to-extracted-term nproof)))
-;; cInitCoEven
+;; (define nproof (np proof))
+;; ;; (cdp nproof)
+;; (pp (nt (proof-to-extracted-term nproof)))
+;; ;; cInitCoEven
 
 ;; Tests for make-proof-in-iterated-imp-elim-form
 
@@ -1109,13 +1130,14 @@
 
 ;; (u2184 (u2185 (u2186 (u2187 u2179))))
 
+;; Code discarded 2026-04-03
 ;; Tests for formula-and-falsity-avar-to-ef-proof
 
-(cdp (formula-and-falsity-avar-to-ef-proof
-      (pf "boole1 eqd boole2") (make-avar (pf "F") -1 "")))
+;; (cdp (formula-and-falsity-avar-to-ef-proof
+;;       (pf "boole1 eqd boole2") (make-avar (pf "F") -1 "")))
 
-(cdp (formula-and-falsity-avar-to-ef-proof
-      (pf "TotalBoole boole^") (make-avar (pf "F") -1 "")))
+;; (cdp (formula-and-falsity-avar-to-ef-proof
+;;       (pf "TotalBoole boole^") (make-avar (pf "F") -1 "")))
 
 ;; Tests for eqd-proofs-and-predicate-proof-to-proof
 
@@ -1152,3 +1174,4 @@
 ;;   ((((((EqDCompat m1) n3) n2) m2) u5364)
 ;;     ((((((EqDCompat n2) n3) n1) m1) u5363) u5361)))
 
+;; Tests for unfold-total-variables
