@@ -1,3 +1,15 @@
+%% 2026-04-16.  log.txt
+
+Done in master branch 2026-04-16
+
+In pos.scm
+
+efproof removed, EfAtom used instead.
+
+Merged dev branch with master branch 2026-04-13
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 Done in dev branch 2026-04-06
 
 In src/proof.scm
