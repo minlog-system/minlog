@@ -1,4 +1,4 @@
-;; 2026-04-16.  pos.scm
+;; 2026-04-17.  pos.scm
 
 #|
 (load "~/git/minlog/init.scm")
