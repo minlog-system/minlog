@@ -1,4 +1,4 @@
-;; 2026-03-03.  pos.scm
+;; 2026-04-17.  pos.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -7344,7 +7344,8 @@
 (assume "p=1")
 (simphyp-with-to "2<=p" "p=1" "Absurd")
 (ng "Absurd")
-(efproof)
+(use "EfAtom")
+(use "Absurd")
 ;; 22
 (assume "r" "p=SZero r")
 (simp "<-" "p=SZero r")
@@ -7353,7 +7354,7 @@
 ;; 23
 (assume "r" "p=SOne r")
 (simp "<-" "p=SOne r")
-;; ?^32:p*SZero q<=p**SZero q
+;; ?^33:p*SZero q<=p**SZero q
 ;; This is done as before.
 (ng #t)
 (use "Assertion1")
@@ -8261,7 +8262,9 @@
 ;; 2,3
 (assume "Absurd")
 (ng "Absurd")
-(efproof)
+(assume "n")
+(use "EfAtom")
+(use "Absurd")
 ;; 3
 (assume "m" "Useless")
 (ind)
