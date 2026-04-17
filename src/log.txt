@@ -1,3 +1,10 @@
+Done in dev branch 2026-04-17
+
+In pos.scm
+
+Usage of the obsolete efproof replaced by EfAtom (twice).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-04-06
 
 In src/proof.scm
