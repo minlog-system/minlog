@@ -1,3 +1,11 @@
+Done in dev branch 2026-04-21
+
+In axiom.scm
+
+In imp-formulas-to-uninst-gfp-formulas-etc mk-all twice replaced by
+(if nc-coidpc? mk-all mk-allnc)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-04-17
 
 In pos.scm
