@@ -1,4 +1,4 @@
-;; 2026-03-22.  axiom.scm
+;; 2026-04-21.  axiom.scm
 
 ;; 8. Assumption variables and axioms
 ;; ==================================
@@ -2493,9 +2493,9 @@
 		;; (if (or nc-coidpc?
 		;; 	(for-each t-deg-zero? (map var-to-t-deg vars)))
 		;;     mk-all mk-allnc)
-		;; (if nc-coidpc? mk-all mk-allnc)
+		(if nc-coidpc? mk-all mk-allnc) ;uncommented 2026-04-26
 		;; mk-allnc
-		mk-all
+		;; mk-all ;commented out 2026-04-21
 		(append
 		 vars (list (make-imp
 			     (apply make-predicate-formula
@@ -2570,9 +2570,9 @@
 				(myerror "ord, orl or ornc form expected"
 					 disj)))))
 		   (apply
-		    ;; (if nc-coidpc? mk-all mk-allnc)
+		    (if nc-coidpc? mk-all mk-allnc) ;uncommented 2026-04-26
 		    ;; mk-allnc
-		    mk-all
+		    ;; mk-all ;commented out 2026-04-21
 		    (append vars (list (make-imp right-disjunct str-concl))))))
 	       prelim-subst-sorted-shortened-coclauses))
 	 (uninst-gfp-formulas
