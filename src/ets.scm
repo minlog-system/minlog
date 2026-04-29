@@ -1,4 +1,4 @@
-;; 2026-03-05.  ets.scm
+;; 2026-04-29.  ets.scm
 
 ;; 16. Extracted terms
 ;; ===================
@@ -1726,7 +1726,7 @@
 	 '("all alpha^ EqD alpha^ alpha^" "InitEqD"))
 
 (add-ids (list (list "ExR" (make-arity) "identity"))
-	 '("all alpha^((Pvar alpha)alpha^ -> ExR)" "InitExR"))
+	 '("allnc alpha^((Pvar alpha)alpha^ -> ExR)" "InitExR"))
 
 (add-ids (list (list "ExNc" (make-arity)))
 	 '("all alpha^((Pvar alpha)^alpha^ -> ExNc)" "InitExNc"))
