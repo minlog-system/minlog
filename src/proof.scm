@@ -1,4 +1,4 @@
-;; 2026-03-31.  proof.scm
+;; 2026-04-29.  proof.scm
 
 ;; 10. Proofs
 ;; ==========
@@ -1723,8 +1723,16 @@
     ((proof-in-all-elim-form)
      (let* ((op (proof-in-all-elim-form-to-op proof))
 	    (arg (proof-in-all-elim-form-to-arg proof))
-	    (prev (proof-to-cvars-aux op)))
-       (union prev (term-to-free arg))))
+	    (prev (proof-to-cvars-aux op))
+	    (var (all-form-to-var (proof-to-formula op))))
+       (if (t-deg-zero? (var-to-t-deg var))
+	   prev
+	   (union prev (term-to-free arg)))))
+    ;; ((proof-in-all-elim-form)
+    ;;  (let* ((op (proof-in-all-elim-form-to-op proof))
+    ;; 	    (arg (proof-in-all-elim-form-to-arg proof))
+    ;; 	    (prev (proof-to-cvars-aux op)))
+    ;;    (union prev (term-to-free arg))))
     ((proof-in-allnc-intro-form)
      (proof-to-cvars-aux
       (proof-in-allnc-intro-form-to-kernel proof)))
