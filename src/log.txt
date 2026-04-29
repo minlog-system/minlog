@@ -1,3 +1,16 @@
+Done in dev branch 2026-04-29
+
+In ets.scm
+
+In the definition of ExR all alpha^ replaced by allnc alpha^.
+Reason: (Pvar alpha) is c.r.
+
+In proof.scm
+
+In proof-to-cvars-aux case proof-in-all-elim-form: only prev if the
+quantified variable has t-deg-zero
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-04-21
 
 In axiom.scm
