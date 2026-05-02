@@ -1,3 +1,14 @@
+Done in dev branch 2026-05-02
+
+In psym.scm
+
+make-allnc replaced by make-all in case the variable is partial.
+Done in term-and-alist-to-cototality-formula terms-to-mr-totality-formula
+terms-to-mr-cototality-formula terms-to-mr-eqp-formula
+terms-to-mr-coeqp-formula terms-to-eqpnc-formula
+term-and-alist-to-cototality-formula
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-04-29
 
 In ets.scm
