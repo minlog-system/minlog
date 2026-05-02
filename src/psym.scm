@@ -1,4 +1,4 @@
-;; 2026-03-23.  psym.scm
+;; 2026-05-02.  psym.scm
 ;; 5. Predicates
 ;; =============
 
@@ -2983,7 +2983,8 @@
 	     (appterm2 (make-term-in-app-form real varterm))
 	     (arg-formula (term-to-totality-formula varterm))
 	     (val-formula (terms-to-mr-totality-formula appterm1 appterm2)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (make-and
        (terms-to-mr-totality-formula (make-term-in-lcomp-form term)
@@ -3027,7 +3028,8 @@
 	     (appterm2 (make-term-in-app-form real varterm))
 	     (arg-formula (term-to-cototality-formula varterm))
 	     (val-formula (terms-to-mr-cototality-formula appterm1 appterm2)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (make-and
        (terms-to-mr-cototality-formula (make-term-in-lcomp-form term)
@@ -3076,7 +3078,8 @@
 	     (arg-formula (term-to-eqp-formula varterm))
 	     (val-formula
 	      (terms-to-mr-eqp-formula appterm1 appterm2 appterm3)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (make-and
        (terms-to-mr-eqp-formula (make-term-in-lcomp-form term1)
@@ -3127,7 +3130,8 @@
 	     (arg-formula (term-to-coeqp-formula varterm))
 	     (val-formula
 	      (terms-to-mr-coeqp-formula appterm1 appterm2 appterm3)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (make-and
        (terms-to-mr-coeqp-formula (make-term-in-lcomp-form term1)
@@ -4139,7 +4143,8 @@
 		 (prem (make-predicate-formula idpc varterm1))
 		 (appterm2 (make-term-in-app-form term2 varterm1))
 		 (prev-concl (terms-to-eqpnc-formula appterm1 appterm2)))
-	    (make-allnc var1 (make-imp prem prev-concl)))
+	    (make-all var1 (make-imp prem prev-concl)))
+	    ;; (make-allnc var1 (make-imp prem prev-concl)))
 	  (let* ((var2 (type-to-new-partial-var arg-type))
 		 (varterm2 (make-term-in-var-form var2))
 		 (appterm2 (make-term-in-app-form term2 varterm2))
@@ -5269,7 +5274,8 @@
 			   varterm type-to-pred-alist))
 	     (val-formula (term-and-alist-to-cototality-formula
 			   appterm type-to-pred-alist)))
-	(make-allnc var (make-imp arg-formula val-formula))))
+	(make-all var (make-imp arg-formula val-formula))))
+	;; (make-allnc var (make-imp arg-formula val-formula))))
      ((star-form? type)
       (let ((left (if (term-in-pair-form? term)
 		      (term-in-pair-form-to-left term)
