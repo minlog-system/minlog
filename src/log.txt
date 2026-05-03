@@ -1,3 +1,10 @@
+Done in dev branch 2026-05-03
+
+In lib/rsum.scm
+
+efproof replaced by (use EfRealEq)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-05-02
 
 In psym.scm
