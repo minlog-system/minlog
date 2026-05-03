@@ -1,4 +1,4 @@
-;; 2025-04-01.  rsum.scm
+;; 2026-05-02.  rsum.scm
 
 ;; (load "~/git/minlog/init.scm")
 
@@ -110,14 +110,18 @@
 ;; 5
 (assume "x" "x0" "y" "y0" "Absurd")
 (ng "Absurd")
-(efproof)
+(strip)
+(use "EfRealEq")
+(use "Absurd")
 ;; 3
 (cases)
-;; 9,10
+;; 11,12
 (assume "x" "x0" "y" "y0" "Absurd")
 (ng "Absurd")
-(efproof)
-;; 10
+(strip)
+(use "EfRealEq")
+(use "Absurd")
+;; 12
 (ng #t)
 (search)
 ;; Proof finished.
@@ -1561,7 +1565,8 @@
 ;; 17,18
 (assume "ws0 m")
 (inst-with-to "ws cap ws0=0" (pt "m") "ws m" "ws0 m" "Absurd")
-(efproof)
+(use "EfRealEq")
+(use "Absurd")
 ;; 18
 (assume "Useless")
 (ng #t)
@@ -1576,7 +1581,7 @@
 (autoreal)
 ;; Assertion proved.
 (assume "Assertion")
-;; 30
+;; 31
 (simpreal "Assertion")
 (simpreal "RealPlusAssoc")
 (simpreal "RealPlusAssoc")
@@ -1609,7 +1614,8 @@
 (use "Truth")
 (use "Truth")
 (assume "Absurd")
-(efproof)
+(use "EfRealEq")
+(use "Absurd")
 ;; 6
 (assume "Useless")
 (ng #t)
@@ -1621,7 +1627,7 @@
 (ng #t)
 (use "RealZeroPlus")
 (use "Rx")
-;; 17
+;; 18
 (assume "Useless")
 (ng #t)
 (use "RatEqvToRealEq")
