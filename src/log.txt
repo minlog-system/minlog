@@ -1,4 +1,19 @@
-Done in dev branch 2026-05-03
+Done in dev branch 2026-06-10
+
+In examples/analysis/eser.scm
+
+Superfluous closing parenthesis removed.
+
+In doc/minlog.bib
+
+Wiesnet26 added
+
+In doc/tef.tex
+
+Wiesnet26 added
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Done in dev branch 2026-06-05
 
 In lib/rsum.scm
 
