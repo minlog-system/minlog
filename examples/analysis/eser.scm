@@ -1,4 +1,4 @@
-;; 2025-04-02.scm.  eser.scm.  The goal is an explicit proof of the
+;; 2025-06-02.scm.  eser.scm.  The goal is an explicit proof of the
 ;; functional equation for the exponential function and positivity of
 ;; exponential function.  The idea is to employ different pair codings
 ;; to deal with double sums in the Cauchy product: root coding and
@@ -4904,7 +4904,7 @@
 (assume "n")
 (simp "RSumExFree")
 (realproof)
-(assume "RcRESeqPlus"))
+(assume "RcRESeqPlus")
 
 ;; Proof
 (use "RealConvLimUniq" (pt "cRESeq(x+y)") (pt "cREMod(x+y)") (pt "K"))
