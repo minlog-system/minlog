@@ -1,4 +1,4 @@
-;; 2026-04-29.  proof.scm
+;; 2026-06-28.  proof.scm
 
 ;; 10. Proofs
 ;; ==========
@@ -12304,9 +12304,7 @@
 			    t-deg-one
 			    (var-to-name var)))
 	   (totality-fla
-	    (term-to-totality-formula (make-term-in-var-form var)))
-	   (totalnc-fla
-	    (term-to-totalnc-formula (make-term-in-var-form var))))
+	    (term-to-totality-formula (make-term-in-var-form var))))
       (cond
        ((and (all-form? expr)
 	     (imp-form? kernel)
@@ -12328,19 +12326,22 @@
 	 (apply fold-total-variables (andl-form-to-right kernel) var vars)))
        ((and (exr-form? expr)
 	     (andr-form? kernel)
-	     (formula=? (andr-form-to-left kernel) totalnc-fla))
+	     (formula=? (andr-form-to-left kernel)
+			(term-to-totalnc-formula (make-term-in-var-form var))))
 	(make-exrt
 	 total-var
 	 (apply fold-total-variables (andr-form-to-right kernel) var vars)))
        ((and (exnc-form? expr)
 	     (andnc-form? kernel)
-	     (formula=? (andnc-form-to-left kernel) totalnc-fla))
+	     (formula=? (andnc-form-to-left kernel)
+			(term-to-totalnc-formula (make-term-in-var-form var))))
 	(make-exnct
 	 total-var
 	 (apply fold-total-variables (andnc-form-to-right kernel) var vars)))
        ((and (ex-form? expr)
 	     (and-form? kernel)
-	     (formula=? (and-form-to-left kernel) totalnc-fla))
+	     (formula=? (and-form-to-left kernel)
+			(term-to-totalnc-formula (make-term-in-var-form var))))
 	(make-ex
 	 total-var
 	 (apply fold-total-variables (and-form-to-right kernel) var vars)))
