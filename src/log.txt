@@ -1,3 +1,25 @@
+Done in dev branch 2026-06-29
+
+In proof.scm
+
+In fold-total-variables case quant-form replace totalnc-formula where
+needed by (term-to-totalnc-formula (make-term-in-var-form var)).  This
+avoids unnecessary definitions of nc totality predicates.
+
+In ets.scm
+
+In theorems ExLTMRElim ExRTMRElim alpha replaced by alpha^
+
+In examples/analysis/ivt.scm
+
+DC used xx of type alpha which need not be totally inhabited.  Hence
+we use (rat yprop rat) for alpha.
+
+In todo.scm
+
+Incorporate EfAtom into search
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-06-10
 
 In examples/analysis/eser.scm
