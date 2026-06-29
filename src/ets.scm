@@ -1,4 +1,4 @@
-;; 2026-04-29.  ets.scm
+;; 2026-06-28.  ets.scm
 
 ;; 16. Extracted terms
 ;; ===================
@@ -8774,31 +8774,31 @@
 ;; (cp)
 (save "ExDTMRElim")
 
-;; ;; ExLTMRElim
-;; (set-goal "all alpha((ExLTMR (cterm (alpha) (Pvar alpha)^ alpha))alpha ->
-;;  (Pvar alpha)^ alpha)")
-;; (assume "alpha" "ExLTMRHyp")
-;; (elim "ExLTMRHyp")
-;; (assume "alpha_1" "Palpha1")
-;; (use "Palpha1")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "ExLTMRElim")
+;; ExLTMRElim
+(set-goal "all alpha^((ExLTMR (cterm (alpha) (Pvar alpha)^ alpha))alpha^ ->
+ (Pvar alpha)^ alpha^)")
+(assume "alpha^" "ExLTMRHyp")
+(elim "ExLTMRHyp")
+(assume "alpha_1" "Palpha1")
+(use "Palpha1")
+;; Proof finished.
+;; (cp)
+(save "ExLTMRElim")
 
 ;; ExRTMRElim
-;; (set-goal "all alpha,gamma^((ExRTMR alpha
-;;   gamma
-;;   (cterm (alpha_1,gamma^0) (Pvar alpha gamma)^ alpha_1 gamma^0))
-;;   gamma^ ->
-;;   exnc alpha (Pvar alpha gamma)^ alpha gamma^)")
-;; (assume "alpha" "gamma^" "ExRTMRHyp")
-;; (elim "ExRTMRHyp")
-;; (assume "alpha_1" "gamma^1" "PHyp")
-;; (intro 0 (pt "alpha_1"))
-;; (use "PHyp")
-;; ;; Proof finished.
-;; ;; (cp)
-;; (save "ExRTMRElim")
+(set-goal "all alpha^,gamma^((ExRTMR alpha
+  gamma
+  (cterm (alpha,gamma^) (Pvar alpha gamma)^ alpha gamma^))
+  gamma^ ->
+  exnc alpha^ (Pvar alpha gamma)^ alpha^ gamma^)")
+(assume "alpha^" "gamma^" "ExRTMRHyp")
+(elim "ExRTMRHyp")
+(assume "alpha_1" "gamma^1" "PHyp")
+(intro 0 (pt "alpha_1"))
+(use "PHyp")
+;; Proof finished.
+;; (cp)
+(save "ExRTMRElim")
 
 ;; Same for conjunction
 
