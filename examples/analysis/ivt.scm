@@ -1,4 +1,4 @@
-;; 2025-07-28.  ivt.scm.
+;; 2026-06-28.  ivt.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -846,44 +846,44 @@
 ;; (cp)
 (save "IVTAuxSoundCor")
 
-(add-var-name "xx" "yy" (py "alpha"))
-(add-var-name "xxs" (py "nat=>alpha"))
-(add-pvar-name "RR" (make-arity (py "nat") (py "alpha")))
-(add-pvar-name "SS" (make-arity (py "nat") (py "alpha") (py "alpha")))
+(add-var-name "cds" (py "nat=>rat yprod rat"))
+(add-pvar-name "RR" (make-arity (py "nat") (py "rat yprod rat")))
+(add-pvar-name "SS" (make-arity
+		     (py "nat") (py "rat yprod rat") (py "rat yprod rat")))
 (remove-var-name "g")
-(add-var-name "g" (py "nat=>alpha=>alpha"))
+(add-var-name "g" (py "nat=>rat yprod rat=>rat yprod rat"))
 
 ;; DC
-(set-goal "all xx0,g(
- RR^ Zero xx0 -> 
- all n,xx(RR^ n xx -> (RR^(Succ n)(g n xx) andnc SS^ n xx (g n xx))) -> 
- exl xxs(
-  xxs Zero eqd xx0 andnc
-  all n RR^ n(xxs n) andnc all n SS^ n(xxs n)(xxs(Succ n))))")
-(assume "xx0" "g" "Init" "Step")
-(intro 0 (pt "[n]((Rec nat=>alpha)n xx0 g)"))
+(set-goal "all cd0,g(
+ RR^ Zero cd0 -> 
+ all n,cd(RR^ n cd -> (RR^(Succ n)(g n cd) andnc SS^ n cd (g n cd))) -> 
+ exl cds(
+  cds Zero eqd cd0 andnc
+  all n RR^ n(cds n) andnc all n SS^ n(cds n)(cds(Succ n))))")
+(assume "cd0" "g" "Init" "Step")
+(intro 0 (pt "[n]((Rec nat=>rat yprod rat)n cd0 g)"))
 (ng)
 (split)
 (use "InitEqD")
-(assert "all xxs(all n xxs n eqd (Rec nat=>alpha)n xx0 g ->
- all n(RR^ n(xxs n) andnc RR^(n+1)(xxs(n+1)) andnc SS^ n(xxs n)(xxs(n+1))))")
-(assume "xxs" "xxsDef")
+(assert "all cds(all n cds n eqd (Rec nat=>rat yprod rat)n cd0 g ->
+ all n(RR^ n(cds n) andnc RR^(n+1)(cds(n+1)) andnc SS^ n(cds n)(cds(n+1))))")
+(assume "cds" "cdsDef")
 (ind)
 (split)
-(simp "xxsDef")
+(simp "cdsDef")
 (ng)
 (use "Init")
 ;; 13
 (split)
 ;; 16,17
-(simp "xxsDef")
+(simp "cdsDef")
 (ng)
 (use "Step")
 (use "Init")
 ;; 17
-(simp "xxsDef")
+(simp "cdsDef")
 (ng)
-(simp "xxsDef")
+(simp "cdsDef")
 (ng)
 (use "Step")
 (use "Init")
@@ -894,31 +894,32 @@
 (use "IH")
 ;; 28
 (split)
-(simp "xxsDef")
+(simp "cdsDef")
 (ng)
 (use "Step")
-(simp "<-" "xxsDef")
+(simp "<-" "cdsDef")
 (use "Step")
 (use "IH")
 ;; 30
-(simp "xxsDef")
-(simp "xxsDef")
+(simp "cdsDef")
+(simp "cdsDef")
 (ng)
 (use "Step")
-(simp "<-" "xxsDef")
+(simp "<-" "cdsDef")
 (use "Step")
 (use "IH")
 ;; Assertion proved.
 (assume "Assertion")
 (split)
 (assume "n")
-(use-with "Assertion" (pt "[n](Rec nat=>alpha)n xx0 g") "?" (pt "n") 'left)
+(use-with "Assertion"
+	  (pt "[n](Rec nat=>rat yprod rat)n cd0 g") "?" (pt "n") 'left)
 (assume "n1")
 (use "InitEqD")
 ;; 44
 (assume "n")
 (use-with "Assertion"
-	  (pt "[n](Rec nat=>alpha)n xx0 g") "?" (pt "n") 'right 'right)
+	  (pt "[n](Rec nat=>rat yprod rat)n cd0 g") "?" (pt "n") 'right 'right)
 (assume "n1")
 (use "InitEqD")
 ;; Proof finished.
@@ -928,25 +929,23 @@
 (define eterm (proof-to-extracted-term))
 (define DC-neterm (rename-variables (nt eterm)))
 (pp DC-neterm)
-;; [xx,g,n](Rec nat=>alpha)n xx g
+;; [cd,g,n](Rec nat=>rat yprod rat)n cd g
 
 (add-sound "DC")
 
 (pp (theorem-name-to-formula "DC"))
 
-;; all xx0,g(
-;;  RR^ Zero xx0 -> 
-;;  all n,xx(RR^ n xx -> RR^(Succ n)(g n xx) andnc SS^ n xx(g n xx)) -> 
-;;  exl xxs(
-;;   xxs Zero eqd xx0 andnc 
-;;   all n RR^ n(xxs n) andnc all n SS^ n(xxs n)(xxs(Succ n))))
+;; all cd0,g(
+;;  RR^ Zero cd0 -> 
+;;  all n,cd(RR^ n cd -> RR^(Succ n)(g n cd) andnc SS^ n cd(g n cd)) -> 
+;;  exl cds(
+;;   cds Zero eqd cd0 andnc 
+;;   all n RR^ n(cds n) andnc all n SS^ n(cds n)(cds(Succ n))))
 
 (pp "cDC0CompRule")
-;; (cDC alpha)eqd([xx,g,n](Rec nat=>alpha)n xx g)
+;; cDC eqd([cd,g,n](Rec nat=>rat yprod rat)n cd g)
 
 (deanimate "DC")
-
-(add-var-name "cds" (py "nat=>rat yprod rat"))
 
 ;; IVTcds
 (set-goal "all f,q,p0(
@@ -966,7 +965,6 @@
 (assume "f" "q" "p0" "Cont f" "f a<<=0" "0<<=f b" "a <_p0 b" "HypSlope")
 (use-with
  "DC"
- (py "rat yprod rat")
  (make-cterm (pv "n") (pv "cd") (pf "Corr f(lft cd)(rht cd)(NatToPos(p0+n))"))
  (make-cterm (pv "n") (pv "cd") (pv "cd1")
 	     (pf "lft cd<=lft cd1 andnc rht cd1<=rht cd andnc
@@ -1012,8 +1010,7 @@
 (define IVTcds-neterm (rename-variables (nt eterm)))
 (pp IVTcds-neterm)
 
-;; [f,p,p0]
-;;  (cDC rat yprod rat)(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n)))
+;; [f,p,p0]cDC(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n)))
 
 ;; Might be shortened with cPosSNatToPos, for
 ;; PosSNatToPos
@@ -1029,7 +1026,8 @@
 ;;  f f doml<<=0 -> 
 ;;  0<<=f f domr -> 
 ;;  f doml+(1#2**p0)<=f domr -> 
-;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d -> RealLt(f c)(f d)(p+q)) -> 
+;;  all c,d,p(f doml<=c -> d<=f domr -> c+(1#2**p)<=d ->
+;; 	     RealLt(f c)(f d)(p+q)) -> 
 ;;  exl cds(
 ;;   cds Zero eqd(f doml pair f domr) andnc 
 ;;   all n Corr f(lft(cds n))(rht(cds n))(NatToPos(p0+n)) andnc 
@@ -1040,9 +1038,7 @@
 
 (pp "cIVTcds0CompRule")
 
-;; cIVTcds eqd
-;; ([f,p,p0]
-;;   (cDC rat yprod rat)(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n))))
+;; cIVTcds eqd([f,p,p0]cDC(f doml pair f domr)([n]cIVTAux f p(NatToPos(p0+n))))
 
 (deanimate "IVTcds")
 
@@ -2398,7 +2394,7 @@
 
 (pp (theorem-name-to-formula "IVTApproxSound"))
 
-;; allnc f,q,p(
+;; all f,q,p(
 ;;  Cont f -> 
 ;;  f f doml<<=0 -> 
 ;;  0<<=f f domr -> 
@@ -2413,7 +2409,7 @@
 ;;      (cterm ((pos=>rat)^0) 
 ;;      (AndRMR (cterm () f x===0)
 ;;        (cterm ((pos=>rat)^1) 
-;;        allnc r (ExLTMR (cterm (c) abs(c+ ~x)<<=(1#2**r)))((pos=>rat)^1 r)))
+;;        all r (ExLTMR (cterm (c) abs(c+ ~x)<<=(1#2**r)))((pos=>rat)^1 r)))
 ;;      (pos=>rat)^0))
 ;;    (pos=>rat)^))
 ;;  (cIVTApprox f q p))
