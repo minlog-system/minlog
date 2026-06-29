@@ -1,4 +1,6 @@
-;; 2024-03-15.  todo.scm
+;; 2026-06-11.  todo.scm
+
+;; 2026-06-11.  Incorporate EfAtom into search
 
 ;; 2024-03-15.  Replace use of NatLeAntiSym by simp with
 ;; NatPlusCancelEqL or NatPlusCancelEqR, in libnseq.scm and elsewhere.
