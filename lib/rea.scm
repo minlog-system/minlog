@@ -1,4 +1,4 @@
-;; 2025-10-05.  rea.scm
+;; 2026-11-19.  rea.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -1003,16 +1003,10 @@
 ;; (cp)
 (save "cRatLeBoundTotal")
 
-;; Every real has an upper bound, that is the reals are Archimedian ordered.
+;; 2021-02-05
+;; Use cRBd instead of the pconst RealBd to block unwanted unoldings.
 
-;; 2021-02-05.  
-;; Use cRBd instead of the pconst RealBd to block unwanted unfoldings
-
-(add-program-constant "RealBd" (py "(nat=>rat)=>(pos=>nat)=>nat") t-deg-zero)
-
-;; It might be more uniform to take rea=>nat as type.  Postponed, but
-;; some preliminary code is in temp/librseq8.scm, for RealBound
-
+(add-program-constant "RealBd" (py "(nat=>rat)=>(pos=>nat)=> nat"))
 (add-computation-rules
  "RealBd as M"
  "Succ(ListNatMax(cRatLeAbsBound map as fbar Succ(M 1)))")
@@ -1023,7 +1017,7 @@
 (fold-alltotal)
 (assume "M")
 (ng #t)
-(use "NatTotalVar")
+(use "TotalVar")
 ;; Proof finished.
 ;; (cp)
 (save-totality)
@@ -1054,12 +1048,12 @@
 (assume "as")
 (fold-alltotal)
 (assume "M")
-(use "NatTotalVar")
+(use "TotalVar")
 ;; Proof finished.
 ;; (cp)
 (save-totality)
 
-;; Now we can use cRBd where we had used RealBd before.
+;; Now we can use cRBd where we had used RealBd before
 
 ;; (add-program-constant "RealTimes" (py "rea=>rea=>rea"))
 
@@ -1080,12 +1074,13 @@
 ;; 5,6
 (assume "n<=M 1")
 (use "RatLeTrans"
-     (pt "(2**ListNatMax(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)))#1"))
+     (pt "2**ListNatMax(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))#1"))
 ;; 8,9
 ;; ?^8:abs(as n)<=2**ListNatMax(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))
-(use "RatLeTrans" (pt "(2**cRatLeAbsBound(as n))#1"))
+(use "RatLeTrans" (pt "2**cRatLeAbsBound(as n)"))
 ;; 10,11
 (use "RatLeAbsBoundExFree")
+;; 10,11
 ;;   as  M  CasM:Cauchy as M
 ;;   n  n<=M 1:n<=M 1
 ;; -----------------------------------------------------------------------------
@@ -1099,34 +1094,41 @@
 ;;      ListNatMax
 ;;      (cRatLeAbsBound(as Zero)::([n0]cRatLeAbsBound(as(Succ n0)))fbar M 1)
 (simp (pf "(cRatLeAbsBound(as Zero)::([n0]cRatLeAbsBound(as(Succ n0)))fbar M 1)
-           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)) "))
+           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))"))
 (use-with "ListNatMaxFBar"
 	  (pt "[n0]cRatLeAbsBound(as n0)") (pt "n") (pt "Succ(M 1)") "?")
 (use "NatLeToLtSucc")
 (use "n<=M 1")
 (use "InitEqD")
 ;; 9
+;; ?^9:RatLe(2**ListNatMax(([n]cRatLeAbsBound(as n))fbar Succ(M 1)))
+;;     (2**
+;;      ListNatMax
+;;      (cRatLeAbsBound(as Zero)::([n]cRatLeAbsBound(as(Succ n)))fbar M 1)+
+;;      2**
+;;      ListNatMax
+;;      (cRatLeAbsBound(as Zero)::([n]cRatLeAbsBound(as(Succ n)))fbar M 1))
 (simp (pf "(cRatLeAbsBound(as Zero)::([n0]cRatLeAbsBound(as(Succ n0)))fbar M 1)
-           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)) "))
+           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))"))
 (use "Truth")
 (use "InitEqD")
 ;; 6
 (assume "n<=M 1 -> F")
 (simp (pf "(cRatLeAbsBound(as Zero)::([n0]cRatLeAbsBound(as(Succ n0)))fbar M 1)
-           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)) "))
+           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))"))
 (use "RatLeTrans" (pt "abs(as(M 1))+(abs(as n)+ ~(abs(as(M 1))))"))
 (assert "all b,c b<=c+(b+ ~c)")
- (assume "b" "c")
- (simp "RatPlusComm")
- (simp "<-" "RatPlusAssoc")
- (simprat (pf "~c+c==0"))
- (use "Truth")
- (use "Truth") 
+(assume "b" "c")
+(simp "RatPlusComm")
+(simp "<-" "RatPlusAssoc")
+(simprat (pf "~c+c==0"))
+(use "Truth")
+(use "Truth")
 (assume "Assertion")
 (use "Assertion")
 (use "RatLeTrans"
-     (pt "((2**ListNatMax(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)))#1)+
-          (1#2**1)"))
+     (pt "((2**ListNatMax(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))#1)+
+           (1#2**1))"))
 (use "RatLeMonPlus")
 ;; 34,35
 ;; ?^34:abs(as(M 1))<=2**ListNatMax(([n]cRatLeAbsBound(as n))fbar Succ(M 1))
@@ -1134,7 +1136,7 @@
 (use "RatLeAbsBoundExFree")
 (use "NatLeMonTwoExp")
 (simp (pf "(cRatLeAbsBound(as Zero)::([n0]cRatLeAbsBound(as(Succ n0)))fbar M 1)
-           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1)) "))
+           eqd(([n0]cRatLeAbsBound(as n0))fbar Succ(M 1))"))
 (use-with "ListNatMaxFBar"
 	  (pt "[n0]cRatLeAbsBound(as n0)") (pt "M 1") (pt "Succ(M 1)") "?")
 (use "Truth")
@@ -1156,6 +1158,7 @@
 ;; ?^33:2**ListNatMax(([n]cRatLeAbsBound(as n))fbar Succ(M 1))+(1#2**1)<=
 ;;      2**ListNatMax(([n]cRatLeAbsBound(as n))fbar Succ(M 1))+
 ;;      2**ListNatMax(([n]cRatLeAbsBound(as n))fbar Succ(M 1))
+
 (use "Truth")
 ;; 21
 (use "InitEqD")
@@ -7173,7 +7176,7 @@
 (use "RealEqSIntro")
 (assume "n")
 (ng)
-(use "RatTimesZeroR")
+(use "Truth")
 ;; Assertion proved.
 (assume "RealTimesZeroEqS" "x" "Rx")
 (use "RealEqSToEq")
@@ -7192,7 +7195,7 @@
 (use "RealEqSIntro")
 (assume "n")
 (ng)
-(use "RatTimesZeroL")
+(use "Truth")
 ;; Assertion proved.
 (assume "RealZeroTimesEqS" "x" "Rx")
 (use "RealEqSToEq")
@@ -9090,4 +9093,3040 @@
 ;; Proof finished.
 ;; (cp)
 (save "RealLeToPosZero")
+
+(add-program-constant "RealDouble" (py "rea=>rea"))
+(add-computation-rules
+ "RealDouble(RealConstr as M)"
+ "RealConstr([n]as n*2)([p]M(PosS p))")
+
+(add-program-constant "RealHalf" (py "rea=>rea"))
+(add-computation-rules
+ "RealHalf(RealConstr as M)"
+ "RealConstr([n]as n*(1#2))([p]M(PosPred p))")
+
+;; Totality Proofs
+
+;; RealDoubleTotal
+(set-totality-goal "RealDouble")
+(fold-alltotal)
+(cases)
+(assume "as" "M")
+(ng #t)
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RealHalfTotal
+(set-totality-goal "RealHalf")
+(fold-alltotal)
+(cases)
+(assume "as" "M")
+(ng #t)
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; We prove that for Real x , RealHalf x and RealDouble x are really Real:
+
+;; RealDoubleReal
+(set-goal "all x(Real x -> Real(RealDouble x))")
+(cases)
+(assume "as" "M" "Rx")
+(ng #t)
+(intro 0)
+;; ?^5:Cauchy((RealConstr([n]as n*2)([p]M(PosS p)))seq)
+;;    ((RealConstr([n]as n*2)([p]M(PosS p)))mod)
+(use "CauchyIntro")
+(assume "p" "n" "m" "nBd" "mBd")
+(ng)
+;; (simp "<-" "RatTimesUMinusId") ;RatTimesUMinusId is RatTimesUMinusL
+(simp "<-" "RatTimesUMinusL")
+(simprat "<-" "RatTimesPlusDistrLeft")
+(simp "RatAbsTimes")
+(ng #t)
+(use "RatLeTrans" (pt "(1#2**PosS p)*2"))
+(use "RatLeMonTimes")
+(use "Truth")
+(inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "xCauchy")
+(inst-with-to "CauchyElim" (pt "as") (pt "M") "xCauchy" "CProp")
+(use "CProp")
+(use "nBd")
+(use "mBd")
+(ng #t)
+(simp "<-" "TwoExpPosS")
+(use "Truth")
+;; ?^6:Mon((RealConstr([n]as n*2)([p]M(PosS p)))mod)
+(inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MMon")
+(intro 0)
+(assume "p" "q" "p<=q")
+(ng #t)
+(inst-with-to "MonElim" (pt "M") "MMon" "MProp")
+(use "MProp")
+(use "p<=q")
+;; Proof finished.
+;; (cp)
+(save "RealDoubleReal")
+
+;; RealHalfReal
+(set-goal "all x(Real x -> Real(RealHalf x))")
+(cases)
+(assume "as" "M" "Rx")
+(ng #t)
+(intro 0)
+;; 5: Cauchy
+(intro 0)
+(assume "p" "n" "m" "nBd" "mBd")
+(ng)
+(inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "xCauchy")
+(inst-with-to "CauchyElim" (pt "as") (pt "M") "xCauchy" "CProp")
+;; (simp "<-" "RatTimesUMinusId")
+(simp "<-" "RatTimesUMinusL")
+(simprat "<-" "RatTimesPlusDistrLeft")
+(simp "RatAbsTimes")
+(ng #t)
+(use "RatLeTrans" (pt "(1#2**PosPred p)*(1#2)"))
+(use "RatLeMonTimes")
+(use "Truth")
+(use "CProp")
+(use "nBd")
+(use "mBd")
+(ng #t)
+(use "PosLeSZeroTwoExpPred")
+;; 6 Mon
+(inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MMon")
+(intro 0)
+(strip)
+(ng #t)
+(inst-with-to "MonElim" (pt "M") "MMon" "MProp")
+(use "MProp")
+(use "PosLeMonPred")
+(use 3)
+;; Proof finished.
+;; (cp)
+(save "RealHalfReal")
+
+;; We further show several properties:
+
+;;  - RealDouble x===2*x              RealDoubleTimesEq
+;;  - RealHalf x===(1#2)*x            RealHalfTimesEq
+;;  - RealDouble(RealHalf x)===x      RealDoubleHalfId
+;;  - RealHalf(RealDouble x)===x      RealHalfDoubleId
+;;  - RealDouble x===x+x              RealDoublePlusEq
+
+;; RealDoubleTimesEq
+(set-goal "all x(Real x -> RealDouble x===2*x)")
+(cases)
+(assume "as" "M" "Rx")
+(use "RealEqSToEq")
+(use "RealDoubleReal")
+(autoreal)
+;; ?^6:RealDouble(RealConstr as M)=+=2*RealConstr as M
+(intro 0)
+(assume "n")
+(ng #t)
+(simp "RatTimesComm")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealDoubleTimesEq")
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; From FWs add_rea.scm
+
+;; (add-program-constant "RealHalf" (py "rea=>rea"))
+;; (add-computation-rules
+;;  "RealHalf(RealConstr as M)"
+;;  "RealConstr([n]as n*(1#2))([p]M(PosPred p))")
+
+;; ;; RealHalfTotal
+;; (set-totality-goal "RealHalf")
+;; (fold-alltotal)
+;; (cases)
+;; (assume "as" "M")
+;; (ng #t)
+;; (use "TotalVar")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save-totality)
+
+;; ;; RealHalfReal
+;; (set-goal "all x(Real x -> Real(RealHalf x))")
+;; (cases)
+;; (assume "as" "M" "Rx")
+;; (ng #t)
+;; (intro 0)
+;; ;; 5: Cauchy
+;; (intro 0)
+;; (assume "p" "n" "m" "nBd" "mBd")
+;; (ng)
+;; (inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "xCauchy")
+;; (inst-with-to "CauchyElim" (pt "as") (pt "M") "xCauchy" "CProp")
+;; ;; (simp "<-" "RatTimesUMinusId")
+;; (simp "<-" "RatTimesUMinusL")
+;; (simprat "<-" "RatTimesPlusDistrLeft")
+;; (simp "RatAbsTimes")
+;; (ng #t)
+;; (use "RatLeTrans" (pt "(1#2**PosPred p)*(1#2)"))
+;; (use "RatLeMonTimes")
+;; (use "Truth")
+;; (use "CProp")
+;; (use "nBd")
+;; (use "mBd")
+;; (ng #t)
+;; (use "PosLeSZeroTwoExpPred")
+;; ;; 6 Mon
+;; (inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MMon")
+;; (intro 0)
+;; (strip)
+;; (ng #t)
+;; (inst-with-to "MonElim" (pt "M") "MMon" "MProp")
+;; (use "MProp")
+;; (use "PosLeMonPred")
+;; (use 3)
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "RealHalfReal")
+
+;; RealHalfTimesEq
+(set-goal "all x(Real x -> RealHalf x===(1#2)*x)")
+(cases)
+(assume "as" "M" "Rx")
+(use "RealEqSToEq")
+(use "RealHalfReal")
+(autoreal)
+;; ?^6:RealHalf(RealConstr as M)=+=(1#2)*RealConstr as M
+(intro 0)
+(assume "n")
+(ng #t)
+(simp "RatTimesComm")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealHalfTimesEq")
+
+;; RealHalfEqTimesHalf
+(set-goal "all x(Real x -> RealHalf x===x*(1#2))")
+(cases)
+(assume "as" "M" "Rx")
+(use "RealEqSToEq")
+;; 4-6
+(use "RealHalfReal")
+(use "Rx")
+;; 5
+(autoreal)
+;; 6
+(ng)
+(intro 0)
+(search)
+;; Proof finished.
+;; (cp)
+(save "RealHalfEqTimesHalf")
+
+;; RealHalfCompat
+(set-goal "all x,y(x===y -> RealHalf x===RealHalf y)")
+(assume "x" "y" "EqH")
+(inst-with "RealHalfReal" (pt "x") "?")
+;; 3,4
+(inst-with "RealHalfReal" (pt "y") "?")
+;; 5,6
+(simpreal "RealHalfTimesEq")
+;; 7,8
+(simpreal "RealHalfTimesEq")
+;; 9,10
+(use "RealTimesCompat")
+(use "RealEqRefl")
+(autoreal)
+(use "EqH")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealHalfCompat")
+
+;; RealLeMonHalf
+(set-goal "all x,y(x<<=y -> RealHalf x<<=RealHalf y)")
+(assume "x" "y" "LeH")
+(inst-with-to "RealLeElim0" (pt "x") (pt "y") "LeH" "Rx")
+(inst-with-to "RealLeElim1" (pt "x") (pt "y") "LeH" "Ry")
+(inst-with-to "RealHalfReal" (pt "x") "Rx" "RHx")
+(inst-with-to "RealHalfReal" (pt "y") "Ry" "RHy")
+(simpreal "RealHalfTimesEq")
+(simpreal "RealHalfTimesEq")
+(use "RealLeMonTimesR")
+(use "RatLeToRealLe")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "RealLeMonHalf")
+
+;; IntToPos for reals (by Franziskus Wiesnet)
+
+;; CauchyElimIntToPos
+(set-goal "all as,M(
+     Cauchy as M -> 
+     all k,n,m(
+      M(IntToPos k)<=n -> M(IntToPos k)<=m -> abs(as n+ ~(as m))<=2** ~k))")
+(assume "as" "M" "CasM")
+(cases)
+;; 3-5
+(use "CauchyElim")
+(use "CasM")
+;; 4
+(ng)
+(assume "n" "m" "nBd" "mBd")
+(use "RatLeTrans" (pt "1#2**1"))
+;; 9,10
+(use "CauchyElim" (pt "M"))
+(auto)
+;; 5
+(ng)
+(assume "p" "n" "m" "nBd" "mBd")
+(use "RatLeTrans" (pt "1#2**1"))
+;; 16,17
+(use "CauchyElim" (pt "M"))
+(use "CasM")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "CauchyElimIntToPos")
+
+;; Extension of RealPos to integers
+
+(add-program-constant "RealPosInt" (py "rea=>int=>boole"))
+(add-computation-rules
+ "RealPosInt(RealConstr as M)p" "(1#2**p)<=as(M(PosS p))"
+ "RealPosInt(RealConstr as M)0" "1<=as(M(1))"
+ "RealPosInt(RealConstr as M)(IntN p)" "2**p<=as(M(1))")
+
+;; (display-pconst "RealPosInt")
+;; RealPosInt
+;;   comprules
+;; 0	RealPosInt(RealConstr as M)p	(1#2**p)<=as(M(PosS p))
+;; 1	RealPosInt(RealConstr as M)0	1<=as(M 1)
+;; 2	RealPosInt(RealConstr as M)IntN p	2**p<=as(M 1)
+
+(set-totality-goal "RealPosInt")
+(fold-alltotal)
+(cases)
+(assume "as" "M")
+(fold-alltotal)
+(cases)
+(assume "p")
+(use "TotalVar")
+(use "TotalVar")
+(assume "p")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RealPosToRealPosInt
+(set-goal "all x,p(RealPos x p -> RealPosInt x p)")
+(cases)
+(search)
+;; Proof finished.
+;;(cp)
+(save "RealPosToRealPosInt")
+
+;; RealPosIntToRealPos
+(set-goal "all x,p(RealPosInt x p -> RealPos x p)")
+(cases)
+(search)
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToRealPos")
+
+;; RealPosIntIntToPosChar
+(set-goal "all as,M,k
+ RealPosInt(RealConstr as M)k=(2** ~k<=as(M(IntToPos(k+1))))")
+(assume "as" "M")
+(cases)
+(auto)
+(assume "p")
+(simp "RealPosInt2CompRule")
+(simp "IntUMinus2CompRule")
+(simp (pf "RatExp 2 p=2**p"))
+(simp (pf "IntToPos(IntN p+1)=1"))
+(use "Truth")
+(cases (pt "IntN p+1"))
+;; 13-15
+(assume "q" "EqH")
+(assert "IntLt q 1")
+(simp "<-" "EqH")
+(use "IntLtLeTrans" (pt "0+1"))
+(use "IntLtMonPlus1")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 14
+(auto)
+;; Proof finished.
+;; (cp)
+(save "RealPosIntIntToPosChar")
+
+;; RealPosIntToPosIntMaxRat
+(set-goal "all x,a,k(RealPosInt x k -> RealPosInt(x max a)k)")
+(cases)
+(assume "as" "M" "a")
+(cases)
+;; 4-6
+(ng)
+(assume "p" "LeH")
+(use "RatLeTrans" (pt "as(M(PosS p))"))
+(use "LeH")
+(use "RatMaxUB1")
+;; 5
+(ng)
+(assume "LeH")
+(use "RatLeTrans" (pt "as(M 1)"))
+(use "LeH")
+(use "RatMaxUB1")
+;; 6
+(ng)
+(assume "p" "LeH")
+(use "RatLeTrans" (pt "as(M 1)"))
+(use "LeH")
+(use "RatMaxUB1")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToPosIntMaxRat")
+
+;; RealPosIntToPosIntAbs
+(set-goal "all x,k(RealPosInt x k -> RealPosInt abs x k)")
+(cases)
+(assume "as" "M")
+(cases)
+;; 4-6
+(ng)
+(assume "p" "LeH")
+(use "RatLeTrans" (pt "as(M(PosS p))"))
+(use "LeH")
+(use "Truth")
+;; 5
+(ng)
+(assume "LeH")
+(use "RatLeTrans" (pt "as(M 1)"))
+(use "LeH")
+(use "Truth")
+;; 6
+(ng)
+(assume "p" "LeH")
+(use "RatLeTrans" (pt "as(M 1)"))
+(use "LeH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToPosIntAbs")
+
+;; RatMinusAbsMinusLe
+(set-goal "all a,b a+ ~abs(a+ ~b)<=b")
+(assume "a" "b")
+(simp "<-" "RatLeUMinus")
+(ng)
+(use "RatLeTrans" (pt "~a+(a+ ~b)"))
+(ng)
+(simp "RatPlusComm")
+(use "RatLeRefl")
+(use "RatEqvSym")
+(use-with  "RatEqvPlusMinus" (pt "~b") (pt "a"))
+(use "RatLeMonPlus")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RatMinusAbsMinusLe")
+
+;; RealPosIntLtMon
+(set-goal "all x(Real x -> all i,j(i<j -> RealPosInt x i -> RealPosInt x j))")
+(cases)
+(assume "as" "M" "Rx")
+(inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "CasM")
+(inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MonM")
+(cases)
+;; 8-10
+(assume "p")
+(cases)
+;; 12-14
+(ng #t)
+(assume "q" "LtH" "LeH")
+(use "RatLeTrans" (pt "1#2**(p+1)"))
+(ng #t)
+(use "PosLeMonPosExpPos")
+(simp "PosLePosS")
+(use "LtH")
+(simprat (pf "(1#2**(p+1))==(1#2**p)+ ~(1#2**(p+1))"))
+(use "RatLeTrans" (pt "as(M(PosS p))+ ~abs(as(M(PosS p))+ ~(as(M(PosS q))))"))
+(use "RatLeMonPlus")
+(use "LeH")
+(simp "RatLeUMinus")
+(use "CauchyElim" (pt "M"))
+(use "CasM")
+(use "Truth")
+(use "MonElim")
+(use "MonM")
+(ng #t)
+(use "PosLtToLe")
+(use "LtH")
+(use "RatMinusAbsMinusLe")
+(simprat (pf "(1#2**p)==(1#2**(p+1))+(1#2**(p+1))"))
+(simprat "RatEqvPlusMinusRev")
+(use "Truth")
+(simp (pf "p+1=PosS p"))
+(use "RatEqvSym")
+(use "RatPlusHalfExpPosS")
+(use "Truth")
+;; 13
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 14
+(assume "q" "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 9
+(cases)
+;; 46-48
+(assume "p" "Useless" "LeH")
+(ng)
+(use "RatLeTrans" (pt "1+ ~(1#2)"))
+(use "Truth")
+(use "RatLeTrans" (pt "as(M 1)+ ~(abs(as(M 1)+ ~(as(M(PosS p)))))"))
+(use "RatLeMonPlus")
+(use "LeH")
+(simp "RatLeUMinus")
+(simp (pf "2=2**1"))
+(use "CauchyElim" (pt "M"))
+(use "CasM")
+(use "Truth")
+(use "MonElim")
+(use "MonM")
+(use "Truth")
+(use "Truth")
+(use "RatMinusAbsMinusLe")
+(assume "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 48
+(assume "p" "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 10
+(assume "p")
+(cases)
+;; 70-72
+(assume "q" "Useless" "LeH")
+(ng)
+(use "RatLeTrans" (pt "2**p+ ~(1#2)"))
+(use "RatLePlusCancelR" (pt "1#2"))
+(simprat "RatEqvPlusMinus")
+(use "RatLeTrans" (pt "(1#2)+(1#2)"))
+(use "RatLeMonPlus")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(use "RatLeTrans" (pt "as(M 1)+ ~(abs(as(M 1)+ ~(as(M(PosS q)))))"))
+(use "RatLeMonPlus")
+(use "LeH")
+(simp "RatLeUMinus")
+(simp (pf "2=2**1"))
+(use "CauchyElim" (pt "M"))
+(use "CasM")
+(use "Truth")
+(use "MonElim")
+(use "MonM")
+(use "Truth")
+(use "Truth")
+(use "RatMinusAbsMinusLe")
+;; 71
+(assume "Useless" "LeH")
+(ng)
+(use "RatLeTrans" (pt "2**p"))
+(use "Truth")
+(use "LeH")
+;; 72
+(assume "q" "LtH" "LeH")
+(ng)
+(use "RatLeTrans" (pt "2**p"))
+(ng)
+(use "PosLeMonExp")
+(use "Truth")
+(use "PosLtToLe")
+(use "LtH")
+(use "LeH")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntLtMon")
+
+;; RealPosIntMon
+(set-goal "all x(Real x -> all i,j(i<=j -> RealPosInt x i -> RealPosInt x j))")
+(assume "x" "Rx" "i" "j" "LeH")
+(cases (pt "i<j"))
+;; 3,4
+(assume "LtH")
+(use "RealPosIntLtMon")
+(auto)
+;; 4
+(assume "NotLtH")
+(simp (pf "i=j"))
+(search)
+(use "IntLeAntiSym")
+(use "LeH")
+(use "IntNotLtToLe")
+(use "NotLtH")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntMon")
+
+;; NegRealPosIntAntiMon
+(set-goal "all x(
+     Real x -> all i,j(i<=j -> negb(RealPosInt x j) -> negb(RealPosInt x i)))")
+(assume "x" "Rx" "i" "j" "LeH" "NegEqH")
+(cases (pt "RealPosInt x i"))
+;; 3,4
+(assume "PosH")
+(inst-with-to
+"RealPosIntMon" (pt "x") "Rx" (pt "i") (pt "j") "LeH" "PosH" "Inst")
+(simphyp "NegEqH" "Inst")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "NegRealPosIntAntiMon")
+
+;; RealPosIntToLe
+(set-goal "all x(Real x -> all k(RealPosInt x k -> 2** ~(k+1)<<=x))")
+(cases)
+(assume "as" "M" "Rx")
+(cases)
+;; 4-6
+(assume "p" "LeH")
+(ng)
+(use "RealLeChar2")
+(autoreal)
+(assume "q")
+(intro 0 (pt "M(p+1)"))
+(ng)
+(assume "n" "nBd")
+(simprat  "RatPlusHalfExpPosSInv")
+(use "RatLeTrans" (pt "as(M(PosS p))+ ~(1#2**(PosS p))"))
+;; 17,18
+(use "RatLeMonPlus")
+(use "LeH")
+(use "Truth")
+;; 18
+(use "RatLeTrans" (pt "as n+ ~(1#2**PosS p)+(1#2**PosS p)"))
+;; 21,22
+(use-with "RatLeAbsMinus2" (pt "as n+ ~(1#2**PosS p)") 
+(pt "as(M(PosS p))+ ~(1#2**PosS p)") (pt "1#2**PosS p") "?")
+(simp "RatUMinus2RewRule")
+(simp "RatUMinus1RewRule")
+(simp "<-" "RatPlusAssoc")
+(simp-with "RatPlusComm" (pt "~(as(M(PosS p)))") (pt "1#2**PosS p"))
+(simp-with "RatPlusAssoc" (pt "~(1#2**PosS p)") (pt "1#2**PosS p")
+ (pt "~(as(M(PosS p)))"))
+(simprat (pf "~(1#2**PosS p)+(1#2**PosS p)==0"))
+(simp "RatPlus1RewRule")
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "nBd")
+(use "Truth")
+(use "Truth")
+;; 22
+(simp "<-" "RatPlusAssoc")
+(use "RatLeMonPlus")
+(use "Truth")
+(use "Truth")
+;; 5
+(ng)
+(assume "LeH")
+(use "RealLeIntro")
+(autoreal)
+(ng #t)
+(assume "q")
+(use "RatLeTrans" (pt "as(M(PosS q))"))
+(simprat (pf "as(M(PosS q))==as(M(PosS q))+ ~(as(M 1))+as(M 1)"))
+(simprat (pf "(1#2)== ~(1#2)+(1#1)"))
+(use "RatLeMonPlus")
+(simp "<-" "RatLeUMinus")
+(simp "RatUMinus2RewRule")
+(simp "RatUMinus1RewRule")
+(simp "RatUMinus1RewRule")
+(simp "RatPlusComm")
+(use "RatLeTrans" (pt "abs(as(M 1)+ ~(as(M(PosS q))))"))
+(use "Truth")
+(use-with "CauchyElim" (pt "as") (pt "M") "?" (pt "1") (pt "M 1")
+ (pt "M(PosS q)") "Truth" "?")
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(use "Truth")
+(use "LeH")
+(use "Truth")
+(use "RatEqvSym")
+(use "RatEqvPlusMinus")
+(use "Truth")
+;; 6
+(assume "p")
+(simp "RealPosInt2CompRule")
+(assume "LeH")
+(simp "IntUMinus1RewRule")
+(simp "IntUMinus2CompRule")
+(use "RealLeIntro")
+(autoreal)
+(assume "q")
+(simp "RealSeq0CompRule")
+(simp "RealSeq0CompRule")
+(bpe-ng)
+(simp "RealMod0CompRule")
+(use "RatLeTrans" (pt "as(M(PosS q))"))
+(simprat (pf "as(M(PosS q))==as(M(PosS q))+ ~(as(M 1))+as(M 1)"))
+
+(simprat "RatExpTwoMinusPrev")
+(simp "RatPlusComm")
+(use "RatLeTrans" (pt " ~(2**(~1)) +(2**p)"))
+(use "RatLeMonPlus")
+(simp "RatLeUMinus")
+(use "RatLeMonExpInt")
+(use "Truth")
+(use "IntLeTrans" (pt "0+ ~1"))
+(use "Truth")
+(use "IntLeMonPlus")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(use "RatLeMonPlus")
+(simp "<-" "RatLeUMinus")
+(simp "RatUMinus2RewRule")
+(simp "RatUMinus1RewRule")
+(simp "RatUMinus1RewRule")
+(simp "RatPlusComm")
+(use "RatLeTrans" (pt "abs(as(M 1)+ ~(as(M(PosS q))))"))
+(use "Truth")
+(ng #t)
+(use-with "CauchyElim"
+ (pt "as") (pt "M") "?" (pt "1") (pt "M 1") (pt "M(PosS q)") "Truth" "?")
+(use "RealConstrToCauchy")
+(use 1)
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use 1)
+(use "Truth")
+(use 2)
+(use "RatEqvSym")
+(use "RatEqvPlusMinus")
+(use "Truth")
+;; Proof fished.
+;; (cp)
+(save "RealPosIntToLe")
+
+;; RealPosIntToZeroLe
+(set-goal "all x,k(Real x -> RealPosInt x k -> 0<<=x)")
+(assume "x" "k" "Rx" "kH")
+(use "RealLeTrans" (pt "2** ~(k+1)"))
+(use "RatLeToRealLe")
+(use "Truth")
+(use "RealPosIntToLe")
+(use "Rx")
+(use "kH")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToZeroLe")
+
+;; RealPosIntToMin
+(set-goal "all x(
+     Real x -> 
+     all i(
+      RealPosInt x i -> 
+      exl j(RealPosInt x j andnc all k(k<j -> negb(RealPosInt x k)))))")
+(cases)
+(assume "as" "M" "Rx" "i" "iProp")
+(def "x" "RealConstr as M")
+(cases (pt "RealPosInt x (i+ ~1)"))
+(assume "xProp")
+(intro 0 (pt "i+
+        ~(PosMonMax([p]RealPosInt x(i+ ~p))
+        (Succ(PosLog(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i)))))"))
+(split)
+;; 15,16
+(simp "<-" "xDef")
+(use-with
+ "PosMonMaxProp" (pt "[p]RealPosInt x(i+ ~p)")
+ (pt "Succ(PosLog(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i)))") "xProp")
+(assume "k" "kProp")
+(simp (pf "k=i+ ~(IntToPos(i+ ~k))"))
+(simp "<-" "xDef")
+(use-with "PosMonMaxNegProp" (pt "[p]RealPosInt x(i+ ~p)")
+	  (pt "Succ(PosLog(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i)))")
+"?" "?" (pt "IntToPos(i+ ~k)") "?")
+;; 22-24
+(bpe-ng)
+(use "NegRealPosIntAntiMon" (pt "~(NatToPos(cRatLeAbsBound(as(M 1)+1)))"))
+(simp "xDef")
+(use "Rx")
+(use "IntLeTrans" (pt "i+ ~(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i))"))
+(use "IntLeMonPlus")
+(use "Truth")
+(simp "IntLeUMinus")
+(simp "IntLe4CompRule")
+(use "PosLtToLe")
+(use "PosLtExpTwoSuccLog")
+(simp "<-" "IntLeUMinus")
+(simp "IntUMinus0RewRule")
+(simp "IntUMinus1RewRule")
+(simp "IntUMinus0RewRule")
+(use "IntLeTrans" (pt "~i+(NatToPos(cRatLeAbsBound(as(M 1)+1))+i)"))
+(simp-with "IntPlusComm" (pt "~i") (pt "NatToPos(cRatLeAbsBound(as(M 1)+1))+i"))
+(ng #t)
+(simp "<-" "IntPlusAssoc")
+(use "IntLeTrans" (pt "NatToPos(cRatLeAbsBound(as(M 1)+1))"))
+(use "Truth")
+(use "Truth")
+(use "IntLeMonPlus")
+(use "Truth")
+(use "IntLeIntToPos")
+(simp "xDef")
+(ng #t)
+(cases (pt "2**NatToPos(cRatLeAbsBound(as(M 1)+1))<=as(M 1)"))
+(assume "LeH")
+(assert "as(M 1)<as(M 1)")
+(use "RatLtLeTrans" (pt "as(M 1)+1"))
+(use "Truth")
+(use "RatLeTrans" (pt "abs(as(M 1)+1)"))
+(use "Truth")
+(use "RatLeTrans" (pt "2**(cRatLeAbsBound(as(M 1)+1))"))
+(use  "RatLeAbsBoundExFree")
+(use "RatLeTrans" (pt "2**NatToPos(cRatLeAbsBound(as(M 1)+1))"))
+(ng #t)
+(simp "TwoExpNatLe")
+(use "NatLeNatToPos")
+(use "LeH")
+(search)
+(search)
+;; 23
+(assume "p" "q" "p<=q")
+(use "RealPosIntMon")
+(simp "xDef")
+(use "Rx")
+(use "IntLeMonPlus")
+(use "Truth")
+(use "p<=q")
+;; 24
+(simp "<-" "IntLt4CompRule")
+(use "IntLtLeTrans" (pt "i+ ~k"))
+(simp "<-" "IntLtUMinus")
+(simp "IntUMinus1RewRule")
+(simp "IntUMinus0RewRule")
+(use "IntLtLeTrans"
+ (pt "~i+(i+ ~(PosMonMax([p]RealPosInt x(i+ ~p))
+         (Succ(PosLog(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i))))))"))
+(use "IntLtMonPlus2")
+(use "Truth")
+(use "kProp")
+(use "Truth")
+(use "IntLeIntToPos")
+(simp "IntToPosId")
+(use "Truth")
+(simp "<-" "IntLtUMinus")
+(simp "IntUMinus1RewRule")
+(ng #t)
+(use "IntLtLeTrans"
+ (pt "~i+(i+ ~(PosMonMax([p]RealPosInt x(i+ ~p))
+         (Succ(PosLog(IntToPos(NatToPos(cRatLeAbsBound(as(M 1)+1))+i))))))"))
+(use "IntLtMonPlus2")
+(use "Truth")
+(use "kProp")
+(use "Truth")
+;; 12
+(assume "NegiProp")
+(intro 0 (pt "i"))
+(split)
+(use "iProp")
+(assume "k" "k<i")
+(use "NegRealPosIntAntiMon" (pt "i+ ~1"))
+(use "Rx")
+(simp (pf "k=k+1+ ~1"))
+(use "IntLeMonPlus")
+(use "IntLtToLePlusOne")
+(use "k<i")
+(use "Truth")
+(simp "<-" "IntPlusAssoc")
+(use "Truth")
+(simp "<-" "xDef")
+(simp "NegiProp")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToMin")
+
+(animate "RealPosIntToMin")
+
+;; RealPosIntToMinExFree
+(set-goal "all x(
+     Real x -> 
+     all i(
+      RealPosInt x i ->  
+      RealPosInt x(cRealPosIntToMin x i) andnc 
+      all k(k<cRealPosIntToMin x i -> negb(RealPosInt x k))))")
+(assume "x" "Rx" "i" "iProp")
+(inst-with-to
+ (proof-to-soundness-proof "RealPosIntToMin")
+ (pt "x") "Rx" (pt "i") "iProp" "Inst")
+(ng)
+(elim "Inst")
+(search)
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToMinExFree")
+
+(set-totality-goal "cRealPosIntToMin")
+(fold-alltotal)
+(assume "x")
+(fold-alltotal)
+(assume "k")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RealLeToPosInt
+(set-goal "all x(Real x -> all k(2** ~k<<=x -> RealPosInt x(k+1)))")
+(cases)
+(assume "as" "M" "Rx" "k" "LeH")
+(cases (pt "k+1"))
+;; 4-6
+(assume "p" "k+1=p")
+(ng #t)
+(simprat (pf "(1#2**p)==2** ~p"))
+(simp "<-" "k+1=p")
+(simp "IntUMinus1RewRule")
+(simprat "RatExpTwoMinusPrev")
+(simp "<-" "IntUMinus1RewRule")
+(simp "k+1=p")
+(use "RatLeTrans" (pt "as(M(PosS p))+(1#2**p)+ ~(2** ~p)"))
+(use "RatLeMonPlus")
+(use-with "RealLeElim2" (pt "2** ~k") (pt "RealConstr as M") "LeH" (pt "p"))
+(use "Truth")
+(simp "<-" "RatPlusAssoc")
+(ng)
+(simprat "RatPlusZero")
+(use "Truth")
+(use "Truth")
+;; 5
+(assume "k+1=0")
+(ng)
+(simprat (pf "(1#1)==2** (~k+ ~1)"))
+(simprat "RatExpTwoMinusPrev")
+(use "RatLeTrans" (pt "as(M 2)+(1#2)+ ~(2**(~k+ ~1))"))
+(use "RatLeMonPlus")
+(use-with "RealLeElim2" (pt "2** ~k") (pt "RealConstr as M") "LeH" (pt "1"))
+(use "Truth")
+(simp "<-" "IntUMinus1RewRule")
+(simp "k+1=0")
+(simp "<-" "RatPlusAssoc")
+(simprat (pf "(1#2)+ ~(2** ~0)== ~(1#2)"))
+(simprat (pf "as(M 1)==as(M 1)+ ~(1#2)+(1#2)"))
+(use-with "RatLeAbsMinus2"
+ (pt "as(M 1)+ ~(1#2)") (pt "as(M 2)+ ~(1#2)") (pt "1#2") "?")
+(simp "RatUMinus2RewRule")
+(simp "RatUMinus1RewRule")
+(simp-with "RatPlusComm" (pt "~(as(M 2))") (pt "1#2"))
+(simp "<-" "RatPlusAssoc")
+(simp-with "RatPlusAssoc" (pt "~(1#2)") (pt "1#2") (pt "~(as(M 2))"))
+(ng)
+(simprat (pf "(1#2)==(1#2**1)"))
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "Truth")
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(use "Truth")
+(use "Truth")
+(simp "<-" "RatPlusAssoc")
+(use "Truth")
+(use "Truth")
+(simp "<-" "IntUMinus1RewRule")
+(simp "k+1=0")
+(use "Truth")
+;; 6
+(assume "p" "k+1=IntN p")
+(simp "RealPosInt2CompRule")
+(assert "2**p==(2#1)**(~k+ ~1)")
+(simp "<-" "IntUMinus1RewRule")
+(simp "k+1=IntN p")
+(use "Truth")
+(assume "EqH")
+(simprat "EqH")
+(simprat "RatExpTwoMinusPrev")
+(use "RatLeTrans" (pt "as(M(2))+(1#2**1)+ ~(2**(~k+ ~1))"))
+(use "RatLeMonPlus")
+(use-with "RealLeElim2" (pt "2** ~k") (pt "RealConstr as M") "LeH" (pt "1"))
+(use "Truth")
+(use "RatLePlusCancelL" (pt "~(as(M 1))"))
+(simprat (pf "~(as(M 1))+as(M 1)==0"))
+(simp "RatPlusAssoc")
+(simp "RatPlusAssoc")
+(use "RatLeTrans" (pt "(1#2**1)+(1#2**1)+ ~(2**(~k+ ~1))"))
+(use "RatLeMonPlus")
+(use "RatLeMonPlus")
+(use "RatLeTrans" (pt "abs(as(M 2)+ ~(as(M 1)))"))
+(simp "RatPlusComm")
+(use "Truth")
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(use "RatLePlusCancelR" (pt "2**(~k+ ~1)"))
+(simprat (pf "(1#2**1)+(1#2**1)==2**0"))
+(simprat "RatEqvPlusMinus")
+(simp "RatPlus1RewRule")
+(simprat "<-" "EqH")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealLeToPosInt")
+
+;; RealPosIntChar1
+(set-goal "all as,M,k(
+     Real(RealConstr as M) -> 
+     RealPosInt(RealConstr as M)k -> 
+     all n(M(IntToPos(k+1))<=n -> 2** ~(k+1)<=as n))")
+(assume "as" "M" "k" "Rx")
+(simp "RealPosIntIntToPosChar")
+(assume "LeH" "n" "nBd")
+(simp "IntUMinus1RewRule")
+(simprat "RatExpTwoMinusPrev")
+(use "RatLeTrans"
+(pt "as(M(IntToPos(k+1)))+ ~(as(M(IntToPos(k+1)))+ ~(as n))"))
+;; 7,8
+(use "RatLeMonPlus")
+(use "LeH")
+(simp "RatLe7RewRule")
+(use "RatLeTrans" (pt "abs(as(M(IntToPos(k+1)))+ ~(as n))"))
+(use "Truth")
+(simp "<-" "IntUMinus1RewRule")
+(use "CauchyElimIntToPos" (pt "M"))
+(use "RealConstrToCauchy")
+(auto)
+;; 8
+(simp "RatUMinus2RewRule")
+(simp "RatUMinus1RewRule")
+(simp "RatPlusAssoc")
+(simp "RatPlusComm")
+(simp "RatPlusAssoc")
+(simprat "RatEqvPlusMinusRev")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntChar1")
+
+;; RealPosIntChar1RealConstrFree
+(set-goal "all x,k(
+     Real x -> 
+     RealPosInt x k -> all n(x mod(IntToPos(k+1))<=n -> 2** ~(k+1)<=x seq n))")
+(cases)
+(assume "as" "M" "k" "Rx" "RPosIntH" "n" "nBd")
+(use "RealPosIntChar1" (pt "M"))
+(ng)
+(use "Rx")
+(ng)
+(use "RPosIntH")
+(use "nBd")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntChar1RealConstrFree")
+
+;; RealPosIntSemiCompat
+(set-goal "all x,y,k(x===y -> RealPosInt x k -> RealPosInt y(k+2))")
+(assume "x" "y" "k" "EqH" "RPosIntH")
+(simp (pf "k+2=k+1+1"))
+(use "RealLeToPosInt")
+(autoreal)
+(simpreal "<-" "EqH")
+(use "RealPosIntToLe")
+(autoreal)
+(use "RPosIntH")
+(simp "<-" "IntPlusAssoc")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntSemiCompat")
+
+;; RealPosIntLe
+(set-goal "all x,y,k(x<<=y -> RealPosInt x k -> RealPosInt y(k+2))")
+(assume "x" "y" "k" "LeH" "RPosIntH")
+(simp (pf "k+2=k+1+1"))
+(use "RealLeToPosInt")
+(autoreal)
+(use "RealLeTrans" (pt "x"))
+(use "RealPosIntToLe")
+(autoreal)
+(use "RPosIntH")
+(use "LeH")
+(simp "<-" "IntPlusAssoc")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntLe")
+
+;; RealPosIntAbsToCases
+(set-goal "all x,k(RealPosInt abs x k -> RealPosInt x k oru RealPosInt(~x)k)")
+(cases)
+(assume "as" "M")
+(cases)
+;; 4-6
+(assume "p" "pProp")
+(ng)
+(use "RatAbsCases")
+;; 9,10
+(assume "EqH")
+(simp "<-" "EqH")
+(intro 0)
+(use "pProp")
+;; 10
+(assume "EqH")
+(simp "<-" "EqH")
+(intro 1)
+(use "pProp")
+;; 5
+(assume "0Prop")
+(ng)
+(use "RatAbsCases" )
+;; 19,20
+(assume "EqH")
+(simp "<-" "EqH")
+(intro 0)
+(use "0Prop")
+(assume "EqH")
+(simp "<-" "EqH")
+(intro 1)
+(use "0Prop")
+;; 6
+(assume "p" "IntNProp")
+(ng)
+(use-with "RatAbsCases"
+ (make-cterm (pv "a") (pf "2**p<=a oru 2**p<= ~a")) (pt "as(M 1)") "?" "?")
+(assume "EqH")
+(intro 0)
+(simp "<-" "EqH")
+(use "IntNProp")
+(assume "EqH")
+(intro 1)
+(simp "<-" "EqH")
+(use "IntNProp")
+;; Proof finished.
+;; (cp)
+(save "RealPosIntAbsToCases")
+
+;; RealPosIntToPosIntHalf
+(set-goal "all x,k(Real x -> RealPosInt x k -> RealPosInt(RealHalf x)(k+1))")
+(cases)
+(assume "as" "M" "k")
+(simp "RealPosIntIntToPosChar")
+(simp "RealHalf0CompRule")
+(simp "RealPosIntIntToPosChar")
+(ng)
+(assume "Rx" "LeH")
+(simprat "RatExpPlus")
+(ng)
+(simp (pf "PosPred(IntToPos(k+1+1))=IntToPos(k+1)"))
+(use "LeH")
+(cases (pt "k+1"))
+(auto)
+(assume "p" "EqH")
+(ng)
+(cases 'auto)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToPosIntHalf")
+
+;; Extension of RealUDiv to integers
+
+(add-program-constant "RealInverse" (py "rea=>int=>rea"))
+(add-computation-rules
+ "RealInverse(RealConstr as M)k"
+"RealConstr([n]RatUDiv(as n))([p]M(IntToPos(2*(k+1)+p)))")
+
+(set-totality-goal "RealInverse")
+(fold-alltotal)
+(cases)
+(assume "as" "M")
+(fold-alltotal)
+(assume "k")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; RealInverseReal
+(set-goal "all x,k(Real x -> RealPosInt abs x k -> Real(RealInverse x k))")
+(cases)
+(assume "as" "M" "k" "Rx" "Pxk")
+(assert "RealPosInt(RealConstr([n]abs(as n))M)k")
+(use "Pxk")
+;; Assertion proved.
+(assume "PxkAbs")
+(assert "Real(RealConstr([n]abs(as n))M)")
+;; 7,8
+(intro 0)
+(ng #t)
+(intro 0)
+(ng #t)
+(assume "q" "n" "m" "nBd" "mBd")
+(use "RatLeTrans" (pt "abs(as n+ ~(as m))"))
+(use "RatLeAbsMinusAbs")
+;; ?^16:abs(as n+ ~(as m))<=(1#2**q)
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "nBd")
+(use "mBd")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+;; Assertion proved.
+;; 7
+(assume "RAbs")
+(inst-with-to
+ "RealPosIntChar1"
+ (pt "[n]abs(as n)") (pt "M") (pt "k") "RAbs" "PxkAbs" "asProp")
+(ng "asProp")
+(intro 0)
+;; 26,27
+(ng #t)
+(intro 0)
+(ng #t)
+(assume "q" "n" "m" "nBd" "mBd")
+(simprat (pf "RatUDiv(as n)==(as m)*RatUDiv((as n)*(as m))"))
+;; 32,33
+(simprat (pf "RatUDiv(as m)==(as n)*RatUDiv((as n)*(as m))"))
+;; 34,35
+(simprat "RatUDivTimes")
+(simp "<-" "RatTimes4RewRule")
+(simprat "<-" "RatTimesPlusDistrLeft")
+(simp "RatAbsTimes")
+(simp "RatAbsTimes")
+(simp "RatTimesAssoc")
+(simprat (pf "(1#2**q)==(2** ~(2*(k+1)+q))*2**(k+1)*2**(k+1)"))
+;; 42,43
+(use "RatLeMonTimesTwo")
+(simp "<-" "RatAbsTimes")
+(use "Truth")
+(simp "RatLe9RewRule")
+(use "Truth")
+(use "RatLeMonTimesTwo")
+(use "Truth")
+(simp "RatLe9RewRule")
+(use "Truth")
+(use "RatLeTrans" (pt "2** ~(IntToPos(2*(k+1)+q))"))
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(use "Rx")
+(use "mBd")
+(use "nBd")
+(use "RatLeMonExpInt")
+(use "Truth")
+(simp "IntLe5RewRule")
+(use "IntLeIntToPos")
+(ng #t)
+(simprat (pf "2**(k+1)==RatUDiv(RatUDiv(2**(k+1)))"))
+(use "RatLeUDivUDiv")
+(cases (pt "k+1"))
+(auto)
+(ng #t)
+(simprat "RatUDivExpMinus")
+(simp "IntUMinus1RewRule")
+(use "asProp")
+(use "NatLeTrans" (pt "M(IntToPos(2*k+2+q))"))
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(cases (pt "k+1"))
+(assume "p" "EqH")
+(simp (pf "2*k+2=2*(k+1)"))
+(simp "EqH")
+(ng #t)
+(simp "SZeroPosPlus")
+(simp "<-" "PosPlusAssoc")
+(use "PosLeTrans" (pt "p+1"))
+(use "Truth")
+(use "PosLeMonPlus")
+(auto)
+(simp "RatUDivUDivEq")
+(use "Truth")
+(cases (pt "k+1"))
+(auto)
+;; 47
+(ng #t)
+(simprat (pf "2**(k+1)==RatUDiv(RatUDiv(2**(k+1)))"))
+(use "RatLeUDivUDiv")
+(cases (pt "k+1"))
+(auto)
+(simprat "RatUDivExpMinus")
+(simp "IntUMinus1RewRule")
+(use "asProp")
+(use "NatLeTrans" (pt "M(IntToPos(2*k+2+q))"))
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(cases (pt "k+1"))
+(assume "p" "EqH")
+(simp (pf "2*k+2=2*(k+1)"))
+(simp "EqH")
+(ng #t)
+(simp "SZeroPosPlus")
+(simp "<-" "PosPlusAssoc")
+(use "PosLeTrans" (pt "p+1"))
+(use "Truth")
+(use "PosLeMonPlus")
+(auto)
+(simp "RatUDivUDivEq")
+(use "Truth")
+(cases (pt "k+1"))
+(auto)
+;; 43
+(simprat "<-" "RatExpPlus")
+(simprat "<-" "RatExpPlus")
+(simp (pf "~(2*(k+1)+q)+(k+1)+(k+1) = ~q"))
+(use "Truth")
+(simp (pf "2*(k+1)=(IntPlus 1 1)*(k+1)"))
+(simp "IntTimesPlusDistrLeft")
+(simp "IntUMinus1RewRule")
+(simp "IntTimes2RewRule")
+(simp "<-" "IntPlusAssoc")
+(simp "IntPlusComm")
+(simp "IntPlusAssoc")
+(simp-with "IntPlus4RewRule" (pt "k+1+(k+1)"))
+(auto)
+;; 35
+(use "RatUDivExpandL")
+(use "RatLtLeTrans" (pt "2**(~k+IntN 1)"))
+(cases (pt "~k+IntN 1"))
+(auto)
+(use "asProp")
+(use "NatLeTrans" (pt "M(IntToPos(2*k+2+q))"))
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(cases (pt "k+1"))
+(assume "p" "EqH")
+(simp (pf "2*k+2=2*(k+1)"))
+(simp "EqH")
+(ng #t)
+(simp "SZeroPosPlus")
+(simp "<-" "PosPlusAssoc")
+(use "PosLeTrans" (pt "p+1"))
+(use "Truth")
+(use "PosLeMonPlus")
+(auto)
+;; 33
+(use "RatUDivExpandR")
+(use "RatLtLeTrans" (pt "2**(~k+IntN 1)"))
+(cases (pt "~k+IntN 1"))
+(auto)
+(use "asProp")
+(use "NatLeTrans" (pt "M(IntToPos(2*k+2+q))"))
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(cases (pt "k+1"))
+(assume "p" "EqH")
+(simp (pf "2*k+2=2*(k+1)"))
+(simp "EqH")
+(ng #t)
+(simp "SZeroPosPlus")
+(simp "<-" "PosPlusAssoc")
+(use "PosLeTrans" (pt "p+1"))
+(use "Truth")
+(use "PosLeMonPlus")
+(auto)
+;; ?^27:Mon((RealUDiv(RealConstr as M)p)mod)
+(ng #t)
+(intro 0)
+(assume "p1" "q1" "p1<=q1")
+(ng #t)
+(use "MonElim")
+(use "RealConstrToMon" (pt "as"))
+(use "Rx")
+(use "IntToPosMon")
+(ng)
+(use "p1<=q1")
+;; Proof finished.
+;; (cp)
+(save "RealInverseReal")
+
+;; RealInverseRealMin
+(set-goal "all x,k(
+     Real x -> 
+     RealPosInt abs x k -> Real(RealInverse x(cRealPosIntToMin abs x k)))")
+(assume "x" "k" "Rx" "Pxk")
+(use "RealInverseReal")
+(use "Rx")
+(use "RealPosIntToMinExFree")
+(realproof)
+(use "Pxk")
+;; Proof finished.
+;; (cp)
+(save "RealInverseRealMin")
+
+;; RealInverseRealMin1
+(set-goal "all x,k(
+     Real x -> RealPosInt x k -> Real(RealInverse x(cRealPosIntToMin x k)))")
+(assume "x" "k" "Rx" "Pxk")
+(use "RealInverseReal")
+(use "Rx")
+(use "RealPosIntToPosIntAbs")
+(use "RealPosIntToMinExFree")
+(realproof)
+(use "Pxk")
+;; Proof finished.
+;; (cp)
+(save "RealInverseRealMin1")
+
+;; RealTimesInverseR
+(set-goal "all x,k(Real x -> RealPosInt abs x k -> x*RealInverse x k===1)")
+(cases)
+(assume "as" "M" "k" "Rx" "Pxk")
+(inst-with-to "RealInverseReal"
+ (pt "RealConstr as M") (pt "k") "Rx" "Pxk" "RInvR")
+(use "RealEqChar2")
+(autoreal)
+(assume "q")
+(inst-with "RealPosIntChar1RealConstrFree"
+	   (pt "abs(RealConstr as M)")  (pt "k") "?" "Pxk")
+(intro 0 (pt "M(IntToPos(k+1))"))
+(assume "n" "nBd")
+(assert "2** ~(k+1)<=abs(as n)")
+(use 4)
+(use "nBd")
+(ng #t)
+(assume "LeH")
+(simprat "RatTimesUDivR")
+(use "Truth")
+(use "RatLtLeTrans" (pt "2** ~(k+1)"))
+(cases (pt "k+1"))
+(auto)
+(realproof)
+;; Proof finished.
+;; (cp)
+(save "RealTimesInverseR")
+
+;; RealTimesInverseL
+(set-goal "all x,k(Real x -> RealPosInt abs x k -> RealInverse x k*x===1)")
+(cases)
+(assume "as" "M" "k" "Rx" "Pxk")
+(inst-with-to "RealInverseReal"
+              (pt "RealConstr as M") (pt "k") "Rx" "Pxk" "RInvR")
+(use "RealEqChar2")
+(autoreal)
+(assume "q")
+(inst-with "RealPosIntChar1RealConstrFree"
+	      (pt "abs (RealConstr as M)")  (pt "k") "?" "Pxk")
+(intro 0 (pt "M(IntToPos(k+1))"))
+(assume "n" "nBd")
+(assert "2** ~(k+1)<=abs(as n)")
+(use 4)
+(use "nBd")
+(ng #t)
+(assume "LeH")
+(simp "RatTimesComm")
+(simprat "RatTimesUDivR")
+(use "Truth")
+(use "RatLtLeTrans" (pt "2** ~(k+1)"))
+(cases (pt "k+1"))
+(auto)
+(realproof)
+;; Proof finished.
+;; (cp)
+(save "RealTimesInverseL")
+
+;; RealInverseCompatIntEqS
+(set-goal "all x,i,j(
+     Real x -> 
+     RealPosInt abs x i -> 
+     RealPosInt abs x j -> RealInverse x i=+=RealInverse x j)")
+(cases)
+(assume "as" "M" "i" "j" "Rx" "Pxi" "Pxj")
+(intro 0)
+(search)
+;; Proof finished.
+;; (cp)
+(save "RealInverseCompatIntEqS")
+
+;; RealInverseCompatInt
+(set-goal "all x,i,j(
+     Real x -> 
+     RealPosInt abs x i -> 
+     RealPosInt abs x j -> RealInverse x i===RealInverse x j)")
+(cases)
+(assume "as" "M" "i" "j" "Rx" "Pxi" "Pxj")
+(use "RealEqSToEq")
+(use "RealInverseReal")
+(use "Rx")
+(use "Pxi")
+(use "RealInverseReal")
+(use "Rx")
+(use "Pxj")
+(intro 0)
+(assume "n")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealInverseCompatInt")
+
+;; RealPosIntToZeroLeInverse
+(set-goal "all x,k(Real x -> RealPosInt x k -> 0<<=RealInverse x k)")
+(cases)
+(assume "as" "M" "k" "Rx" "Pxk")
+(use "RealLeChar2")
+(use "RealRat")
+(simp (pf "2*k+2=2*(k+1)"))
+(simp "<-" "RealInverse0CompRule")
+(use "RealInverseReal")
+(use "Rx")
+(use "RealPosIntToPosIntAbs")
+(use "Pxk")
+(use "Truth")
+(ng #t)
+(assume "q")
+(intro 0 (pt "M(IntToPos(k+1))"))
+(assume "n" "nBd")
+(assert "2** ~(k+1)<=as n")
+(use "RealPosIntChar1" (pt "M"))
+(use "Rx")
+(use "Pxk")
+(use "nBd")
+;; Assertion proved.
+(assume "LeH")
+(assert "all a(0<a -> 0<RatUDiv a)")
+ (cases)
+ (cases)
+ (assume "p1" "q1" "LtH")
+ (use "Truth")
+ (assume "q1" "Absurd")
+ (use "EfAtom")
+ (use "Absurd")
+ (assume "p1" "q1" "Absurd")
+ (use "EfAtom")
+ (use "Absurd")
+(assume "RatPosUDiv")
+(use "RatLeTrans" (pt "RatUDiv(as n)"))
+;; 35,36
+(use "RatLtToLe")
+(use "RatPosUDiv")
+(use "RatLtLeTrans" (pt "2** ~(k+1)"))
+(cases (pt "k+1"))
+(auto)
+;; Proof finished.
+;; (cp)
+(save "RealPosIntToZeroLeInverse")
+
+;; Proofs using RealInverse instead of RealUDiv
+
+;; RealLeTimesCancelIntL
+(set-goal "all x,y,z,k(
+     Real x -> Real y -> Real z -> RealPosInt x k -> x*y<<=x*z -> y<<=z)")
+(assume "x" "y" "z" "k" "Rx" "Ry" "Rz" "Pxk" "x*y<<=x*z")
+(inst-with "RealInverseReal" (pt "x") (pt "k") "Rx" "?")
+(use "RealLeTrans" (pt "y+0"))
+(simpreal "RealPlusZero")
+(use "RealLeRefl")
+(autoreal)
+(use "RealLePlusL")
+(autoreal)
+;; ?^10:0<<= ~y+z
+(use "RealLeTrans" (pt "RealInverse x k*(x*(~y+z))"))
+;; 13,14
+(use "RealZeroLeToZeroLeTimes")
+;; 15,16
+;; ?^15:0<<=RealUDiv x p
+(use "RealPosIntToZeroLeInverse")
+(use "Rx")
+(use "Pxk")
+;; ?^16:0<<=x*(~y+z)
+(simpreal "RealTimesPlusDistr")
+(simpreal "RealTimesIdUMinus")
+(use "RealLePlusLInv")
+(autoreal)
+(simpreal "RealPlusZero")
+(use "x*y<<=x*z")
+(autoreal)
+;; ?^14:RealUDiv x p*(x*(~y+z))<<= ~y+z
+(simpreal "RealTimesAssoc")
+(simpreal "<-" (pf "x*RealInverse x k===(RealInverse x k)*x"))
+(simpreal "RealTimesInverseR")
+(simpreal "RealOneTimes")
+(use "RealLeRefl")
+(autoreal)
+(use "RealPosIntToPosIntAbs")
+(use "Pxk")
+(autoreal)
+(use "RealTimesComm")
+(autoreal)
+(use "RealPosIntToPosIntAbs")
+(use "Pxk")
+;; Proof finished.
+;; (cp)
+(save "RealLeTimesCancelIntL")
+
+;; RealLeTimesCancelIntR
+(set-goal "all x,y,z,k(
+     Real x -> Real y -> Real z -> RealPosInt y k -> x*y<<=z*y -> x<<=z)")
+(assume "x" "y" "z" "k" "Rx" "Ry" "Rz" "Pxk" "x*y<<=z*y")
+(use "RealLeTimesCancelIntL" (pt "y") (pt "k"))
+(autoreal)
+(use "Pxk")
+(simpreal (pf "y*x===x*y"))
+(simpreal (pf "y*z===z*y"))
+(use  "x*y<<=z*y")
+(use "RealTimesComm")
+(autoreal)
+(use "RealTimesComm")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealLeTimesCancelIntR")
+
+;; RealEqTimesCancelIntL
+(set-goal "all x,y,z,k(
+ Real x -> Real y -> Real z -> RealPosInt(abs x)k -> x*y===x*z -> y===z)")
+(assume "x" "y" "z" "k" "Rx" "Ry" "Rz" "PxkAbs" "EqH")
+(inst-with-to "RealPosIntAbsToCases" (pt "x") (pt "k") "PxkAbs" "Disj")
+(elim "Disj")
+(assume "Pxk")
+(use "RealLeAntiSym")
+(use "RealLeTimesCancelIntL" (pt "x") (pt "k"))
+(autoreal)
+(auto)
+(simpreal "EqH")
+(use "RealLeRefl")
+(autoreal)
+(use "RealLeTimesCancelIntL" (pt "x") (pt "k"))
+(autoreal)
+(use "Pxk")
+(simpreal "EqH")
+(use "RealLeRefl")
+(autoreal)
+(assume "P~xk")
+(use "RealLeAntiSym")
+(use "RealLeTimesCancelIntL" (pt "~x") (pt "k"))
+(autoreal)
+(use "P~xk")
+(simpreal "RealTimesUMinusId")
+(simpreal "EqH")
+(simpreal "<-" "RealTimesUMinusId")
+(use "RealLeRefl")
+(autoreal)
+(use "RealLeTimesCancelIntL" (pt "~x") (pt "k"))
+(autoreal)
+(use "P~xk")
+(simpreal "RealTimesUMinusId")
+(simpreal "<-" "EqH")
+(simpreal "<-" "RealTimesUMinusId")
+(use "RealLeRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealEqTimesCancelIntL")
+
+;; RealEqTimesCancelIntR
+(set-goal "all x,y,z,k(
+ Real x -> Real y -> Real z -> RealPosInt(abs z)k -> x*z===y*z -> x===y)")
+(assume "x" "y" "z" "k" "Rx" "Ry" "Rz" "PxkAbs" "EqH")
+(use "RealEqTimesCancelIntL" (pt "z") (pt "k"))
+(autoreal)
+(use "PxkAbs")
+(simpreal "RealTimesComm")
+(simpreal "EqH")
+(use "RealTimesComm")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealEqTimesCancelIntR")
+
+;; RealInverseCompat
+(set-goal "all x,y,i,j(
+     x===y -> 
+     RealPosInt abs x i -> 
+     RealPosInt abs y j -> RealInverse x i===RealInverse y j)")
+(assume "x" "y" "i" "j" "EqH" "Pxi" "Pyj")
+(assert "Real(RealInverse x i)")
+(use "RealInverseReal")
+(realproof)
+(use "Pxi")
+(assume "Rxi")
+(assert "Real(RealInverse y j)")
+(use "RealInverseReal")
+(realproof)
+(use "Pyj")
+(assume "Ryj")
+(use "RealEqTimesCancelIntL" (pt "x") (pt "i"))
+(autoreal)
+(use "Pxi")
+(simpreal "RealTimesInverseR")
+(use "RealEqTimesCancelIntR" (pt "y") (pt "j"))
+(autoreal)
+(use "Pyj")
+(simpreal "<-" "RealTimesAssoc")
+(simpreal "RealTimesInverseL")
+(simpreal "RealTimesOne")
+(simpreal "RealOneTimes")
+(use "RealEqSym")
+(use "EqH")
+(autoreal)
+(use "Pyj")
+(autoreal)
+(use "Pxi")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealInverseCompat")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;; From wendler/all_extensions.scm
+
+;; RealTimesComm2
+(set-goal "all x,y(Real x -> Real y -> x*y*(x*y)===x*x*(y*y))")
+(assume "x" "y" "Rx" "Ry")
+(simpreal "<-" "RealTimesAssoc")
+(simpreal "<-" "RealTimesAssoc")
+(use "RealTimesCompat")
+(use "RealEqRefl")
+(autoreal)
+(simpreal "RealTimesComm")
+(simpreal "<-" "RealTimesAssoc")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealTimesComm2")
+
+;; RealTimesHL1
+(set-goal "all x,y(Real x -> Real y -> x*y*(x*y)===x*x*(y*y))")
+(assume "x" "y" "Rx" "Ry")
+(simpreal "<-" "RealTimesAssoc")
+(simpreal "<-" "RealTimesAssoc")
+(use "RealTimesCompat")
+(use "RealEqRefl")
+(realproof)
+(simpreal "RealTimesComm")
+(simpreal "RealTimesAssoc")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished
+;; (cp)
+(save "RealTimesHL1")
+
+;; RealExpTwoNatUMinusEq
+(set-goal "all x(Real x -> all n x**(n+n)=== ~x**(n+n))")
+(assume "x" "Rx" "n")
+(use "RealEqSym")
+(simpreal "RealExpPlus")
+(simpreal "RealTimesExp")
+(simpreal "RealTimesUMinusId")
+(simpreal "RealTimesIdUMinus")
+(simpreal "RealUMinusUMinus")
+(simpreal "RealExpPlus")
+(simpreal "RealTimesExp")
+(use "RealEqRefl")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealExpTwoNatUMinusEq")
+
+;; RBoundUMinusEq
+(set-goal "all x(Real x -> cRBound x=cRBound~x)")
+(cases)
+(assume "as" "M" "Rx")
+(simp "RBoundExFree")
+(simp "RBoundExFree")
+(ng #t)
+
+(defnc "m" "M 1")
+(simp "<-" "mDef")
+
+(assert "all n cRatLeAbsBound(as n)=cRatLeAbsBound~(as n)")
+(assume "n")
+(use "RatLeAbsBoundUMinusEq")
+(assume "Eq")
+
+(assert "(cRatLeAbsBound(as Zero)::([n]cRatLeAbsBound(as(Succ n)))fbar m)
+        =(cRatLeAbsBound~(as Zero)::([n]cRatLeAbsBound~(as(Succ n)))fbar m)")
+(ng #t)
+(split)
+(use "Eq")
+(use "ListFBarSeqEqCompat")
+;; ?^26:all n ([n0]cRatLeAbsBound(as(Succ n0)))n=
+;;            ([n0]cRatLeAbsBound~(as(Succ n0)))n
+(assume "n")
+(bpe-ng #t)
+(use "Eq")
+;; Assertion proved.
+(assume "ListEq")
+(simp "ListEq")
+(use "Truth")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RBoundUMinusEq")
+
+;; RealLeSZeroAbs
+(set-goal "all x(Real x -> 0<+=abs x)")
+(cases)
+(assume "as" "M" "Rx")
+(intro 0)
+(assume "n")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealLeSZeroAbs")
+
+;; RealZeroLeSPlus
+(set-goal "all x,y(0<+=x -> 0<+=y -> 0<+=x+y)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "xLeS" "yLeS")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr as M") "xLeS" "xProp")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr bs N") "yLeS" "yProp")
+(intro 0)
+(assume "n")
+(ng)
+(use "RatLeTrans" (pt "as n+0 "))
+(use "xProp")
+(use "RatLeMonPlus")
+(use "Truth")
+(use "yProp")
+;; Proof finished.
+;; (cp)
+(save "RealZeroLeSPlus")
+
+;; Some special additions to rea.scm that are necessary in order to prove
+;; several properties about the square root:
+
+;; RealLeSSquareCancel
+(set-goal "all x,y(Real x -> Real y -> 0<+=x -> 0<+=y -> x*x<+=y*y -> x<+=y)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N")
+(assume "Rx" "Ry" "0<=as" "0<=bs" "Hyp")
+(inst-with-to "RealLeSElim" (pt "RealConstr as M*RealConstr as M")
+	      (pt "RealConstr bs N*RealConstr bs N") "Hyp" "HypEl")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr as M") "0<=as" "asNNeg")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr bs N") "0<=bs" "bsNNeg")
+(ng)
+(drop "Hyp" "0<=bs" "0<=as")
+(intro 0)
+(assume "n")
+(ng #t)
+(use "RatLeSquareCancel")
+(use "asNNeg")
+(use "bsNNeg")
+(use "HypEl")
+;; Proof finished.
+;; (cp)
+(save "RealLeSSquareCancel")
+
+;; RealLeSSquareLeCancel
+(set-goal "all x,y(Real x -> Real y -> 0<+=x -> 0<+=y -> x*x<+=y*y -> x<<=y)")
+(assume "x" "y" "Rx" "Ry" "H1" "H2" "H3")
+(use "RealLeSToLe")
+(use "Rx")
+(use "Ry")
+(use "RealLeSSquareCancel")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "RealLeSSquareLeCancel")
+
+;; RealLeSSquareLeCancelCompat
+(set-goal "all x,x1,y,y1(
+ 0<+=x -> 0<+=y -> x===x1 -> y===y1 -> x*x<+=y*y -> x1<<=y1)")
+(assume "x" "x1" "y" "y1" "0<=x" "0<=y" "xEq" "yEq" "Hyp")
+(use "RealLeCompat" (pt "x") (pt "y"))
+(use "xEq")
+(use "yEq")
+(use "RealLeSSquareLeCancel")
+(realproof)
+(realproof)
+(use "0<=x")
+(use "0<=y")
+(use "Hyp")
+;; Proof finished.
+;; (cp)
+(save "RealLeSSquareLeCancelCompat")
+
+;; RealLeSquareCancel
+(set-goal "all x,y(Real x -> Real y -> 0<+=x -> 0<+=y -> x*x<<=y*y -> x<<=y)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N")
+(defnc "M1" "[p]M p max N p")
+(ng #t)
+(assume "Rx" "Ry" "xnn" "ynn" "EqSq")
+(inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MMon")
+(inst-with-to "RealConstrToMon" (pt "bs") (pt "N") "Ry" "NMon")
+
+(assert "Mon M1")
+(intro 0)
+(assume "p" "q" "p<=q")
+(simp "M1Def")
+(ng #t)
+(use "NatLeMonMax")
+(use-with "MonElim" (pt "M") "MMon" (pt "p") (pt "q") "p<=q")
+(use-with "MonElim" (pt "N") "NMon" (pt "p") (pt "q") "p<=q")
+(assume "M1Mon")
+
+(assert "Real(RealConstr as M1)")
+(intro 0)
+(ng #t)
+(intro 0)
+(assume "p" "n" "m" "M1<=n" "M1<=m")
+(inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "xCauchy")
+(inst-with-to "CauchyElim" (pt "as") (pt "M") "xCauchy" "xCElim")
+(use "xCElim")
+(use "NatLeTrans" (pt "M1 p"))
+(simp "M1Def")
+(ng #t)
+(use "NatMaxUB1")
+(use "M1<=n")
+(use "NatLeTrans" (pt "M1 p"))
+(simp "M1Def")
+(ng #t)
+(use "NatMaxUB1")
+(use "M1<=m")
+(use "M1Mon")
+(assume "RxM1")
+
+(assert "Real(RealConstr bs M1)")
+(intro 0)
+(ng #t)
+(intro 0)
+(assume "p" "n" "m" "M1<=n" "M1<=m")
+(inst-with-to "RealConstrToCauchy" (pt "bs") (pt "N") "Ry" "yCauchy")
+(inst-with-to "CauchyElim" (pt "bs") (pt "N") "yCauchy" "yCElim")
+(use "yCElim")
+(use "NatLeTrans" (pt "M1 p"))
+(simp "M1Def")
+(ng #t)
+(use "NatMaxUB2")
+(use "M1<=n")
+(use "NatLeTrans" (pt "M1 p"))
+(simp "M1Def")
+(ng #t)
+(use "NatMaxUB2")
+(use "M1<=m")
+(use "M1Mon")
+(assume "RyM1")
+
+(assert "RealConstr as M===RealConstr as M1")
+(use "RealEqSToEq")
+(realproof)
+(realproof)
+(intro 0)
+(strip)
+(ng #t)
+(use "Truth")
+(assume "xEqMM1")
+
+(assert "RealConstr bs N===RealConstr bs M1")
+(use "RealEqSToEq")
+(realproof)
+(realproof)
+(intro 0)
+(strip)
+(ng #t)
+(use "Truth")
+(assume "yEqNM1")
+
+(simpreal "xEqMM1")
+(simpreal "yEqNM1")
+
+(assert "RealConstr as M1*RealConstr as M1<<=RealConstr bs M1*RealConstr bs M1")
+(simpreal "<-" "xEqMM1")
+(simpreal "<-" "yEqNM1")
+(ng #t)
+(use "EqSq")
+(assume "EqSqM1")
+(drop "EqSq" "MMon" "NMon")
+(ng "EqSqM1")
+
+(inst-with-to "RealLeElim2"
+	  (pt "RealConstr([n]as n*as n)([p]M1(PosS(p+NatToPos(cRBd as M1))))")
+	  (pt "RealConstr([n]bs n*bs n)([p]M1(PosS(p+NatToPos(cRBd bs M1))))")
+	      "EqSqM1" "EqSqM1El")
+(ng "EqSqM1El")
+
+(defnc "M2" "[p]M1(PosS(PosS(SZero p+NatToPos(cRBd as M1))))")
+(defnc "N1" "[p]M1(PosS(PosS(SZero p+NatToPos(cRBd bs M1))))")
+
+(inst-with-to "MonElim" (pt "M1") "M1Mon" "M1Incr")
+
+(assert "RealConstr as M1===RealConstr as M2")
+(use "RealEqSToEq")
+(realproof)
+(intro 0)
+(ng #t)
+(intro 0)
+(assume "p" "n" "m" "M2<=n" "M2<=m")
+(inst-with-to "RealConstrToCauchy" (pt "as") (pt "M1") "RxM1" "xCauchy")
+(inst-with-to "CauchyElim" (pt "as") (pt "M1") "xCauchy" "xCElim")
+(use "xCElim")
+(use "NatLeTrans" (pt "M2 p"))
+(simp "M2Def")
+(ng #t)
+(use "M1Incr")
+(use "PosLeTrans" (pt "PosS(SZero p)"))
+(use "PosLeTrans" (pt "SZero p"))
+(use "Truth")
+(use "Truth")
+(use "PosLePosSLe")
+(use "PosLeTrans" (pt "SZero p+NatToPos(cRBd as M1)"))
+(use "Truth")
+(use "Truth")
+(use "M2<=n")
+(use "NatLeTrans" (pt "M2 p"))
+(simp "M2Def")
+(ng #t)
+(use "M1Incr")
+(use "PosLeTrans" (pt "PosS(SZero p)"))
+(use "PosLeTrans" (pt "SZero p"))
+(use "Truth")
+(use "Truth")
+(use "PosLePosSLe")
+(use "PosLeTrans" (pt "SZero p+NatToPos(cRBd as M1)"))
+(use "Truth")
+(use "Truth")
+(use "M2<=m")
+;; ?^134:Mon((RealConstr as M1)mod)
+(drop "EqSqM1")
+(ng #t)
+(intro 0)
+(assume "p" "q" "p<=q")
+(simp "M2Def")
+(ng #t)
+(use "M1Incr")
+(use "p<=q")
+;; ?^132:RealConstr as M1=+=RealConstr as M2
+(intro 0)
+(assume "n")
+(use "Truth")
+(assume "xEqM1M2")
+
+(assert "RealConstr bs M1===RealConstr bs N1")
+(use "RealEqSToEq")
+(realproof)
+(intro 0)
+(ng #t)
+(intro 0)
+(assume "p" "n" "m" "N1<=n" "N1<=m")
+(inst-with-to "RealConstrToCauchy" (pt "bs") (pt "M1") "RyM1" "yCauchy")
+(inst-with-to "CauchyElim" (pt "bs") (pt "M1") "yCauchy" "yCElim")
+(use "yCElim")
+(use "NatLeTrans" (pt "N1 p"))
+(simp "N1Def")
+(ng #t)
+(use "M1Incr")
+(use "PosLeTrans" (pt "PosS(SZero p)"))
+(use "PosLeTrans" (pt "SZero p"))
+(use "Truth")
+(use "Truth")
+(use "PosLePosSLe")
+(use "PosLeTrans" (pt "SZero p+NatToPos(cRBd bs M1)"))
+(use "Truth")
+(use "Truth")
+(use "N1<=n")
+(use "NatLeTrans" (pt "N1 p"))
+(simp "N1Def")
+(ng #t)
+(use "M1Incr")
+(use "PosLeTrans" (pt "PosS(SZero p)"))
+(use "PosLeTrans" (pt "SZero p"))
+(use "Truth")
+(use "Truth")
+(use "PosLePosSLe")
+(use "PosLeTrans" (pt "SZero p+NatToPos(cRBd bs M1)"))
+(use "Truth")
+(use "Truth")
+(use "N1<=m")
+;; ?^184:Mon((RealConstr bs N1)mod)
+(drop "EqSqM1")
+(ng #t)
+(intro 0)
+(assume "p" "q" "p<=q")
+(simp "N1Def")
+(ng #t)
+(use "M1Incr")
+(use "p<=q")
+;; ?^182:RealConstr bs M1=+=RealConstr bs N1
+(intro 0)
+(assume "n")
+(use "Truth")
+(assume "yEqM1N1")
+
+(simpreal "xEqM1M2")
+(simpreal "yEqM1N1")
+(drop "RxM1" "RyM1" "EqSqM1" "M1Incr" "yEqNM1" "xEqMM1")
+
+(intro 0)
+(realproof)
+(realproof)
+(assume "p")
+(simp "M2Def")
+(simp "N1Def")
+(ng #t)
+;; ?^229:as(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd as M1)))))<=
+;;       bs(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd bs M1)))))+(1#2**p)
+;;
+(defnc "b" "bs(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd bs M1)))))")
+(assert "b*b+(1#2**SZero(p))<=(b+(1#2**p))* (b+(1#2**p))")
+(simprat "RatTimesPlusDistr")
+(simprat "RatTimesPlusDistrLeft")
+(simprat "RatTimesPlusDistrLeft")
+(use "RatLeTrans" (pt "b*b+(1#2**p)*(1#2**p)"))
+(ng #t)
+(simp "PosExpTwoPosPlus")
+(simp (pf "p+p = NatDouble(PosToNat p)"))
+(use "Truth")
+(simp "<-" "SZeroPosPlus")
+(search)
+(simp "<-" "RatPlusAssoc")
+(use "RatLeMonPlus")
+(use "Truth")
+(ng #t)
+(simp (pf "(1#2**p*2**p) = 0+ (1#2**p*2**p)"))
+(use "RatLeMonPlus")
+(simp (pf "0=RatPlus 0 0"))
+(use "RatLeMonPlus")
+(use "RatLeZeroTimes")
+(use "Truth")
+(simp "bDef")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr bs N") "ynn" "bsnn")
+(ng "bsnn")
+(use "bsnn")
+(use "RatLeZeroTimes")
+(simp "bDef")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr bs N") "ynn" "bsnn")
+(ng "bsnn")
+(use "bsnn")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(use "Truth")
+(simp "bDef")
+(assume "bIneq")
+
+(inst-with-to "EqSqM1El" (pt "SZero (PosS p)") "abIneq")
+(drop "EqSqM1El")
+
+(assert "as(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd as M1)))))*
+         as(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd as M1)))))<=
+     (bs(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd bs M1)))))+(1#2**p))*
+     (bs(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd bs M1)))))+(1#2**p))")
+(use "RatLeTrans" (pt " bs(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd bs M1)))))*
+         bs(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd bs M1)))))+
+         (1#2**SZero (PosS p))"))
+(use "abIneq")
+(use "RatLeTrans" (pt "bs(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd bs M1)))))*
+         bs(M1(PosS(PosS(SZero(PosS p) +NatToPos(cRBd bs M1)))))+
+         (1#2**SZero p)"))
+(use "RatLeMonPlus")
+(use "Truth")
+(ng #t)
+(simp "TwoExpNatLe")
+(ng #t)
+(simp "NatDoubleLe")
+(simp "PosToNatLe")
+(use "Truth")
+(use "bIneq")
+(assume "Hyp")
+(drop "bIneq" "abIneq" "bDef")
+(use "RatLeSquareCancel")
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr as M") "xnn" "asnn")
+(ng "asnn")
+(use "asnn")
+(use "RatLeTrans" (pt "bs(M1(PosS(PosS(SZero(PosS p)+NatToPos(cRBd bs M1)))))"))
+(inst-with-to "RealLeSElim" (pt "0") (pt "RealConstr bs N") "ynn" "bsnn")
+(ng "bsnn")
+(use "bsnn")
+(use "Truth")
+(use "Hyp")
+;; Proof finished.
+;; (cp)
+(save "RealLeSquareCancel")
+
+;; RealLeToZeroLeUMinus
+(set-goal "all x,y(x<<=y -> 0<<=y+ ~x)")
+(assume "x" "y" "x<=y")
+(use "RealLePlusUMinusR")
+(autoreal)
+(ng #t)
+(simpreal "RealPlusZero")
+(use "x<=y")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealLeToZeroLeUMinus")
+
+;; RealZeroLeChar1
+(set-goal "all as,M(
+     0<<=RealConstr as M -> all p,n(M(PosS(PosS p))<=n -> 0<=as n+(1#2**p)))")
+(assume "as" "M" "0<=x" "p" "n" "BdHyp")
+(use "RatLePlusR")
+(ng #t)
+(use "RatLeTrans" (pt "~(as(M(PosS(PosS p))))+
+                       (as(M(PosS(PosS p)))+ ~(as n))"))
+(ng #t)
+(simp "RatPlusComm")
+(ng #t)
+(simprat "RatEqvPlusMinus")
+(use "Truth")
+;; 6
+(use "RatLeTrans" (pt "(1#2**PosS p)+(1#2**PosS(PosS p))"))
+(use "RatLeMonPlus")
+(use "RatZeroLePlusToUMinusLe")
+(simp "RatPlusComm")
+(inst-with-to "RealConstrLeElim2"
+ (pt "[n] 0") (pt "[p] Zero") (pt "as") (pt "M") "0<=x" "Hyp")
+(ng "Hyp")
+(use "Hyp")
+;; ?^14:as(M(PosS(PosS p)))+ ~(as n)<=(1#2**PosS(PosS p))
+(use "RatLeTrans" (pt "abs(as(M(PosS(PosS p)))+ ~(as n))"))
+(use "Truth")
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(autoreal)
+(use "Truth")
+(use "BdHyp")
+;; ?^12:(1#2**PosS p)+(1#2**PosS(PosS p))<=(1#2**p)
+(use "RatLeTrans" (pt "(1#2**PosS p)+(1#2**PosS p)"))
+(use "RatLeMonPlus")
+(use "Truth")
+(defnc "q" "PosS p")
+(simp "<-" "qDef")
+(ng #t)
+(simp "TwoExpPosLe")
+(use "Truth")
+(simprat "RatPlusHalfExpPosS")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealZeroLeChar1")
+
+;; RealZeroLeRtSquaredIdAux
+(set-goal "all as,M(
+     0<<=RealConstr as M -> 
+     all p,n(M(PosS(PosS p))<=n -> as n<0 -> abs(as n)<=(1#2**p)))")
+(assume "as" "M" "0<=x" "p" "n" "nBd" "0Bd")
+(simp "RatAbsMinusId")
+(use "RatZeroLePlusToUMinusLe")
+(simp "RatPlusComm")
+(use "RealZeroLeChar1" (pt "M"))
+(use "0<=x")
+(use "nBd")
+(use "RatLtToLe")
+(use "0Bd")
+;; Proof finished.
+;; (cp)
+(save "RealZeroLeRtSquaredIdAux")
+
+;; RealLeChar1ExFree
+(set-goal "all as,M,bs,N(RealConstr as M<<=RealConstr bs N -> 
+      all p, n(M(PosS(PosS p))max N(PosS(PosS p))<=n -> as n<=bs n+(1#2**p)))")
+(assume "as" "M" "bs" "N" "x<=y" "p" "n" "BdHyp")
+(use "RatLePlusR")
+(simp "RatPlusComm")
+;; ?^4:as n+ ~(bs n)<=(1#2**p)
+(use "RatLeTrans"
+     (pt "(1#2**(PosS(PosS p)))+(1#2**(PosS p))+(1#2**(PosS(PosS p)))"))
+;; 5,6
+(use "RatLeTrans" (pt "(as n+ ~(as(M(PosS(PosS p)))))+
+                       (as(M(PosS(PosS p)))+ ~(bs(N(PosS(PosS p)))))+
+                       (bs(N(PosS(PosS p)))+ ~(bs n))"))
+;; 7,8
+(ng #t)
+(simprat "RatEqvPlusMinus")
+(simprat "RatEqvPlusMinus")
+(use "Truth")
+;; 8
+(assert
+ "all a1,a2,b1,b2,c1,c2(a1<=a2 -> b1<=b2 -> c1<=c2 -> a1+b1+c1<=a2+b2+c2)")
+ (assume "a1" "a2" "b1" "b2" "c1" "c2" "a1<=a2" "b1<=b2" "c1<=c2")
+ (use "RatLeMonPlus")
+ (use "RatLeMonPlus")
+ (use "a1<=a2")
+ (use "b1<=b2")
+ (use "c1<=c2")
+;; Assertion proved
+(assume "RatLeMonPlus3")
+(use "RatLeMonPlus3")
+;; 20-22
+(use "RatLeTrans" (pt "abs(as n+ ~(as(M(PosS(PosS p)))))"))
+(use "Truth")
+(use "CauchyElim" (pt "M"))
+(use "RealConstrToCauchy")
+(autoreal)
+(use "NatLeTrans" (pt "(M(PosS(PosS p)))max(N(PosS(PosS p)))"))
+(use "NatMaxUB1")
+(use "BdHyp")
+(use "Truth")
+;; 21
+(simp "RatPlusComm")
+(use "RatLePlusRInv")
+(use "RealConstrLeElim2")
+(use "x<=y")
+;; 22
+(use "RatLeTrans" (pt "abs(bs(N(PosS(PosS p)))+ ~(bs n))"))
+(use "Truth")
+(use "CauchyElim" (pt "N"))
+(use "RealConstrToCauchy")
+(autoreal)
+(use "Truth")
+(use "NatLeTrans" (pt "(M(PosS(PosS p)))max(N(PosS(PosS p)))"))
+(use "NatMaxUB2")
+(use "BdHyp")
+;; ?^6:(1#2**PosS(PosS p))+(1#2**PosS p)+(1#2**PosS(PosS p))<=(1#2**p)
+;; Use RatPlusHalfExpPosS :
+;; all p (1#2**PosS p)+(1#2**PosS p)==(1#2**p)
+(assert "(1#2**PosS(PosS p))+(1#2**PosS p)=(1#2**PosS p)+(1#2**PosS(PosS p))")
+ (use "RatPlusComm")
+(assume "Assertion")
+(simp "Assertion")
+(drop "Assertion")
+(simp "<-" "RatPlusAssoc")
+(simprat "RatPlusHalfExpPosS")
+(simprat "RatPlusHalfExpPosS")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealLeChar1ExFree")
+
+;; RealEqSquareCancel
+(set-goal "all x,y(Real x -> Real y -> 0<+=x -> 0<+=y -> x*x===y*y -> x===y)")
+(assume "x" "y" "Rx" "Ry" "xnn" "ynn" "SqEq")
+(intro 0)
+(inst-with-to "RealEqElim0" (pt "x*x") (pt "y*y") "SqEq" "SqLe1")
+(use "RealLeSquareCancel")
+(auto)
+(inst-with-to "RealEqElim1" (pt "x*x") (pt "y*y") "SqEq" "SqLe2")
+(use "RealLeSquareCancel")
+(auto)
+;; Proof finished
+;; (cp)
+(save "RealEqSquareCancel")
+
+;; Note we also want to extend RealPos for multiplication:
+
+;; RealTimesRealPos
+(set-goal "all x,y,p,q(
+     Real x -> 
+     Real y -> RealPos x p -> RealPos y q -> RealPos(x*y)(PosS(PosS(p+q))))")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "p" "q" "Rx" "Ry" "x ppos" "y qpos")
+(ng #t)
+(assert "(1#2**PosS(PosS(p+q)))==(1#2**PosS p)*(1#2**PosS q)")
+(ng #t)
+(simp "PosExpTwoPosPlus")
+(use "Truth")
+(assume "H")
+(simprat "H")
+(use "RatLeMonTimesTwo")
+(use "Truth")
+(use "Truth")
+;; Part 1
+;; (pp "RealPosChar1")
+(inst-with-to "RealPosChar1"
+ (pt "as") (pt "M") (pt  "p") "Rx" "x ppos"
+ (pt "(M(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N))))))max 
+       N(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M)))))))") "xHyp")
+(assert "M(PosS p)<=
+       M(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N))))))max 
+       N(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M))))))")
+(use "NatLeTrans" (pt "M(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N))))))"))
+(assert "PosS p<=PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N)))))")
+(ng #t)
+(use "PosLeTrans" (pt "p+q+NatToPos(cRBd bs N)"))
+(use "PosLeTrans" (pt "p+q"))
+(use "Truth")
+(use "Truth")
+(use "PosLeTrans" (pt "PosS(p+q+NatToPos(cRBd bs N))"))
+(use "Truth")
+(use "PosLeTrans" (pt "PosS(PosS(p+q+NatToPos(cRBd bs N)))"))
+(use "Truth")
+(use "Truth")
+(assume "PHyp")
+;; (pp "MonElim")
+(inst-with-to "RealConstrToMon" (pt "as") (pt "M") "Rx" "MMon")
+(inst-with-to "MonElim" (pt "M") "MMon" (pt "PosS p")
+ (pt "PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N)))))") "PHyp" "MLe")
+(use "MLe")
+(use "NatMaxUB1")
+(assume "MLeMax")
+(inst-with-to "xHyp" "MLeMax" "GLe")
+(use "GLe")
+;; Part 2
+(inst-with-to "RealPosChar1" (pt "bs") (pt "N") (pt  "q") "Ry" "y qpos"
+ (pt "(M(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N))))))max 
+       N(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M)))))))") "yHyp")
+(assert "N(PosS q)<=
+         M(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd bs N))))))max 
+         N(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M))))))")
+(use "NatLeTrans" (pt "N(PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M))))))"))
+(assert "PosS q<=PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M)))))")
+(ng #t)
+(use "PosLeTrans" (pt "p+q+NatToPos(cRBd as M)"))
+(use "PosLeTrans" (pt "p+q"))
+(use "Truth")
+(use "Truth")
+(use "PosLeTrans" (pt "PosS(p+q+NatToPos(cRBd as M))"))
+(use "Truth")
+(use "PosLeTrans" (pt "PosS(PosS(p+q+NatToPos(cRBd as M)))"))
+(use "Truth")
+(use "Truth")
+(assume "QHyp")
+;; (pp "MonElim")
+(inst-with-to "RealConstrToMon" (pt "bs") (pt "N") "Ry" "NMon")
+(inst-with-to "MonElim" (pt "N") "NMon" (pt "PosS q")
+ (pt "PosS(PosS(PosS(PosS(p+q+NatToPos(cRBd as M)))))") "QHyp" "NLe")
+(use "NLe")
+(use "NatMaxUB2")
+(assume "NLeMax")
+(inst-with-to "yHyp" "NLeMax" "GLe")
+(use "GLe")
+;; Proof finished.
+;; (cp)
+(save "RealPosRealTimes")
+
+;; RealPosAbsToPosSquare
+(set-goal "all x,p(
+     Real x -> RealPos abs x p -> RealPos(x*x)(PosS(PosS(PosS(PosS p+p)))))")
+(assume "x" "p" "Rx" "absxp")
+(use "RealPosAbsToPos")
+(use "RealLeZeroSquare")
+(auto)
+(use "RealPosSemiCompat" (pt "abs x*abs x"))
+(use "RealEqSym")
+(use "RealAbsTimes")
+(autoreal)
+(use "RealPosRealTimes")
+(autoreal)
+(use "absxp")
+(use "absxp")
+;; Proof finished.
+;; (cp)
+(save "RealPosAbsToPosSquare")
+
+;; RealUDivTimes
+(set-goal "all x,y,p(
+     Real x -> 
+     Real y -> 
+     RealPos abs x p -> 
+     RealPos abs y p -> 
+     RealUDiv(x*y)(PosS(PosS(PosS(PosS(p+p)))))===RealUDiv x p*RealUDiv y p)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "p" "Rx" "Ry" "x absp" "y absp")
+(use "RealEqSToEq")
+(use "RealUDivReal")
+(autoreal)
+(inst-with-to "RealAbsTimes" (pt "RealConstr as M") (pt "RealConstr bs N")
+	      "Rx" "Ry" "abstimesEq")
+(inst-with-to "RealEqSym" (pt "abs(RealConstr as M*RealConstr bs N)")
+	      (pt "abs(RealConstr as M)*abs(RealConstr bs N)") "abstimesEq"
+	      "abstimesEq2")
+(assert "RealPos (abs(RealConstr as M)*abs(RealConstr bs N)) (PosS(PosS(p+p)))")
+(use "RealPosRealTimes")
+(autoreal)
+(auto)
+(assume "Hyp1")
+(use-with "RealPosSemiCompat" (pt "abs(RealConstr as M)*abs(RealConstr bs N)")
+	  (pt "abs(RealConstr as M*RealConstr bs N)") (pt "PosS(PosS(p+p))")
+	  "abstimesEq2" "Hyp1")
+(autoreal)
+(use "RealEqSIntro")
+(assume "n")
+(ng #t)
+(use "RatUDivTimes")
+;; Proof finished.
+;; (cp)
+(save "RealUDivTimes")
+
+;; RealUDivCompatPos
+(set-goal "all x,p,q(
+     Real x -> 
+     RealPos abs x p -> RealPos abs x q -> RealUDiv x p===RealUDiv x q)")
+(cases)
+(assume "as" "M" "p" "q" "Rx" "pposx" "qposx")
+(use "RealEqSToEq")
+(autoreal)
+(intro 0)
+(assume "n")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "RealUDivCompatPos")
+
+;; RealUDivCompatEqS
+(set-goal "all x,y,p(x=+=y -> RealUDiv x p=+=RealUDiv y p)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "p" "xyEq")
+(intro 0)
+(assume "n")
+(ng #t)
+(inst-with-to "RealEqSElim"
+ (pt "RealConstr as M") (pt "RealConstr bs N") "xyEq" "EqSProp")
+(ng "EqSProp")
+(use "EqSProp")
+;; Proof finished.
+;; (cp)
+(save "RealUDivCompatEqS")
+
+;; RealUDivRealEqSMonIneq
+(set-goal "all x,y,p(
+     Real x -> 
+     Real y -> 
+     x=+=y -> 
+     all q x mod q<=y mod q -> Real(RealUDiv x p) -> Real(RealUDiv y p))")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "p" "Rx" "Ry" "xyEqS" "MonProp" "RUDivx")
+(intro 0)
+;; Cauchy
+(intro 0)
+(ng #t)
+(assume "q" "n" "m" "nBd" "mBd")
+(inst-with-to "RealEqSElim"
+ (pt "RealConstr as M") (pt "RealConstr bs N") "xyEqS" "EqSProp")
+(inst-with-to "RealToCauchy" (pt "RealUDiv(RealConstr as M)p") "RUDivx" "C1")
+(ng #t)
+(inst-with-to "CauchyElim" (pt "(RealUDiv(RealConstr as M)p) seq")
+	      (pt "(RealUDiv(RealConstr as M) p) mod") "C1" "CProp")
+(ng)
+(assert " all n RatUDiv(bs n)==RatUDiv(as n)")
+(assume "n1")
+(use "RatUDivCompat")
+(simprat "EqSProp")
+(use "Truth")
+(assume "UDivEqS")
+(simprat "UDivEqS")
+(simprat "UDivEqS")
+(use "CProp")
+(use "NatLeTrans" (pt "N(SZero(PosS p)+q)"))
+(use "MonProp")
+(use "nBd")
+(use "NatLeTrans" (pt "N(SZero(PosS p)+q)"))
+(use "MonProp")
+(use "mBd")
+;; 7 Mon
+(intro 0)
+(assume "q" "q1" "Ineq")
+(ng #t)
+(inst-with-to "RealToMon" (pt "RealConstr bs N") "Ry" "NMon")
+(inst-with-to "MonElim" (pt "N") "NMon" "NProp")
+(use "NProp")
+(use "Ineq")
+;; Proof finished.
+;; (cp)
+(save "RealUDivRealEqSMonIneq")
+
+;; CplxUDivUDivReRealAux is far too complex.  It is used for cpx.scm only.
+;; There in L809-821 are some ideas for simplification.  Postponed.
+
+;; ;; CplxUDivUDivReRealAux
+;; (set-goal "all x,y,p(Real x -> Real y ->  RealPos abs(x*x+y*y) p  ->
+;;      RealUDiv (RealUDiv(x*x+y*y)p*x*(RealUDiv(x*x+y*y)p*x)+
+;;       RealUDiv(x*x+y*y)p* ~y*(RealUDiv(x*x+y*y)p* ~y)) p===x*x+y*y)")
+;; (cases)
+;; (assume "as" "M")
+;; (cases)
+;; (assume "bs" "N" "p" "Rx" "Ry" "ppos")
+;; (use "RealEqSToEq")
+;; (use "RealUDivRealEqSMonIneq" (pt "RealUDiv(RealConstr as M*RealConstr as M+RealConstr bs N*RealConstr bs N)p"))
+;; (autoreal)
+;; (intro 0)
+;; (assume "n")
+;; (ng #t)
+;; (simprat "RatTimesComm2")
+;; (simprat "RatTimesComm2")
+;; (simprat "<-" "RatTimesPlusDistr")
+;; (simp "RatEqvSym")
+;; (use "Truth")
+;; (simp "RatTimesComm")
+;; (ng #t)
+;; (cases (pt "0< abs(as n*as n+ bs n*bs n)"))
+;; (assume "Hyp1")
+;; (simprat "RatTimesUDivR")
+;; (use "Truth")
+;; (use "Hyp1")
+;; (assume "Hyp2")
+;; (inst-with-to "RatNotLtToLe" (pt "0") (pt "abs(as n*as n+ bs n*bs n)") "Hyp2" "Hyp3")
+;; (inst-with-to "RatAbsLeZeroIdZero" (pt "as n*as n+bs n*bs n") "Hyp3" "Eq0")
+;; (simprat "Eq0")
+;; (ng #t)
+;; (use "Truth")
+;; ;;
+;; (inst-with-to "RealToMon" (pt "RealConstr as M") "Rx" "MMon")
+;; (inst-with-to "MonElim" (pt "M") "MMon" "MProp")
+;; (inst-with-to "RealToMon" (pt "RealConstr bs N") "Ry" "NMon")
+;; (inst-with-to "MonElim" (pt "N") "NMon" "NProp")
+;; (assume "q1")
+;; (ng #t)
+;; ;; this need to be simplyfied
+;; (defnc "m1" "M
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (PosS
+;;          (PosS
+;;           (SZero(PosS p)+q1+
+;;            NatToPos
+;;            (cRBd([n]RatUDiv(as n*as n+bs n*bs n)*as n)
+;;             ([p0]
+;;               M
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd as M)))))max 
+;;               N
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd bs N)))))max 
+;;               M
+;;               (PosS
+;;                (p0+
+;;                 NatToPos
+;;                 (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                  ([p1]
+;;                    M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                    N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;            NatToPos(cRBd as M)+
+;;            NatToPos(cRBd as M)))))))")
+;; (simp "<-" "m1Def")
+;; (defnc "n1" "N
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (PosS
+;;          (PosS
+;;           (SZero(PosS p)+q1+
+;;            NatToPos
+;;            (cRBd([n]RatUDiv(as n*as n+bs n*bs n)*as n)
+;;             ([p0]
+;;               M
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd as M)))))max 
+;;               N
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd bs N)))))max 
+;;               M
+;;               (PosS
+;;                (p0+
+;;                 NatToPos
+;;                 (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                  ([p1]
+;;                    M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                    N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;            NatToPos(cRBd as M)+
+;;            NatToPos(cRBd bs N)))))))")
+;; (simp "<-" "n1Def")
+;; (defnc "m2" "M
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (q1+
+;;          NatToPos
+;;          (cRBd([n]RatUDiv(as n*as n+bs n*bs n)*as n)
+;;           ([p0]
+;;             M
+;;             (PosS
+;;              (PosS
+;;               (PosS
+;;                (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd as M)))))max 
+;;             N
+;;             (PosS
+;;              (PosS
+;;               (PosS
+;;                (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd bs N)))))max 
+;;             M
+;;             (PosS
+;;              (p0+
+;;               NatToPos
+;;               (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                ([p1]
+;;                  M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                  N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;          NatToPos
+;;          (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;           ([p0]
+;;             M(PosS(PosS(SZero(PosS p)+p0+NatToPos(cRBd as M))))max 
+;;             N(PosS(PosS(SZero(PosS p)+p0+NatToPos(cRBd bs N))))))))))")
+;; (simp "<-" "m2Def")
+;; (defnc "m3" "M
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (PosS
+;;          (PosS
+;;           (SZero(PosS p)+q1+
+;;            NatToPos
+;;            (cRBd([n]~(RatUDiv(as n*as n+bs n*bs n)*bs n))
+;;             ([p0]
+;;               M
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                   NatToPos(cRBd as M)))))max 
+;;               N
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                   NatToPos(cRBd bs N)))))max 
+;;               N
+;;               (PosS
+;;                (p0+
+;;                 NatToPos
+;;                 (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                  ([p1]
+;;                    M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                    N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;            NatToPos(cRBd([n]~(bs n))N)+
+;;            NatToPos(cRBd as M)))))))")
+;; (simp "<-" "m3Def")
+;; (defnc "n2" "N
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (PosS
+;;          (PosS
+;;           (SZero(PosS p)+q1+
+;;            NatToPos
+;;            (cRBd([n]~(RatUDiv(as n*as n+bs n*bs n)*bs n))
+;;             ([p0]
+;;               M
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                   NatToPos(cRBd as M)))))max 
+;;               N
+;;               (PosS
+;;                (PosS
+;;                 (PosS
+;;                  (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                   NatToPos(cRBd bs N)))))max 
+;;               N
+;;               (PosS
+;;                (p0+
+;;                 NatToPos
+;;                 (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                  ([p1]
+;;                    M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                    N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;            NatToPos(cRBd([n]~(bs n))N)+
+;;            NatToPos(cRBd bs N)))))))")
+;; (simp "<-" "n2Def")
+;; ;;
+;; (defnc "n3" "N
+;;      (PosS
+;;       (PosS
+;;        (PosS
+;;         (q1+
+;;          NatToPos
+;;          (cRBd([n]~(RatUDiv(as n*as n+bs n*bs n)*bs n))
+;;           ([p0]
+;;             M
+;;             (PosS
+;;              (PosS
+;;               (PosS
+;;                (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                 NatToPos(cRBd as M)))))max 
+;;             N
+;;             (PosS
+;;              (PosS
+;;               (PosS
+;;                (SZero(PosS p)+p0+NatToPos(cRBd([n]~(bs n))N)+
+;;                 NatToPos(cRBd bs N)))))max 
+;;             N
+;;             (PosS
+;;              (p0+
+;;               NatToPos
+;;               (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                ([p1]
+;;                  M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                  N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))+
+;;          NatToPos
+;;          (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;           ([p0]
+;;             M(PosS(PosS(SZero(PosS p)+p0+NatToPos(cRBd as M))))max 
+;;             N(PosS(PosS(SZero(PosS p)+p0+NatToPos(cRBd bs N))))))))))")
+;; (simp "<-" "n3Def")
+;; (use "NatLeTrans" (pt "m1 max n1"))
+;; (use "NatLeMonMax")
+;; (simp "m1Def")
+;; (use "MProp")
+;; (ng #t)
+;; (defnc "q2" "NatToPos
+;;         (cRBd([n]RatUDiv(as n*as n+bs n*bs n)*as n)
+;;          ([p0]
+;;            M
+;;            (PosS
+;;             (PosS
+;;              (PosS(SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd as M)))))max 
+;;            N
+;;            (PosS
+;;             (PosS
+;;              (PosS(SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd bs N)))))max 
+;;            M
+;;            (PosS
+;;             (p0+
+;;              NatToPos
+;;              (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;               ([p1]
+;;                 M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                 N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))")
+;; (simp "<-" "q2Def")
+;; (use "PosLeTrans" (pt "PosS(SZero(PosS p)+q1+NatToPos(cRBd as M))"))
+;; (use "Truth")
+;; (use "PosLeTrans" (pt "PosS(PosS(SZero(PosS p)+q1+NatToPos(cRBd as M)))"))
+;; (use "Truth")
+;; (use "PosLeTrans" (pt "PosS(PosS(PosS(SZero(PosS p)+q1+NatToPos(cRBd as M))))"))
+;; (use "Truth")
+;; (ng #t)
+;; (simp "<-" "PosPlusAssoc")
+;; (use "PosIdLeIdPlus")
+;; ;; ?^97:N(PosS(PosS(SZero(PosS p)+q1+NatToPos(cRBd bs N))))<=n1
+;; (simp "n1Def")
+;; (defnc "q2" "NatToPos
+;;             (cRBd([n]RatUDiv(as n*as n+bs n*bs n)*as n)
+;;              ([p0]
+;;                M
+;;                (PosS
+;;                 (PosS
+;;                  (PosS
+;;                   (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd as M)))))max 
+;;                N
+;;                (PosS
+;;                 (PosS
+;;                  (PosS
+;;                   (SZero(PosS p)+p0+NatToPos(cRBd as M)+NatToPos(cRBd bs N)))))max 
+;;                M
+;;                (PosS
+;;                 (p0+
+;;                  NatToPos
+;;                  (cRBd([n]RatUDiv(as n*as n+bs n*bs n))
+;;                   ([p1]
+;;                     M(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd as M))))max 
+;;                     N(PosS(PosS(SZero(PosS p)+p1+NatToPos(cRBd bs N))))))))))")
+;; (simp "<-" "q2Def")
+;; (use "NProp")
+;; (ng #t)
+;; (use "PosLeTrans" (pt "PosS(SZero(PosS p)+q1+NatToPos(cRBd bs N))"))
+;; (use "Truth")
+;; (use "PosLeTrans" (pt "PosS(PosS(SZero(PosS p)+q1+NatToPos(cRBd bs N)))"))
+;; (use "Truth")
+;; (use "PosLeTrans" (pt "PosS(PosS(PosS(SZero(PosS p)+q1+NatToPos(cRBd bs N))))"))
+;; (use "Truth")
+;; (ng #t)
+;; (simp "<-" "PosPlusAssoc")
+;; (use "PosIdLeIdPlus")
+;; ;; ?^95:m1 max n1<=m1 max n1 max m2 max m3 max n2 max n3
+;; (use "NatLeTrans" (pt "m1 max n1 max m2 max m3 max n2"))
+;; (use "NatLeTrans" (pt "m1 max n1 max m2 max m3"))
+;; (use "NatLeTrans" (pt "m1 max n1 max m2 "))
+;; (use "NatMaxUB1")
+;; (use "NatMaxUB1")
+;; (use "NatMaxUB1")
+;; (use "NatMaxUB1")
+;; ;;
+;; (use "RealUDivUDivReal")
+;; (autoreal)
+;; ;; 8 EqS Goal
+;; (intro 0)
+;; (assume "n")
+;; (ng #t)
+;; (simprat "RatTimesComm2")
+;; (simprat "RatTimesComm2")
+;; (simprat "<-" "RatTimesPlusDistr")
+;; (simp "RatTimesComm")
+;; (ng #t)
+;; (cases (pt "0< abs(as n*as n+ bs n*bs n)"))
+;; (assume "Hyp1")
+;; (simprat "RatTimesUDivR")
+;; (ng #t)
+;; (simprat "RatUDivUDiv")
+;; (use "Truth")
+;; (use "Hyp1")
+;; ;;
+;; (assume "Hyp2")
+;; (inst-with-to "RatNotLtToLe" (pt "0") (pt "abs(as n*as n+ bs n*bs n)") "Hyp2" "Hyp3")
+;; (inst-with-to "RatAbsLeZeroIdZero" (pt "as n*as n+bs n*bs n") "Hyp3" "Eq0")
+;; (simprat "Eq0")
+;; (ng #t)
+;; (use "Truth")
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "CplxUDivUDivReRealAux")
+
+;; ;; RealConstrToRealCauchy
+;; (set-goal "all as,M(Real(RealConstr as M) -> RealCauchy as M)")
+;; (assume "as" "M" "Rx")
+;; (intro 0)
+;; (assume "n")
+;; (ng #t)
+;; (autoreal)
+;; (use-with "RealConstrToMon" (pt "as") (pt "M") "Rx")
+;; (intro 0)
+;; (ng #t)
+;; (assume "p" "n" "m" 1 2)
+;; (use "RatLeToRealLe")
+;; (inst-with-to "RealConstrToCauchy" (pt "as") (pt "M") "Rx" "asC")
+;; (inst-with-to "CauchyElim" (pt "as") (pt "M") "asC" "asCProp")
+;; (use "asCProp")
+;; (auto)
+;; ;; Proof finished.
+;; ;; (cp)
+;; (save "RealConstrToRealCauchy")
+
+;; From wiesnet/add_rea.scm
+
+;; RealMaxUB1LeS (added by Franziskus Wiesnet)
+(set-goal "all x,y(Real x -> Real y -> x<+=x max y)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "Rx" "Ry")
+(intro 0)
+(ng)
+(assume "n")
+(use "RatMaxUB1")
+;; Proof finished.
+;; (cp)
+(save "RealMaxUB1LeS")
+
+;; RealMaxUB2LeS (added by Franziskus Wiesnet)
+(set-goal "all x,y(Real x -> Real y -> y<+=x max y)")
+(cases)
+(assume "as" "M")
+(cases)
+(assume "bs" "N" "Rx" "Ry")
+(intro 0)
+(ng)
+(assume "n")
+(use "RatMaxUB2")
+;; Proof finished.
+;; (cp)
+(save "RealMaxUB2LeS")
+
+;; RealSecondBinom  (added by Franziskus Wiesnet)
+(set-goal "all x,y(Real x -> Real y -> (x+ ~y)*(x+ ~y)===x*x+ ~(x*y*2)+y*y)")
+(assume "x" "y" "Rx" "Ry")
+(simpreal "RealTimesPlusDistr")
+(simpreal "RealTimesPlusDistrLeft")
+(simpreal "RealTimesPlusDistrLeft")
+(simpreal "RealTimesIdUMinus")
+(simpreal "RealTimesIdUMinus")
+(simpreal "RealTimesUMinusId")
+(simpreal "RealTimesUMinusId")
+(simpreal (pf "y*x===x*y"))
+(simpreal "RealUMinusUMinus")
+(simpreal "<-" "RealPlusAssoc")
+(simpreal (pf "~(x*y)+(~(x*y)+y*y)=== ~(x*y)+ ~(x*y)+y*y"))
+(simpreal (pf "~(x*y)+ ~(x*y)=== ~(x*y*2)"))
+(use "RealPlusAssoc")
+(autoreal)
+(simpreal (pf "~(x*y)=== ~(x*y*1)"))
+(simpreal "<-" "RealUMinusPlus")
+(simpreal "<-" "RealTimesPlusDistr")
+(use "RealEqRefl")
+(autoreal)
+(simpreal "RealTimesOne")
+(use "RealEqRefl")
+(autoreal)
+(use "RealPlusAssoc")
+(autoreal)
+(use "RealTimesComm")
+(autoreal)
+;; Proof finished.
+;;(cp)
+(save "RealSecondBinom")
+
+;; RealMaxComm (added by Franziskus Wiesnet)
+(set-goal "all x,y(Real x -> Real y -> x max y===y max x)")
+(assume "x" "y" "Rx" "Ry")
+(use "RealLeAntiSym")
+(use "RealMaxLUB")
+(use "RealMaxUB2")
+(autoreal)
+(use "RealMaxUB1")
+(autoreal)
+(use "RealMaxLUB")
+(use "RealMaxUB2")
+(autoreal)
+(use "RealMaxUB1")
+(autoreal)
+;; Proof finished.
+;; (cp)
+(save "RealMaxComm")
 
