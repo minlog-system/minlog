@@ -1,4 +1,4 @@
-;; 2025-10-20.  int.scm
+;; 2026-11-18.  int.scm
 
 #|
 (load "~/git/minlog/init.scm")
@@ -1143,7 +1143,7 @@
 (add-computation-rules
  "IntToPos 0" "1"
  "IntToPos p" "p"
- "IntToPos IntN p" "p")
+ "IntToPos IntN p" "1")
 
 (set-totality-goal "IntToPos")
 (fold-alltotal)
@@ -1151,6 +1151,7 @@
 (assume "p")
 (use "TotalVar")
 (use "TotalVar")
+(assume "p")
 (use "TotalVar")
 ;; Proof finished.
 ;; (cp)
@@ -6568,6 +6569,22 @@
 ;; (cp)
 (add-rewrite-rule "0<=k*k" "True")
 
+;; IntExpPlus (added by Franziskus Wiesnet)
+(set-goal "all k,n,m k**(n+m)=k**n*k**m")
+(assume "k" "n")
+(ind)
+;; 3,4
+(use "Truth")
+;; 4
+(assume "m" "IH")
+(simp "NatPlus1CompRule")
+(ng)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntExpPlus")
+
 ;; IntExpTimes
 (set-goal "all k,k0,n (k*k0)**n=k**n*k0**n")
 (assume "k" "k0")
@@ -6653,5 +6670,533 @@
 (save "IntLeZeroIntS")
 ;; (add-rewrite-rule "0<=IntS n" "True")
 
+;; 2026-11-18
+;; IntNotZeroToZeroLtAbs (added by Franziskus Wiesnet)
+(set-goal "all k((k=0 -> F) -> 0<abs k)")
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntNotZeroToZeroLtAbs")
+
+;; IntExpZeroToBaseZero (added by Franziskus Wiesnet)
+(set-goal "all k,n(k**n=0 -> k=0)")
+(cases)
+(search)
+(search)
+(assume "p")
+(ind)
+(search)
+(ng)
+(assume "n" "NegH" "EqH")
+(use "NegH")
+(use "EfAtom")
+(use "NegH")
+(use "IntTimesCancelR" (pt "IntN p"))
+(use "Truth")
+(use "EqH")
+;; Proof finished.
+;; (cp)
+(save "IntExpZeroToBaseZero")
+
+;; IntToEvenOrOdd (added by Franziskus Wiesnet)
+(set-goal "all k(exl j 2*j=k ord exl j 2*j+1=k)")
+(cases)
+;; 2-4
+(cases)
+;; 5-7
+(intro 1)
+(intro 0 (pt "0"))
+(use "Truth")
+;; 6
+(assume "p")
+(intro 0)
+(intro 0 (pt "p"))
+(use "Truth")
+;; 7
+(assume "p")
+(intro 1)
+(intro 0 (pt "p"))
+(use "Truth")
+;; 3
+(intro 0)
+(intro 0 (pt "0"))
+(use "Truth")
+;; 4
+(cases)
+;; 18-20
+(intro 1)
+(intro 0 (pt "IntN 1"))
+(use "Truth")
+;; 19
+(assume "p")
+(intro 0)
+(intro 0 (pt "IntN(p)"))
+(use "Truth")
+;; 20
+(assume "p")
+(intro 1)
+(intro 0 (pt "IntN(p+1)"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntToEvenOrOdd")
+
+;; NatToPosToIntId (added by Franziskus Wiesnet)
+(set-goal "all n(Zero<n -> IntPos(NatToPos n)=NatToInt n)")
+(assume "n" "0<n")
+(simp "<-" "PosToNatToPosId")
+(simp "PosToNatToIntId")
+(simp "PosToNatToPosId")
+(use "Truth")
+(use "0<n")
+(use "0<n")
+;; Proof finished.
+;; (cp)
+(save "NatToPosToIntId")
+
+;; IntLeIntToPos (added by Franziskus Wiesnet)
+(set-goal "all k(k<=IntToPos k)")
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntLeIntToPos")
+
+;; 2026-11-18
+;; Theorems added by Katharina Wendler
+;; PosPlusToIntPlus
+(set-goal "all p,q p+q=IntPlus p q")
+(assume "p" "q")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosPlusToIntPlus")
+
+;; NatPlusToIntPlus
+(set-goal "all n,m n+m=IntPlus n m")
+(ind)
+;; 2,3
+(assume "m")
+(use "Truth")
+;; 3
+(assume "n" "IH" "m")
+(ng #t)
+(simp "<-" "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatPlusToIntPlus")
+
+;; IntTimesCompat
+(set-goal "all int,int0,int1,int2(int=int0 -> int1=int2 -> int*int1=int0*int2)")
+(assume "int" "int0" "int1" "int2" "Eq0" "Eq1")
+(simp "Eq0")
+(simp "Eq1")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntTimesCompat")
+
+;; IntTimesIntNOneEq
+(set-goal "all int IntN 1*int= ~int")
+(cases)
+(assume "p")
+(use "Truth")
+(use "Truth")
+(assume "p")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntTimesIntNOneEq")
+
+;; Int1BinomTheo
+(set-goal "all int,int1 (int+int1)*(int+int1)=int*int+2*int*int1+int1*int1")
+(assume "int" "int1")
+(ng #t)
+(use "IntPlusCompat")
+(simp "<-" "IntPlusAssoc")
+(use "IntPlusCompat")
+(use "Truth")
+(simp "IntTimesComm")
+(simp "<-" "IntTimesPlusDistrLeft")
+(cases (pt "int"))
+(assume "p" "int=p")
+(ng #t)
+(simp "SZeroPosPlus")
+(use "Truth")
+(assume "int=0")
+(ng #t)
+(use "Truth")
+(assume "p" "int=-p")
+(ng #t)
+(simp "SZeroPosPlus")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "Int1BinomTheo")
+
+;; PosTimesToIntTimes
+(set-goal "all p,q p*q=IntTimes p q")
+(assume "p" "q")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosTimesToIntTimes")
+
+;; NatTimesToIntTimes
+(set-goal "all n,m n*m=IntTimes n m")
+(ind)
+(assume "m")
+(use "Truth")
+(assume "n" "IH" "m")
+(simp "<-" "IntSNat")
+(ng #t)
+(simp "<-" "IntPlusOneIntS")
+(simp  "IntTimesPlusDistrLeft")
+(ng #t)
+(simp "<-" "IH")
+(ng #t)
+(use "NatPlusToIntPlus")
+;; Proof finished.
+;; (cp)
+(save "NatTimesToIntTimes")
+
+;; IntLeZeroTimesCancel
+(set-goal "all int,int1(0<int -> 0<=int*int1 -> 0<=int1)")
+(cases)
+;; 2-4
+(assume "p")
+(cases)
+;; 6-8
+(auto)
+;; 3
+(ng)
+(assume "int" "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; 4
+(ng)
+(assume "p" "int" "Absurd" "Useless")
+(use "EfAtom")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "IntLeZeroTimesCancel")
+
+;; IntLeSquareCancel
+(set-goal "all int,int1(0<=int -> 0<=int1 -> int*int<=int1*int1 -> int<=int1)")
+(cases)
+;; 2-4
+(assume "p")
+(cases)
+;; 6-8
+(assume "q" "Useless1" "Useless2")
+(ng)
+(use "PosLeMonSquareInv")
+;; 7
+(ng)
+(auto)
+;; 4
+(ng)
+(assume "p" "int" "Absurd" "Useless1" "Useless2")
+(use "EfAtom")
+(use "Absurd")
+;; Proof finished.
+;; (cp)
+(save "IntLeSquareCancel")
+
+;; (pp "IntLeLtTrans")
+;; all k,k0,k1(k<=k0 -> k0<k1 -> k<k1)
+
+;; IntLeToNotLt
+(set-goal "all int,int1(int<=int1 -> int1<int -> F)")
+(assume "int" "int1" "LeH" "LtH")
+(assert "int<int")
+(use "IntLeLtTrans" (pt "int1"))
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntLeToNotLt")
+
+;; IntAbsExp
+(set-goal "all int,n abs(int**n)=abs int**n")
+(cases)
+;; 2-4
+(auto)
+;; 3
+(ng)
+(cases)
+(auto)
+;; 4
+(ng)
+(assume "p")
+(ind)
+;; 10,11
+(ng)
+(use "Truth")
+;; 11
+(assume "n" "IH")
+(ng)
+(simp "IH")
+(ng)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntAbsExp")
+
+;; IntExpNatPlus
+(set-goal "all int,n,m int**(n+m)=int**n*int**m")
+(assume "int" "n")
+(ind)
+;; 3,4
+(use "Truth")
+;; 4
+(assume "m" "IH")
+(ng #t)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntExpNatPlus")
+
+;; (pp "IntLe6RewRule")
+;; all k,k0 (IntS k<=IntS k0)=(k<=k0)
+
+;; IntSLe ;used in pi.scm and trigon.scm only.  Remove it there
+(set-goal "all int,int0(int<=int0 -> IntS int<=IntS int0)")
+(ng)
+(search)
+;; Proof finished.
+;; (cp)
+(save "IntSLe")
+
+;; (pp "IntLe2RewRule")
+;; all k (k<=IntS k)=True
+
+;; IntIdLeIntS ;used in pi.scm and trigon.scm only.  Remove it there
+(set-goal "all int int<=IntS int")
+(search)
+;; Proof finished.
+;; (cp)
+(save "IntIdLeIntS")
+
+;; IntToPosId (added by Franziskus Wiesnet)
+(set-goal "all k(0<k -> IntToPos k=k)")
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntToPosId")
+
+;; IntLtToLePlusOne
+(set-goal "all i,j(i<j -> i+1<=j)")
+(cases)
+;; 2-4
+(assume "p")
+(cases)
+;; 6-8
+(assume "q" "LtH")
+(ng)
+(simp "PosLePosS")
+(use "LtH")
+;; 7
+(auto)
+;; 3
+(cases)
+;; 12-14
+(auto)
+;; 4
+(assume "p")
+(cases)
+;; 16-18
+(assume "q")
+(ng)
+(assume "Useless")
+(simp "PosMinusOnePred")
+(cases 'auto)
+(auto)
+;; 17
+(ng)
+(assume "Useless")
+(simp "PosMinusOnePred")
+(cases 'auto)
+(auto)
+;; 18: all p0(IntN p<IntN p0 -> IntN p+1<=IntN p0)
+(ng)
+(assume "q")
+(cases (pt "p=1"))
+(ng)
+(assume "p=1")
+(simp "p=1")
+(auto)
+(assume "NegH" "q<p")
+(ng)
+(cases (pt "q=1"))
+(assume "q=1")
+(simp "q=1")
+(use "Truth")
+(assume "NegHq")
+(simp "<-" "PosMinus0RewRule")
+(use "PosLeMonMinusLeft")
+(simp "PosLePosS")
+(use "q<p")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntLtToLePlusOne")
+
+;; IntToPosMon (added by Franziskus Wiesnet)
+(set-goal "all i,j(i<=j -> IntToPos i<=IntToPos j)")
+(cases)
+(assume "p")
+(cases)
+(search)
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+(assume "p0" "Absurd")
+(use "EfAtom")
+(use "Absurd")
+(cases)
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntToPosMon")
+ 
+;; Introduction of IntToNat by Franziskus Wiesnet
+
+(add-program-constant "IntToNat" (py "int=>nat"))
+(add-computation-rules
+ "IntToNat(IntPos p)" "PosToNat p"
+ "IntToNat IntZero" "Zero"
+ "IntToNat(IntNeg p)" "Zero")
+
+(set-totality-goal "IntToNat")
+(fold-alltotal)
+(cases)
+(assume "p")
+(use "TotalVar")
+(use "TotalVar")
+(assume "p")
+(use "TotalVar")
+;; Proof finished.
+;; (cp)
+(save-totality)
+
+;; IntLeIntToNat
+(set-goal "all k k<=IntToNat k")
+(cases)
+(assume "p")
+(simp "<-" "PosToNatToIntId")
+(use "NatLeToIntLe")
+(simp "PosToNatToIntId")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntLeIntToNat")
+
+;; IntToNatToPosId
+(set-goal "all k NatToPos(IntToNat k)=IntToPos k")
+(cases)
+(assume "p")
+(ng)
+(use "NatToPosToNatId")
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntToNatToPosId")
+
+;; IntToNatMon
+(set-goal "all k,j(k<=j -> IntToNat k<=IntToNat j)")
+(cases)
+(assume "p")
+(cases)
+(assume "q")
+(ng)
+(assume "p<=q")
+(simp "PosToNatLe")
+(use "p<=q")
+(assume "Absurd")
+(use "EfAtom")
+(use "Absurd")
+(assume "q" "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 3
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntToNatMon")
+
+;; IntToNatId
+(set-goal "all k(0<=k -> IntToNat k=k)")
+(cases)
+;; 2-4
+(assume "p" "Useless")
+(ng)
+(simp "PosToNatToIntId")
+(use "Truth")
+;; 3
+(auto)
+;; Proof finished.
+;; (cp)
+(save "IntToNatId")
+
+;; IntEqToNatEq
+(set-goal "all m,n (NatToInt m=NatToInt n)=(m=n)")
+(assert "all l,m,n(m+n<l -> (NatToInt m=NatToInt n)=(m=n))")
+;; 1,2
+(ind)
+;; 4,5
+(assume "m" "n" "Absurd")
+(use "EfAtom")
+(use "Absurd")
+;; 5
+(assume "l" "IH")
+(cases)
+;; 9,10
+(cases)
+(search)
+(assume "n" "IHn")
+(simp-with "<-" "NatToPosToIntId" (pt "Succ n") "Truth")
+(use "Truth")
+;; 10
+(assume "m")
+(cases)
+;; 16,17
+(simp-with "<-" "NatToPosToIntId" (pt "Succ m") "Truth")
+(search)
+;; 17
+(assume "n" "IHn")
+(ng)
+(cases (pt "IntS m=IntS n"))
+(assume "EqH")
+(inst-with-to "IntSInj" (pt "m") (pt "n") "EqH" "=mn")
+(simp "<-" "IH")
+(simp "=mn")
+(use "Truth")
+(use "NatLtTrans" (pt "Succ(m+n)"))
+(use "Truth")
+(use "IHn")
+;; 22
+(assume "NegH")
+(cases (pt "m=n"))
+;; 32,33
+(assume "m=n")
+(use "NegH")
+(simp "m=n")
+(use "Truth")
+(search)
+;; 2
+(assume "Assertion" "m" "n")
+(use "Assertion" (pt "Succ(m+n)"))
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "IntEqToNatEq")
 
 
