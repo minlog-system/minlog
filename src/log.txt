@@ -1,3 +1,453 @@
+Done dev branch 2026-11-19
+
+In pproof.scm
+
+In realeq-term-compat: RealRtCompat RealHalfCompat added in
+unary-compat-names.  Both are covered by the else case.
+As names of applied constants RealRt CplxAbs CplxToRe CplxToIm added.
+
+In context-and-term-to-realproof: adjusted 2026-10-14 to include
+RealRt CplxAbs CplxToRe CplxToIm as names of applied constants
+
+Inclusion of cpx in simp and auto tools.  Based on
+(load "~/archive/wendler/cpproof.scm")
+
+Second occurrence of realeq-formula-compat removed
+
+Added
+simpcplx-with
+simpcplx-with-intern
+cplxeq-term-compat
+cplxeq-formula-compat
+context-and-term-to-cplxproof
+cplxproof
+cplxproof-intern
+autocplx
+autocplx-intern
+simpcplx
+simpcplx-intern
+
+In fla-and-sig-tvars-and-vars-and-goal-fla-to-fst-match-data CplxEq added
+
+In lib/list.scm
+
+Theorem ListFBarSeqEqCompat added.
+
+In lib/pos.scm
+
+In PosMinusOnePred: all p(1<p -> p--1=PosPred p) unnecessary premise
+1<p removed.
+
+Theorems proved by Katharina Wendler added:
+PosPlusCompat
+PosIdLeIdPlus
+Pos1BinomTheo (used in wendler/ratsqrt1.scm)
+PosTimesTwo
+PosLePosSq
+TwoExpPosS
+PosLePosSLe
+PosSLePosLe
+PosLePred
+PosIdLePosPredSZero
+PosLeSZeroTwoExpPred
+PosSZeroLePosPredSZero
+PosPosSSuccEq
+
+PosLeMonMinusLeft
+NatLeNatToPos
+
+In lib/int.scm
+
+IntToPos now returns 1 in case (IntN p)
+
+Theorems added (by Franziskus Wiesnet)
+IntExpPlus
+IntNotZeroToZeroLtAbs
+IntExpZeroToBaseZero
+IntToEvenOrOdd
+IntleIntToPos
+IntToPosId
+IntLtToLePlusOne
+IntToPosMon
+
+Theorems added (by Katharina Wendler)
+PosPlusToIntPlus
+NatPlusToIntPlus
+
+IntTimesCompat
+IntTimesIntNOneEq
+Int1BinomTheo
+PosTimesToIntTimes
+NatTimesToIntTimes
+
+IntLeZeroTimesCancel
+IntLeSquareCancel
+IntLeToNotLt
+
+IntAbsExp
+IntExpNatPlus
+
+IntSLe
+IntIdLeIntS
+
+In lib/rat.scm
+
+Rewrite rules from (a*0==0) to True and from (0*a==0) to True added.
+
+RatZeroLeTimes all a,b(0<=a -> b<0 -> a*b<=0)
+replaced by the more general RatLeTimesZero
+all a,b(0<=a -> b<=0 -> a*b<=0
+
+Theorem added
+
+RatLeCases
+
+Theorems proven by Katharina Wendler added:
+
+RatLeZeroSquare
+RatLeZeroTimes
+RatLeZeroTimesCancel
+RatLeToZeroLeUMinus
+RatLeZeroTimes  ;was RatZeroLeTimes
+RatNegLtZeroTimes ;was RatNegZeroLtTimes
+
+RatLeToNotLt
+NatLeToRatLe
+RatLeTimesSquareOne
+RatLeSquareCancel
+
+RatLtZeroPlus
+RatLtZeroTimes
+RatLtZeroUDiv
+
+RatSqPlus
+RatSqMinus
+RatTimesUMinusId
+RatTimesComm2
+NatTimesToRatTimes
+RatTimesIdUMinus
+
+RatAbsEq
+RatAbsLeZeroIdZero
+
+RatPlusComm3
+
+RatUMinusUMinus
+
+RatFracPlus
+RatEqvNumEq
+
+RatExpTwoMinus
+RatHalfExpNatEq
+RatExpIntSNatEq
+RatExpNatDoubleEq
+RatExpOneEq
+RatSquareExpTwoEq
+RatExpThreeEq
+RatOneExpNatId
+
+PosFTimesEq
+
+Theorems proven by Franziskus Wiesnet added
+
+RatTimesUMinusL
+RatTimesUMinusR
+RatExpPlusPos
+RatExpPlusNeg
+RatExpPlus
+RatExpCompatTwo
+RatExpUMinus
+RatLeMonExpInt
+RatLeAntiMonExpInt
+RatExpOne
+RatUDivExpMinus
+PosExpEqRatExp
+RatExpTwoPlusPrev
+RatExpTwoMinusPrev
+RatPlusHalfExpPosSInv
+
+RatThirdBinom
+RatAbsMaxMinus
+
+In lib/rea.scm
+
+In addition to the general multiplication of two real numbers, we
+define constants RealDouble and RealHalf as special cases with a
+simpler module for the Cauchy sequence:
+
+Theorems added.
+RealDouble defined.
+RealHalf defined.
+RealDoubleReal
+RealHalfReal
+RealDoubleTimesEq
+RealHalfTimesEq
+RealHalfEqTimesHalf
+RealHalfCompat
+RealLeMonHalf
+CauchyElimIntToPos
+RealPosInt defined.
+RealPosToRealPosInt
+RealPosIntToRealPos
+RealPosIntIntToPosChar
+RealPosIntToPosIntMaxRat
+RealPosIntToPosIntAbs
+RatMinusAbsMinusLe
+RealPosIntLtMon
+RealPosIntMon
+NegRealPosIntAntiMon
+RealPosIntToLe
+RealPosIntToZeroLe
+RealPosIntToMin
+RealPosIntToMinExFree
+cRealPosIntToMin refined.
+RealLeToPosInt
+RealPosIntChar1
+RealPosIntChar1RealConstrFree
+RealPosIntSemiCompat
+RealPosIntLe
+RealPosIntAbsToCases
+RealPosIntToPosIntHalf
+RealInverse defined.
+RealInverseReal
+RealInverseRealMin
+RealInverseRealMin1
+RealTimesInverseR
+RealTimesInverseL
+RealInverseCompatIntEqS
+RealInverseCompatInt
+RealPosIntToZeroLeInverse
+RealLeTimesCancelIntL
+RealLeTimesCancelIntR
+RealEqTimesCancelIntL
+RealEqTimesCancelIntR
+RealInverseCompat
+
+From wendler/all_extensions.scm
+
+RealTimesComm2
+RealTimesHL1
+RealExpTwoNatUMinusEq
+RBoundUMinusEq
+RealLeSZeroAbs
+RealZeroLeSPlus
+RealLeSSquareCancel
+RealLeSSquareLeCancel
+RealLeSSquareLeCancelCompat
+RealLeSquareCancel
+RealLeToZeroLeUMinus
+RealZeroLeChar1
+RealZeroLeRtSquaredIdAux
+RealLeChar1ExFree
+RealEqSquareCancel
+RealTimesRealPos
+RealPosAbsToPosSquare
+RealUDivTimes
+RealUDivCompatPos
+RealUDivCompatEqS
+RealUDivRealEqSMonIneq
+
+From wiesnet/add_rea.scm
+
+RealMaxUB1LeS
+RealMaxUB2LeS
+RealSecondBinom
+RealMaxComm
+
+In lib/rseq.scm
+
+Theorems added
+
+RealConstrToRealCauchy
+
+RealConstrcRLimEqS
+RealConstrcRLimEq
+RealConstrToConvLimProp
+
+RealConvLimLeCond
+RealConvLimEqCond
+RealConvLimShiftUpWithoutMod
+RealConvLimShiftUpTimesWithoutMod
+RealConvLimShiftModSZeroPlus ;was RealConvLimShiftModPlusSZero
+RealConvLimShiftModSZero
+
+RLimModEqEq
+RLimSeqEqEq
+RLimSeqUMinusEq
+RealConvLimcRLimEq
+RealConvLimcRLimShiftEq
+RealConvLimcRLimShiftModSZeroPlusEq
+RealConvLimShiftModSZeroEq
+
+In analysis/sqrt.scm (new file written by Franziskus Wiesnet)
+
+Theorems proven
+
+RatSqrt defined.
+RatSqrtNonNeg
+RatSquare defined.
+RatSquareLeMon
+RatLeMonSquareInv
+RatLeAbsSquare
+RatSqrtPropAux
+RatSqrtProp
+RatSqrtMaxProp
+RatSqrtNegPropAux
+RatSqrtNegProp
+RatSqrtMaxNegProp
+RatAbsSqrtMaxProp
+RealSqrt defined.
+RealSqrtReal
+RealZeroLeSSqrt
+RealSqrtProp
+RealSqrtCompat
+RealSqrtBoundMaxOne
+RealPosIntToPosIntSqrt
+
+In analysis/realheron.scm (new file written by Franziskus Wiesnet)
+
+Theorems proven
+
+RealH defined.
+RealPosToRealH
+DeltaSR defined.
+RealDeltaSR
+DeltaSRProp
+RealZeroLeDeltaSR
+DeltaSRDiscrHalf
+DeltaSRSqrtBound
+DeltaSRRecBoundSquare
+DeltaSRLinBoundNat
+DeltaSRLinBound
+DeltaSRSquareBound
+RealHMod defined.
+RealHModMon
+RealHRConvLimSqrt
+RealHConvLimSqrt
+RealHMin defined.
+RealPosToRealHMin
+RealHEqRealHMin
+RealHMinConvLimSqrt
+
+In analysis/posrt.scm
+
+Theorems proved by Katharina Wendler:
+
+PosRtR defined.
+RatLtZeroPosRtR
+PosRtRDefSucc
+PosRtRApproxLbAux
+PosRtRApproxLb
+PosRtRApproxLbCor
+PosRtRDecrSucc
+PosRtRDecr
+RatLeOnePosRtRSucc
+RatLeOnePosRtR
+PosRtRLeId
+PosRtL defined.
+RatLtZeroPosRtL
+PosRtLIncr
+PosRtLApproxUbCor
+PosRtLeLR
+PosRtLeLRCor
+PosRtRLDiff
+PosRtRIncrMon
+PosRtRIncrStMon
+PosRtRLeToLeId
+PosRtLIncrMonAux
+PosRtLIncrMon
+PosRtRUMinusDiff
+PosRtRUMinusDiffCor
+PosRtRModul
+PosRtM defined.
+PosRtMMon
+PosRtRCauchy
+PosRtLModul
+PosRtLCauchy
+PosRt defined.
+PosRtReal
+PosRtLLim defined.
+PosRtLLimReal
+PosRtLimEq
+PosRtZeroLt
+PosRtOneLeS
+PosRtSquaredId
+PosRtTimes
+PosRtIdSquared
+PosRtAbsId
+PosRtLeS
+PosRtLe
+PosRtLeSInv
+PosRtExLeToLeInv
+PosRtOneEqOne
+PosRtRealPosOne
+PosRtRealPosAbsOne
+PosRtRealPos
+
+In ratrt.scm
+
+Theorems proved by Katharina Wendler added:
+
+RatRt defined.
+PosRtUDivReal
+RatRtReal
+RatRtCompatEqv
+RatRtSquaredId
+RatRtTimes
+RatRtIdSquared
+RatRtZeroLeS
+RatRtAbsId
+RatRtLe
+RatRtOneEqOne
+RatOneLeToRatRtLeId
+RatRtAbsUMinusIneq
+RatRtAbsUMinusNeg1Ineq
+RatRtAbsUMinusNeg2Ineq
+RatRtAbsUMinusIneqCor
+RatRtPlusIneq
+RatRtPlusNeg1Ineq
+RatRtPlusNeg2Ineq
+RatRtPlusIneqCor
+PosRtToRatRtEqSeq
+PosRtRatRtEq
+RatRtNegZeroId
+RatRtNPosZeroId
+
+;; In analysis/realrt.scm
+
+Theorems by Katharina Wendler added:
+RealRtSeqRCauchy
+RealRtSeqRealCauchy
+RealRtSeq defined.
+RealRtSeqReal
+RealRtMod defined.
+RealRt defined.
+RealRtReal
+RealRtConvLim
+RealRtSquaredIdAux
+RealRtSquaredId
+RealRtSquaredIdCor
+RealRtTimesAux1
+RealRtTimesAux2
+RealRtTimes
+RealRtIdSquaredCor
+RealRtLeSLe
+ReatRtEqSToEqCompat
+RealRtLe
+RealRtCompat
+RealRtSquaredAbsId
+RealRtZeroLeS
+RealRtPlusIneq
+RealRtZeroEqS
+RealRtZeroEq
+RealRtNPosZeroId
+RealRtUMinusIneq
+RealRtAbsUMinusIneq
+RatRtToRealRt
+RealRtOneId
+RealRtExp
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Done in dev branch 2026-06-29
 
 In proof.scm
