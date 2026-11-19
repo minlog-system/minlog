@@ -1,4 +1,4 @@
-;; 2026-04-03.  pproof.scm
+;; 2026-11-18.  pproof.scm
 
 ;; 11. Partial proofs
 ;; ==================
@@ -5893,6 +5893,7 @@
 	       (unary-compat-names
 		(list "RealNNegCompat" "RealUMinusCompat" "RealUDivCompat"
 		      "RealAbsCompat" "RealExpCompat"
+		      "RealRtCompat" "RealHalfCompat"
 		      "InCompat" "OutCompat" "AvCompat" "VaCompat" ))
 	       (binary-compat-names
 		(list "RealPlusCompat" "RealTimesCompat"
@@ -5912,7 +5913,7 @@
 	       (context-and-term-and-bd-to-abspos-proof
 		context term1 (cadr args))
 	       (context-and-term-and-bd-to-abspos-proof
-		context term2 (cadr args))))
+		context term2 (cadr args))))	     
 	     ((string=? name "RealExpCompat")
 	      (mk-proof-in-elim-form ;of t(lhs)===t(rhs), here lhs**n===rhs**n
 	       (make-proof-in-aconst-form ;of all x,y,n(x==y -> x**n===y**n)
@@ -6004,171 +6005,6 @@
        (realeq-term-compat ;proves s(lhs)===s(rhs) from lhs===rhs by IH
    	alt2 var term1 term2 eq-proof context))))
    (else (myerror "realeq-term-compat" "unexpected term" term))))
-
-(define (realeq-formula-compat fla var term1 term2 eq-proof context new-goal)
-  (cond
-   ((not (member var (formula-to-free fla))) new-goal)
-   ((predicate-form? fla) ;CoI t(x) or t(x)<<=s(x)
-    (let* ((pred (predicate-form-to-predicate fla))
-	   (args (predicate-form-to-args fla))) ;t(x) or (t(x) s(x))
-      (if
-       (idpredconst-form? pred)
-       (let* ((name (idpredconst-to-name pred))
-	      (theorem-name (string-append name "Compat"))
-	      (aconst (theorem-name-to-aconst theorem-name))
-	      (eq-rev-proof ;of rhs===lhs
-	       (mk-proof-in-elim-form
-		(make-proof-in-aconst-form
-		 (theorem-name-to-aconst "RealEqSym"))
-		term1 term2 eq-proof))
-	      (l (length args)))
-	 (cond
-	  ((= 1 l) ;CoICompat allnc x,y(x===y -> CoI x -> CoI y)
-	   (let* ((tlhs (term-subst (car args) var term1))
-		  (trhs (term-subst (car args) var term2))
-		  (proof1 ;of trhs===tlhs
-		   (cond
-		    ((term=? trhs tlhs)
-		     (let ((realproof-or-f
-			    (context-and-term-to-realproof context trhs)))
-		       (if realproof-or-f
-			   (mk-proof-in-elim-form
-			    (make-proof-in-aconst-form
-			     (theorem-name-to-aconst "RealEqRefl"))
-			    trhs realproof-or-f)
-			   (myerror "realeq-formula-compat" "First put"
-				    (make-predicate-formula
-				     (make-idpredconst "Real" '() '()) trhs)
-				    "into the context, using assert"))))
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 trhs tlhs)
-				(proof-to-formula eq-proof))
-		     eq-proof)
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 trhs tlhs)
-				(proof-to-formula eq-rev-proof))
-		     eq-rev-proof)
-		    (else (realeq-term-compat
-			   (car args) var term2 term1 eq-rev-proof context)))))
-	     (mk-proof-in-elim-form
-	      (make-proof-in-aconst-form aconst)
-	      trhs tlhs proof1 new-goal)))
-	  ((= 2 l) ;RealLeCompat all x,y,z,z0(x===y -> z===z0 ->
-	 				; x<<=z -> y<<=z0)
-	   (let* ((tlhs (term-subst (car args) var term1))
-		  (trhs (term-subst (car args) var term2))
-		  (slhs (term-subst (cadr args) var term1))
-		  (srhs (term-subst (cadr args) var term2))
-		  (proof1 ;of trhs===tlhs
-		   (cond
-		    ((term=? trhs tlhs)
-		     (let ((realproof-or-f
-			    (context-and-term-to-realproof context trhs)))
-		       (if realproof-or-f
-			   (mk-proof-in-elim-form
-			    (make-proof-in-aconst-form
-			     (theorem-name-to-aconst "RealEqRefl"))
-			    trhs realproof-or-f)
-			   (myerror "realeq-formula-compat" "First put"
-				    (make-predicate-formula
-				     (make-idpredconst "Real" '() '()) trhs)
-				    "into the context, using assert"))))
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 trhs tlhs)
-				(proof-to-formula eq-proof))
-		     eq-proof)
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 trhs tlhs)
-				(proof-to-formula eq-rev-proof))
-		     eq-rev-proof)
-		    (else (realeq-term-compat
-			   (car args) var term2 term1 eq-rev-proof context))))
-		  (proof2 ;of srhs===slhs
-		   (cond
-		    ((term=? srhs slhs)
-		     (let ((realproof-or-f
-			    (context-and-term-to-realproof context srhs)))
-		       (if realproof-or-f
-			   (mk-proof-in-elim-form
-			    (make-proof-in-aconst-form
-			     (theorem-name-to-aconst "RealEqRefl"))
-			    srhs realproof-or-f)
-			   (myerror "realeq-formula-compat" "First put"
-				    (make-predicate-formula
-				     (make-idpredconst "Real" '() '()) srhs)
-				    "in the context, using assert"))))
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 srhs slhs)
-				(proof-to-formula eq-proof))
-		     eq-proof)
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 srhs slhs)
-				(proof-to-formula eq-rev-proof))
-		     eq-rev-proof)
-		    (else (realeq-term-compat
-			   (cadr args) var term2 term1 eq-rev-proof context)))))
-	     (mk-proof-in-elim-form
-	      (make-proof-in-aconst-form aconst)
-	      trhs tlhs srhs slhs proof1 proof2 new-goal)))
-	  ((= 3 l) ;RealConvLimCompat: all xs,x,M,ys,y,N(all n xs n===ys n ->
-					;x===y -> all p M p=N p ->
-					;RealConvLim xs x M -> RealConvLim ys y N)
-	   (let* ((tlhs (term-subst (car args) var term1))
-		  (trhs (term-subst (car args) var term2))
-		  (slhs (term-subst (cadr args) var term1))
-		  (srhs (term-subst (cadr args) var term2))
-		  (rlhs (term-subst (caddr args) var term1)) ;empty subst
-		  (rrhs (term-subst (caddr args) var term2))
-		  (proof1 ;of all n tlhs n===trhs n
-		   (let* ((natvar (type-to-new-var (py "nat")))
-			  (natvarterm (make-term-in-var-form natvar))
-			  (appterm
-			   (make-term-in-app-form (car args) natvarterm)))
-		     (make-proof-in-all-intro-form
-		      natvar (realeq-term-compat
-			      appterm var term1 term2 eq-proof context))))
-		  (proof2 ;of slhs===srhs
-		   (cond
-		    ((term=? srhs slhs)
-		     (let ((realproof-or-f
-			    (context-and-term-to-realproof context srhs)))
-		       (if realproof-or-f
-			   (mk-proof-in-elim-form
-			    (make-proof-in-aconst-form
-			     (theorem-name-to-aconst "RealEqRefl"))
-			    srhs realproof-or-f)
-			   (myerror "realeq-formula-compat" "First put"
-				    (make-predicate-formula
-				     (make-idpredconst "Real" '() '()) srhs)
-				    "in the context, using assert"))))
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 srhs slhs)
-				(proof-to-formula eq-proof))
-		     eq-proof)
-		    ((formula=? (make-predicate-formula
-				 (make-idpredconst "RealEq" '() '())
-				 srhs slhs)
-				(proof-to-formula eq-rev-proof))
-		     eq-rev-proof)
-		    (else (realeq-term-compat
-			   (cadr args) var term2 term1 eq-rev-proof context))))
-		  (proof3 ;of all n rlhs n===rrhs n, both equal to (caddr args)
-		   (make-proof-in-all-intro-form ;pf all p M p=N p
-		    (pv "p") (make-proof-in-aconst-form truth-aconst))))
-	     (mk-proof-in-elim-form
-	      (make-proof-in-aconst-form aconst)
-	      trhs srhs rrhs tlhs slhs rlhs proof1 proof2 proof3 new-goal)))
-	  (else (myerror "realeq-formula-compat" "arity 1,2 or 3 expected"
-	 		 name))))
-       (myerror "realeq-formula-compat" "idpredconst expected" fla))))
-   (else (myerror "realeq-formula-compat" "not implemented for formula" fla))))
 
 ;; context-and-term-to-realproof returns either a proof of Real(term) or #f
 
@@ -6443,17 +6279,19 @@
        (let ((op (term-in-app-form-to-final-op term))
 	     (args (term-in-app-form-to-args term)))
 	 (and (term-in-const-form? op)
+      ;; adjusted 2026-10-14 to include RealRt, CplxAbs, CplxToRe, CplxToIm
 	      (let ((name (const-to-name (term-in-const-form-to-const op))))
-		(member name '("RealPlus" "RealUMinus" "RealMinus" "RealTimes"
-			       "RealUDiv" "RealDiv" "RealAbs" "RealExp"
-			       "In" "Out" "Av" "Va"
-			       "RealMax" "RealMin"
-			       "RealSum" "cRSum" "RealE" "cRE"))))))
+	       (member name '("RealPlus" "RealUMinus" "RealMinus" "RealTimes"
+			      "RealUDiv" "RealDiv" "RealAbs" "RealExp" "RealRt"
+			      "In" "Out" "Av" "Va"
+			      "RealMax" "RealMin"
+			      "RealSum" "cRSum" "RealE" "cRE"
+			      "CplxAbs" "CplxRe" "CplxIm" ))))))
       (let* ((op (term-in-app-form-to-final-op term))
 	     (args (term-in-app-form-to-args term))
 	     (name (const-to-name (term-in-const-form-to-const op))))
 	(cond
-	 ((member name '("RealUMinus" "RealAbs" "RealE" "cRE"))
+	 ((member name '("RealUMinus" "RealAbs" "RealRt" "RealE" "cRE"))
 	  (let ((prev (context-and-term-to-realproof
 		       context (car args))))
 	    (and
@@ -6514,6 +6352,25 @@
 	      (make-proof-in-aconst-form
 	       (theorem-name-to-aconst (string-append name "Real")))
 	      (car args) (cadr args) prev1 prev2))))
+	 ;; added 2026-10-15 to include CplxAbs, CplxRe, CplxIm
+	 ((member name '("CplxAbs"))
+	  (let ((prev (context-and-term-to-cplxproof
+		       context (car args))))
+	    (and
+	     prev
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Real")))
+	      (car args) prev))))
+	 ((member name '("CplxRe" "CplxIm"))
+	  (let ((prev (context-and-term-to-cplxproof
+		       context (car args))))
+	    (and
+	     prev
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Real")))
+	      (car args) prev))))
 	 (else (myerror "context-and-term-to-realproof"
 			"not implemented for" name)))))
      ((and (term-in-app-form? term)
@@ -6843,123 +6700,6 @@
        (myerror "realeq-formula-compat" "idpredconst expected" fla))))
    (else (myerror "realeq-formula-compat" "not implemented for formula" fla))))
 
-;; Code discarded 2021-02-21
-;; (define (realeq-formula-compat fla var term1 term2 eq-proof context new-goal)
-;;   (cond
-;;    ((not (member var (formula-to-free fla))) new-goal)
-;;    ((predicate-form? fla) ;CoI t(x) or t(x)<<=s(x)
-;;     (let* ((pred (predicate-form-to-predicate fla))
-;; 	   (args (predicate-form-to-args fla))) ;t(x) or (t(x) s(x))
-;;       (if
-;;        (idpredconst-form? pred)
-;;        (let* ((name (idpredconst-to-name pred))
-;; 	      (theorem-name (string-append name "Compat"))
-;; 	      (aconst (theorem-name-to-aconst theorem-name))
-;; 	      (eq-rev-proof ;of rhs===lhs
-;; 	       (mk-proof-in-elim-form
-;; 		(make-proof-in-aconst-form
-;; 		 (theorem-name-to-aconst "RealEqSym"))
-;; 		term1 term2 eq-proof))
-;; 	      (l (length args)))
-;; 	 (cond
-;; 	  ((= 1 l) ;CoICompat allnc x,y(x===y -> CoI x -> CoI y)
-;; 	   (let* ((tlhs (term-subst (car args) var term1))
-;; 		  (trhs (term-subst (car args) var term2))
-;; 		  (proof1 ;of trhs===tlhs
-;; 		   (cond
-;; 		    ((term=? trhs tlhs)
-;; 		     (let ((realproof-or-f
-;; 			    (context-and-term-to-realproof context trhs)))
-;; 		       (if realproof-or-f
-;; 			   (mk-proof-in-elim-form
-;; 			    (make-proof-in-aconst-form
-;; 			     (theorem-name-to-aconst "RealEqRefl"))
-;; 			    trhs realproof-or-f)
-;; 			   (myerror "realeq-formula-compat" "First put"
-;; 				    (make-predicate-formula
-;; 				     (make-idpredconst "Real" '() '()) trhs)
-;; 				    "into the context, using assert"))))
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 trhs tlhs)
-;; 				(proof-to-formula eq-proof))
-;; 		     eq-proof)
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 trhs tlhs)
-;; 				(proof-to-formula eq-rev-proof))
-;; 		     eq-rev-proof)
-;; 		    (else (realeq-term-compat
-;; 			   (car args) var term2 term1 eq-rev-proof context)))))
-;; 	     (mk-proof-in-elim-form
-;; 	      (make-proof-in-aconst-form aconst)
-;; 	      trhs tlhs proof1 new-goal)))
-;; 	  ((= 2 l) ;RealLeCompat all x,y,z,z0(x===y -> z===z0 ->
-;; 	 				; x<<=z -> y<<=z0)
-;; 	   (let* ((tlhs (term-subst (car args) var term1))
-;; 		  (trhs (term-subst (car args) var term2))
-;; 		  (slhs (term-subst (cadr args) var term1))
-;; 		  (srhs (term-subst (cadr args) var term2))
-;; 		  (proof1 ;of trhs===tlhs
-;; 		   (cond
-;; 		    ((term=? trhs tlhs)
-;; 		     (let ((realproof-or-f
-;; 			    (context-and-term-to-realproof context trhs)))
-;; 		       (if realproof-or-f
-;; 			   (mk-proof-in-elim-form
-;; 			    (make-proof-in-aconst-form
-;; 			     (theorem-name-to-aconst "RealEqRefl"))
-;; 			    trhs realproof-or-f)
-;; 			   (myerror "realeq-formula-compat" "First put"
-;; 				    (make-predicate-formula
-;; 				     (make-idpredconst "Real" '() '()) trhs)
-;; 				    "into the context, using assert"))))
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 trhs tlhs)
-;; 				(proof-to-formula eq-proof))
-;; 		     eq-proof)
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 trhs tlhs)
-;; 				(proof-to-formula eq-rev-proof))
-;; 		     eq-rev-proof)
-;; 		    (else (realeq-term-compat
-;; 			   (car args) var term2 term1 eq-rev-proof context))))
-;; 		  (proof2 ;of srhs===slhs
-;; 		   (cond
-;; 		    ((term=? srhs slhs)
-;; 		     (let ((realproof-or-f
-;; 			    (context-and-term-to-realproof context srhs)))
-;; 		       (if realproof-or-f
-;; 			   (mk-proof-in-elim-form
-;; 			    (make-proof-in-aconst-form
-;; 			     (theorem-name-to-aconst "RealEqRefl"))
-;; 			    srhs realproof-or-f)
-;; 			   (myerror "realeq-formula-compat" "First put"
-;; 				    (make-predicate-formula
-;; 				     (make-idpredconst "Real" '() '()) srhs)
-;; 				    "in the context, using assert"))))
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 srhs slhs)
-;; 				(proof-to-formula eq-proof))
-;; 		     eq-proof)
-;; 		    ((formula=? (make-predicate-formula
-;; 				 (make-idpredconst "RealEq" '() '())
-;; 				 srhs slhs)
-;; 				(proof-to-formula eq-rev-proof))
-;; 		     eq-rev-proof)
-;; 		    (else (realeq-term-compat
-;; 			   (cadr args) var term2 term1 eq-rev-proof context)))))
-;; 	     (mk-proof-in-elim-form
-;; 	      (make-proof-in-aconst-form aconst)
-;; 	      trhs tlhs srhs slhs proof1 proof2 new-goal)))
-;; 	  (else (myerror "realeq-formula-compat" "arity 1 or 2 expected"
-;; 	 		 name))))
-;;        (myerror "realeq-formula-compat" "idpredconst expected" fla))))
-;;    (else (myerror "realeq-formula-compat" "not implemented for formula" fla))))
-
 (define (simpreal opt-dir-or-x . x-and-xs-or-xs)
   (let* ((num-goals (pproof-state-to-num-goals))
 	 (proof (pproof-state-to-proof))
@@ -7075,6 +6815,912 @@
 	     (for-each comment
 		       (map term-to-string (list-tail terms (length vars))))))
        (apply simpreal-with-intern
+	      (if left-to-right
+		  (append (list num-goals proof maxgoal x)
+			  (append types subst-xs))
+		  (append (list num-goals proof maxgoal "<-" x)
+			  (append types subst-xs))))))))
+
+(define (simpcplx-with opt-dir-or-x . x-and-xs-or-xs)
+  (let* ((num-goals (pproof-state-to-num-goals)) ;list of open goals (numbered)
+	 (proof (pproof-state-to-proof)) ;actual (partial) proof tree
+	 (maxgoal (pproof-state-to-maxgoal)) ;highest numbered open goal
+	 (number ;to check if we have open goals
+	  (num-goal-to-number
+	   (if (pair? num-goals) (car num-goals) (myerror "goal missing")))))
+    (set! PPROOF-STATE
+	  (apply simpcplx-with-intern
+		 num-goals proof maxgoal opt-dir-or-x x-and-xs-or-xs))
+    (pproof-state-history-push PPROOF-STATE)
+    (display-new-goals num-goals number)))
+
+(define (simpcplx-with-intern num-goals proof maxgoal . rest)
+  (let* ((opt-dir-or-x
+	  (if (null? rest)
+	      (myerror "simpcplx-with-intern" "more arguments expected")
+	      (car rest)))
+	 (left-to-right ;if 1st arg is "<-" then #f else #t
+	  (not (and (string? opt-dir-or-x)
+		    (string=? "<-" opt-dir-or-x))))
+	 (x-and-x-list (if left-to-right
+			   rest
+			   (cdr rest)))
+	 (x (if (null? x-and-x-list)
+		(myerror "simpcplx-with-intern" "more arguments expected")
+		(car x-and-x-list))) 
+	 (x-list (cdr x-and-x-list))
+	 (num-goal
+	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+	 (goal (num-goal-to-goal num-goal))
+	 (drop-info (num-goal-to-drop-info num-goal)) ;Info about hidden hyps
+	 (hypname-info (num-goal-to-hypname-info num-goal))
+	 (ignore-deco-flag (num-goal-to-ignore-deco-flag num-goal))
+	 (context (goal-to-context goal))
+	 (ncvars (goal-to-ncvars goal))
+	 (proof-and-new-num-goals-and-maxgoal
+	  (if (and (string? x)
+		   (let ((info (assoc x (append THEOREMS GLOBAL-ASSUMPTIONS))))
+		     (and info
+			  (let* ((aconst (cadr info))
+				 (aconst-formula (aconst-to-formula aconst))
+				 (final-concl
+				  (imp-impnc-all-allnc-form-to-final-conclusion
+				   aconst-formula)))
+			    (and (predicate-form? final-concl)
+				 (pvar? (predicate-form-to-predicate
+					 final-concl)))))))
+	      (myerror "simpcplx-with-intern" "unexpected aconst name" x)
+	      (apply x-and-x-list-to-proof-and-new-num-goals-and-maxgoal
+		     num-goal (+ 1 maxgoal) x x-list)))
+	 (eq-proof (car proof-and-new-num-goals-and-maxgoal))
+	 (new-num-goals (cadr proof-and-new-num-goals-and-maxgoal))
+	 (new-maxgoal (caddr proof-and-new-num-goals-and-maxgoal))
+	 (goal-formula (goal-to-formula goal))
+	 (used-formula (proof-to-formula eq-proof))
+	 (used-nformula (normalize-formula used-formula))
+	 (ngoal-formula (nf goal-formula)))
+    (cond
+     ((and (predicate-form? used-formula)
+	   (idpredconst-form? (predicate-form-to-predicate used-formula))
+	   (string=? "CplxEq" (idpredconst-to-name
+			       (predicate-form-to-predicate used-formula)))
+	   (let* ((args (predicate-form-to-args used-formula))
+		  (lhs (car args))
+		  (rhs (cadr args))
+		  (type (term-to-type lhs))
+		  (var (type-to-new-var type))
+		  (varterm (make-term-in-var-form var))
+		  (simpcplx-formula
+		   (if left-to-right
+		       (formula-gen-subst goal-formula lhs varterm)
+		       (formula-gen-subst goal-formula rhs varterm))))
+	     (not (formula=? simpcplx-formula goal-formula))))
+       (let* ((args (predicate-form-to-args used-formula))
+	     (lhs (car args))
+	     (rhs (cadr args))
+	     (type (term-to-type lhs))
+	     (var (type-to-new-var type))
+	     (varterm (make-term-in-var-form var))
+	     (simpcplx-formula
+	      (if left-to-right
+		  (formula-gen-subst goal-formula lhs varterm)
+		  (formula-gen-subst goal-formula rhs varterm)))
+	     (new-goal ;A(rhs) or A(lhs)
+	      (context-and-ncvars-and-formula-to-new-goal
+	       context ncvars
+	       (formula-subst simpcplx-formula var
+			      (if left-to-right rhs lhs))))
+	     (new-num-goal
+	      (make-num-goal
+	       (+ 1 maxgoal) new-goal drop-info hypname-info ignore-deco-flag))
+	     (new-proof ;of A(lhs) or A(rhs)
+	      (mk-proof-in-elim-form
+	       (cplxeq-formula-compat
+		 simpcplx-formula var
+		 (if left-to-right lhs rhs)
+		 (if left-to-right rhs lhs)
+		 (if left-to-right
+		     eq-proof
+		     (mk-proof-in-elim-form
+		      (make-proof-in-aconst-form
+		       (theorem-name-to-aconst "CplxEqSym"))
+		      lhs rhs eq-proof)) context new-goal))))
+	(make-pproof-state
+	 (append (list new-num-goal) new-num-goals (cdr num-goals))
+	 (goal-subst proof goal new-proof)
+	 new-maxgoal)))
+     (else (myerror "simpcplx-with-intern" "goal cannot be simplified with"
+		    used-formula)))))
+
+(define (cplxeq-term-compat term var term1 term2 eq-proof context)
+  (cond
+   ((not (member var (term-to-free term))) ;we prove r===r
+    (let ((cplxproof (context-and-term-to-cplxproof context term)))
+      (mk-proof-in-elim-form
+       (make-proof-in-aconst-form (theorem-name-to-aconst "CplxEqRefl"))
+       term cplxproof)))
+   ((term-in-var-form? term) eq-proof) ;of term1===term2, i.e., lhs===rhs
+   ((term-in-app-form? term)
+    (let ((op (term-in-app-form-to-op term)))
+      (cond
+       ((term=? op var) ;then arg is without var
+	(make-proof-in-all-elim-form eq-proof (term-in-app-form-to-arg term)))
+       ((term-in-abst-form? op) ;rec call with subst-kernel
+       	(cplxeq-term-compat (term-to-one-step-beta-reduct term)
+       	 var term1 term2 eq-proof context))
+       (else
+	(let* ((op (term-in-app-form-to-final-op term))
+	       (args (term-in-app-form-to-args term))
+	       (name (if (not (term-in-const-form? op))
+			 (myerror "cplxeq-term-compat"
+				  "term in constant form expected" op)
+			 (string-append
+			  (const-to-name (term-in-const-form-to-const op))
+			  "Compat")))
+	       (unary-compat-names
+		(list "CplxConjCompat" "CplxUMinusCompat" ;"CplxUDivCompat"
+		      "CplxExpCompat"))
+	       (binary-compat-names
+		(list "CplxPlusCompat" "CplxTimesCompat")))
+	  (cond
+	   ((member name unary-compat-names)
+	    (cond
+	     ;; ((string=? name "CplxUDivCompat")
+	     ;;  (mk-proof-in-elim-form ;of CplxUDiv lhs p@=CplxUDiv rhs p
+	     ;;   (make-proof-in-aconst-form ;of all z,u,p(z@=u -> Pzp -> Pup ->
+	     ;; 				  ;CplxUDix z p@=CplxUDiv u p)
+	     ;; 	(theorem-name-to-aconst name))
+	     ;;   (term-subst (car args) var term1) ;t(lhs)
+	     ;;   (term-subst (car args) var term2) ;t(rhs)
+	     ;;   (cadr args)
+	     ;;   (cplxeq-term-compat (car args) var term1 term2 eq-proof context)
+	     ;;   (context-and-term-and-bd-to-abspos-proof ;need to change this!
+	     ;; 	context term1 (cadr args))
+	     ;;   (context-and-term-and-bd-to-abspos-proof
+	     ;; 	context term2 (cadr args))))
+	     ((string=? name "CplxExpCompat")
+	      (mk-proof-in-elim-form ;of t(lhs)@=t(rhs), here lhs**n===rhs**n
+	       (make-proof-in-aconst-form ;of all z,u,n(z@=u -> z**n@=u**n)
+		(theorem-name-to-aconst name))
+	       (term-subst (car args) var term1) ;t(lhs)
+	       (term-subst (car args) var term2) ;t(rhs)
+	       (cadr args)
+	       (cplxeq-term-compat
+		(car args) var term1 term2 eq-proof context)))
+	     (else
+	      (mk-proof-in-elim-form ;of ~t(lhs)@= ~t(rhs) or CplxConj
+	       (make-proof-in-aconst-form ;of all z,u(z@=u -> ~z=== ~u))
+		(theorem-name-to-aconst name))
+	       (term-subst (car args) var term1) ;t(lhs)
+	       (term-subst (car args) var term2) ;t(rhs)
+	       (cplxeq-term-compat
+		(car args) var term1 term2 eq-proof context)))))
+	   ((member name binary-compat-names)
+	    (mk-proof-in-elim-form ;of t(lhs)+s(lhs)@=t(rhs)+s(rhs)
+	     (make-proof-in-aconst-form ;of all z,z1,u,u1(z@=z1 -> u@=u1 ->
+					; z+u===z1+u1))
+	      (theorem-name-to-aconst name))
+	     (term-subst (car args) var term1) ;t(lhs)
+	     (term-subst (car args) var term2) ;t(rhs)
+	     (term-subst (cadr args) var term1) ;s(lhs)
+	     (term-subst (cadr args) var term2) ;s(rhs)
+	     (cplxeq-term-compat ;proves t(lhs)@=t(rhs) from lhs@=rhs by IH
+	      (car args) var term1 term2 eq-proof context)
+	     (cplxeq-term-compat ;proves s(lhs)@=s(rhs) from lhs@=rhs by IH
+	      (cadr args) var term1 term2 eq-proof context)))
+	   (else (apply myerror "cplxeq-term-compat" name
+			"expected to be among"
+			(append unary-compat-names
+				binary-compat-names)))))))))
+   (else (myerror "cplxeq-term-compat" "unexpected term" term))))
+
+(define (cplxeq-formula-compat fla var term1 term2 eq-proof context new-goal)
+  (cond
+   ((not (member var (formula-to-free fla))) new-goal)
+   ((predicate-form? fla) ;CoI t(x) or t(x)@=s(x)
+    (let* ((pred (predicate-form-to-predicate fla))
+	   (args (predicate-form-to-args fla))) ;t(x) or (t(x) s(x))
+      (if
+       (idpredconst-form? pred)
+       (let* ((name (idpredconst-to-name pred))
+	      (theorem-name (string-append name "Compat"))
+	      (aconst (theorem-name-to-aconst theorem-name))
+	      (eq-rev-proof ;of rhs@=lhs
+	       (mk-proof-in-elim-form
+		(make-proof-in-aconst-form
+		 (theorem-name-to-aconst "CplxEqSym"))
+		term1 term2 eq-proof))
+	      (l (length args)))
+	 (cond
+	  ((= 1 l) ;used for: see below
+	   (let* ((tlhs (term-subst (car args) var term1))
+		  (trhs (term-subst (car args) var term2))
+		  (proof1 ;of trhs@=tlhs
+		   (cond
+		    ((term=? trhs tlhs)
+		     (let ((cplxproof-or-f
+			    (context-and-term-to-cplxproof context trhs)))
+		       (if cplxproof-or-f
+			   (mk-proof-in-elim-form
+			    (make-proof-in-aconst-form
+			     (theorem-name-to-aconst "CplxEqRefl"))
+			    trhs cplxproof-or-f)
+			   (myerror "cplxeq-formula-compat" "First put"
+				    (make-predicate-formula
+				     (make-idpredconst "Cplx" '() '()) trhs)
+				    "into the context, using assert"))))
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 trhs tlhs)
+				(proof-to-formula eq-proof))
+		     eq-proof)
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 trhs tlhs)
+				(proof-to-formula eq-rev-proof))
+		     eq-rev-proof)
+		    (else (cplxeq-term-compat
+			   (car args) var term2 term1 eq-rev-proof context)))))
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form aconst)
+	      trhs tlhs proof1 new-goal)))
+	  ((= 2 l) ;used for: see below
+	   (let* ((tlhs (term-subst (car args) var term1))
+		  (trhs (term-subst (car args) var term2))
+		  (slhs (term-subst (cadr args) var term1))
+		  (srhs (term-subst (cadr args) var term2))
+		  (proof1 ;of trhs@=tlhs
+		   (cond
+		    ((term=? trhs tlhs)
+		     (let ((cplxproof-or-f
+			    (context-and-term-to-cplxproof context trhs)))
+		       (if cplxproof-or-f
+			   (mk-proof-in-elim-form
+			    (make-proof-in-aconst-form
+			     (theorem-name-to-aconst "CplxEqRefl"))
+			    trhs cplxproof-or-f)
+			   (myerror "cplxeq-formula-compat" "First put"
+				    (make-predicate-formula
+				     (make-idpredconst "Cplx" '() '()) trhs)
+				    "into the context, using assert"))))
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 trhs tlhs)
+				(proof-to-formula eq-proof))
+		     eq-proof)
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 trhs tlhs)
+				(proof-to-formula eq-rev-proof))
+		     eq-rev-proof)
+		    (else (cplxeq-term-compat
+			   (car args) var term2 term1 eq-rev-proof context))))
+		  (proof2 ;of srhs@=slhs
+		   (cond
+		    ((term=? srhs slhs)
+		     (let ((cplxproof-or-f
+			    (context-and-term-to-cplxproof context srhs)))
+		       (if cplxproof-or-f
+			   (mk-proof-in-elim-form
+			    (make-proof-in-aconst-form
+			     (theorem-name-to-aconst "CplxEqRefl"))
+			    srhs cplxproof-or-f)
+			   (myerror "cplxeq-formula-compat" "First put"
+				    (make-predicate-formula
+				     (make-idpredconst "Cplx" '() '()) srhs)
+				    "in the context, using assert"))))
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 srhs slhs)
+				(proof-to-formula eq-proof))
+		     eq-proof)
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 srhs slhs)
+				(proof-to-formula eq-rev-proof))
+		     eq-rev-proof)
+		    (else (cplxeq-term-compat
+			   (cadr args) var term2 term1 eq-rev-proof context)))))
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form aconst)
+	      trhs tlhs srhs slhs proof1 proof2 new-goal)))
+	  ((= 3 l) ;CplxConvLimCompat ;might need to add to this later
+	   (let* ((tlhs (term-subst (car args) var term1))
+		  (trhs (term-subst (car args) var term2))
+		  (slhs (term-subst (cadr args) var term1))
+		  (srhs (term-subst (cadr args) var term2))
+		  (rlhs (term-subst (caddr args) var term1)) ;empty subst
+		  (rrhs (term-subst (caddr args) var term2))
+		  (proof1 ;of all n tlhs n@=trhs n
+		   (let* ((natvar (type-to-new-var (py "nat")))
+			  (natvarterm (make-term-in-var-form natvar))
+			  (appterm
+			   (make-term-in-app-form (car args) natvarterm)))
+		     (make-proof-in-all-intro-form
+		      natvar (cplxeq-term-compat
+			      appterm var term1 term2 eq-proof context))))
+		  (proof2 ;of slhs@=srhs
+		   (cond
+		    ((term=? srhs slhs)
+		     (let ((cplxproof-or-f
+			    (context-and-term-to-cplxproof context srhs)))
+		       (if cplxproof-or-f
+			   (mk-proof-in-elim-form
+			    (make-proof-in-aconst-form
+			     (theorem-name-to-aconst "CplxEqRefl"))
+			    srhs cplxproof-or-f)
+			   (myerror "cplxeq-formula-compat" "First put"
+				    (make-predicate-formula
+				     (make-idpredconst "Cplx" '() '()) srhs)
+				    "in the context, using assert"))))
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 srhs slhs)
+				(proof-to-formula eq-proof))
+		     eq-proof)
+		    ((formula=? (make-predicate-formula
+				 (make-idpredconst "CplxEq" '() '())
+				 srhs slhs)
+				(proof-to-formula eq-rev-proof))
+		     eq-rev-proof)
+		    (else (cplxeq-term-compat
+			   (cadr args) var term2 term1 eq-rev-proof context))))
+		  (proof3 ;of all n rlhs n@=rrhs n, both equal to (caddr args)
+		   (make-proof-in-all-intro-form ;pf all p M p=N p
+		    (pv "p") (make-proof-in-aconst-form truth-aconst))))
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form aconst)
+	      trhs srhs rrhs tlhs slhs rlhs proof1 proof2 proof3 new-goal)))
+	  (else (myerror "cplxeq-formula-compat" "arity 1,2 or 3 expected"
+	 		 name))))
+       (myerror "cplxeq-formula-compat" "idpredconst expected" fla))))
+   (else (myerror "cplxeq-formula-compat" "not implemented for formula" fla))))
+
+(define (context-and-term-to-cplxproof context term)
+  (let* ((avars (context-to-avars context))
+	 (relevant-avars ;relevant idpcs I with term instance of an argument
+	  (list-transform-positive avars
+	    (lambda (avar)
+	      (let* ((fla (avar-to-formula avar))
+		     (vars (all-allnc-form-to-vars fla))
+		     (kernel (all-allnc-form-to-final-kernel fla)))
+		(and
+		 (predicate-form? kernel)
+		 (let ((pred (predicate-form-to-predicate kernel))
+		       (args (predicate-form-to-args kernel)))
+		   (and
+		    (idpredconst-form? pred)
+		    (let* ((name (idpredconst-to-name pred))
+			   (extended-name (string-append name "ToCplx"))
+			   (applied-args ;for zs we need (zs n) with n new
+			    (map (lambda (arg)
+				   (if (and (arrow-form? (term-to-type arg))
+					    (equal? (py "nat")
+						    (arrow-form-to-arg-type
+						     (term-to-type arg))))
+				       (make-term-in-app-form
+					arg (make-term-in-var-form
+					     (type-to-new-var
+					      (arrow-form-to-arg-type
+					       (term-to-type arg)))))
+				       arg))
+				 args))
+			    (matching-substs-or-f
+			    (map (lambda (arg applied-arg)
+				   (let* ((arg-vars (term-to-free arg))
+					  (sig-vars (set-minus arg-vars vars)))
+				     (apply match applied-arg term sig-vars)))
+				 args applied-args))
+			   ;; (matching-substs-or-f
+			   ;;  (map (lambda (arg)
+			   ;; 	   (let* ((arg-vars (term-to-free arg))
+			   ;; 		  (sig-vars (set-minus arg-vars vars)))
+			   ;; 	     (apply match arg term sig-vars)))
+			   ;; 	 args))
+			   )
+		      (and
+		       (apply or-op matching-substs-or-f)
+		       (or (member name (list "Cplx" "CplxEq" "CplxConvLim"))
+			   (assoc
+			    extended-name
+			    (append THEOREMS GLOBAL-ASSUMPTIONS))))))))))))
+	 (name-avar-alist
+	  (map (lambda (avar)
+		 (let* ((fla (avar-to-formula avar))
+			(kernel (all-allnc-form-to-final-kernel fla))
+			(pred (predicate-form-to-predicate kernel))
+			(name (idpredconst-to-name pred)))
+		   (list name avar)))
+	       relevant-avars)))
+    (cond
+     ((and ;term given as a real number and imaginary part =0
+       (term-in-app-form? term)
+       (let ((op (term-in-app-form-to-final-op term))
+	     (args (term-in-app-form-to-args term)))
+	 (and (term-in-const-form? op)
+	      (string=? (const-to-name (term-in-const-form-to-const op))
+			"CplxConstr")
+	      (term=? (cadr args)
+		      (make-term-in-const-form
+		       (constr-name-to-constr "Zero")))
+	      )))
+       (let* ((op (term-in-app-form-to-final-op term))
+	      (args (term-in-app-form-to-args term))
+	      (re (car args))
+	      (rerealproof (context-and-term-to-realproof context re)))
+	 (if rerealproof 
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form (theorem-name-to-aconst "CplxReal"))
+	      re rerealproof))))
+     ;; next case: given two reals we constructed a cplx number
+     ((and
+       (term-in-app-form? term)
+       (let ((op (term-in-app-form-to-final-op term))
+	     (args (term-in-app-form-to-args term)))
+	     (and (term-in-const-form? op)
+		  (string=? (const-to-name (term-in-const-form-to-const op))
+			    "CplxConstr"))))
+	     (let* ((op (term-in-app-form-to-final-op term))
+		    (args (term-in-app-form-to-args term))
+		    (re (car args))
+		    (im (cadr args))
+		    (reproof (context-and-term-to-realproof context re))
+	            (improof (context-and-term-to-realproof context im)))
+	       (and reproof ;or (proof? reproof) ?
+		    improof
+		    (mk-proof-in-elim-form
+		     (make-proof-in-aconst-form
+		      (theorem-name-to-aconst "CplxRealReal"))
+		     re im reproof improof))))
+     ((pair? name-avar-alist) ;exists idpc-avars of the form I(...,term,...)
+      (cond ; proof from the first such avar
+       ((assoc "Cplx" name-avar-alist);searches for ass with Cplx in the context
+	(let* ((info (assoc "Cplx" name-avar-alist))
+	       (avar (cadr info))
+	       (fla (avar-to-formula avar))
+	       (vars (all-allnc-form-to-vars fla))
+	       (kernel (all-allnc-form-to-final-kernel fla))
+	       (arg (car (predicate-form-to-args kernel)))
+	       (arg-vars (term-to-free arg))
+	       (sig-vars (set-minus arg-vars vars))
+	       (subst (apply match arg term sig-vars))
+	       (terms (map (lambda (var)
+			     (let ((info (assoc var subst)))
+			       (if info
+				   (cadr info)
+				   (make-term-in-var-form var))))
+			   vars))) 
+	  (apply mk-proof-in-elim-form (make-proof-in-avar-form avar) terms)))
+       ((assoc "CplxEq" name-avar-alist)
+	(let* ((info (assoc "CplxEq" name-avar-alist))
+	       (avar (cadr info))
+	       (fla (avar-to-formula avar))
+	       (vars (all-allnc-form-to-vars fla))
+	       (kernel (all-allnc-form-to-final-kernel fla))
+	       (args (predicate-form-to-args kernel))
+	       (arg1 (car args))
+	       (arg2 (cadr args))
+	       (arg1-vars (term-to-free arg1))
+	       (sig1-vars (set-minus arg1-vars vars))
+	       (subst1 (apply match arg1 term sig1-vars)))
+	  (if subst1
+	      (let* ((terms (map (lambda (var)
+				   (let ((info (assoc var subst1)))
+				     (if info
+					 (cadr info)
+					 (make-term-in-var-form var))))
+				 vars))
+		     (eq-proof
+		      (apply
+		       mk-proof-in-elim-form
+		       (make-proof-in-avar-form avar) terms)))
+		(mk-proof-in-elim-form
+		 (make-proof-in-aconst-form
+		  (theorem-name-to-aconst "CplxEqToCplx0"))
+		 term (term-substitute arg2 subst1) eq-proof))
+	      (let* ((arg2-vars (term-to-free arg2))
+		     (sig2-vars (set-minus arg2-vars vars))
+		     (subst2 (apply match arg2 term sig2-vars))
+		     (terms (map (lambda (var)
+				   (let ((info (assoc var subst2)))
+				     (if info
+					 (cadr info)
+					 (make-term-in-var-form var))))
+				 vars))
+		     (eq-proof
+		      (apply
+		       mk-proof-in-elim-form
+		       (make-proof-in-avar-form avar) terms)))
+		(mk-proof-in-elim-form
+		 (make-proof-in-aconst-form
+		  (theorem-name-to-aconst "CplxEqToCplx1"))
+		 (term-substitute arg1 subst2) term eq-proof)))))
+       ;; next part to be adapted to CplxConvLim
+       ((assoc "CplxConvLim" name-avar-alist)
+	(let* ((info (assoc "CplxConvLim" name-avar-alist))
+	       (avar (cadr info))
+	       (fla (avar-to-formula avar))
+	       (vars (all-allnc-form-to-vars fla))
+	       (kernel (all-allnc-form-to-final-kernel fla))
+	       (args (predicate-form-to-args kernel))
+	       (arg1 (car args))
+	       (arg2 (cadr args))
+	       (arg3 (caddr args))
+	       (arg2-vars (term-to-free arg2))
+	       (sig2-vars (set-minus arg2-vars vars))
+	       (subst2 (apply match arg2 term sig2-vars)))
+	  (if subst2
+	      (let* ((terms (map (lambda (var)
+				   (let ((info (assoc var subst2)))
+				     (if info
+					 (cadr info)
+					 (make-term-in-var-form var))))
+				 vars))
+		     (conv-proof
+		      (apply mk-proof-in-elim-form
+			     (make-proof-in-avar-form avar) terms)))
+		(mk-proof-in-elim-form
+		 (make-proof-in-aconst-form
+		  (theorem-name-to-aconst "CplxConvLimElim2"))
+		 (term-substitute arg1 subst2)
+		 term (term-substitute arg3 subst2) conv-proof))
+	      (let* ((arg1-vars (term-to-free arg1))
+		     (sig1-vars (set-minus arg1-vars vars))
+		     (nat-var (type-to-new-var (py "nat")))
+		     (nat-var-term (make-term-in-var-form nat-var))
+		     (applied-arg1 (make-term-in-app-form arg1 nat-var-term))
+		     (subst1 (apply match applied-arg1 term sig1-vars))
+		     (terms (map (lambda (var)
+				   (let ((info (assoc var subst1)))
+				     (if info
+					 (cadr info)
+					 (make-term-in-var-form var))))
+				 vars))
+		     (conv-proof
+		      (apply mk-proof-in-elim-form
+			     (make-proof-in-avar-form avar) terms)))
+		(mk-proof-in-elim-form
+		 (make-proof-in-aconst-form
+		  (theorem-name-to-aconst "CplxConvLimElim1"))
+		 (term-substitute arg1 subst1)
+		 (term-substitute arg2 subst1)
+		 (term-substitute arg3 subst1)
+		 conv-proof
+		 (term-substitute nat-var-term subst1))))))
+       (else
+	(let ((shortened-name-avar-alist ;only those with ToCplx aconst
+	       (list-transform-positive name-avar-alist
+		 (lambda (item)
+		   (let* ((name (car item))
+			  (extended-name (string-append name "ToCplx")))
+		     (assoc extended-name
+			    (append THEOREMS GLOBAL-ASSUMPTIONS)))))))
+	  (and ;might need adjustments
+	   (pair? shortened-name-avar-alist) ;build proof, else rec call
+	   (let* ((item (car shortened-name-avar-alist))
+		  (name (car item))
+		  (extended-name (string-append name "ToCplx"))
+		  (avar (cadr item)))
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (if (assoc extended-name THEOREMS)
+		   (theorem-name-to-aconst extended-name)
+		   (global-assumption-name-to-aconst extended-name)))
+	      term (make-proof-in-avar-form avar))))))))
+     ((and ;CplxUMinusCplx etc with rec call
+       (term-in-app-form? term)
+       (let ((op (term-in-app-form-to-final-op term))
+	     (args (term-in-app-form-to-args term)))
+	 (and (term-in-const-form? op)
+	      (let ((name (const-to-name (term-in-const-form-to-const op))))
+		(member name '("CplxPlus" "CplxUMinus" "CplxMinus" "CplxTimes"
+			       "CplxUDiv" "CplxDiv" "CplxExp" "CplxConj"
+			       "CplxSum" "cCSum" "CplxE" "cCE"))))))
+      (let* ((op (term-in-app-form-to-final-op term))
+	     (args (term-in-app-form-to-args term))
+	     (name (const-to-name (term-in-const-form-to-const op))))
+	(cond
+	 ((member name '("CplxUMinus" "CplxConj" "CplxE" "cCE"))
+	  (let ((prev (context-and-term-to-cplxproof
+		       context (car args))))
+	    (and
+	     prev
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Cplx")))
+	      (car args) prev))))
+	 ((member name '("CplxExp"))
+	  (let ((prev (context-and-term-to-cplxproof context (car args))))
+	    (and
+	     prev
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Cplx")))
+	      (car args) (cadr args) prev))))
+	 
+	 ((member name '("CplxUDiv")) ;needs to be adjusted
+	  (let ((prev (context-and-term-to-cplxproof context (car args)))
+		(prevpos (context-and-term-and-bd-to-abspos-proof
+			  context (car args) (cadr args))));need to give
+	                                                   ;CplxAbsSq cpx here
+	    (and
+	     prev
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Cplx")))
+	      (car args) (cadr args) prev prevpos))))
+	 ((member name '("CplxSum" "cCSum"))
+	  (let* ((natvar (type-to-new-var (py "nat")))
+		 (natvarterm (make-term-in-var-form natvar))
+		 (appterm (make-term-in-app-form (caddr args) natvarterm)) ;xs l
+		 (extended-context (append context (list natvar)))
+		 (prev (context-and-term-to-cplxproof
+			extended-context appterm)))
+	    (and prev
+		 (mk-proof-in-elim-form
+		  (make-proof-in-aconst-form
+		   (theorem-name-to-aconst (string-append name "Cplx")))
+		  (caddr args) 
+		  (make-proof-in-all-intro-form natvar prev)
+		  (car args) (cadr args)))))
+	 ((member name '("CplxPlus" "CplxMinus" "CplxTimes" "CplxDiv"))
+	  (let ((prev1 (context-and-term-to-cplxproof
+			context (car args)))
+		(prev2 (context-and-term-to-cplxproof
+			context (cadr args))))
+	    (and
+	     prev1 prev2
+	     (mk-proof-in-elim-form
+	      (make-proof-in-aconst-form
+	       (theorem-name-to-aconst (string-append name "Cplx")))
+	      (car args) (cadr args) prev1 prev2))))
+	 (else (myerror "context-and-term-to-cplxproof"
+			"not implemented for" name)))))
+     ((and (term-in-app-form? term)
+	   (not (term-in-beta-normal-form? term)))
+      (let ((nterm (term-to-beta-nf term)))
+	(context-and-term-to-cplxproof context nterm)))
+     ;; added 2022-12-15 ;ToDo
+     ((and (term-in-if-form? term)
+     	   (equal? (term-to-type (term-in-if-form-to-test term))
+     		   (make-alg "boole"))
+     	   (equal? (term-to-type term) (make-alg "cpx")))
+      (let ((prev1 (context-and-term-to-cplxproof
+     		    context (car (term-in-if-form-to-alts term))))
+     	    (prev2 (context-and-term-to-cplxproof
+     		    context (cadr (term-in-if-form-to-alts term)))))
+     	(and
+     	 prev1 prev2
+     	 (mk-proof-in-elim-form
+     	  (make-proof-in-aconst-form
+     	   (theorem-name-to-aconst "CplxIfCplx")) ;may occur in csum.scm
+	  (term-in-if-form-to-test term)
+     	  (car (term-in-if-form-to-alts term))
+     	  (cadr (term-in-if-form-to-alts term))
+     	  prev1 prev2))))
+     	  ;;  (aconst-substitute
+     	  ;;   (theorem-name-to-aconst "BooleIfTotal")
+     	  ;;   (make-subst (make-tvar -1 "alpha") (make-alg "rea"))))
+     	  ;; (term-in-if-form-to-test term)
+     	  ;; (mk-proof-in-elim-form
+     	  ;;  boole-total-var-proof (term-in-if-form-to-test term))
+     	  ;; (car (term-in-if-form-to-alts term))
+     	  ;; (cadr (term-in-if-form-to-alts term))
+     	  ;; prev1 prev2))))
+     (else (myerror "context-and-term-to-cplxproof"
+		    "No cplxproof found for" term)))))
+
+(define (cplxproof)
+  (let* ((num-goals (pproof-state-to-num-goals))
+	 (proof (pproof-state-to-proof))
+	 (maxgoal (pproof-state-to-maxgoal))
+	 (number
+	  (num-goal-to-number
+	   (if (pair? num-goals) (car num-goals) (myerror "goal missing"))))
+	 (search-result (cplxproof-intern num-goals proof maxgoal)))
+    (if (not search-result)
+	(begin (display-comment "no proof found")
+	       (if COMMENT-FLAG (newline)))
+	(begin
+	  (set! PPROOF-STATE search-result)
+	  (pproof-state-history-push PPROOF-STATE)
+	  (if
+	   COMMENT-FLAG
+	   (begin
+	     (display-comment "ok, " DEFAULT-GOAL-NAME "_"
+			      (number-to-string number)
+			      " is proved.")
+	     (if (null? (pproof-state-to-num-goals))
+		 (begin (display "  Proof finished.") (newline))
+		 (begin (display "  The active goal now is") (newline)
+			(display-num-goal
+			 (car (pproof-state-to-num-goals)))))))))))  
+
+(define (cplxproof-intern num-goals proof maxgoal)
+  (let* ((num-goal
+	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+	 (goal (num-goal-to-goal num-goal))
+	 (context (goal-to-context goal))
+	 (formula (goal-to-formula goal))
+	 (pred (if (predicate-form? formula)
+		   (predicate-form-to-predicate formula)
+		   (myerror "cplxproof-intern" "predicate form expected"
+			    formula)))
+	 (term (if (and (idpredconst-form? pred)
+			(string=? "Cplx" (idpredconst-to-name pred)))
+		   (car (predicate-form-to-args formula))
+		   (myerror "cplxproof-intern" "Cplx term expected" formula)))
+ 	 (proof1 (context-and-term-to-cplxproof context term)))
+    (if (not proof1)
+	#f
+	(make-pproof-state (cdr num-goals)
+			   (goal-subst proof goal proof1)
+			   maxgoal))))
+
+;; It is convenient to automate (the easy cases of an) interactive
+;; proof development by iterating \texttt{cplxproof} as long as it is
+;; successful in finding a proof.  Then the first goal where it failed
+;; is then presented as the new goal.
+
+(define (autocplx)
+  (let* ((num-goals (pproof-state-to-num-goals))
+	 (proof (pproof-state-to-proof))
+	 (maxgoal (pproof-state-to-maxgoal))
+	 (autocplx-result (autocplx-intern num-goals proof maxgoal)))
+    (set! PPROOF-STATE autocplx-result)
+    (pproof-state-history-push PPROOF-STATE)
+    (if
+     COMMENT-FLAG
+     (if (null? (pproof-state-to-num-goals))
+	 (begin (display-comment "Proof finished.") (newline))
+	 (begin (display-comment "  The active goal now is") (newline)
+		(display-num-goal (car (pproof-state-to-num-goals))))))))
+
+(define (autocplx-intern num-goals proof maxgoal)
+  (do ((prev-res (list num-goals proof maxgoal) res)
+       (res (cplxproof-intern num-goals proof maxgoal)
+	    (apply cplxproof-intern res)))
+      ((or (not res)
+	   (null? (pproof-state-to-num-goals res))
+					;or cplxproof not applicable
+	   (let* ((num-goals (car res))
+		  (num-goal
+		   (if (pair? num-goals) (car num-goals)
+		       (myerror "goal missing")))
+		  (goal (num-goal-to-goal num-goal))
+		  (formula (goal-to-formula goal)))
+	     (not (and (predicate-form? formula)
+		       (let ((pred (predicate-form-to-predicate formula)))
+			 (and (idpredconst-form? pred)
+			      (string=? "Cplx" (idpredconst-to-name pred))))))))
+       (display-comment)
+       (if (not res)
+	   prev-res
+	   res))))
+
+(define (simpcplx opt-dir-or-x . x-and-xs-or-xs)
+  (let* ((num-goals (pproof-state-to-num-goals))
+	 (proof (pproof-state-to-proof))
+	 (maxgoal (pproof-state-to-maxgoal))
+	 (number
+	  (num-goal-to-number
+	   (if (pair? num-goals) (car num-goals) (myerror "goal missing"))))
+	 (simpcplx-result
+	  (apply simpcplx-intern
+		 num-goals proof maxgoal opt-dir-or-x x-and-xs-or-xs)))
+    (if (not simpcplx-result)
+	(begin (display-comment "no simplification possible")
+	       (if COMMENT-FLAG (newline)))
+	(begin
+	  (set! PPROOF-STATE simpcplx-result)
+	  (pproof-state-history-push PPROOF-STATE)
+	  (display-new-goals num-goals number)))))
+
+(define (simpcplx-intern num-goals proof
+			 maxgoal . opt-dir-and-x-and-elab-path-and-terms)
+  (let* ((opt-dir (if (null? opt-dir-and-x-and-elab-path-and-terms)
+		      (myerror "simpcplx-intern" "more arguments expected")
+		      (car opt-dir-and-x-and-elab-path-and-terms)))
+	 (left-to-right (not (and (string? opt-dir) (string=? "<-" opt-dir))))
+	 (x-and-elab-path-and-terms
+	  (if left-to-right
+	      opt-dir-and-x-and-elab-path-and-terms
+	      (cdr opt-dir-and-x-and-elab-path-and-terms)))
+	 (x (if (null? x-and-elab-path-and-terms)
+		(myerror "simpcplx-intern" "more arguments expected")
+		(car x-and-elab-path-and-terms)))
+	 (elab-path-and-terms (cdr x-and-elab-path-and-terms))
+	 (num-goal
+	  (if (pair? num-goals) (car num-goals) (myerror "goal missing")))
+	 (goal (num-goal-to-goal num-goal))
+	 (hypname-info (num-goal-to-hypname-info num-goal))
+	 (context (goal-to-context goal))
+	 (ncvars (goal-to-ncvars goal))
+	 (avars (context-to-avars context))
+	 (maxhyp (length avars))
+	 (goal-formula (goal-to-formula goal))
+	 (leaf (if (formula-form? x) ;if x is a formula then:
+		   (context-and-ncvars-and-formula-to-new-goal
+		    context ncvars x) ;a new goal is created
+		   (hyp-info-to-leaf num-goal x)));else x treated as hyp ref
+	 (used-formula
+	  (unfold-formula (if (formula-form? x) x (proof-to-formula leaf))))
+	 (sig-vars (context-to-vars context))
+	 (sig-tvars-and-sig-vars
+	  (if (assoc x (append THEOREMS GLOBAL-ASSUMPTIONS))
+	      sig-vars
+	      (append (formula-to-tvars used-formula) sig-vars)))
+	 (elab-path (do ((l elab-path-and-terms (cdr l))
+			 (res '() (if (memq (car l) '(left right))
+				      (cons (car l) res)
+				      res)))
+			((null? l) (reverse res))))
+	 (xs-and-vars-and-toinst1
+	  (apply
+	   fla-and-sig-tvars-and-vars-and-goal-fla-to-fst-match-data
+	   used-formula sig-tvars-and-sig-vars
+	   goal-formula left-to-right
+	   elab-path))
+	 (xs-and-vars-and-toinst
+	  (if xs-and-vars-and-toinst1
+	      xs-and-vars-and-toinst1
+	      (apply
+	       fla-and-sig-tvars-and-vars-and-goal-fla-to-fst-match-data
+	       (normalize-formula used-formula)
+	       sig-tvars-and-sig-vars
+	       (normalize-formula goal-formula)
+	       left-to-right
+	       elab-path))))
+    ;; for debugging:
+    ;; (display (formula-to-string used-formula))
+    ;; (newline)
+
+    ;; (display (formula-to-string goal-formula))
+    ;; (newline)
+
+    ;;
+    (if
+     (not xs-and-vars-and-toinst)
+     #f
+     (let* ((xs (car xs-and-vars-and-toinst))
+	    (vars (cadr xs-and-vars-and-toinst))
+	    (toinst (caddr xs-and-vars-and-toinst))
+	    (terms (do ((l elab-path-and-terms (cdr l))
+			(res '() (if (memq (car l) '(left right))
+				     res
+				     (cons (car l) res))))
+		       ((null? l) (reverse res))))
+	    (subst (if (<= (length vars) (length terms))
+		       (map list vars (list-head terms (length vars)))
+		       empty-subst))
+	    (subst-xs (map (lambda (x) (if (term-form? x)
+					   (term-substitute x subst)
+					   x))
+			   xs))
+	    (types (let ((info1 (assoc x THEOREMS))
+			 (info2 (assoc x GLOBAL-ASSUMPTIONS))
+			 (tsubst (list-transform-positive toinst
+				   (lambda (x) (tvar-form? (car x))))))
+		     (if
+		      (and (or info1 info2) (pair? tsubst)) ;else '()
+		      (let* ((aconst (if info1
+					 (theorem-name-to-aconst x)
+					 (global-assumption-name-to-aconst x)))
+			     (fla (aconst-to-formula aconst))
+			     (tvars (formula-to-tvars fla)))
+			(map (lambda (tvar) (type-substitute tvar tsubst))
+			     tvars))
+		      '()))))
+       (if (> (length vars) (length terms))
+	   (apply myerror
+		  "simpcplx-intern" "more terms expected, to be substituted for"
+		  (list-tail vars (length terms))))
+       (if (and COMMENT-FLAG (< (length vars) (length terms)))
+	   (begin
+	     (comment "warning: superfluous terms")
+	     (for-each comment
+		       (map term-to-string (list-tail terms (length vars))))))
+       (apply simpcplx-with-intern
 	      (if left-to-right
 		  (append (list num-goals proof maxgoal x)
 			  (append types subst-xs))
@@ -7330,7 +7976,7 @@
 	      (cond
 	       ((idpredconst-form? predicate)
 		(if (member (idpredconst-to-name predicate)
-			    (list "EqD" "RealEq"))
+			    (list "EqD" "RealEq" "CplxEq"))
 		    (let* ((args (predicate-form-to-args used-formula))
 			   (lhs (car args))
 			   (rhs (cadr args)))
