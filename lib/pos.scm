@@ -7259,17 +7259,15 @@
 (save "SZeroPosTimes")
 
 ;; PosMinusOnePred
-(set-goal "all p(1<p -> p--1=PosPred p)")
+(set-goal "all p p--1=PosPred p")
 (cases)
 ;; 2-4
-(assume "Absurd")
-(use "EfAtom")
-(use "Absurd")
+(use "Truth")
 ;; 3
-(assume "p" "Useless")
+(assume "p")
 (use "Truth")
 ;; 4
-(assume "p" "Useless")
+(assume "p")
 (use "Truth")
 ;; Proof finished.
 ;; (cp)
@@ -9398,3 +9396,239 @@
 (save "PosSqrExFree")
 
 (deanimate "PosSqr")
+
+;; Added 2026-11-18.
+
+;; Theorems proved by Katharina Wendler added:
+;; PosPlusCompat
+;; PosIdLeIdPlus
+;; Pos1BinomTheo (used in wendler/ratsqrt1.scm)
+;; PosTimesTwo
+;; PosLePosSq
+;; TwoExpPosS
+;; PosLePosSLe
+;; PosSLePosLe
+;; PosLePred
+;; PosIdLePosPredSZero
+;; PosLeSZeroTwoExpPred
+;; PosSZeroLePosPredSZero
+;; PosPosSSuccEq
+
+;; PosLeMonMinusLeft
+;; NatLeNatToPos
+
+;; log.txt ends here.
+
+(remove-theorem "PosMinusOnePred")
+
+;; PosMinusOnePred
+(set-goal "all p p--1=PosPred p")
+(cases)
+;; 2-4
+(use "Truth")
+;; 3
+(assume "p")
+(use "Truth")
+;; 4
+(assume "p")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosMinusOnePred")
+
+;; PosPlusCompat
+(set-goal "all p,q,r,r0(p=q -> r=r0 -> p+r=q+r0)")
+(assume "p" "q" "r" "r0" "p=q" "r=r0")
+(simp "p=q")
+(simp "r=r0")
+(use "Truth")
+;; Proof finished
+;; (cp)
+(save "PosPlusCompat")
+
+;; PosIdLeIdPlus
+(set-goal "all p,q p<=p+q")
+(assume "p" "q")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosIdLeIdPlus")
+
+;; Pos1BinomTheo (used in wendler/ratsqrt1.scm)
+(set-goal "all p,q (p+q)*(p+q)=p*p+2*p*q+q*q")
+(assume "p" "q")
+(ng #t)
+(simp "SZeroPosPlus")
+(ng #t)
+(simp (pf "q*p=p*q"))
+(use "Truth")
+(use "PosTimesComm")
+;; Proof finished.
+;; (cp)
+(save "Pos1BinomTheo")
+
+;; PosTimesTwo
+(set-goal "all p 2*p=p+p")
+(assume "p")
+(ng #t)
+(use "SZeroPosPlus")
+;; Proof finished
+;; (cp)
+(save "PosTimesTwo")
+
+;; PosLePosSq
+(set-goal "all p p<=p*p")
+(assume "p")
+(use "PosLeTrans" (pt "p*1"))
+(use "Truth")
+(use "PosLeMonTimes")
+(use "Truth")
+(use "Truth")
+;; Proof finished
+;; (cp)
+(save "PosLePosSq")
+
+;; TwoExpPosS
+(set-goal "all p 2**PosS p=SZero(2**p)")
+(assume "p")
+(assert "2**PosS p=2*2**p")
+(simp (pf "2*2**p=2**(1+p)"))
+(use "Truth")
+(simp "<-" "PosExpTwoPosPlus")
+(use "Truth")
+(assume "Eq1")
+(simp "Eq1")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "TwoExpPosS")
+
+;; (pp "PosLe9RewRule")
+;; all p,q (PosS p<=PosS q)=(p<=q)
+
+;; PosLePosSLe
+(set-goal "all p,q(p<=q -> PosS p<=PosS q)")
+(search)
+;; Proof finished.
+;; (cp)
+(save "PosLePosSLe")
+
+;; PosSLePosLe
+(set-goal "all p,q(PosS p<=PosS q -> p<=q)")
+(search)
+;; Proof finished.
+;; (cp)
+(save "PosSLePosLe")
+
+;; (pp "PosLe14RewRule")
+;; all p (PosPred p<=p)=True
+
+;; PosLePred
+(set-goal "all p PosPred p<=p")
+(search)
+;; Proof finished.
+;; (cp)
+(save "PosLePred")
+
+;; PosIdLePosPredSZero
+(set-goal "all p p<=PosPred(SZero p)")
+(ind)
+;; 2-4
+(use "Truth")
+;; 3
+(assume "p" "IH")
+(ng #t)
+(use "IH")
+;; 4
+(assume "p" "IH")
+(ng #t)
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosIdLePosPredSZero")
+
+;; PosLeSZeroTwoExpPred
+(set-goal "all p 2**p<=SZero(2**PosPred p)")
+(assume "p")
+(use "PosLeLtCases" (pt "p") (pt "1"))
+;; 3,4
+(ng)
+(assume "p=1")
+(simp "p=1")
+(use "Truth")
+;; 4
+(assume "1<p")
+(simp "<-" "TwoExpPosS")
+(simp "PosSPosPredId")
+(use "Truth")
+(use "1<p")
+;; Proof finished.
+;; (cp)
+(save "PosLeSZeroTwoExpPred")
+
+;; PosSZeroLePosPredSZero
+(set-goal "all p,q(q<p -> SZero q<=PosPred(SZero p))")
+(assume "p" "q" "q<p")
+;;
+(assert "SZero q<SZero p")
+(use "q<p")
+(assume "SZeroLt")
+;;
+(assert "SZero p=PosS(PosPred(SZero p))")
+(ng #t)
+(use "Truth")
+(assume "SZeroEq")
+(simphyp-with-to "SZeroLt" "SZeroEq" "LtHyp")
+(simp "<-" "PosLtPosS")
+(use "LtHyp")
+;; Proof finished.
+;; (cp)
+(save "PosSZeroLePosPredSZero")
+
+;; PosPosSSuccEq
+(set-goal "all p PosToNat(PosS p)=Succ(PosToNat p)")
+(ind)
+;; 2-4
+(use "Truth")
+;; 3
+(assume "p" "IH")
+(use "Truth")
+;; 4
+(assume "p" "IH")
+(ng #t)
+(simp "IH")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "PosPosSSuccEq")
+
+;; PosLeMonMinusLeft (added by Franziskus Wiesnet)
+(set-goal "all p,q,r(q<=r -> p<q -> q--p<=r--p)")
+(assume "p" "q" "r" "q<=r" "p<q")
+(use "PosNotLtToLe")
+(assume "LtH")
+(assert "r<r")
+(use "PosLtLeTrans" (pt "q"))
+(simp-with "<-" "PosMinusPlusEq" (pt "r") (pt "p") "?")
+(simp-with "<-" "PosMinusPlusEq" (pt "q") (pt "p") 2)
+(simp "PosLt10RewRule")
+(use "LtH")
+(use "PosLtLeTrans" (pt "q"))
+(auto)
+;; Proof finished.
+;; (cp)
+(save "PosLeMonMinusLeft")
+
+;; NatLeNatToPos (added by Franziskus Wiesnet)
+(set-goal "all n n<=NatToPos n")
+(cases)
+(search)
+(assume "n")
+(simp "PosToNatToPosId")
+(use "Truth")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "NatLeNatToPos")
+
