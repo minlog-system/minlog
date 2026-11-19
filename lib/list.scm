@@ -1,4 +1,4 @@
-;; 2026-03-30.  list.scm.
+;; 2026-11-19.  list.scm.
 
 #|
 (load "~/git/minlog/init.scm")
@@ -2090,6 +2090,24 @@
 ;; Proof finished.
 ;; (cp)
 (save "ListNatProjFBar")
+
+;; ListFBarSeqEqCompat
+(set-goal "all ns,ms(all n ns n=ms n -> all m (ns fbar m)=(ms fbar m))")
+(assume "ns" "ms" "Hyp")
+(ind)
+;; 3,4
+(ng #t)
+(use "Truth")
+;; ?^4:all n((ns fbar n)=(ms fbar n) -> (ns fbar Succ n)=(ms fbar Succ n))
+(assume "n" "IH")
+(simp "ListFBarAppdLast")
+(simp "ListFBarAppdLast")
+(simp "IH")
+(simp "Hyp")
+(use "Truth")
+;; Proof finished.
+;; (cp)
+(save "ListFBarSeqEqCompat")
 
 (add-var-name "psi" (py "alpha1=>list alpha1=>alpha2"))
 (add-var-name "y" (py "alpha1"))
